@@ -1,0 +1,8623 @@
+{
+ "generated": "2026-12-17",
+ "sources": [
+  "portnames: cracyc/mame-portnames portname/<set>.json, https://github.com/cracyc/mame-portnames @ 96fd16c21fbbe544a757ae9cdaafaef74aa4c365 (2018-04-20)",
+  "arcadeflow: zpaolo11x/Arcadeflow nut_command.nut (command.dat-derived button table), https://github.com/zpaolo11x/Arcadeflow/blob/158e799dca4e7e169044ef282d4f2fc057d32791/nut_command.nut (2022-05-17)",
+  "vrcm: Texacate/Visual-RetroPie-Control-Maps secondary_map.csv (compiled from gamesdatabase.org / arcade-museum.com), https://github.com/Texacate/Visual-RetroPie-Control-Maps/blob/7fcf57b5c737ed0dcefe28e26348021036dc0076/secondary_map.csv (2021-06-01)",
+  "Neo Geo set list + parent/clone: FinalBurn Neo arcade DAT v1.0.0.03 (libretro/FBNeo @ 88957b22ab9c7803c7452d2eed65f54cd359f8d4), sets whose BIOS chain reaches \"neogeo\""
+ ],
+ "rules": "Neo Geo buttons A B C D (FBNeo/MAME button 1-4). A button counts as used only if a source gives it a real player function; \"...\", \"No Use\", \"Not Used\", blank, or generic names (P1 A, Button 4) are not counted (a source with generic names for any button is skipped for that set). Source priority per set: mame-portnames, then Arcadeflow command.dat table (only when its first four entries are positional A-D, i.e. followed only by Start/Select/Taunt), then Visual-RetroPie-Control-Maps. Where sources disagree the first is kept and the disagreement is listed in \"conflicts\". A clone with no entry of its own inherits its parent. Arcadeflow move lists with 5+ attack functions that are not per-button (Samurai Shodown style) are marked buttons_used 4, confidence \"inferred\", with no labels. D used only for an optional function (taunt, select, view) is still counted and noted \"D optional: ...\". Sets no source covers are left out. confidence: direct | inherited | inferred.",
+ "conflicts": {
+  "mslug3": {
+   "portnames": 3,
+   "vrcm": 2
+  }
+ },
+ "games": {
+  "3countb": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Jump",
+    "D": "Fall"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "3countba": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Jump",
+    "D": "Fall"
+   },
+   "note": "",
+   "source": "portnames via parent 3countb",
+   "confidence": "inherited",
+   "inherited_from": "3countb"
+  },
+  "androdun": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Switch"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "aodk": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Jump"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "aof": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Strong Attack",
+    "D": "Taunt"
+   },
+   "note": "D optional: Taunt",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "aof2": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Strong Attack",
+    "D": "Taunt"
+   },
+   "note": "D optional: Taunt",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "aof2a": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Weak Punch/Kick",
+    "D": "Taunt"
+   },
+   "note": "D optional: Taunt",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "aof2bh": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Strong Attack",
+    "D": "Taunt"
+   },
+   "note": "D optional: Taunt",
+   "source": "portnames via parent aof2",
+   "confidence": "inherited",
+   "inherited_from": "aof2"
+  },
+  "aof2bhs": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Strong Attack",
+    "D": "Taunt"
+   },
+   "note": "D optional: Taunt",
+   "source": "portnames via parent aof2",
+   "confidence": "inherited",
+   "inherited_from": "aof2"
+  },
+  "aof3": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Strong Attack",
+    "D": "Taunt"
+   },
+   "note": "D optional: Taunt",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "aof3bh": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Strong Attack",
+    "D": "Taunt"
+   },
+   "note": "D optional: Taunt",
+   "source": "portnames via parent aof3",
+   "confidence": "inherited",
+   "inherited_from": "aof3"
+  },
+  "aof3k": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Blow Away Attack",
+    "D": "Taunt"
+   },
+   "note": "D optional: Taunt",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "aofbr": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Strong Attack",
+    "D": "Taunt"
+   },
+   "note": "D optional: Taunt",
+   "source": "portnames via parent aof",
+   "confidence": "inherited",
+   "inherited_from": "aof"
+  },
+  "blazstar": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Special"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "blazstarcm": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Special"
+   },
+   "note": "",
+   "source": "portnames via parent blazstar",
+   "confidence": "inherited",
+   "inherited_from": "blazstar"
+  },
+  "breakers": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "breakrev": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "breakrevbh": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow via parent breakrev",
+   "confidence": "inherited",
+   "inherited_from": "breakrev"
+  },
+  "brkrevext": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow via parent breakrev",
+   "confidence": "inherited",
+   "inherited_from": "breakrev"
+  },
+  "brkrevjq": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow via parent breakrev",
+   "confidence": "inherited",
+   "inherited_from": "breakrev"
+  },
+  "ct2k3sa": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "ct2k3sp": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "cthd2003": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "cthd2k3a": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2001",
+   "confidence": "inherited",
+   "inherited_from": "kof2001"
+  },
+  "doubldsp": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Attack",
+    "B": "Medium Attack",
+    "C": "Strong Attack",
+    "D": "Super Attack"
+   },
+   "note": "",
+   "source": "arcadeflow via parent doubledr",
+   "confidence": "inherited",
+   "inherited_from": "doubledr"
+  },
+  "doubledp": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Attack",
+    "B": "Medium Attack",
+    "C": "Strong Attack",
+    "D": "Super Attack"
+   },
+   "note": "",
+   "source": "arcadeflow via parent doubledr",
+   "confidence": "inherited",
+   "inherited_from": "doubledr"
+  },
+  "doubledr": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Attack",
+    "B": "Medium Attack",
+    "C": "Strong Attack",
+    "D": "Super Attack"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "doubledrbh": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Attack",
+    "B": "Medium Attack",
+    "C": "Strong Attack",
+    "D": "Super Attack"
+   },
+   "note": "",
+   "source": "arcadeflow via parent doubledr",
+   "confidence": "inherited",
+   "inherited_from": "doubledr"
+  },
+  "doubledt": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Attack",
+    "B": "Medium Attack",
+    "C": "Strong Attack",
+    "D": "Super Attack"
+   },
+   "note": "",
+   "source": "arcadeflow via parent doubledr",
+   "confidence": "inherited",
+   "inherited_from": "doubledr"
+  },
+  "fatfursp": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Low Punch",
+    "B": "Low Kick",
+    "C": "Hard Punch",
+    "D": "Hard Kick"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "fatfurspa": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "fatfury1": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Throw"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "fatfury2": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Low Punch",
+    "B": "Low Kick",
+    "C": "Hard Punch",
+    "D": "Hard Kick"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "fatfury2a": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Low Punch",
+    "B": "Low Kick",
+    "C": "Hard Punch",
+    "D": "Hard Kick"
+   },
+   "note": "",
+   "source": "portnames via parent fatfury2",
+   "confidence": "inherited",
+   "inherited_from": "fatfury2"
+  },
+  "fatfury3": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Low Punch",
+    "B": "Low Kick",
+    "C": "Hard Punch",
+    "D": "Hard Kick"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "fatfury3a": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Low Punch",
+    "B": "Low Kick",
+    "C": "Hard Punch",
+    "D": "Hard Kick"
+   },
+   "note": "",
+   "source": "portnames via parent fatfury3",
+   "confidence": "inherited",
+   "inherited_from": "fatfury3"
+  },
+  "ffurspbs": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Low Punch",
+    "B": "Low Kick",
+    "C": "Hard Punch",
+    "D": "Hard Kick"
+   },
+   "note": "",
+   "source": "portnames via parent fatfursp",
+   "confidence": "inherited",
+   "inherited_from": "fatfursp"
+  },
+  "ffurspbt": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Low Punch",
+    "B": "Low Kick",
+    "C": "Hard Punch",
+    "D": "Hard Kick"
+   },
+   "note": "",
+   "source": "portnames via parent fatfursp",
+   "confidence": "inherited",
+   "inherited_from": "fatfursp"
+  },
+  "ffury1bs": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Throw"
+   },
+   "note": "",
+   "source": "portnames via parent fatfury1",
+   "confidence": "inherited",
+   "inherited_from": "fatfury1"
+  },
+  "ffury2es": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Low Punch",
+    "B": "Low Kick",
+    "C": "Hard Punch",
+    "D": "Hard Kick"
+   },
+   "note": "",
+   "source": "portnames via parent fatfury2",
+   "confidence": "inherited",
+   "inherited_from": "fatfury2"
+  },
+  "ffury3bs": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Low Punch",
+    "B": "Low Kick",
+    "C": "Hard Punch",
+    "D": "Hard Kick"
+   },
+   "note": "",
+   "source": "portnames via parent fatfury3",
+   "confidence": "inherited",
+   "inherited_from": "fatfury3"
+  },
+  "ffury3eh": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Low Punch",
+    "B": "Low Kick",
+    "C": "Hard Punch",
+    "D": "Hard Kick"
+   },
+   "note": "",
+   "source": "portnames via parent fatfury3",
+   "confidence": "inherited",
+   "inherited_from": "fatfury3"
+  },
+  "fightfev": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "fightfeva": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "fswords": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Medium Slash",
+    "C": "Strong Slash",
+    "D": "Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "galaxyfg": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Attack",
+    "B": "Medium Attack",
+    "C": "Strong Attack",
+    "D": "Taunt"
+   },
+   "note": "D optional: Taunt",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "galaxyfg03": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Attack",
+    "B": "Medium Attack",
+    "C": "Strong Attack",
+    "D": "Taunt"
+   },
+   "note": "D optional: Taunt",
+   "source": "arcadeflow via parent galaxyfg",
+   "confidence": "inherited",
+   "inherited_from": "galaxyfg"
+  },
+  "garou": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Hard Punch",
+    "D": "Hard Kick"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "garoubl": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "garoubs": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Hard Punch",
+    "D": "Hard Kick"
+   },
+   "note": "",
+   "source": "portnames via parent garou",
+   "confidence": "inherited",
+   "inherited_from": "garou"
+  },
+  "garouh": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "garouha": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "garoujq": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Hard Punch",
+    "D": "Hard Kick"
+   },
+   "note": "",
+   "source": "portnames via parent garou",
+   "confidence": "inherited",
+   "inherited_from": "garou"
+  },
+  "garoup": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "ghostlop": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Orange",
+    "B": "Blue"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "gowcaiet": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Quick Punch",
+    "B": "Quick Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow via parent gowcaizr",
+   "confidence": "inherited",
+   "inherited_from": "gowcaizr"
+  },
+  "gowcaizr": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Quick Punch",
+    "B": "Quick Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "gpilots": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Shoot",
+    "B": "Special Weapon"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "gpilotsh": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Shoot",
+    "B": "Special Weapon"
+   },
+   "note": "",
+   "source": "vrcm via parent gpilots",
+   "confidence": "inherited",
+   "inherited_from": "gpilots"
+  },
+  "gpilotsp": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Shoot",
+    "B": "Special Weapon"
+   },
+   "note": "",
+   "source": "vrcm via parent gpilots",
+   "confidence": "inherited",
+   "inherited_from": "gpilots"
+  },
+  "joyjoy": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "A",
+    "B": "B",
+    "C": "C",
+    "D": "D"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "kabukijq": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {},
+   "note": "Inferred: source move list has 6 attack functions (Weak Slash, Medium Slash, Strong Slash, Weak Kick, Medium Kick, Strong Kick) in command.dat order, not per button; more than 3 buttons needed. No per-button labels.",
+   "source": "arcadeflow (move list) via parent kabukikl",
+   "confidence": "inherited",
+   "inherited_from": "kabukikl"
+  },
+  "kabukikl": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {},
+   "note": "Inferred: source move list has 6 attack functions (Weak Slash, Medium Slash, Strong Slash, Weak Kick, Medium Kick, Strong Kick) in command.dat order, not per button; more than 3 buttons needed. No per-button labels.",
+   "source": "arcadeflow (move list)",
+   "confidence": "inferred"
+  },
+  "kabukiklb": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {},
+   "note": "Inferred: source move list has 6 attack functions (Weak Slash, Medium Slash, Strong Slash, Weak Kick, Medium Kick, Strong Kick) in command.dat order, not per button; more than 3 buttons needed. No per-button labels.",
+   "source": "arcadeflow (move list) via parent kabukikl",
+   "confidence": "inherited",
+   "inherited_from": "kabukikl"
+  },
+  "karnovr": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Strong Punch",
+    "C": "Weak Kick",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "karnovre": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Strong Punch",
+    "C": "Weak Kick",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent karnovr",
+   "confidence": "inherited",
+   "inherited_from": "karnovr"
+  },
+  "kf10thep": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kf10thuo": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kf10thup": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kf2k1bh": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2001",
+   "confidence": "inherited",
+   "inherited_from": "kof2001"
+  },
+  "kf2k1pkz": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2001",
+   "confidence": "inherited",
+   "inherited_from": "kof2001"
+  },
+  "kf2k1pla": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2001",
+   "confidence": "inherited",
+   "inherited_from": "kof2001"
+  },
+  "kf2k1pls": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2001",
+   "confidence": "inherited",
+   "inherited_from": "kof2001"
+  },
+  "kf2k1ult": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2001",
+   "confidence": "inherited",
+   "inherited_from": "kof2001"
+  },
+  "kf2k23rd": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kf2k2mix": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kf2k2mp": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kf2k2mp2": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kf2k2mp3": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kf2k2mpl": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kf2k2p17": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kf2k2pl": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kf2k2pla": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kf2k2plb": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kf2k2plc": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kf2k2plh": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kf2k2pls": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kf2k2ps2re": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kf2k3bl": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kf2k3bla": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kf2k3p2s": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2003",
+   "confidence": "inherited",
+   "inherited_from": "kof2003"
+  },
+  "kf2k3pl": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kf2k3ps2": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2003",
+   "confidence": "inherited",
+   "inherited_from": "kof2003"
+  },
+  "kf2k3upl": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kf2k4pls": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kf2k5uni": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kizuna": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Weapon Strike",
+    "D": "Tag"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kizuna4p": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Weapon Strike",
+    "D": "Tag"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof10th": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof10thd": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kof2000": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "kof2000bc": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2000",
+   "confidence": "inherited",
+   "inherited_from": "kof2000"
+  },
+  "kof2000n": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof2000t": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2000",
+   "confidence": "inherited",
+   "inherited_from": "kof2000"
+  },
+  "kof2001": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "kof2001h": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof2002": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "kof2002b": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof2002m": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kof2002t": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kof2003": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "kof2003h": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof2003t": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2003",
+   "confidence": "inherited",
+   "inherited_from": "kof2003"
+  },
+  "kof2k1bs": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2001",
+   "confidence": "inherited",
+   "inherited_from": "kof2001"
+  },
+  "kof2k1fd": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2001",
+   "confidence": "inherited",
+   "inherited_from": "kof2001"
+  },
+  "kof2k1rp": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2001",
+   "confidence": "inherited",
+   "inherited_from": "kof2001"
+  },
+  "kof2k1ru": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2001",
+   "confidence": "inherited",
+   "inherited_from": "kof2001"
+  },
+  "kof2k2br": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kof2k2fd": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kof2k2jq": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kof2k2ly": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kof2k2omg": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kof2k2omg8": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kof2k2omg9": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kof2k2omg9b": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kof2k2ru": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kof2k2ts": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2002",
+   "confidence": "inherited",
+   "inherited_from": "kof2002"
+  },
+  "kof2k3br": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2003",
+   "confidence": "inherited",
+   "inherited_from": "kof2003"
+  },
+  "kof2k3fd": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2003",
+   "confidence": "inherited",
+   "inherited_from": "kof2003"
+  },
+  "kof2k4se": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof2kfd": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2000",
+   "confidence": "inherited",
+   "inherited_from": "kof2000"
+  },
+  "kof2kotc": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2000",
+   "confidence": "inherited",
+   "inherited_from": "kof2000"
+  },
+  "kof2kpls": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2000",
+   "confidence": "inherited",
+   "inherited_from": "kof2000"
+  },
+  "kof2kps2": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2000",
+   "confidence": "inherited",
+   "inherited_from": "kof2000"
+  },
+  "kof2ksp": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2000",
+   "confidence": "inherited",
+   "inherited_from": "kof2000"
+  },
+  "kof2kxxx": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof2000",
+   "confidence": "inherited",
+   "inherited_from": "kof2000"
+  },
+  "kof94": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "kof94br": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof94",
+   "confidence": "inherited",
+   "inherited_from": "kof94"
+  },
+  "kof94bs": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof94",
+   "confidence": "inherited",
+   "inherited_from": "kof94"
+  },
+  "kof94nr2": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof94",
+   "confidence": "inherited",
+   "inherited_from": "kof94"
+  },
+  "kof94rz": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof94",
+   "confidence": "inherited",
+   "inherited_from": "kof94"
+  },
+  "kof94te": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof94",
+   "confidence": "inherited",
+   "inherited_from": "kof94"
+  },
+  "kof94tea": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof94",
+   "confidence": "inherited",
+   "inherited_from": "kof94"
+  },
+  "kof95": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "kof95a": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof95b": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof95",
+   "confidence": "inherited",
+   "inherited_from": "kof95"
+  },
+  "kof95bs": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof95",
+   "confidence": "inherited",
+   "inherited_from": "kof95"
+  },
+  "kof95h": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof95jq": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof95",
+   "confidence": "inherited",
+   "inherited_from": "kof95"
+  },
+  "kof95sp": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof95",
+   "confidence": "inherited",
+   "inherited_from": "kof95"
+  },
+  "kof95sr3": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof95",
+   "confidence": "inherited",
+   "inherited_from": "kof95"
+  },
+  "kof95t": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof95",
+   "confidence": "inherited",
+   "inherited_from": "kof95"
+  },
+  "kof96": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "kof96a": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof96",
+   "confidence": "inherited",
+   "inherited_from": "kof96"
+  },
+  "kof96ae": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof96",
+   "confidence": "inherited",
+   "inherited_from": "kof96"
+  },
+  "kof96cn": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof96",
+   "confidence": "inherited",
+   "inherited_from": "kof96"
+  },
+  "kof96ep": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof96",
+   "confidence": "inherited",
+   "inherited_from": "kof96"
+  },
+  "kof96h": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof96pls": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof96",
+   "confidence": "inherited",
+   "inherited_from": "kof96"
+  },
+  "kof96r": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof96",
+   "confidence": "inherited",
+   "inherited_from": "kof96"
+  },
+  "kof96rp": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof96",
+   "confidence": "inherited",
+   "inherited_from": "kof96"
+  },
+  "kof96rss": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof96",
+   "confidence": "inherited",
+   "inherited_from": "kof96"
+  },
+  "kof97": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "kof97ae": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97ae230625": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97bs": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97bt": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97cb": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97cbt": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97ce": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97cn": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97eb": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97evf": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97evn": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97h": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof97inv": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97k": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof97m": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97oro": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof97pla": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97plc": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97plh": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97pls": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof97pm": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97ps": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97rc": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97rm": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97sp": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97st": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97t": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97ts": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97ubp": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof97xt": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kof98": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "kof98a": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof98ae": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof98",
+   "confidence": "inherited",
+   "inherited_from": "kof98"
+  },
+  "kof98bc2k2": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof98",
+   "confidence": "inherited",
+   "inherited_from": "kof98"
+  },
+  "kof98bc2nd": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof98",
+   "confidence": "inherited",
+   "inherited_from": "kof98"
+  },
+  "kof98bsc": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof98",
+   "confidence": "inherited",
+   "inherited_from": "kof98"
+  },
+  "kof98cb": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof98",
+   "confidence": "inherited",
+   "inherited_from": "kof98"
+  },
+  "kof98cp": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof98",
+   "confidence": "inherited",
+   "inherited_from": "kof98"
+  },
+  "kof98eck": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof98",
+   "confidence": "inherited",
+   "inherited_from": "kof98"
+  },
+  "kof98evo": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof98",
+   "confidence": "inherited",
+   "inherited_from": "kof98"
+  },
+  "kof98h": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof98k": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof98ka": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof98mix": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof98",
+   "confidence": "inherited",
+   "inherited_from": "kof98"
+  },
+  "kof98pfe": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof98",
+   "confidence": "inherited",
+   "inherited_from": "kof98"
+  },
+  "kof98plc": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof98",
+   "confidence": "inherited",
+   "inherited_from": "kof98"
+  },
+  "kof98rat": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof98",
+   "confidence": "inherited",
+   "inherited_from": "kof98"
+  },
+  "kof98ult": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof98",
+   "confidence": "inherited",
+   "inherited_from": "kof98"
+  },
+  "kof99": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "kof99ae": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof99",
+   "confidence": "inherited",
+   "inherited_from": "kof99"
+  },
+  "kof99cb": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof99",
+   "confidence": "inherited",
+   "inherited_from": "kof99"
+  },
+  "kof99e": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof99eur": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof99",
+   "confidence": "inherited",
+   "inherited_from": "kof99"
+  },
+  "kof99fd": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof99",
+   "confidence": "inherited",
+   "inherited_from": "kof99"
+  },
+  "kof99h": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof99jh": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof99",
+   "confidence": "inherited",
+   "inherited_from": "kof99"
+  },
+  "kof99jq": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof99",
+   "confidence": "inherited",
+   "inherited_from": "kof99"
+  },
+  "kof99k": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof99ka": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof99p": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kof99pls": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof99",
+   "confidence": "inherited",
+   "inherited_from": "kof99"
+  },
+  "kof99rp": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof99",
+   "confidence": "inherited",
+   "inherited_from": "kof99"
+  },
+  "kof99sk": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof99",
+   "confidence": "inherited",
+   "inherited_from": "kof99"
+  },
+  "kof99sr": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof99",
+   "confidence": "inherited",
+   "inherited_from": "kof99"
+  },
+  "kof99t": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof99",
+   "confidence": "inherited",
+   "inherited_from": "kof99"
+  },
+  "kog": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "kogplus": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "portnames via parent kof97",
+   "confidence": "inherited",
+   "inherited_from": "kof97"
+  },
+  "kotm": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Jump"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "kotm2": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Jump"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "kotm2a": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Jump"
+   },
+   "note": "",
+   "source": "vrcm via parent kotm2",
+   "confidence": "inherited",
+   "inherited_from": "kotm2"
+  },
+  "kotm2p": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Jump"
+   },
+   "note": "",
+   "source": "vrcm via parent kotm2",
+   "confidence": "inherited",
+   "inherited_from": "kotm2"
+  },
+  "kotmh": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Jump"
+   },
+   "note": "",
+   "source": "vrcm via parent kotm",
+   "confidence": "inherited",
+   "inherited_from": "kotm"
+  },
+  "lans2004": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Roll",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent shocktr2",
+   "confidence": "inherited",
+   "inherited_from": "shocktr2"
+  },
+  "lastbd2b": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Medium Slash",
+    "C": "Weak Kick",
+    "D": "Repel"
+   },
+   "note": "",
+   "source": "arcadeflow via parent lastbld2",
+   "confidence": "inherited",
+   "inherited_from": "lastbld2"
+  },
+  "lastbd2e": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Medium Slash",
+    "C": "Weak Kick",
+    "D": "Repel"
+   },
+   "note": "",
+   "source": "arcadeflow via parent lastbld2",
+   "confidence": "inherited",
+   "inherited_from": "lastbld2"
+  },
+  "lastbd2i": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Medium Slash",
+    "C": "Weak Kick",
+    "D": "Repel"
+   },
+   "note": "",
+   "source": "arcadeflow via parent lastbld2",
+   "confidence": "inherited",
+   "inherited_from": "lastbld2"
+  },
+  "lastbd2p": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Medium Slash",
+    "C": "Weak Kick",
+    "D": "Repel"
+   },
+   "note": "",
+   "source": "arcadeflow via parent lastbld2",
+   "confidence": "inherited",
+   "inherited_from": "lastbld2"
+  },
+  "lastbd2t": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Medium Slash",
+    "C": "Weak Kick",
+    "D": "Repel"
+   },
+   "note": "",
+   "source": "arcadeflow via parent lastbld2",
+   "confidence": "inherited",
+   "inherited_from": "lastbld2"
+  },
+  "lastblad": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Strong Slash",
+    "C": "Weak Kick",
+    "D": "Repel"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "lastblada": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Strong Slash",
+    "C": "Weak Kick",
+    "D": "Repel"
+   },
+   "note": "",
+   "source": "arcadeflow via parent lastblad",
+   "confidence": "inherited",
+   "inherited_from": "lastblad"
+  },
+  "lastbladh": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Strong Slash",
+    "C": "Weak Kick",
+    "D": "Repel"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "lastbld2": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Medium Slash",
+    "C": "Weak Kick",
+    "D": "Repel"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "lastbldi": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Strong Slash",
+    "C": "Weak Kick",
+    "D": "Repel"
+   },
+   "note": "",
+   "source": "arcadeflow via parent lastblad",
+   "confidence": "inherited",
+   "inherited_from": "lastblad"
+  },
+  "lastbldp": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Strong Slash",
+    "C": "Weak Kick",
+    "D": "Repel"
+   },
+   "note": "",
+   "source": "arcadeflow via parent lastblad",
+   "confidence": "inherited",
+   "inherited_from": "lastblad"
+  },
+  "lastblsp": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Strong Slash",
+    "C": "Weak Kick",
+    "D": "Repel"
+   },
+   "note": "",
+   "source": "arcadeflow via parent lastblad",
+   "confidence": "inherited",
+   "inherited_from": "lastblad"
+  },
+  "lastsold": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Strong Slash",
+    "C": "Weak Kick",
+    "D": "Repel"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "lbowling": {
+   "buttons_used": 1,
+   "letters": [
+    "A"
+   ],
+   "labels": {
+    "A": "Bowl"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "legendos": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "A",
+    "B": "B",
+    "C": "C",
+    "D": "D"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "lresort": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Switch"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "lresortp": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Switch"
+   },
+   "note": "",
+   "source": "portnames via parent lresort",
+   "confidence": "inherited",
+   "inherited_from": "lresort"
+  },
+  "magdrop2": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "A",
+    "B": "B",
+    "C": "C",
+    "D": "D"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "magdrop3": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Top",
+    "B": "Throw",
+    "C": "Lower"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "magdrop3bh": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Top",
+    "B": "Throw",
+    "C": "Lower"
+   },
+   "note": "",
+   "source": "vrcm via parent magdrop3",
+   "confidence": "inherited",
+   "inherited_from": "magdrop3"
+  },
+  "magdrop3te": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Top",
+    "B": "Throw",
+    "C": "Lower"
+   },
+   "note": "",
+   "source": "vrcm via parent magdrop3",
+   "confidence": "inherited",
+   "inherited_from": "magdrop3"
+  },
+  "matrim": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "matrimbh": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow via parent matrim",
+   "confidence": "inherited",
+   "inherited_from": "matrim"
+  },
+  "matrimbl": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "ms21v2": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug2",
+   "confidence": "inherited",
+   "inherited_from": "mslug2"
+  },
+  "ms31v2": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "ms3dbpls": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "ms41v2": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug4",
+   "confidence": "inherited",
+   "inherited_from": "mslug4"
+  },
+  "ms4plus": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug4",
+   "confidence": "inherited",
+   "inherited_from": "mslug4"
+  },
+  "ms51v2": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "ms5esr": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "ms5plus": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "ms5plush": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "ms5sgf": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "mslug1v2": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug",
+   "confidence": "inherited",
+   "inherited_from": "mslug"
+  },
+  "mslug2": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "mslug2ct": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug2",
+   "confidence": "inherited",
+   "inherited_from": "mslug2"
+  },
+  "mslug2dd": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug2",
+   "confidence": "inherited",
+   "inherited_from": "mslug2"
+  },
+  "mslug2dg": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug2",
+   "confidence": "inherited",
+   "inherited_from": "mslug2"
+  },
+  "mslug2eg": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug2",
+   "confidence": "inherited",
+   "inherited_from": "mslug2"
+  },
+  "mslug2fm": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug2",
+   "confidence": "inherited",
+   "inherited_from": "mslug2"
+  },
+  "mslug2p": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug2",
+   "confidence": "inherited",
+   "inherited_from": "mslug2"
+  },
+  "mslug2r": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug2",
+   "confidence": "inherited",
+   "inherited_from": "mslug2"
+  },
+  "mslug2t": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug2",
+   "confidence": "inherited",
+   "inherited_from": "mslug2"
+  },
+  "mslug2unity": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug2",
+   "confidence": "inherited",
+   "inherited_from": "mslug2"
+  },
+  "mslug3": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "mslug3a": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3b6": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3c": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3cq": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3cqi": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3cqt": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3cqz": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3dd": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3eb": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3fd": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3g": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3gw": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3h": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3i": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3ki": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3lw": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3ps": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3sc": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3sd": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3se": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3unity": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3v": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug3zh": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug3",
+   "confidence": "inherited",
+   "inherited_from": "mslug3"
+  },
+  "mslug4": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "mslug4a": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug4",
+   "confidence": "inherited",
+   "inherited_from": "mslug4"
+  },
+  "mslug4ar": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug4",
+   "confidence": "inherited",
+   "inherited_from": "mslug4"
+  },
+  "mslug4c": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug4",
+   "confidence": "inherited",
+   "inherited_from": "mslug4"
+  },
+  "mslug4cqi": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug4",
+   "confidence": "inherited",
+   "inherited_from": "mslug4"
+  },
+  "mslug4dd": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug4",
+   "confidence": "inherited",
+   "inherited_from": "mslug4"
+  },
+  "mslug4dg": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug4",
+   "confidence": "inherited",
+   "inherited_from": "mslug4"
+  },
+  "mslug4fd": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug4",
+   "confidence": "inherited",
+   "inherited_from": "mslug4"
+  },
+  "mslug4h": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug4",
+   "confidence": "inherited",
+   "inherited_from": "mslug4"
+  },
+  "mslug4ki": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug4",
+   "confidence": "inherited",
+   "inherited_from": "mslug4"
+  },
+  "mslug4lq": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug4",
+   "confidence": "inherited",
+   "inherited_from": "mslug4"
+  },
+  "mslug4lw": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug4",
+   "confidence": "inherited",
+   "inherited_from": "mslug4"
+  },
+  "mslug4q": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug4",
+   "confidence": "inherited",
+   "inherited_from": "mslug4"
+  },
+  "mslug4unity": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug4",
+   "confidence": "inherited",
+   "inherited_from": "mslug4"
+  },
+  "mslug5": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "mslug5ae": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5ar": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5b": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5b2": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5bs": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5c": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5cqi": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5db": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5dd": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5dg": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5es": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5ex": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5f": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5fd": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5h": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5ki": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5mg": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5nd": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5sc": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5sg": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5unity": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5w": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5x": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslug5zh": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug5",
+   "confidence": "inherited",
+   "inherited_from": "mslug5"
+  },
+  "mslugdg": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug",
+   "confidence": "inherited",
+   "inherited_from": "mslug"
+  },
+  "mslugdyf2": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug",
+   "confidence": "inherited",
+   "inherited_from": "mslug"
+  },
+  "mslugfc1": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug",
+   "confidence": "inherited",
+   "inherited_from": "mslug"
+  },
+  "mslugfc2": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug",
+   "confidence": "inherited",
+   "inherited_from": "mslug"
+  },
+  "mslugfs": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug",
+   "confidence": "inherited",
+   "inherited_from": "mslug"
+  },
+  "mslugqy": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug",
+   "confidence": "inherited",
+   "inherited_from": "mslug"
+  },
+  "mslugunity": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug",
+   "confidence": "inherited",
+   "inherited_from": "mslug"
+  },
+  "mslugx": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "mslugx2r": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslugx",
+   "confidence": "inherited",
+   "inherited_from": "mslugx"
+  },
+  "mslugxc1": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslugx",
+   "confidence": "inherited",
+   "inherited_from": "mslugx"
+  },
+  "mslugxc2": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslugx",
+   "confidence": "inherited",
+   "inherited_from": "mslugx"
+  },
+  "mslugxcq": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslugx",
+   "confidence": "inherited",
+   "inherited_from": "mslugx"
+  },
+  "mslugxcqi": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslugx",
+   "confidence": "inherited",
+   "inherited_from": "mslugx"
+  },
+  "mslugxdd": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslugx",
+   "confidence": "inherited",
+   "inherited_from": "mslugx"
+  },
+  "mslugxdg": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslugx",
+   "confidence": "inherited",
+   "inherited_from": "mslugx"
+  },
+  "mslugxeb": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslugx",
+   "confidence": "inherited",
+   "inherited_from": "mslugx"
+  },
+  "mslugxif": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslugx",
+   "confidence": "inherited",
+   "inherited_from": "mslugx"
+  },
+  "mslugxlb": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslugx",
+   "confidence": "inherited",
+   "inherited_from": "mslugx"
+  },
+  "mslugxsc": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslugx",
+   "confidence": "inherited",
+   "inherited_from": "mslugx"
+  },
+  "mslugxsv": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslugx",
+   "confidence": "inherited",
+   "inherited_from": "mslugx"
+  },
+  "mslugxunity": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslugx",
+   "confidence": "inherited",
+   "inherited_from": "mslugx"
+  },
+  "mslugxxb": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslugx",
+   "confidence": "inherited",
+   "inherited_from": "mslugx"
+  },
+  "mslugxxr": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslugx",
+   "confidence": "inherited",
+   "inherited_from": "mslugx"
+  },
+  "msqyfc1": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslug",
+   "confidence": "inherited",
+   "inherited_from": "mslug"
+  },
+  "msx1v2": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslugx",
+   "confidence": "inherited",
+   "inherited_from": "mslugx"
+  },
+  "msx2r1v2": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslugx",
+   "confidence": "inherited",
+   "inherited_from": "mslugx"
+  },
+  "msx2reb": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslugx",
+   "confidence": "inherited",
+   "inherited_from": "mslugx"
+  },
+  "msxsrf": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent mslugx",
+   "confidence": "inherited",
+   "inherited_from": "mslugx"
+  },
+  "mutnat": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "A",
+    "B": "B",
+    "C": "C",
+    "D": "D"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "nam1975": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Machine Gun",
+    "B": "Grenade",
+    "C": "Run/Flip"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "neocup98": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Shoot/Low Pass/Slide",
+    "B": "High Pass/Rough Play-Tackle",
+    "C": "Short Pass/Action Player Shift"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "ninjamas": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Strong Punch",
+    "C": "Weak Kick",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "ninjamasha": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Strong Punch",
+    "C": "Weak Kick",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow via parent ninjamas",
+   "confidence": "inherited",
+   "inherited_from": "ninjamas"
+  },
+  "pbobbl2n": {
+   "buttons_used": 1,
+   "letters": [
+    "A"
+   ],
+   "labels": {
+    "A": "Fire"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "pbobblen": {
+   "buttons_used": 1,
+   "letters": [
+    "A"
+   ],
+   "labels": {
+    "A": "Fire"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "pbobblenb": {
+   "buttons_used": 1,
+   "letters": [
+    "A"
+   ],
+   "labels": {
+    "A": "Fire"
+   },
+   "note": "",
+   "source": "vrcm via parent pbobblen",
+   "confidence": "inherited",
+   "inherited_from": "pbobblen"
+  },
+  "pulstar": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Drone Control"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "pulstara": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Drone Control"
+   },
+   "note": "",
+   "source": "vrcm via parent pulstar",
+   "confidence": "inherited",
+   "inherited_from": "pulstar"
+  },
+  "pulstarae": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Drone Control"
+   },
+   "note": "",
+   "source": "vrcm via parent pulstar",
+   "confidence": "inherited",
+   "inherited_from": "pulstar"
+  },
+  "puzzledp": {
+   "buttons_used": 1,
+   "letters": [
+    "A"
+   ],
+   "labels": {
+    "A": "Shoot"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "ragnagrd": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Punch",
+    "B": "Light Kick",
+    "C": "Heavy Punch",
+    "D": "Heavy Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "rbff1": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Powerful Attack",
+    "D": "Plane Switch"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "rbff1a": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Powerful Attack",
+    "D": "Plane Switch"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "rbff1k": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Powerful Attack",
+    "D": "Plane Switch"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "rbff1ka": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Powerful Attack",
+    "D": "Plane Switch"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "rbff2": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Powerful Attack",
+    "D": "Move to Other Fighting Plane"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "rbff2bs": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Powerful Attack",
+    "D": "Move to Other Fighting Plane"
+   },
+   "note": "",
+   "source": "arcadeflow via parent rbff2",
+   "confidence": "inherited",
+   "inherited_from": "rbff2"
+  },
+  "rbff2h": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Powerful Attack",
+    "D": "Move to Other Fighting Plane"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "rbff2k": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Powerful Attack",
+    "D": "Move to Other Fighting Plane"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "rbffspbs": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Powerful Attack",
+    "D": "Move to Other Fighting Plane"
+   },
+   "note": "",
+   "source": "arcadeflow via parent rbffspec",
+   "confidence": "inherited",
+   "inherited_from": "rbffspec"
+  },
+  "rbffspec": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Powerful Attack",
+    "D": "Move to Other Fighting Plane"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "rbffspeck": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Powerful Attack",
+    "D": "Move to Other Fighting Plane"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "ridhero": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Accelerate",
+    "B": "Brake",
+    "C": "Turbo"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "ridheroh": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Accelerate",
+    "B": "Brake",
+    "C": "Turbo"
+   },
+   "note": "",
+   "source": "vrcm via parent ridhero",
+   "confidence": "inherited",
+   "inherited_from": "ridhero"
+  },
+  "roboarmy": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Attack",
+    "B": "Jump",
+    "C": "Special"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "roboarmya": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Attack",
+    "B": "Jump",
+    "C": "Special"
+   },
+   "note": "",
+   "source": "vrcm via parent roboarmy",
+   "confidence": "inherited",
+   "inherited_from": "roboarmy"
+  },
+  "rotd": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "rotdbr": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow via parent rotd",
+   "confidence": "inherited",
+   "inherited_from": "rotd"
+  },
+  "rotddh": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow via parent rotd",
+   "confidence": "inherited",
+   "inherited_from": "rotd"
+  },
+  "rotdh": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "s1945p": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Bomb"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "samsh2jq": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Slash",
+    "B": "Medium Slash",
+    "C": "Light Kick",
+    "D": "Medium Kick"
+   },
+   "note": "",
+   "source": "vrcm via parent samsho2",
+   "confidence": "inherited",
+   "inherited_from": "samsho2"
+  },
+  "samsh2sp": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Slash",
+    "B": "Medium Slash",
+    "C": "Light Kick",
+    "D": "Medium Kick"
+   },
+   "note": "",
+   "source": "vrcm via parent samsho2",
+   "confidence": "inherited",
+   "inherited_from": "samsho2"
+  },
+  "samsh3bs": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Medium Slash",
+    "C": "Strong Slash",
+    "D": "Kick"
+   },
+   "note": "",
+   "source": "arcadeflow via parent samsho3",
+   "confidence": "inherited",
+   "inherited_from": "samsho3"
+  },
+  "samsh4bs": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Medium Slash",
+    "C": "Strong Slash",
+    "D": "Kick"
+   },
+   "note": "",
+   "source": "arcadeflow via parent samsho4",
+   "confidence": "inherited",
+   "inherited_from": "samsho4"
+  },
+  "samsh4sp": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Medium Slash",
+    "C": "Strong Slash",
+    "D": "Kick"
+   },
+   "note": "",
+   "source": "arcadeflow via parent samsho4",
+   "confidence": "inherited",
+   "inherited_from": "samsho4"
+  },
+  "samsh5bs": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {},
+   "note": "Inferred: source move list has 5 attack functions (Weak Slash, Medium Slash, Strong Slash, Kick, Meditation) in command.dat order, not per button; more than 3 buttons needed. No per-button labels.",
+   "source": "arcadeflow (move list) via parent samsho5",
+   "confidence": "inherited",
+   "inherited_from": "samsho5"
+  },
+  "samsh5fd": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {},
+   "note": "Inferred: source move list has 5 attack functions (Weak Slash, Medium Slash, Strong Slash, Kick, Meditation) in command.dat order, not per button; more than 3 buttons needed. No per-button labels.",
+   "source": "arcadeflow (move list) via parent samsho5",
+   "confidence": "inherited",
+   "inherited_from": "samsho5"
+  },
+  "samsh5fe": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {},
+   "note": "Inferred: source move list has 5 attack functions (Weak Slash, Medium Slash, Strong Slash, Kick, Meditation) in command.dat order, not per button; more than 3 buttons needed. No per-button labels.",
+   "source": "arcadeflow (move list) via parent samsh5sp",
+   "confidence": "inherited",
+   "inherited_from": "samsh5sp"
+  },
+  "samsh5pf": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {},
+   "note": "Inferred: source move list has 5 attack functions (Weak Slash, Medium Slash, Strong Slash, Kick, Meditation) in command.dat order, not per button; more than 3 buttons needed. No per-button labels.",
+   "source": "arcadeflow (move list) via parent samsh5sp",
+   "confidence": "inherited",
+   "inherited_from": "samsh5sp"
+  },
+  "samsh5sp": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {},
+   "note": "Inferred: source move list has 5 attack functions (Weak Slash, Medium Slash, Strong Slash, Kick, Meditation) in command.dat order, not per button; more than 3 buttons needed. No per-button labels.",
+   "source": "arcadeflow (move list)",
+   "confidence": "inferred"
+  },
+  "samsh5sph": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {},
+   "note": "Inferred: source move list has 5 attack functions (Weak Slash, Medium Slash, Strong Slash, Kick, Meditation) in command.dat order, not per button; more than 3 buttons needed. No per-button labels.",
+   "source": "arcadeflow (move list)",
+   "confidence": "inferred"
+  },
+  "samsh5spho": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {},
+   "note": "Inferred: source move list has 5 attack functions (Weak Slash, Medium Slash, Strong Slash, Kick, Meditation) in command.dat order, not per button; more than 3 buttons needed. No per-button labels.",
+   "source": "arcadeflow (move list)",
+   "confidence": "inferred"
+  },
+  "samsho": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Slash/Hard Slash",
+    "B": "Medium Slash/Hard Slash",
+    "C": "Light Kick/Hard Kick",
+    "D": "Medium Kick/Hard Kick"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "samsho2": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Slash",
+    "B": "Medium Slash",
+    "C": "Light Kick",
+    "D": "Medium Kick"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "samsho2k": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Slash",
+    "B": "Medium Slash",
+    "C": "Light Kick",
+    "D": "Medium Kick"
+   },
+   "note": "",
+   "source": "vrcm via parent samsho2",
+   "confidence": "inherited",
+   "inherited_from": "samsho2"
+  },
+  "samsho2ka": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Slash",
+    "B": "Medium Slash",
+    "C": "Light Kick",
+    "D": "Medium Kick"
+   },
+   "note": "",
+   "source": "vrcm via parent samsho2",
+   "confidence": "inherited",
+   "inherited_from": "samsho2"
+  },
+  "samsho2pe": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Slash",
+    "B": "Medium Slash",
+    "C": "Light Kick",
+    "D": "Medium Kick"
+   },
+   "note": "",
+   "source": "vrcm via parent samsho2",
+   "confidence": "inherited",
+   "inherited_from": "samsho2"
+  },
+  "samsho2t": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Slash",
+    "B": "Medium Slash",
+    "C": "Light Kick",
+    "D": "Medium Kick"
+   },
+   "note": "",
+   "source": "vrcm via parent samsho2",
+   "confidence": "inherited",
+   "inherited_from": "samsho2"
+  },
+  "samsho3": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Medium Slash",
+    "C": "Strong Slash",
+    "D": "Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "samsho3en": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Medium Slash",
+    "C": "Strong Slash",
+    "D": "Kick"
+   },
+   "note": "",
+   "source": "arcadeflow via parent samsho3",
+   "confidence": "inherited",
+   "inherited_from": "samsho3"
+  },
+  "samsho3h": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Medium Slash",
+    "C": "Strong Slash",
+    "D": "Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "samsho4": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Medium Slash",
+    "C": "Strong Slash",
+    "D": "Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "samsho4k": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Slash",
+    "B": "Medium Slash",
+    "C": "Strong Slash",
+    "D": "Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "samsho5": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {},
+   "note": "Inferred: source move list has 5 attack functions (Weak Slash, Medium Slash, Strong Slash, Kick, Meditation) in command.dat order, not per button; more than 3 buttons needed. No per-button labels.",
+   "source": "arcadeflow (move list)",
+   "confidence": "inferred"
+  },
+  "samsho5a": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {},
+   "note": "Inferred: source move list has 5 attack functions (Weak Slash, Medium Slash, Strong Slash, Kick, Meditation) in command.dat order, not per button; more than 3 buttons needed. No per-button labels.",
+   "source": "arcadeflow (move list)",
+   "confidence": "inferred"
+  },
+  "samsho5b": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {},
+   "note": "Inferred: source move list has 5 attack functions (Weak Slash, Medium Slash, Strong Slash, Kick, Meditation) in command.dat order, not per button; more than 3 buttons needed. No per-button labels.",
+   "source": "arcadeflow (move list) via parent samsho5",
+   "confidence": "inherited",
+   "inherited_from": "samsho5"
+  },
+  "samsho5h": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {},
+   "note": "Inferred: source move list has 5 attack functions (Weak Slash, Medium Slash, Strong Slash, Kick, Meditation) in command.dat order, not per button; more than 3 buttons needed. No per-button labels.",
+   "source": "arcadeflow (move list)",
+   "confidence": "inferred"
+  },
+  "samsho5x": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {},
+   "note": "Inferred: source move list has 5 attack functions (Weak Slash, Medium Slash, Strong Slash, Kick, Meditation) in command.dat order, not per button; more than 3 buttons needed. No per-button labels.",
+   "source": "arcadeflow (move list) via parent samsho5",
+   "confidence": "inherited",
+   "inherited_from": "samsho5"
+  },
+  "samshoa": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Slash/Hard Slash",
+    "B": "Medium Slash/Hard Slash",
+    "C": "Light Kick/Hard Kick",
+    "D": "Medium Kick/Hard Kick"
+   },
+   "note": "",
+   "source": "vrcm via parent samsho",
+   "confidence": "inherited",
+   "inherited_from": "samsho"
+  },
+  "samshobs": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Slash/Hard Slash",
+    "B": "Medium Slash/Hard Slash",
+    "C": "Light Kick/Hard Kick",
+    "D": "Medium Kick/Hard Kick"
+   },
+   "note": "",
+   "source": "vrcm via parent samsho",
+   "confidence": "inherited",
+   "inherited_from": "samsho"
+  },
+  "samshoh": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Slash/Hard Slash",
+    "B": "Medium Slash/Hard Slash",
+    "C": "Light Kick/Hard Kick",
+    "D": "Medium Kick/Hard Kick"
+   },
+   "note": "",
+   "source": "vrcm via parent samsho",
+   "confidence": "inherited",
+   "inherited_from": "samsho"
+  },
+  "savagere": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Weapon Strike",
+    "D": "Dimensional Attack"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "savagereb": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Weapon Strike",
+    "D": "Dimensional Attack"
+   },
+   "note": "",
+   "source": "arcadeflow via parent savagere",
+   "confidence": "inherited",
+   "inherited_from": "savagere"
+  },
+  "savagerp": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Weapon Strike",
+    "D": "Dimensional Attack"
+   },
+   "note": "",
+   "source": "arcadeflow via parent savagere",
+   "confidence": "inherited",
+   "inherited_from": "savagere"
+  },
+  "sdodgeb": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Throw Ball",
+    "B": "Pass",
+    "C": "Jump",
+    "D": "Fake"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "sdodgebh": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Throw Ball",
+    "B": "Pass",
+    "C": "Jump",
+    "D": "Fake"
+   },
+   "note": "",
+   "source": "arcadeflow via parent sdodgeb",
+   "confidence": "inherited",
+   "inherited_from": "sdodgeb"
+  },
+  "sengoku": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Attack",
+    "B": "Special Attack",
+    "C": "Change Character"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "sengoku2": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Attack",
+    "B": "Special Attack",
+    "C": "Change Character"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "sengoku2rb": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Attack",
+    "B": "Special Attack",
+    "C": "Change Character"
+   },
+   "note": "",
+   "source": "vrcm via parent sengoku2",
+   "confidence": "inherited",
+   "inherited_from": "sengoku2"
+  },
+  "sengokuh": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Attack",
+    "B": "Special Attack",
+    "C": "Change Character"
+   },
+   "note": "",
+   "source": "vrcm via parent sengoku",
+   "confidence": "inherited",
+   "inherited_from": "sengoku"
+  },
+  "shocktr2": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Roll",
+    "C": "Bomb"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "shocktro": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Roll",
+    "C": "Bomb",
+    "D": "Switch"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "shocktroa": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Roll",
+    "C": "Bomb",
+    "D": "Switch"
+   },
+   "note": "",
+   "source": "portnames via parent shocktro",
+   "confidence": "inherited",
+   "inherited_from": "shocktro"
+  },
+  "socbrawl": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Shoot/Punch",
+    "B": "Pass/Jump"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "socbrawlh": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Shoot/Punch",
+    "B": "Pass/Jump"
+   },
+   "note": "",
+   "source": "vrcm via parent socbrawl",
+   "confidence": "inherited",
+   "inherited_from": "socbrawl"
+  },
+  "sonicwi2": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Bomb"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "sonicwi3": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Bomb"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "spinmast": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Jump",
+    "C": "Super Attack"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "ss5spfd": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {},
+   "note": "Inferred: source move list has 5 attack functions (Weak Slash, Medium Slash, Strong Slash, Kick, Meditation) in command.dat order, not per button; more than 3 buttons needed. No per-button labels.",
+   "source": "arcadeflow (move list) via parent samsh5sp",
+   "confidence": "inherited",
+   "inherited_from": "samsh5sp"
+  },
+  "ssho2emb": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Light Slash",
+    "B": "Medium Slash",
+    "C": "Light Kick",
+    "D": "Medium Kick"
+   },
+   "note": "",
+   "source": "vrcm via parent samsho2",
+   "confidence": "inherited",
+   "inherited_from": "samsho2"
+  },
+  "ssideki": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Shoot/Slide",
+    "B": "Pass/Tackle"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "ssideki2": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "A",
+    "B": "B",
+    "C": "C",
+    "D": "D"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "ssideki3": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Shoot/Low Pass/Sliding Tackle",
+    "B": "High Pass/Rough Play/Tackle",
+    "C": "Short Pass/Select Main Player"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "ssideki4": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Shoot/Low Pass/Sliding",
+    "B": "High Pass/Rough Play",
+    "C": "Short Pass/Action Player Shift"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "strhoop": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Jump/Block/Shoot/Dunk",
+    "B": "Cut Off/Steal/Pass"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "superspy": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Attack",
+    "B": "Guard",
+    "C": "Change Weapon"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "svc": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "svcboot": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "svcfd": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow via parent svc",
+   "confidence": "inherited",
+   "inherited_from": "svc"
+  },
+  "svcplus": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "svcplusa": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "svcsplse": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow via parent svc",
+   "confidence": "inherited",
+   "inherited_from": "svc"
+  },
+  "svcsplus": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Weak Kick",
+    "C": "Strong Punch",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "tophuntr": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Punch/Arm Stretch",
+    "B": "Jump",
+    "C": "Change Planes"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "tophuntrh": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Punch/Arm Stretch",
+    "B": "Jump",
+    "C": "Change Planes"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "viewpoin": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Bomb"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "viewpoinp": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Fire",
+    "B": "Bomb"
+   },
+   "note": "",
+   "source": "portnames via parent viewpoin",
+   "confidence": "inherited",
+   "inherited_from": "viewpoin"
+  },
+  "wakuw7jq": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Strong Punch",
+    "C": "Weak Kick",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow via parent wakuwak7",
+   "confidence": "inherited",
+   "inherited_from": "wakuwak7"
+  },
+  "wakuwak7": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Strong Punch",
+    "C": "Weak Kick",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "wakuwak7bh": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak Punch",
+    "B": "Strong Punch",
+    "C": "Weak Kick",
+    "D": "Strong Kick"
+   },
+   "note": "",
+   "source": "arcadeflow via parent wakuwak7",
+   "confidence": "inherited",
+   "inherited_from": "wakuwak7"
+  },
+  "wh1": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Throw"
+   },
+   "note": "",
+   "source": "portnames",
+   "confidence": "direct"
+  },
+  "wh1h": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Throw"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "wh1ha": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Throw"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "wh2": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Throw"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "wh2es": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Throw"
+   },
+   "note": "",
+   "source": "arcadeflow via parent wh2",
+   "confidence": "inherited",
+   "inherited_from": "wh2"
+  },
+  "wh2h": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Throw"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "wh2j": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Taunt"
+   },
+   "note": "",
+   "source": "arcadeflow",
+   "confidence": "direct"
+  },
+  "wh2ja": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Taunt"
+   },
+   "note": "",
+   "source": "arcadeflow via parent wh2j",
+   "confidence": "inherited",
+   "inherited_from": "wh2j"
+  },
+  "wh2jes": {
+   "buttons_used": 3,
+   "letters": [
+    "A",
+    "B",
+    "C"
+   ],
+   "labels": {
+    "A": "Punch",
+    "B": "Kick",
+    "C": "Taunt"
+   },
+   "note": "",
+   "source": "arcadeflow via parent wh2j",
+   "confidence": "inherited",
+   "inherited_from": "wh2j"
+  },
+  "whp": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak/Strong Punch",
+    "B": "Medium/Strong Punch",
+    "C": "Weak/Strong Kick",
+    "D": "Medium/Strong Kick"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  },
+  "whpjq": {
+   "buttons_used": 4,
+   "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "labels": {
+    "A": "Weak/Strong Punch",
+    "B": "Medium/Strong Punch",
+    "C": "Weak/Strong Kick",
+    "D": "Medium/Strong Kick"
+   },
+   "note": "",
+   "source": "vrcm via parent whp",
+   "confidence": "inherited",
+   "inherited_from": "whp"
+  },
+  "zedblade": {
+   "buttons_used": 2,
+   "letters": [
+    "A",
+    "B"
+   ],
+   "labels": {
+    "A": "Shoot",
+    "B": "Bomb"
+   },
+   "note": "",
+   "source": "vrcm",
+   "confidence": "direct"
+  }
+ }
+}

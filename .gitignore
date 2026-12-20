@@ -1,0 +1,13 @@
+out/
+*.state
+*.apk
+*.so
+.DS_Store
+._*
+HANDOFF.md
+handoff-history/
+manager/downloads/
+__pycache__/
+*.pyc
+manager/tests/tmp/
+.claude/

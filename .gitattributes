@@ -1,0 +1,4 @@
+# The Windows start file needs Windows line endings, scripts need Unix ones, also in a downloaded zip.
+*.bat text eol=crlf
+*.sh text eol=lf
+*.command text eol=lf

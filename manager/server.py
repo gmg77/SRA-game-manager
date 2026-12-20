@@ -1,0 +1,550 @@
+"""Local server for the SonicRetroARCH arcade manager. Python standard library only.
+
+Most of this comes from SonicEncoder's server.py (github.com/gmg77/SonicEncoder): the host check, shutdown, the artwork relay,
+and the arcade list download. Team Encoder's Sega packages are not handled here.
+"""
+import json
+import os
+import re
+import signal
+import shutil
+import ssl
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+import webbrowser
+import xml.etree.ElementTree as ET
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+# The browser ties its storage to this address. SonicEncoder uses 8791, so both can run at once.
+PORT = 8795
+# Only this computer can connect.
+BIND = os.environ.get("SONICRETROARCH_BIND", "127.0.0.1")
+HERE = os.path.dirname(os.path.abspath(__file__))
+APP = os.path.join(HERE, "app")
+DATA = os.path.join(HERE, "data")
+DOWNLOADS = os.path.join(HERE, "downloads")
+# The data files the page reads (manager/data). Only these names are served.
+DATA_FILES = ("arcade-controls-extra.json", "arcade-button-overrides.json", "arcade-button-labels.json",
+              # SNES / GBA buttons per game (StrategyWiki, CC BY-SA 4.0, matched to No-Intro). Only read, never written.
+              "console-button-usage.json",
+              # What A, B and C do per Genesis game, for the control pictures. Only read, never written.
+              "genesis-controls.json",
+              # Game ratings for the default sort (made by a separate tool). Optional: 404 when it is not there yet.
+              "ratings.json")
+ARTWORK_SITE = "https://api.regvault.org"
+# Only the two kinds of request the page makes, so this cannot be used as a general proxy.
+ARTWORK_PATH = re.compile(
+    r"/artwork(/api/v1/browse\?[\w=&%.!~*'()-]+"
+    r"|/assets/images/\w+/[0-9a-fA-F]{24,64}/(?:clearlogo|wheel)\.png)"
+)
+# Second logo source when REG-Vault has none: libretro-thumbnails' Named_Logos, by the game's exact name (MAME description or
+# No-Intro name, with &*/:`<>?\| as _). Only these repositories and only .png names the page encoded, so this is no general proxy.
+THUMBS_SITE = "https://raw.githubusercontent.com/libretro-thumbnails"
+THUMBS_REPOS = {"MAME", "Sega_-_Mega_Drive_-_Genesis", "Sega_-_32X", "Sega_-_Master_System_-_Mark_III", "Sega_-_Game_Gear", "Atari_-_2600",
+                "Nintendo_-_Super_Nintendo_Entertainment_System", "Nintendo_-_Game_Boy_Advance",
+                "Nintendo_-_Nintendo_Entertainment_System", "Nintendo_-_Game_Boy", "Nintendo_-_Game_Boy_Color"}
+THUMBS_PATH = re.compile(r"/thumbs/([\w-]+)/([\w%.!~*'()-]{1,600}\.png)")
+# Arcade game lists, downloaded once and kept in the downloads folder.
+ARCADE_LISTS = {
+    "fbneo": ("fbneo-arcade.dat", "https://raw.githubusercontent.com/libretro/FBNeo/master/dats/"
+              "FinalBurn%20Neo%20(ClrMame%20Pro%20XML,%20Arcade%20only).dat"),
+    # Fixed to the 2026-12-13 commit: the last list that is whole (later ones are cut short), and it matches the core in the kit.
+    # Choose a newer commit when the kit's core is updated, and change the date in the file name so saved copies are replaced.
+    "mame2003plus": ("mame2003-plus-2026-12-13.xml", "https://raw.githubusercontent.com/libretro/mame2003-plus-libretro/"
+                     "70b5c0e784dd5e7d89ddfd570b4039b8dc295dc5/metadata/mame2003-plus.xml"),
+    # Made by the MAME 2010 core itself (MAME 0.139), so it names the sets that core runs.
+    "mame2010": ("mame2010.xml", "https://raw.githubusercontent.com/libretro/mame2010-libretro/"
+                 "master/metadata/mame2010.xml"),
+}
+ARCADE_NAMES = {"fbneo": "FinalBurn Neo", "mame2003plus": "MAME 2003-Plus", "mame2010": "MAME 2010"}
+# A download must say it is for the right MAME version, so a list for other sets is never used.
+ARCADE_VERSIONS = {"mame2010": (re.compile(r'<mame build="0\.139\b'), "MAME 0.139")}
+URL = f"http://localhost:{PORT}/"
+# The largest request body the server reads (JSON from the page).
+BODY_LIMIT = 1 << 20
+# Tests only: a list of folders (os.pathsep between them) searched instead of the computer's drives.
+TEST_ROOTS_ENV = "SONICRETROARCH_TEST_DRIVE_ROOTS"
+
+
+class Handler(SimpleHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    extensions_map = {
+        **SimpleHTTPRequestHandler.extensions_map,
+        # Windows registry entries can give .js the wrong type, which breaks modules.
+        ".js": "text/javascript",
+        ".wasm": "application/wasm",
+    }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=APP, **kwargs)
+
+    def do_GET(self):
+        self.route(super().do_GET)
+
+    def do_HEAD(self):
+        self.route(super().do_HEAD)
+
+    def hosts(self):
+        return (f"localhost:{PORT}", f"127.0.0.1:{PORT}")
+
+    def own_page(self):
+        """True when a request that changes something comes from this page and not from another site."""
+        origins = (None, *(f"http://{host}" for host in self.hosts()))
+        return self.headers.get("Host") in self.hosts() and self.headers.get("Origin") in origins
+
+    def drain_body(self):
+        """Read and drop a request body we will not use, so Windows does not reset the connection on reply."""
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            length = 0
+        if 0 < length <= 1 << 20:
+            self.rfile.read(length)
+        elif length:
+            self.close_connection = True
+
+    def do_PUT(self):
+        self.drain_body()
+        self.send_error(405)
+
+    do_DELETE = do_PATCH = do_PUT
+
+    def do_POST(self):
+        if self.path == "/usb/match":
+            data = self.read_json()
+            if data is None:
+                return
+            entries = data.get("entries")
+            if not isinstance(entries, list) or len(entries) > 2000 or not all(isinstance(e, dict) for e in entries):
+                return self.send_error(400)
+            found = match_usb(entries)
+            return self.send_json({"ok": True, **found} if found else {"ok": False})
+        self.drain_body()
+        if not self.own_page():
+            return self.send_error(403)
+        if self.path == "/arcade/refresh":
+            return self.send_json(arcade_lists(refresh=True))
+        if self.path != "/shutdown":
+            return self.send_error(404)
+        self.close_connection = True
+        self.send_response(200)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        print("Stopped from the page.")
+        # shutdown() waits for the server loop, so it needs its own thread.
+        threading.Thread(target=self.server.shutdown).start()
+
+    def read_json(self):
+        """The request body as a JSON object, or None after an error reply. Bodies over BODY_LIMIT are not read."""
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            length = -1
+        if length < 0 or length > BODY_LIMIT or self.headers.get("Transfer-Encoding"):
+            self.close_connection = True
+            self.send_error(413)
+            return None
+        body = self.rfile.read(length) if length else b""
+        if not self.own_page():
+            self.send_error(403)
+            return None
+        # A form from another site cannot send this type without asking first, and this server never says yes.
+        if (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
+            self.send_error(415)
+            return None
+        try:
+            data = json.loads(body)
+        except ValueError:
+            data = None
+        if not isinstance(data, dict):
+            self.send_error(400)
+            return None
+        return data
+
+    def route(self, static):
+        path = self.path.partition("?")[0]
+        folder, _, name = path.rpartition("/")
+        if self.headers.get("Host") not in self.hosts():
+            self.send_error(403)
+        elif m := ARTWORK_PATH.fullmatch(self.path):
+            self.artwork(ARTWORK_SITE + m[1])
+        elif (m := THUMBS_PATH.fullmatch(self.path)) and m[1] in THUMBS_REPOS and "%2F" not in m[2].upper() and "%5C" not in m[2].upper():
+            self.artwork(f"{THUMBS_SITE}/{m[1]}/master/Named_Logos/{m[2]}")
+        elif path == "/arcade/lists":
+            self.send_json(arcade_lists())
+        elif folder == "/data":
+            path = os.path.join(DATA, name)
+            if name not in DATA_FILES or not os.path.isfile(path):
+                return self.send_error(404)
+            with open(path, "rb") as f:
+                self.send_json(f.read())
+        elif path == "/drives":
+            # Free space only: the page cannot ask the browser how full a USB is. Nothing is written.
+            self.send_json(drives())
+        else:
+            static()
+
+    def end_headers(self):
+        # Always check for a newer copy, so edits to the page show up on a normal refresh.
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
+    def send_json(self, data):
+        body = data if isinstance(data, bytes) else json.dumps(data, separators=(",", ":")).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def artwork(self, url):
+        request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        try:
+            with urllib.request.urlopen(request, timeout=12) as upstream:
+                body = upstream.read()
+                content_type = upstream.headers.get("Content-Type", "application/octet-stream")
+        except urllib.error.HTTPError as e:
+            return self.send_error(e.code)
+        except OSError as e:
+            return self.send_error(502, "Cannot reach the artwork service", str(e))
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command == "GET":
+            self.wfile.write(body)
+
+    def handle(self):
+        try:
+            super().handle()
+        except ConnectionError:
+            pass  # browser closed or cancelled the request
+
+
+def arcade_games(text):
+    """Games in a ClrMamePro or MAME list. Reads complete <game> blocks only, so a list cut short still works.
+    Short keys keep the page's download small: t title, y year, m maker, c parent, o ROMs from (parent or BIOS),
+    b BIOS, w works, r ROM checksums (* = in the parent), d disk images, i controls."""
+    games = {}
+    for m in re.finditer(r"<(game|machine)\b.*?</\1>", text, re.S):
+        try:
+            g = ET.fromstring(m[0])
+        except ET.ParseError:
+            continue
+        name = g.get("name")
+        if not name:
+            continue
+        roms = []
+        for r in g.iter("rom"):
+            crc = (r.get("crc") or "").lower()
+            # Missing dumps and alternative BIOS versions are not needed to play.
+            if not re.fullmatch(r"[0-9a-f]{8}", crc) or r.get("status") == "nodump" or r.get("bios"):
+                continue
+            roms.append(("*" if r.get("merge") else "") + crc)
+        driver = g.find("driver")
+        entry = {
+            "t": (g.findtext("description") or name).strip(),
+            "y": (g.findtext("year") or "").strip(),
+            "m": (g.findtext("manufacturer") or "").strip(),
+            "c": g.get("cloneof") or "",
+            "o": g.get("romof") or "",
+            "b": int(g.get("isbios") == "yes" or g.get("runnable") == "no"),
+            "w": int(driver is None or driver.get("status") in ("good", "imperfect")),
+            "r": roms,
+        }
+        # CHD disk images: [name, sha1, needed]. Missing dumps and optional disks are listed but not needed.
+        disks = []
+        for d in g.iter("disk"):
+            sha1 = (d.get("sha1") or "").lower()
+            needed = d.get("status") != "nodump" and d.get("optional") != "yes" and bool(re.fullmatch(r"[0-9a-f]{40}", sha1))
+            if d.get("name"):
+                disks.append([d.get("name"), sha1, int(needed)])
+        if disks:
+            entry["d"] = disks
+        i = g.find("input")
+        if i is not None:
+            entry["i"] = [int(i.get("players") or 0), int(i.get("buttons") or 0), arcade_control(i)]
+        games[name] = entry
+    # A set that others take ROMs from without being their parent is a BIOS, such as neogeo.
+    for g in list(games.values()):
+        if g["o"] and g["o"] != g["c"] and g["o"] in games:
+            games[g["o"]]["b"] = 1
+    return games
+
+
+def arcade_control(i):
+    """Older lists name the control on <input>, newer ones in <control> lines. A special controller wins over a joystick."""
+    types = [i.get("control") or ""] + [c.get("type") or "" for c in i.iter("control")]
+    # "v" marks a vertical-only stick, such as vjoy2way.
+    types = [re.sub(r"^v(?=(?:double)?joy)", "", t) for t in types if t]
+    return next((t for t in types if not re.fullmatch(r"(?:double)?joy\w*", t)), types[0] if types else "")
+
+
+_arcade_cache = {}
+_arcade_lock = threading.Lock()
+
+
+def arcade_list(key, refresh=False):
+    """One list, from the downloads folder. Downloaded when missing or when asked to refresh."""
+    file, url = ARCADE_LISTS[key]
+    path = os.path.join(DOWNLOADS, file)
+    label = ARCADE_NAMES[key]
+    error = None
+    if refresh or not os.path.isfile(path):
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(request, timeout=60) as upstream:
+                body = upstream.read()
+                expected = upstream.headers.get("Content-Length")
+            if expected and int(expected) != len(body):
+                raise ValueError("the download was cut short")
+            text = body.decode("utf-8", "replace")
+            version = ARCADE_VERSIONS.get(key)
+            if version and not version[0].search(text[:20000]):
+                raise ValueError(f"it is not a {version[1]} list")
+            games = arcade_games(text)
+            if not games:
+                raise ValueError("the file has no games in it")
+            old = arcade_cached(path)
+            # A copy that lost most of its games is a bad download, not an update.
+            if old and len(games) < len(old[1]["games"]) * 0.9:
+                raise ValueError(f"it has only {len(games)} games, the saved copy has {len(old[1]['games'])}")
+            os.makedirs(DOWNLOADS, exist_ok=True)
+            with open(path + ".part", "wb") as f:
+                f.write(body)
+            os.replace(path + ".part", path)
+        except (OSError, ValueError) as e:
+            reason = e.reason if isinstance(e, urllib.error.URLError) else e
+            have = os.path.isfile(path)
+            error = (f"The {label} list could not be {'updated' if have else 'downloaded'} ({reason}). "
+                     + ("The saved copy is used." if have else "Connect to the internet and click Refresh lists."))
+        finally:
+            if os.path.exists(path + ".part"):
+                os.remove(path + ".part")
+    cached = arcade_cached(path)
+    if not cached:
+        return {"name": label, "error": error or f"The {label} list is missing.", "games": {}}
+    out = dict(cached[1])
+    if error:
+        out["error"] = error
+    return out
+
+
+def arcade_cached(path):
+    """The parsed list, read again only when the file changes."""
+    try:
+        info = os.stat(path)
+    except OSError:
+        return None
+    stamp = (info.st_size, info.st_mtime_ns)
+    hit = _arcade_cache.get(path)
+    if hit and hit[0] == stamp:
+        return hit
+    with open(path, encoding="utf-8", errors="replace") as f:
+        text = f.read()
+    games = arcade_games(text)
+    data = {"name": "", "saved": time.strftime("%Y-%m-%d", time.localtime(info.st_mtime)), "games": games,
+            # In a list that ends in the middle, a missing game proves nothing.
+            "complete": bool(re.search(r"</(datafile|mame)>\s*$", text))}
+    _arcade_cache[path] = (stamp, data)
+    return _arcade_cache[path]
+
+
+def arcade_lists(refresh=False):
+    with _arcade_lock:
+        out = {}
+        for key in ARCADE_LISTS:
+            data = arcade_list(key, refresh)
+            out[key] = {**data, "name": ARCADE_NAMES[key]}
+        return out
+
+
+def volume_fs(root):
+    """How the drive is formatted ("FAT32", "exFAT", "NTFS", ...), or "" when that cannot be read."""
+    if os.name == "nt":
+        import ctypes
+        name = ctypes.create_unicode_buffer(261)
+        return name.value if ctypes.windll.kernel32.GetVolumeInformationW(root, None, 0, None, None, None, name, 261) else ""
+    import subprocess
+    try:
+        return mounted_fs(subprocess.run(["mount"], capture_output=True, text=True, timeout=5).stdout, os.path.realpath(root))
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return ""
+
+
+def mounted_fs(mounts, root):
+    """The format of root in the output of "mount": "dev on /path type vfat (rw)" on Linux, "dev on /path (msdos, local)" on macOS.
+    Neither tells FAT16 and FAT32 apart: both are called FAT32 here."""
+    for line in mounts.splitlines():
+        m = re.fullmatch(r".+? on (.+) type (\S+) \(.*\)", line) or re.fullmatch(r".+? on (.+) \(([^,)]+).*\)", line)
+        if m and m[1] == root:
+            return {"vfat": "FAT32", "msdos": "FAT32", "exfat": "exFAT", "ntfs": "NTFS", "ntfs3": "NTFS"}.get(m[2], m[2])
+    return ""
+
+
+def drives():
+    """Drives and mounted volumes with their label and free space, so the page can show how full the chosen USB is.
+    The page matches its folder's name (a drive letter such as "E:\\" or the volume label) against these."""
+    found = []
+    if os.name == "nt":
+        import ctypes
+        k = ctypes.windll.kernel32
+        mask = k.GetLogicalDrives()
+        for i in range(26):
+            if not mask & (1 << i):
+                continue
+            root = f"{chr(65 + i)}:\\"
+            # 2 removable, 3 fixed, 4 network, 5 CD, 6 RAM disk. CD drives without a disc would ask Windows to wait.
+            if k.GetDriveTypeW(root) not in (2, 3):
+                continue
+            label = ctypes.create_unicode_buffer(261)
+            if not k.GetVolumeInformationW(root, label, 261, None, None, None, None, 0):
+                continue
+            found.append((root, label.value))
+    else:
+        user = os.environ.get("USER", "")
+        for base in ("/Volumes", f"/media/{user}", "/media", f"/run/media/{user}", "/mnt"):
+            try:
+                names = sorted(os.listdir(base))
+            except OSError:
+                continue
+            found += [(os.path.join(base, n), n) for n in names if os.path.ismount(os.path.join(base, n))]
+    out = []
+    for root, label in found:
+        try:
+            usage = shutil.disk_usage(root)
+        except OSError:
+            continue
+        out.append({"root": root, "label": label, "free": usage.free, "total": usage.total, "fs": volume_fs(root)})
+    return out
+
+
+def usb_roots():
+    """Folders where a USB can be: drive roots on Windows, mounted volumes elsewhere. Network drives and CD drives are left out."""
+    test = os.environ.get(TEST_ROOTS_ENV)
+    if test is not None:
+        return [r for r in test.split(os.pathsep) if r]
+    if os.name == "nt":
+        import ctypes
+        k = ctypes.windll.kernel32
+        mask = k.GetLogicalDrives()
+        return [f"{chr(65 + i)}:\\" for i in range(26) if mask & (1 << i) and k.GetDriveTypeW(f"{chr(65 + i)}:\\") in (2, 3)]
+    import glob
+    return sorted(set(glob.glob("/Volumes/*") + glob.glob("/media/*/*") + glob.glob("/media/*") + glob.glob("/run/media/*/*")))
+
+
+# Folders Windows and macOS put on a stick that the browser may or may not list.
+MATCH_SKIP = {"system volume information", "$recycle.bin", ".trashes", ".spotlight-v100", ".fseventsd"}
+
+
+def match_usb(entries):
+    """Free space of the one drive whose top folder looks exactly like the page's listing (also an empty one), or None. Read only: Chrome names a
+    drive root "\\" (no letter, no label), so the page sends what it sees there: names, and the size of each file."""
+    want = {}
+    for e in entries:
+        name, size = e.get("name"), e.get("size")
+        if not isinstance(name, str) or not name or (size is not None and (not isinstance(size, int) or size < 0)):
+            return None
+        if name.lower() not in MATCH_SKIP:
+            want[name.lower()] = size
+    found = []
+    for root in usb_roots():
+        try:
+            have = {}
+            with os.scandir(root) as it:
+                for d in it:
+                    if d.name.lower() in MATCH_SKIP:
+                        continue
+                    have[d.name.lower()] = None if d.is_dir(follow_symlinks=False) else d.stat(follow_symlinks=False).st_size
+            if have != want:
+                continue
+            usage = shutil.disk_usage(root)
+        except OSError:
+            continue
+        real = os.path.realpath(root)
+        if all(real != f["path"] for f in found):
+            found.append({"path": real, "root": root, "free": usage.free, "total": usage.total})
+    if len(found) != 1:
+        return None
+    f = found[0]
+    return {"root": f["root"], "free": f["free"], "total": f["total"], "fs": volume_fs(f["root"]), "kitCfg": kit_cfg_size(f["root"])}
+
+
+def kit_cfg_size(root):
+    """Size of the kit's retroarch.cfg on the stick, or None. Chrome hides .cfg files from web pages, so the page has to ask."""
+    path = os.path.join(root, "cabinet-kit", "retroarch.cfg")
+    try:
+        return os.path.getsize(path) if os.path.isfile(path) else None
+    except OSError:
+        return None
+
+
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    # On Windows, address reuse would let two copies share the port silently.
+    # Elsewhere it only allows an immediate restart.
+    allow_reuse_address = os.name != "nt"
+
+
+def use_system_certificates():
+    """Python from python.org has no certificates on a Mac until an extra step is run. Use the system's."""
+    context = ssl.create_default_context()
+    if sys.platform == "darwin" and not context.get_ca_certs() and os.path.isfile("/etc/ssl/cert.pem"):
+        context.load_verify_locations("/etc/ssl/cert.pem")
+        urllib.request.install_opener(
+            urllib.request.build_opener(urllib.request.HTTPSHandler(context=context))
+        )
+
+
+def find_browser():
+    """Command that opens Chrome, Edge or Chromium, or None."""
+    if os.name == "nt":
+        for base in ("ProgramFiles", "ProgramFiles(x86)", "LocalAppData"):
+            for exe in (r"Google\Chrome\Application\chrome.exe", r"Microsoft\Edge\Application\msedge.exe"):
+                path = os.path.join(os.environ.get(base, ""), exe)
+                if os.path.isfile(path):
+                    return [path]
+    elif sys.platform == "darwin":
+        for app in ("Google Chrome", "Microsoft Edge", "Chromium"):
+            for folder in ("/Applications", os.path.expanduser("~/Applications")):
+                if os.path.isdir(f"{folder}/{app}.app"):
+                    return ["open", "-a", f"{folder}/{app}.app"]
+    else:
+        for name in ("google-chrome", "google-chrome-stable", "microsoft-edge", "microsoft-edge-stable",
+                     "chromium", "chromium-browser"):
+            if path := shutil.which(name):
+                return [path]
+    return None
+
+
+def open_browser():
+    """The page needs Chrome or Edge, so prefer those over the default browser."""
+    if command := find_browser():
+        # Its own session, so Ctrl+C here does not close the browser.
+        subprocess.Popen([*command, URL], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=True)
+    else:
+        print("Chrome, Edge or Chromium was not found. Other browsers cannot write to the USB.")
+        webbrowser.open(URL)
+
+
+if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit())
+    use_system_certificates()
+    try:
+        server = Server((BIND, PORT), Handler)
+    except OSError as e:
+        sys.exit(f"Could not use port {PORT} ({e}).\nThe manager may already be running: try {URL}")
+    print(f"SonicRetroARCH arcade manager: {URL}")
+    print("Keep this window open while you use it. To stop, click Shut down on the page or press Ctrl+C here.")
+    if "--no-browser" not in sys.argv:
+        open_browser()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass

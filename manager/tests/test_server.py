@@ -1,0 +1,490 @@
+"""Server tests for the arcade manager. Run from the manager folder: python -m unittest discover tests
+Temporary folders go to SONICRETROARCH_TEST_TMP when it is set, else the system's temp folder. manager/downloads is never used."""
+import http.client
+import json
+import os
+import sys
+import tempfile
+import threading
+import unittest
+import urllib.error
+from unittest import mock
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import server  # noqa: E402
+
+
+
+class Reply:
+    """Stands in for an answer from another site."""
+
+    def __init__(self, body=b"", status=200, headers=None):
+        self.body, self.status, self.headers = body, status, headers or {}
+
+    def read(self, *_):
+        body, self.body = self.body, b""
+        return body
+
+    def close(self):
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        pass
+
+
+class Running(unittest.TestCase):
+    """A server on a free port, with a temporary downloads folder."""
+
+    def setUp(self):
+        base = os.environ.get("SONICRETROARCH_TEST_TMP")
+        if base:
+            os.makedirs(base, exist_ok=True)
+        folder = tempfile.TemporaryDirectory(dir=base)
+        self.addCleanup(folder.cleanup)
+        self.folder = folder.name
+        self.httpd = server.Server(("127.0.0.1", 0), server.Handler)
+        self.port = self.httpd.server_address[1]
+        for patch in (
+            mock.patch.object(server, "DOWNLOADS", folder.name),
+            mock.patch.object(server, "PORT", self.port),
+            mock.patch.object(server.Handler, "log_message", lambda *_: None),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.loop = threading.Thread(target=self.httpd.serve_forever, daemon=True)
+        self.loop.start()
+        self.addCleanup(self.httpd.server_close)
+        self.addCleanup(self.httpd.shutdown)
+
+    def get(self, path, headers=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        self.addCleanup(c.close)
+        c.request("GET", path, headers=headers or {})
+        r = c.getresponse()
+        return r.status, r.read(), r
+
+    def put(self, path, body, headers=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        self.addCleanup(c.close)
+        c.request("PUT", path, body, headers or {})
+        return c.getresponse().status
+
+
+class ServerTest(Running):
+    def post(self, path, headers=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        self.addCleanup(c.close)
+        c.request("POST", path, headers=headers or {})
+        return c.getresponse().status
+
+    def test_page_only_for_this_computer(self):
+        self.assertEqual(self.get("/")[0], 200)
+        self.assertEqual(self.get("/", {"Host": "example.com"})[0], 403)
+        self.assertEqual(self.get("/data/arcade-button-labels.json", {"Host": "example.com"})[0], 403)
+
+    def test_libarchive_wasm_mime_type(self):
+        status, body, r = self.get("/vendor/libarchive/libarchive.wasm")
+        self.assertEqual(status, 200)
+        self.assertEqual(r.getheader("Content-Type"), "application/wasm")
+        self.assertTrue(body.startswith(b"\x00asm"))
+        status_js, _, r_js = self.get("/vendor/libarchive/libarchive.js")
+        self.assertEqual((status_js, r_js.getheader("Content-Type")), (200, "text/javascript"))
+
+    def test_logo_relay_only_for_libretro_logo_names(self):
+        asked = []
+        with mock.patch.object(server.Handler, "artwork", lambda h, url: (asked.append(url), h.send_error(404))):
+            self.get("/thumbs/MAME/Metal%20Slug%202%20-%20Super%20Vehicle-001_II%20(NGM-2410%20~%20NGH-2410).png")
+            for bad in ("/thumbs/Evil/x.png", "/thumbs/MAME/x.jpg", "/thumbs/MAME/a%2Fb.png", "/thumbs/MAME/a%5cb.png",
+                        "/thumbs/MAME/../x.png", "/thumbs/MAME/x.png?y=1"):
+                self.get(bad)
+        self.assertEqual(asked, [server.THUMBS_SITE + "/MAME/master/Named_Logos/Metal%20Slug%202%20-%20Super%20Vehicle-001_II%20(NGM-2410%20~%20NGH-2410).png"])
+
+    def test_never_serves_the_downloads_folder_or_other_files(self):
+        with open(os.path.join(self.folder, "fbneo-arcade.dat"), "wb") as f:
+            f.write(b"<datafile/>")
+        for path in ("/downloads/fbneo-arcade.dat", "/server.py", "/../server.py", "/%2e%2e/server.py",
+                     "/data/other.json", "/data/../server.py", "/data/%2e%2e%2fserver.py", "/tests/test_server.py"):
+            self.assertEqual(self.get(path)[0], 404, path)
+
+    def test_data_files_come_from_the_data_folder(self):
+        for name in server.DATA_FILES:
+            if name == "ratings.json" and not os.path.isfile(os.path.join(server.DATA, name)):
+                continue  # made by a separate tool; may not be there yet (see RatingsTest)
+            status, body, r = self.get(f"/data/{name}")
+            self.assertEqual((status, r.getheader("Content-Type")), (200, "application/json"), name)
+            with open(os.path.join(server.DATA, name), "rb") as f:
+                self.assertEqual(body, f.read(), name)
+
+    def test_gives_out_no_cabinet_software(self):
+        os.makedirs(os.path.join(self.folder, "cabinet-update", "19"))
+        for path in ("sonic-cabinet-kit.zip", "cabinet-update/19/SonicUpdate.state"):
+            with open(os.path.join(self.folder, *path.split("/")), "wb") as f:
+                f.write(b"x")
+        for path in ("/kit.zip", "/config.json", "/cabinet-update/19", "/update-recipe/19.bin", "/sonic-cabinet-kit.zip"):
+            self.assertEqual(self.get(path)[0], 404, path)
+        for path in ("/cabinet-update/19", "/usb/locate", "/usb/kit-files"):
+            c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+            self.addCleanup(c.close)
+            c.request("POST", path, b"{}", {"Content-Type": "application/json", "Origin": f"http://localhost:{self.port}"})
+            self.assertEqual(c.getresponse().status, 404, path)
+
+    def test_shutdown_only_from_the_page(self):
+        with mock.patch.object(self.httpd, "shutdown", wraps=self.httpd.shutdown) as stop:
+            self.assertEqual(self.post("/shutdown", {"Origin": "https://example.com"}), 403)
+            self.assertEqual(self.post("/shutdown", {"Origin": "null"}), 403)
+            self.assertEqual(self.post("/other"), 404)
+            self.assertEqual(self.get("/shutdown")[0], 404)
+            stop.assert_not_called()
+            self.assertEqual(self.post("/shutdown", {"Origin": f"http://localhost:{self.port}"}), 200)
+            self.loop.join(5)
+            self.assertFalse(self.loop.is_alive())
+
+    def test_nothing_can_be_uploaded(self):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        self.addCleanup(c.close)
+        c.request("PUT", "/kit.zip", b"x", {"Origin": f"http://localhost:{self.port}"})
+        self.assertNotIn(c.getresponse().status, (200, 201, 204))
+        self.assertEqual(os.listdir(self.folder), [])
+
+
+DAT = b"""<?xml version="1.0"?>
+<datafile>
+	<game name="neogeo" isbios="yes"><description>Neo Geo</description><rom name="sp-s2.sp1" size="4" crc="9036D879"/></game>
+	<game name="mslug" romof="neogeo"><description>Metal Slug &amp; Co</description><year>1996</year><manufacturer>Nazca</manufacturer>
+		<rom name="201-p1.p1" size="4" crc="08d8daa5"/><rom name="sp-s2.sp1" merge="sp-s2.sp1" size="4" crc="9036d879"/><rom name="x" size="4" status="nodump"/>
+		<driver status="good"/></game>
+	<game name="broken"><description>Broken</description><rom name="a" size="1" crc="00000001"/><driver status="preliminary"/></game>
+</datafile>
+"""
+# Cut short like the real MAME 2003-Plus list.
+XML = b"""<?xml version="1.0"?>
+<mame>
+	<game name="robotron"><description>Robotron</description><rom name="a" size="1" crc="66c7d3ef"/><input players="1" control="doublejoy8way"/><driver status="good"/></game>
+	<game name="robotryo" cloneof="robotron" romof="robotron"><description>Robotron (Yellow)</description><rom name="a" merge="a" size="1" crc="66c7d3ef"/><input players="1" control="doublejoy8way"/><driver status="good"/></game>
+	<game name="cut"><description>Cut"""
+# MAME 0.139, as made by the MAME 2010 core: controls are in <control> lines.
+M10 = b"""<?xml version="1.0"?>
+<!DOCTYPE mame [
+<!ELEMENT mame (game+)>
+]>
+<mame build="0.139 (Jan  2 2019)" debug="no" mameconfig="10">
+	<game name="robotron"><description>Robotron</description><rom name="a" size="1" crc="66c7d3ef"/><input players="1" coins="3"><control type="doublejoy8way"/></input><driver status="good"/></game>
+	<game name="arkanoid"><description>Arkanoid</description><rom name="b" size="1" crc="00000002"/><input players="2" buttons="1"><control type="joy8way"/><control type="dial"/></input><driver status="good"/></game>
+	<game name="tank"><description>Tank</description><rom name="c" size="1" crc="00000003"/><input players="2"><control type="vdoublejoy2way"/></input><driver status="imperfect"/></game>
+</mame>
+"""
+
+
+class ArcadeListTest(Running):
+    def site(self, dat=DAT, xml=XML, m10=M10, length=None):
+        def answer(request, timeout=None):
+            url = request.full_url
+            body = dat if "FBNeo" in url else m10 if "mame2010" in url else xml
+            return Reply(body, headers={"Content-Length": str(length if length is not None else len(body))})
+        return mock.patch.object(server.urllib.request, "urlopen", side_effect=answer)
+
+    def lists(self):
+        status, body, _ = self.get("/arcade/lists")
+        self.assertEqual(status, 200)
+        return json.loads(body)
+
+    def test_lists_are_read_from_lists_that_are_cut_short(self):
+        games = server.arcade_games(XML.decode())
+        self.assertEqual(sorted(games), ["robotron", "robotryo"])
+        self.assertEqual(games["robotryo"]["r"], ["*66c7d3ef"])
+        self.assertEqual(games["robotron"]["i"], [1, 0, "doublejoy8way"])
+        games = server.arcade_games(M10.decode())
+        self.assertEqual([games[n]["i"] for n in ("robotron", "arkanoid", "tank")],
+                         [[1, 0, "doublejoy8way"], [2, 1, "dial"], [2, 0, "doublejoy2way"]])
+        games = server.arcade_games(DAT.decode())
+        self.assertEqual(games["mslug"]["t"], "Metal Slug & Co")
+        self.assertEqual(games["mslug"]["r"], ["08d8daa5", "*9036d879"])
+        self.assertEqual((games["neogeo"]["b"], games["mslug"]["b"], games["broken"]["w"]), (1, 0, 0))
+
+    def test_disk_images_are_listed(self):
+        sha = "81d833236e994528d1482979261401b198d1ca53"
+        # MAME style (region, merge, nodump, optional) and FinalBurn Neo style (name and sha1 only).
+        games = server.arcade_games(f"""<mame build="0.139">
+            <game name="kinst"><description>KI</description><rom name="a" size="1" crc="00000001"/>
+                <disk name="kinst" sha1="{sha.upper()}" region="ide" index="0"/><driver status="good"/></game>
+            <game name="kinstb" cloneof="kinst" romof="kinst"><description>KI (b)</description>
+                <disk name="kinst" merge="kinst" sha1="{sha}" region="ide" index="0"/></game>
+            <game name="laser"><description>Laser</description><disk name="vhs" region="vhs" status="nodump" index="0"/>
+                <disk name="extra" sha1="{sha}" optional="yes"/></game>
+            <game name="plain"><description>Plain</description><rom name="b" size="1" crc="00000002"/></game>
+        </mame>""")
+        self.assertEqual(games["kinst"]["d"], [["kinst", sha, 1]])
+        self.assertEqual(games["kinstb"]["d"], [["kinst", sha, 1]])
+        self.assertEqual(games["laser"]["d"], [["vhs", "", 0], ["extra", sha, 0]])
+        self.assertNotIn("d", games["plain"])
+        dat = server.arcade_games(f'<datafile><game name="kinst"><description>KI</description><disk name="kinst" sha1="{sha}" /></game></datafile>')
+        self.assertEqual(dat["kinst"]["d"], [["kinst", sha, 1]])
+
+    def test_downloaded_once_then_kept(self):
+        with self.site() as site:
+            first = self.lists()
+            self.assertEqual(site.call_count, 3)
+        self.assertEqual(sorted(os.listdir(self.folder)), ["fbneo-arcade.dat", "mame2003-plus-2026-12-13.xml", "mame2010.xml"])
+        self.assertEqual(sorted(first["fbneo"]["games"]), ["broken", "mslug", "neogeo"])
+        self.assertEqual((first["fbneo"]["complete"], first["mame2003plus"]["complete"], first["mame2010"]["complete"]),
+                         (True, False, True))
+        self.assertEqual(first["mame2010"]["name"], "MAME 2010")
+        self.assertNotIn("error", first["fbneo"])
+        with mock.patch.object(server.urllib.request, "urlopen", side_effect=urllib.error.URLError("down")) as site:
+            self.assertEqual(self.lists()["fbneo"]["games"], first["fbneo"]["games"])
+            site.assert_not_called()
+
+    def test_offline_the_first_time(self):
+        with mock.patch.object(server.urllib.request, "urlopen", side_effect=urllib.error.URLError("down")):
+            lists = self.lists()
+        self.assertEqual(lists["fbneo"]["games"], {})
+        self.assertIn("could not be downloaded (down)", lists["fbneo"]["error"])
+        self.assertIn("Connect to the internet", lists["mame2003plus"]["error"])
+        self.assertIn("The MAME 2010 list could not be downloaded", lists["mame2010"]["error"])
+        self.assertEqual(os.listdir(self.folder), [])
+
+    def refresh(self, origin=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        self.addCleanup(c.close)
+        c.request("POST", "/arcade/refresh", headers={"Origin": origin or f"http://localhost:{self.port}"})
+        r = c.getresponse()
+        return r.status, r.read()
+
+    def test_a_bad_download_never_replaces_a_good_copy(self):
+        with self.site():
+            self.lists()
+        path = os.path.join(self.folder, "fbneo-arcade.dat")
+        with open(path, "rb") as f:
+            good = f.read()
+        for bad in ({"dat": b"<html>rate limited</html>"}, {"length": len(DAT) + 50},
+                    {"dat": DAT.replace(b'<game name="broken"', b'<gone name="broken"').replace(b'<game name="neogeo"', b'<gone name="neogeo"')}):
+            with self.site(**bad):
+                status, body = self.refresh()
+            self.assertEqual(status, 200)
+            self.assertIn("The saved copy is used", json.loads(body)["fbneo"]["error"])
+            with open(path, "rb") as f:
+                self.assertEqual(f.read(), good, bad)
+        newer = DAT.replace(b"</datafile>", b'<game name="extra"><description>New</description></game></datafile>')
+        with self.site(dat=newer):
+            self.assertEqual(self.refresh(f"http://127.0.0.1:{self.port}")[0], 200)
+        self.assertIn("extra", self.lists()["fbneo"]["games"])
+        self.assertEqual(sorted(os.listdir(self.folder)), ["fbneo-arcade.dat", "mame2003-plus-2026-12-13.xml", "mame2010.xml"])
+
+    def test_mame2010_list_must_be_for_mame_0139(self):
+        other = M10.replace(b'build="0.139', b'build="0.140')
+        with self.site(m10=other):
+            lists = self.lists()
+        self.assertEqual(lists["mame2010"]["games"], {})
+        self.assertIn("it is not a MAME 0.139 list", lists["mame2010"]["error"])
+        self.assertNotIn("mame2010.xml", os.listdir(self.folder))
+        with self.site():
+            self.assertEqual(sorted(self.lists()["mame2010"]["games"]), ["arkanoid", "robotron", "tank"])
+        with self.site(m10=other):
+            status, body = self.refresh()
+        self.assertIn("The saved copy is used", json.loads(body)["mame2010"]["error"])
+        with open(os.path.join(self.folder, "mame2010.xml"), "rb") as f:
+            self.assertEqual(f.read(), M10)
+
+    def test_refresh_only_from_the_page(self):
+        with self.site() as site:
+            self.assertEqual(self.refresh("https://example.com")[0], 403)
+            self.assertEqual(self.get("/arcade/lists", {"Host": "example.com"})[0], 403)
+            site.assert_not_called()
+
+
+class RatingsTest(Running):
+    """data/ratings.json is optional: served read-only when it is there, 404 when it is not, so the page sorts by name."""
+
+    def setUp(self):
+        super().setUp()
+        folder = tempfile.TemporaryDirectory(dir=os.environ.get("SONICRETROARCH_TEST_TMP"))
+        self.addCleanup(folder.cleanup)
+        self.data = folder.name
+        patch = mock.patch.object(server, "DATA", folder.name)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_missing_is_404(self):
+        self.assertEqual(self.get("/data/ratings.json")[0], 404)
+
+    def test_served_as_it_is_and_never_written(self):
+        body = b'{"sources":[],"systems":{"arcade":{"sf2":{"score":88,"src":"x"}}}}'
+        path = os.path.join(self.data, "ratings.json")
+        with open(path, "wb") as f:
+            f.write(body)
+        status, got, r = self.get("/data/ratings.json")
+        self.assertEqual((status, r.getheader("Content-Type"), got), (200, "application/json", body))
+        self.assertEqual(self.get("/data/ratings.json", {"Host": "example.com"})[0], 403)
+        self.assertNotIn(self.put("/data/ratings.json", b"{}", {"Origin": f"http://localhost:{self.port}"}), (200, 201, 204))
+        with open(path, "rb") as f:
+            self.assertEqual(f.read(), body)
+
+
+class FormatTest(unittest.TestCase):
+    def test_mounted_fs(self):
+        linux = "/dev/sda1 on / type ext4 (rw,relatime)\n/dev/sdb1 on /media/me/MY STICK type vfat (rw,nosuid)\n/dev/sdc1 on /media/me/BIG type exfat (rw)\n"
+        mac = "/dev/disk3s1 on / (apfs, sealed, local)\n/dev/disk4s1 on /Volumes/MY STICK (1) (msdos, local, nodev)\n/dev/disk5s1 on /Volumes/NT (ntfs, local)\n"
+        for text, root, want in ((linux, "/media/me/MY STICK", "FAT32"), (linux, "/media/me/BIG", "exFAT"), (linux, "/media/me/NONE", ""),
+                                 (mac, "/Volumes/MY STICK (1)", "FAT32"), (mac, "/Volumes/NT", "NTFS"), (mac, "/", "apfs")):
+            self.assertEqual(server.mounted_fs(text, root), want, root)
+
+
+class DrivesTest(Running):
+    """Free space for step 1: labels and sizes only, and only for this computer."""
+
+    def test_free_space_only(self):
+        usage = mock.Mock(free=5, total=8, used=3)
+        with mock.patch.object(server.shutil, "disk_usage", return_value=usage):
+            status, body, r = self.get("/drives")
+        self.assertEqual((status, r.getheader("Content-Type")), (200, "application/json"))
+        for d in json.loads(body):
+            self.assertEqual(sorted(d), ["free", "fs", "label", "root", "total"])
+            self.assertEqual((d["free"], d["total"]), (5, 8))
+        self.assertEqual(self.get("/drives", {"Host": "example.com"})[0], 403)
+
+    def test_a_drive_that_cannot_be_read_is_left_out(self):
+        with mock.patch.object(server.shutil, "disk_usage", side_effect=OSError("not ready")):
+            self.assertEqual(server.drives(), [])
+
+
+class GenesisDataTest(Running):
+    def test_served_and_every_game_has_usable_labels(self):
+        status, body, _ = self.get("/data/genesis-controls.json")
+        self.assertEqual(status, 200)
+        games = json.loads(body)["games"]
+        self.assertGreater(len(games), 100)
+        for name, g in games.items():
+            with self.subTest(name):
+                labels = [g[b] for b in "ABC" if b in g]
+                self.assertGreaterEqual(len(labels), 2)
+                self.assertTrue(all(0 < len(x) <= 26 for x in labels))
+                self.assertIn(g["source"], ("manual", "wikipedia", "SonicEncoder"))
+                self.assertEqual(g["source"] == "SonicEncoder", "url" not in g)
+
+
+class ConsoleDataTest(Running):
+    """The SNES / GBA button list the page reads. It is served as it is and can never be written through the server."""
+    NAME = "console-button-usage.json"
+
+    def path(self):
+        return os.path.join(server.DATA, self.NAME)
+
+    def test_served_unchanged_and_only_to_this_computer(self):
+        with open(self.path(), "rb") as f:
+            data = f.read()
+        status, body, r = self.get(f"/data/{self.NAME}")
+        self.assertEqual((status, r.getheader("Content-Type"), body), (200, "application/json", data))
+        self.assertEqual(self.get(f"/data/{self.NAME}", {"Host": "example.com"})[0], 403)
+
+    def test_cannot_be_written(self):
+        before = os.stat(self.path())
+        origin = {"Origin": f"http://localhost:{self.port}"}
+        self.assertNotIn(self.put(f"/data/{self.NAME}", b"{}", origin), (200, 201, 204))
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        self.addCleanup(c.close)
+        c.request("POST", f"/data/{self.NAME}", b"{}", origin)
+        self.assertEqual(c.getresponse().status, 404)
+        after = os.stat(self.path())
+        self.assertEqual((before.st_size, before.st_mtime_ns), (after.st_size, after.st_mtime_ns))
+
+    def test_the_fields_the_picker_uses(self):
+        with open(self.path(), encoding="utf-8") as f:
+            data = json.load(f)
+        self.assertTrue(any("CC BY-SA 4.0" in s for s in data["sources"]), "the licence is not named in the sources")
+        self.assertEqual(sorted(data["systems"]), ["gba", "snes"])
+        crcs = {}
+        for system, info in data["systems"].items():
+            self.assertTrue(info["games"], system)
+            for title, g in info["games"].items():
+                where = f"{system}: {title}"
+                self.assertTrue(g["crc32"], where)
+                for crc in g["crc32"]:
+                    self.assertRegex(crc, r"^[0-9A-Fa-f]{8}$", where)
+                    # One checksum names one game, so a CRC match is never ambiguous.
+                    self.assertNotIn((system, crc.lower()), crcs, where)
+                    crcs[(system, crc.lower())] = title
+                self.assertEqual(g["buttons_used"], len(g["buttons"]), where)
+                self.assertEqual(g["fits_3"], g["buttons_used"] <= 3, where)
+                self.assertIsInstance(g["select_used"], bool, where)
+                self.assertIsInstance(g["labels"], dict, where)
+
+
+class UsbMatchTest(Running):
+    """Free space of the stick: /usb/match. Nothing is written. The drives searched are temporary folders only
+    (SONICRETROARCH_TEST_DRIVE_ROOTS), so no real drive is read or written."""
+
+    def setUp(self):
+        super().setUp()
+        self.stick = os.path.join(self.folder, "stick")
+        self.other = os.path.join(self.folder, "other")
+        for d in (self.stick, self.other):
+            os.makedirs(d)
+        roots = mock.patch.dict(os.environ, {server.TEST_ROOTS_ENV: os.pathsep.join((self.other, self.stick))})
+        roots.start()
+        self.addCleanup(roots.stop)
+
+    def post_json(self, path, data, headers=None, raw=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        self.addCleanup(c.close)
+        h = {"Content-Type": "application/json", "Origin": f"http://localhost:{self.port}", **(headers or {})}
+        c.request("POST", path, raw if raw is not None else json.dumps(data).encode(), h)
+        r = c.getresponse()
+        body = r.read()
+        return r.status, (json.loads(body) if r.status == 200 else None)
+
+    def test_match_gives_the_size_of_the_kits_cfg(self):
+        # Chrome hides .cfg files from web pages, so the stick check asks here.
+        os.makedirs(os.path.join(self.stick, "cabinet-kit"))
+        with open(os.path.join(self.stick, "cabinet-kit", "retroarch.cfg"), "wb") as f:
+            f.write(b"1234567")
+        self.assertEqual(self.post_json("/usb/match", {"entries": [{"name": "cabinet-kit", "size": None}]})[1]["kitCfg"], 7)
+
+    def test_match_finds_free_space_by_the_top_folder(self):
+        # Chrome names a drive root "\", so the page sends the root's names and file sizes instead. Nothing is written.
+        os.makedirs(os.path.join(self.stick, "ROMs"))
+        os.makedirs(os.path.join(self.stick, "System Volume Information"))
+        with open(os.path.join(self.stick, "README.txt"), "wb") as f:
+            f.write(b"12345")
+        page = [{"name": "ROMs", "size": None}, {"name": "README.txt", "size": 5}]
+        status, body = self.post_json("/usb/match", {"entries": page})
+        self.assertEqual(status, 200)
+        self.assertTrue(body["ok"])
+        self.assertEqual(body["root"], self.stick)
+        self.assertGreater(body["total"], 0)
+        self.assertIsInstance(body["fs"], str)
+        self.assertIsNone(body["kitCfg"])
+        self.assertEqual(self.post_json("/usb/match", {"entries": [{"name": "ROMs", "size": None}, {"name": "README.txt", "size": 6}]}),
+                         (200, {"ok": False}), "size differs")
+        self.assertEqual(self.post_json("/usb/match", {"entries": page[:1]}), (200, {"ok": False}), "a file is missing in the list")
+        status, body = self.post_json("/usb/match", {"entries": []})
+        self.assertEqual((status, body.get("root")), (200, self.other), "a blank stick")
+        os.makedirs(os.path.join(self.other, "ROMs"))
+        with open(os.path.join(self.other, "README.txt"), "wb") as f:
+            f.write(b"54321")
+        self.assertEqual(self.post_json("/usb/match", {"entries": page}), (200, {"ok": False}), "two drives match")
+        for bad in (None, "x", [1], [{"name": 5}], [{"name": "a", "size": -1}]):
+            self.assertEqual(self.post_json("/usb/match", {"entries": bad})[0], 200 if isinstance(bad, list) and bad and isinstance(bad[0], dict) else 400, bad)
+        self.assertEqual(self.post_json("/usb/match", {"entries": page}, {"Origin": "https://example.com"})[0], 403)
+
+    def test_only_from_the_page(self):
+        for headers in ({"Origin": "https://example.com"}, {"Origin": "null"}, {"Host": "example.com"}):
+            self.assertEqual(self.post_json("/usb/match", {"entries": []}, headers)[0], 403, headers)
+        self.assertEqual(self.post_json("/usb/match", {"entries": []}, {"Content-Type": "text/plain"})[0], 415)
+        self.assertEqual(self.post_json("/usb/match", None, raw=b"not json")[0], 400)
+        self.assertEqual(self.post_json("/usb/match", None, raw=b"[1]")[0], 400)
+        # Too big: answered from the headers alone, the body is never read.
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        self.addCleanup(c.close)
+        c.putrequest("POST", "/usb/match")
+        for k, v in (("Content-Type", "application/json"), ("Origin", f"http://localhost:{self.port}"), ("Content-Length", str(server.BODY_LIMIT + 1))):
+            c.putheader(k, v)
+        c.endheaders()
+        self.assertEqual(c.getresponse().status, 413)
+
+
+if __name__ == "__main__":
+    unittest.main()
