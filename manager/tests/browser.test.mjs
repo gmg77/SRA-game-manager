@@ -612,7 +612,7 @@ test('step 1: recognizes what the stick has, warns about the wrong cabinet size,
   let r=await go({},`choose('goodfb');const stop=answer([true,true]);$('writeBtn').click();await until(()=>titles.length===1&&!document.body.dataset.writing);${setup('pegasus')}out.peg=now();$('writeBtn').click();await until(()=>titles.length===2&&!document.body.dataset.writing);stop();out.titles=titles;out.shown=written();${setup('cab19')}out.c19=now();${setup('cab17')}out.c17=now()`);
   assert.equal(r.plain,'1 Choose the USB stick Choose USB stick');assert.deepEqual([r.kind,r.paths,r.help],['',3,false]);assert.match(r.state,/^No cabinet software on this stick yet\.$/);assert.ok(r.same);assert.deepEqual(r.titles,['No cabinet software on this stick yet','Put RetroArch on the stick first']);assert.equal(r.shown,false);
   assert.ok(r.peg.open&&r.c19.open&&r.c17.open);assert.deepEqual(r.peg.layout,['SonicUpdate.state','cabinet-kit','pegasus-frontend','ROMs','RetroArch','bios','update','README.txt']);assert.deepEqual([r.c19.layout,r.c17.layout],['SonicUpdate.state','SonicUpdate17.state'].map(x=>[x,'SonicCab','roms','icons','controls','order.txt']));assert.match(r.peg.steps,/takes under 1 GB, plus your ROMs; under 32 GB is preferred\. Larger drives: try FAT32format GUI, not guaranteed/);assert.match(r.c19.steps,/SonicEncoder \(prerelease, in beta testing\)/);assert.match(r.c19.steps,/SoftMod with ROMs needs more than 4 GB/);assert.ok(!/19-inch|17-inch|our update|restore/i.test(r.peg.steps));assert.deepEqual(r.peg.links,['https://github.com/craftedbycindydo/sonic-cabinet-kit/releases']);
-  assert.deepEqual(r.c19.links,['https://team-encoder.com/sonic_game_manager_v3_3.html','https://github.com/gmg77/SonicEncoder','https://team-encoder.com/sonic']);assert.ok(!/17-inch, Deluxe/.test(r.c19.steps));assert.deepEqual([r.c19.title,r.c19.panels],['Choose logos',true]);
+  assert.deepEqual(r.c19.links,['https://team-encoder.com/sonic_game_manager_v3_3.html','https://github.com/gmg77/SonicEncoder','https://team-encoder.com/sonic']);assert.ok(!/17-inch, Deluxe/.test(r.c19.steps));assert.deepEqual([r.c19.title,r.c19.panels],['Arrange the menu',true]);
   assert.deepEqual(r.c17.links,['https://team-encoder.com/sonic_deluxe_game_manager_v3_3.html','https://github.com/gmg77/SonicEncoder','https://team-encoder.com/downloads/sonic-deluxe.zip']);assert.ok(!/19-inch, Supreme/.test(r.c17.steps));assert.equal(r.c17.panels,false);
   assert.ok(![r.peg,r.c19,r.c17].some(x=>/sonic\.exposed/.test(x.steps+x.links.join())),'not released, so not offered');
   assert.deepEqual(r.buttons,['Change']);
@@ -627,7 +627,7 @@ test('step 1: recognizes what the stick has, warns about the wrong cabinet size,
   r=await go({'SonicUpdate.state':'x','SonicCab/retroarch/RetroArch.apk':'a','SonicCab/order.txt':'x'});
   assert.deepEqual([r.paths,r.title,r.help,r.same],[0,'Choose logos',false,true]);assert.match(r.state,/✓ sonic\.exposed is on this stick For a 19-inch \(Supreme\) cabinet\./);
   r=await go({'SonicCab/systems/nes/order.txt':'x'});assert.match(r.state,/not complete: SonicCab\/retroarch\/RetroArch\.apk and SonicUpdate\.state are missing/);assert.ok(r.open);
-  r=await go({'SonicUpdate.state':'','SonicCab/order.txt':'x'},'',{'SonicUpdate.state':127093698});assert.deepEqual([r.paths,r.title,r.help,r.panels,r.same],[0,'Choose logos',false,true,true]);assert.match(r.state,/✓ Team Encoder's Mystery Meets Sonic is on this stick For a 19-inch \(Supreme\) cabinet\.$/);
+  r=await go({'SonicUpdate.state':'','SonicCab/order.txt':'x'},'',{'SonicUpdate.state':127093698});assert.deepEqual([r.paths,r.title,r.help,r.panels,r.same],[0,'Arrange the menu',false,true,true]);assert.match(r.state,/✓ Team Encoder's Mystery Meets Sonic is on this stick For a 19-inch \(Supreme\) cabinet\.$/);
   r=await go({'SonicUpdate17.state':'','SonicCab/order.txt':'x'},'',{'SonicUpdate17.state':126724250});assert.match(r.state,/✓ Team Encoder.*For a 17-inch \(Deluxe\) cabinet\.$/);assert.equal(r.panels,false);
   r=await go({'SonicUpdate.state':'','SonicCab/order.txt':'x'},'',{'SonicUpdate.state':126732500});assert.match(r.state,/RetroArch kit's update, but not its cabinet-kit folder/);assert.ok(r.open);
   r=await go({'SonicCab/order.txt':'x'});assert.match(r.state,/SonicUpdate\.state is missing/);assert.ok(r.open);
@@ -679,7 +679,30 @@ test('control pictures: the 17-inch button order swaps blue and orange, and redr
     set('19');await wait(50);await write();out.back=a===await bytes('goodfb');return out`);
   assert.deepEqual([r.start,r.file,r.off,r.after],['19',false,true,true]);assert.match(r.summary,/17-inch button order/);assert.match(r.result[1],/1 control picture drawn again for the 17-inch button order\./);assert.deepEqual(r.changed,[true,false]);assert.match(r.saved,/^17-inch/);assert.equal(r.back,true);
 });
-// Team Encoder's own menu: Sega games only, all in SonicCab/roms. order.txt stays as it is.
+test('Team Encoder: the games can be moved; order.txt keeps its comments, hidden games and names without a file',async()=>{
+  const ORDER='# Sonic cabinet display order.\n# One game per line.\n\n# page 1\nHog (USA)\nSonic The Hedgehog 2 (World)\nDisc Game\nLost Game\n\n# page 2\nAlex\n\n# ---- hidden ----\n\n-Sonic The Hedgehog (USA, Europe)\n';
+  await usb('');const r=await run(`await drive.removeEntry('SonicCab',{recursive:true});${arcadeSetup()}${mkfiles.split('const json')[0]}${ARRANGE_HELPERS}
+    for(const [p,x] of Object.entries({'SonicUpdate.state':'x','SonicCab/order.txt':${JSON.stringify(ORDER)},'SonicCab/roms/Hog (USA).md':'H','SonicCab/roms/Alex.sms':'A','SonicCab/roms/Zed.32x':'Z','SonicCab/roms/Disc Game/Disc Game.cue':'c','SonicCab/roms/Disc Game/Disc Game.md':'m'}))await mk(drive,p,x);
+    $('usbBtn').click();await until(()=>document.querySelector('#orderPages .slot[data-key]'));await wait(200);
+    const read=()=>[...document.querySelectorAll('#orderPages .slot[data-key]')].map(s=>s.querySelector('.slot-name').textContent+(s.querySelector('.sys')?' | '+s.querySelector('.sys').textContent:'')),drop=async (a,b)=>{drag(a,b);await wait(30)};
+    const out={start:slots(),labels:read(),pages:pages(),title:$('step4Title').textContent,hint:$('step4Hint').textContent,hidden:$('orderHidden').textContent,off:$('writeBtn').disabled,stars:document.querySelectorAll('.slot-fav').length,locked:slot('Sonic The Hedgehog 2 (World)').querySelector('.slot-logo').disabled};
+    await drop('Zed','Hog (USA)');pick('Hog (USA)');btn('orderDownBtn');out.moved=slots();out.summary=$('writeSummary').textContent;
+    const before=await snapshot();let stop=answer([]);out.result=await write();stop();const after=await snapshot();out.changed=Object.keys({...before,...after}).filter(k=>before[k]!==after[k]);out.text=after['SonicCab/order.txt'];
+    await reread();out.back=slots();out.clean=$('writeBtn').disabled;
+    // A stick without order.txt: the cabinet's own order, then a new one in a new file.
+    await sonicGone();await reread();out.none=slots();btn('orderNameBtn');await wait(30);out.az=slots();stop=answer([]);out.result2=await write();stop();out.text2=(await snapshot())['SonicCab/order.txt'];return out`.replace('sonicGone()',"(await drive.getDirectoryHandle('SonicCab')).removeEntry('order.txt')"));
+  const S2='Sonic The Hedgehog 2 (World)',S3='Sonic 3D Blast (USA, Europe, Korea) (En)',BEAN="Dr. Robotnik's Mean Bean Machine (USA)",S1='Sonic The Hedgehog (USA, Europe)';
+  assert.deepEqual(r.start,['Hog (USA)',S2,'Disc Game','Lost Game','Alex',S3,BEAN,'Zed'],'games that are not named: the built-in ones, then A to Z');assert.deepEqual(r.pages,['4:4','4:4']);
+  assert.equal(r.labels[0],'Hog (USA) | Genesis');assert.equal(r.labels[1],S2+' | Built in');assert.equal(r.labels[3],'Lost Game | No game file');
+  assert.equal(r.title,'Arrange the menu');assert.ok(!/SonicEncoder|not arranged/.test(r.hint),r.hint);assert.equal(r.hidden,`Hidden on the cabinet: ${S1}.`);assert.deepEqual([r.off,r.stars,r.locked],[true,0,true]);
+  assert.deepEqual(r.moved,['Zed',S2,'Hog (USA)','Disc Game','Lost Game','Alex',S3,BEAN]);assert.match(r.summary,/Menu order: the games/);
+  assert.deepEqual(r.result,['Menu order saved','Menu order saved.']);assert.deepEqual(r.changed,['SonicCab/order.txt']);
+  assert.equal(r.text,['# Sonic cabinet display order.','# One game per line.','','# page 1','Zed',S2,'Hog (USA)','Disc Game','','# page 2','Lost Game','Alex',S3,BEAN,'','# ---- hidden ----',`-${S1}`,''].join('\n'));
+  assert.deepEqual(r.back,r.moved,'not read back');assert.ok(r.clean);
+  assert.deepEqual(r.none,[S1,S2,S3,BEAN,'Alex','Disc Game','Hog (USA)','Zed']);assert.deepEqual(r.az,['Alex','Disc Game',BEAN,'Hog (USA)',S3,S1,S2,'Zed']);
+  assert.equal(r.text2,['# page 1',...r.az.slice(0,4),'','# page 2',...r.az.slice(4),''].join('\r\n'));
+});
+// Team Encoder's own menu: Sega games only, all in SonicCab/roms. order.txt stays as it is when nothing was moved.
 test('Team Encoder: only Sega games are offered; they go into SonicCab/roms with their pictures, and nothing else changes',async()=>{
   for(const is17 of [false,true]){
     await usb('');const up=is17?'SonicUpdate17.state':'SonicUpdate.state',r=await run(`await drive.removeEntry('SonicCab',{recursive:true});${arcadeSetup()}${mkfiles.split('const json')[0]}
@@ -690,7 +713,7 @@ test('Team Encoder: only Sega games are offered; they go into SonicCab/roms with
       out.step4=[...document.querySelectorAll('#orderTabs .tab')].map(t=>t.dataset.folder);out.result=await write();const s=await snapshot();out.files=Object.keys(s).filter(k=>!k.endsWith('/')&&!/^SonicRetroARCH-manager/.test(k)).sort();out.order=s['SonicCab/order.txt'];out.hog=s['SonicCab/roms/Hog (USA).md'];
       $('checkBtn').click();await wait(100);await until(()=>!$('checkResult').classList.contains('hidden'));out.check=[...$('checkResult').querySelectorAll('.check-line')].filter(l=>l.dataset.level==='bad').map(l=>l.textContent);out.limited=!$('panelsLimited').classList.contains('hidden');return out`);
     assert.deepEqual(r.tabs,['megadrive','sega32x','mastersystem','gamegear']);assert.match(r.unknown,/NES: Team Encoder's menu does not have this system/);assert.match(r.notes,/Arcade games are left out/);assert.equal(r.ready,'');
-    assert.deepEqual(r.step4,['megadrive','sega32x','mastersystem','gamegear']);assert.equal(r.result[0],'Games added',r.result[1]);assert.match(r.result[1],/^4 games copied/);assert.ok(!/not on this stick yet/.test(r.result[1]));
+    assert.deepEqual(r.step4,['sonicmenu']);assert.equal(r.result[0],'Games added',r.result[1]);assert.match(r.result[1],/^4 games copied/);assert.ok(!/not on this stick yet/.test(r.result[1]));
     for(const f of ['Hog (USA).md','Kart.32x','Alex.sms','Pocket.gg','Mine.md','Hidden.md'])assert.ok(r.files.includes('SonicCab/roms/'+f),f+' in '+r.files.join());
     assert.ok(r.files.every(f=>/^SonicCab\/(roms|icons|controls)\/|^SonicCab\/order\.txt$|^SonicUpdate/.test(f)),r.files.join());assert.equal(r.order,'Mine\r\n-Hidden\r\n');assert.equal(r.hog,'HOG ROM');assert.deepEqual(r.check,[]);assert.equal(r.limited,is17);
     if(is17)assert.ok(!r.files.some(f=>/controls\//.test(f)));
@@ -860,7 +883,7 @@ test('saves: back up to a zip and restore, per game, old ones kept',async()=>{
 // Arrange the menu (step 4): pages as the theme shows them, moves, and the order written as sort-by inside this manager's parts.
 const ARRANGE_HELPERS=`window.slots=()=>[...document.querySelectorAll('#orderPages .slot[data-key]')].map(s=>s.querySelector('.slot-name').textContent+(s.querySelector('.new')?' *':''));
   window.slot=t=>[...document.querySelectorAll('#orderPages .slot[data-key]')].find(s=>s.querySelector('.slot-name').textContent===t);
-  window.otabs=()=>[...document.querySelectorAll('#orderTabs .tab')].map(t=>t.textContent);
+  window.otabs=()=>[...document.querySelectorAll('#orderTabs .tab:not(#order-favorites)')].map(t=>t.textContent);
   window.pick=t=>{slot(t).click()};window.btn=id=>{$(id).click()};
   window.drag=(a,b)=>{const dt=new DataTransfer(),A=slot(a),B=slot(b);A.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));B.dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:dt}));B.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));A.dispatchEvent(new DragEvent('dragend',{bubbles:true,dataTransfer:dt}))};
   window.pages=()=>[...document.querySelectorAll('#orderPages .order-page')].map(p=>p.querySelectorAll('.slot').length+':'+p.querySelectorAll('.slot[data-key]').length);
@@ -1001,6 +1024,43 @@ test('arrange: the order of the systems can be changed; it is saved in each menu
   assert.equal(r.gba,'collection: Game Boy Advance\nshortname: gba\nsort-by: 02\nextensions: gba\n','sort-by added after shortname');
   assert.equal(r.nes,'collection: NES\r\nshortname: nes\r\nsort-by: 03\r\nextensions: nes\r\n','CRLF kept');
   assert.deepEqual(r.back,['Sonic Arcade (built-in)','GBA','NES'],'the saved order was not read back');assert.ok(!r.backDirty);
+});
+test('favorites: games of several systems in one menu, with its own order; stand-ins start the real games; read back, changed and removed',async()=>{
+  const SONIC='collection: Sonic Arcade\nshortname: sonic\nsort-by: 00\nextensions: 1up\n\ngame: Sonic Arcade\nfile: Sonic Arcade.1up\n';
+  const PICO='\ngame: Pico Game\nfile: Pico\'s Game.md\nlaunch: am start\n  -n com.retroarch/.X\n  -e ROM "{file.path}"\n  -e LIBRETRO pico.so\n';
+  await usb('SonicUpdate.state',RATED);const r=await run(`${mkfiles}${ARRANGE_HELPERS}
+    for(const [p,b] of Object.entries({...${JSON.stringify(BASEKIT)},'ROMs/sonic/metadata.pegasus.txt':${JSON.stringify(SONIC)},'ROMs/sonic/Sonic Arcade.1up':'','ROMs/nes/metadata.pegasus.txt':${JSON.stringify(NES_HEAD)},'ROMs/megadrive/metadata.pegasus.txt':${JSON.stringify(MD_HEAD+PICO)},
+      'ROMs/nes/Mario Test (USA).nes':'M','ROMs/nes/Kid Test (USA).nes':'K','ROMs/nes/media/Mario Test (USA)/logo.png':'LOGO','ROMs/megadrive/Hog.md':'H',"ROMs/megadrive/Pico's Game.md":'P'}))await mk(drive,p,b);
+    $('usbBtn').click();await until(()=>document.querySelector('#order-nes'));await wait(200);
+    const sys=()=>[...document.querySelectorAll('#sysList li')].map(l=>l.children[1].textContent),tabs=()=>[...document.querySelectorAll('#orderTabs .tab')].map(t=>t.textContent),open=async f=>{$('order-'+f).click();await wait(50)},star=t=>slot(t).querySelector('.slot-fav').click(),FILE='ROMs/sonic/sra-favorites.metadata.pegasus.txt';
+    const out={tabs0:tabs(),sys0:sys(),off:$('writeBtn').disabled};await open('favorites');out.empty=[slots().length,$('orderHelp').textContent];
+    await open('nes');star('Mario Test (USA)');star('Kid Test (USA)');star('Kid Test (USA)');out.pressed=slot('Mario Test (USA)').querySelector('.slot-fav').getAttribute('aria-pressed');
+    await open('megadrive');star('Hog');const fixed=$('orderFixed').textContent;out.fixed=/Pico Game/.test(fixed);
+    await open('favorites');out.list=slots();out.names=[...document.querySelectorAll('#orderPages .sys')].map(x=>x.textContent);drag('Hog','Mario Test (USA)');out.dragged=slots();out.sys=sys();out.tabs=tabs();out.summary=$('writeSummary').textContent;
+    const before=await snapshot();let stop=answer([]);out.result=await write();stop();const after=await snapshot();out.changed=Object.keys({...before,...after}).filter(k=>before[k]!==after[k]).sort();out.file=after[FILE];
+    await reread();await open('favorites');out.back=slots();out.clean=[$('writeBtn').disabled,$('orderDirty').classList.contains('hidden')];
+    // Last place in the systems order, one game less, and a logo chosen in the Favorites menu goes to the game's own folder.
+    for(let i=0;i<4;i++)document.querySelector('#sysList li[data-folder="favorites"] button[data-d="1"]')?.click();star('Mario Test (USA)');out.sys2=sys();
+    slot('Hog').querySelector('.slot-logo').click();await until(()=>document.querySelector('#logoResults button'));document.querySelector('#logoResults button').click();await wait(200);
+    stop=answer([]);out.result2=await write();stop();const s2=await snapshot();out.file2=s2[FILE];out.stands=Object.keys(s2).filter(k=>/sra-fav/.test(k)).sort();out.logo='ROMs/megadrive/media/Hog/logo.png' in s2;out.headers=['sonic','nes','megadrive'].map(f=>/sort-by: (\\S+)/.exec(s2['ROMs/'+f+'/metadata.pegasus.txt'])[1]);
+    await reread();out.sys3=sys();await open('favorites');star('Hog');out.gone=sys();stop=answer([]);out.result3=await write();stop();const s3=await snapshot();out.left=Object.keys(s3).filter(k=>/sra-fav/.test(k));out.games=['ROMs/nes/Mario Test (USA).nes','ROMs/megadrive/Hog.md'].every(k=>k in s3);return out`);
+  assert.deepEqual(r.tabs0[0],'★ Favorites0');assert.ok(!r.sys0.includes('Favorites'),'an empty Favorites menu is not on the cabinet');assert.ok(r.off);assert.equal(r.empty[0],0);assert.match(r.empty[1],/click the star on a game/);
+  assert.equal(r.pressed,'true');assert.deepEqual(r.list,['Mario Test (USA)','Hog']);assert.deepEqual(r.names,['NES','Genesis']);assert.deepEqual(r.dragged,['Hog','Mario Test (USA)']);
+  assert.equal(r.sys[0],'Favorites');assert.equal(r.tabs[0],'★ Favorites2 · changed');assert.match(r.summary,/Menu order: Favorites/);
+  assert.deepEqual(r.result,['Menu order saved','Favorites saved: 2 games.']);
+  assert.deepEqual(r.changed,['ROMs/sonic/sra-favorites.metadata.pegasus.txt','ROMs/sonic/sra-favorites/','ROMs/sonic/sra-favorites/megadrive - Hog.md.fav','ROMs/sonic/sra-favorites/nes - Mario Test (USA).nes.fav'],'something else changed');
+  const entry=n=>r.file.split('\n\n').find(b=>b.includes(`game: ${n}`));
+  assert.match(r.file,/^# Favorites[^\n]*\ncollection: Favorites\nshortname: favorites\nsort-by: 0\n\n/);
+  assert.equal(entry('Mario Test (USA)').trim(),['game: Mario Test (USA)','file: sra-favorites/nes - Mario Test (USA).nes.fav','sort-by: 0002','launch: am start -n com.retroarch/.browser.retroactivity.RetroActivityFuture -e ROM "{file.dir}/../../nes/Mario Test (USA).nes" -e LIBRETRO /data/data/com.retroarch/cores/fceumm_libretro_android.so -e CONFIGFILE /storage/emulated/0/RetroArch/kit/retroarch.cfg -e QUITFOCUS --activity-clear-task --activity-clear-top --activity-no-history','x-favorite: nes/Mario Test (USA).nes','assets.logo: ../nes/media/Mario Test (USA)/logo.png'].join('\n'));
+  assert.match(entry('Hog'),/sort-by: 0001\n.*-e ROM \{file\.dir\}\/\.\.\/\.\.\/megadrive\/Hog\.md .*genesis_plus_gx/);
+  assert.deepEqual(r.back,['Hog','Mario Test (USA)'],'not read back');assert.deepEqual(r.clean,[true,true]);
+  assert.equal(r.sys2.at(-1),'Favorites');assert.match(r.result2[1],/Favorites saved: 1 game\./);assert.match(r.file2,/assets\.logo: \.\.\/megadrive\/media\/Hog\/logo\.png/);assert.ok(r.logo);
+  assert.deepEqual(r.stands,['ROMs/sonic/sra-favorites.metadata.pegasus.txt','ROMs/sonic/sra-favorites/','ROMs/sonic/sra-favorites/megadrive - Hog.md.fav']);
+  assert.equal(r.sys3.at(-1),'Favorites','the place of the menu was not read back');assert.ok(/sort-by: (\S+)/.exec(r.file2)[1]>r.headers.sort().at(-1));
+  assert.ok(!r.gone.includes('Favorites'));assert.match(r.result3[1],/The Favorites menu was removed/);assert.deepEqual(r.left,[]);assert.ok(r.games);
+  const {launchOf,favLaunch}=new Function(`const basename=n=>n.replace(/\\.[^.]*$/,'');${PAGE.slice(PAGE.indexOf('function launchOf('),PAGE.indexOf('// Writes the list and its stand-ins again'))};return {launchOf,favLaunch}`)();
+  assert.equal(favLaunch(launchOf(MD_HEAD+PICO,"Pico's Game.md"),'megadrive',"Pico's Game.md"),`am start -n com.retroarch/.X -e ROM "{file.dir}/../../megadrive/Pico's Game.md" -e LIBRETRO pico.so`,"a game's own command");
+  assert.match(launchOf(MD_HEAD+PICO,'Hog.md'),/genesis_plus_gx/);assert.equal(favLaunch('am start -d {file.uri}','nes','a.nes'),null);
 });
 test('arrange: a logo per game, from the picker (title as text offline) or Find missing logos; written by Write',async()=>{
   await usb('SonicUpdate.state',RATED);const r=await run(`${mkfiles}${ARRANGE_HELPERS}

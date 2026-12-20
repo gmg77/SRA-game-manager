@@ -161,6 +161,9 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 .slot-ctl{display:grid;place-items:center;width:26px;height:22px;padding:0;border:1px solid transparent;border-radius:6px;background:none;color:var(--muted);cursor:pointer}
 .slot-ctl:hover,.slot-ctl:focus-visible{border-color:#3b5568;color:var(--text)}
 .slot-ctl.mine{color:var(--green);border-color:#3c8a5a}
+.slot-fav{position:absolute;top:2px;right:2px;width:26px;height:24px;display:grid;place-items:center;padding:0;border:1px solid transparent;border-radius:6px;background:rgba(9,16,21,.75);color:var(--muted);cursor:pointer;font-size:16px;line-height:1}
+.slot-fav:hover,.slot-fav:focus-visible{border-color:#3b5568;color:var(--text)}.slot-fav.mine{color:#ffd400}
+.slot .sys{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#9fd9f5;margin-bottom:-3px}
 .slot-ctl svg{width:17px;height:13px;display:block}
 .modal.wide{width:min(1040px,100%)}
 .ctl-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -309,6 +312,7 @@ footer a{color:#7fb9d6}footer h2{font-size:13px;margin:0 0 8px;color:var(--muted
         </div>
         <p id="orderHelp" class="muted small" style="margin:0 0 12px"></p>
         <div id="orderPages" class="order-pages"></div>
+        <p id="orderHidden" class="muted small hidden" style="margin:12px 0 0"></p>
         <div id="orderFoot" class="order-foot hidden"></div>
         <div id="orderFixed" class="note hidden" style="margin-top:12px"></div>
       </div>
@@ -601,7 +605,7 @@ const SC_FOLDERS={megadrive:{at:['SonicCab'],exts:['.md','.gen','.smd','.bin'],d
   pce:scSystem('pce',['.pce','.zip'],['.cue','.chd','.ccd','.m3u']),psx:scSystem('psx',['.pbp'],['.cue','.chd','.m3u']),dreamcast:scSystem('dc',['.cdi'],['.chd','.gdi','.m3u'])};
 // Team Encoder's own menu: Sega games only, in the cabinet's built-in emulator.
 const TEAM_FOLDERS={megadrive:SC_FOLDERS.megadrive,sega32x:SC_FOLDERS.sega32x,mastersystem:{at:['SonicCab'],exts:['.sms']},gamegear:{at:['SonicCab'],exts:['.gg']}};
-const isExposed=()=>STICK.found==='exposed',teamMode=()=>cabMode()&&!isExposed(),scFolders=()=>isExposed()?SC_FOLDERS:TEAM_FOLDERS;
+const isExposed=()=>STICK.found==='exposed',teamMode=()=>cabMode()&&!isExposed(),scFolders=()=>isExposed()?SC_FOLDERS:TEAM_FOLDERS,logosOnly=()=>cabMode()&&!teamMode();
 async function dirAt(root,parts){let d=root;for(const p of parts){d=d&&await tryDir(d,p);if(!d)return null}return d}
 async function hasPegasusMenus(root){const roms=await tryDir(root,'ROMs');if(roms)for await(const h of roms.values())if(h.kind==='directory'&&await tryFile(h,'metadata.pegasus.txt'))return true;return false}
 // True when the stick is another one, or has other software on it than before.
@@ -614,9 +618,9 @@ async function detectStick(root){
 function setKind(){
   STICK.kind=STICK.found?STICK.found==='pegasus'?'pegasus':'cab':STICK.path?STICK.path==='pegasus'?'pegasus':'cab':null;
   for(const r of document.querySelectorAll('input[name=setup]'))r.checked=r.value===STICK.path;
-  $('step4').classList.toggle('logos-only',cabMode());
-  $('step4Title').textContent=cabMode()?'Choose logos':'Arrange the menu';
-  $('step4Hint').textContent=cabMode()?'Optional. This menu is not arranged here'+(teamMode()?': SonicEncoder or Team Encoder\'s game manager can do that':'')+'. Find or choose a logo for each game.':'The order the games appear in on the cabinet. Best rated first, unless you move them.';
+  $('step4').classList.toggle('logos-only',logosOnly());
+  $('step4Title').textContent=logosOnly()?'Choose logos':'Arrange the menu';
+  $('step4Hint').textContent=logosOnly()?'Optional. Find or choose a logo for each game.':teamMode()?'The order the games appear in on the cabinet, four to a page.':'The order the games appear in on the cabinet. Best rated first, unless you move them.';
   $('panelsWhere').textContent=cabMode()?'shown before the game starts':'shown in the menu';
   $('setupChoice').classList.toggle('hidden',!!STICK.found);$('usbCard').classList.toggle('no-kit',!STICK.found);
   showGuide();
@@ -1455,6 +1459,8 @@ async function saveGenesis(){
     if(await (await (await GENESIS.dir.getFileHandle('metadata.pegasus.txt')).getFile()).text()!==out){await writeText(GENESIS.dir,'metadata.pegasus.txt',now);throw new Error('The menu list was not saved correctly, so it was put back. Try again.')}
     await removeIfExists(GENESIS.dir,'._metadata.pegasus.txt').catch(()=>{});
     const own=GENESIS.games.filter(genesisUsable),n=own.filter(g=>g.choice==='pico').length,b=own.length-n;await readGenesis();await arrangeUsbChanged();renderAll();
+    // A Genesis favorite starts with the emulator chosen here.
+    const usb=arcadeUsb();if(usb&&FAVS.at)await writeFavorites(usb,ARRANGE.fav.order,FAVS.key||'0');
     toast(`Genesis choices saved: ${n} game${n===1?'':'s'} on PicoDrive${b?`, ${b} on the built-in emulator`:''}.`);
   }catch(e){openProgress('','');showProgressError('The Genesis choices could not be saved',e)}
 }
@@ -2685,7 +2691,7 @@ async function markConsole(f,value){
 const THEME_GRID={cols:3,perPage:9},ORDER_PAGES=8;
 const ARCADE_FOLDERS=new Set(Object.values(ARCADE_EMU).map(e=>e.folder));
 // usb: what each ROMs/<folder> on the USB has. folders: the order of each menu, {order:[keys], dirty, items, fixed}. Keys are lower-case file names.
-const ARRANGE={usb:new Map(),folders:new Map(),tab:null,sel:null,pages:ORDER_PAGES,drag:null,grid:{...THEME_GRID},logos:new Map(),root:null,custom:new Map(),controls:new Map()};
+const ARRANGE={usb:new Map(),folders:new Map(),tab:null,sel:null,pages:ORDER_PAGES,drag:null,grid:{...THEME_GRID},logos:new Map(),root:null,custom:new Map(),controls:new Map(),fav:null,team:null};
 // Logos the user chose in step 4 (custom: "<folder>/<lower-case file>" -> {blob, url, file}): written as media/<file name>/logo.png
 // by Write, over the logo the USB has. REG-Vault names the systems like this (api.regvault.org/api/v1/systems).
 const LOGO_SYSTEMS={fbneo:['fbneo','mame'],mame:['mame','fbneo'],mame2010:['mame','fbneo'],megadrive:['megadrive','32x','mastersystem','gamegear'],sega32x:['32x','megadrive'],snes:['snes'],gba:['gba'],nes:['nes'],gb:['gb','gbc'],mastersystem:['mastersystem'],gamegear:['gamegear'],atari2600:['atari2600']};
@@ -2756,16 +2762,117 @@ async function autoLogo(folder,title,item=null){
   const best=(found.length?found:near).sort((a,b)=>b.clear-a.clear||b.sharp-a.sharp||a.blob.size-b.blob.size)[0];
   return best||{blob:await generateTitleLogo(plainLogoTitle(title)),source:'title as text'};
 }
+// Team Encoder's menu: every game of the stick and the four built-in ones in one list, SonicCab/order.txt. One name per line, four to a page;
+// "-" hides a game, "#" is a comment, and games that are not named come after the others: the built-in ones first, then A to Z. SonicEncoder
+// writes the same file. saved / hidden: the file's names. order: the menu as the user arranged it (item keys), null when not touched.
+const TEAM='sonicmenu',TEAM_PAGE=4,TEAM_BUILT_IN=['Sonic The Hedgehog (USA, Europe)','Sonic The Hedgehog 2 (World)','Sonic 3D Blast (USA, Europe, Korea) (En)',"Dr. Robotnik's Mean Bean Machine (USA)"];
+const TEAMORDER={saved:[],hidden:[],order:null};
+function parseTeamOrder(text){
+  const saved=[],hidden=[],seen=new Set();
+  for(const raw of text.split(/\r?\n/)){const l=raw.trim();if(!l||l.startsWith('#'))continue;const off=l.startsWith('-'),name=(off?l.slice(1):l).trim(),id=`${off}/${name.toLowerCase()}`;if(!name||seen.has(id))continue;seen.add(id);(off?hidden:saved).push(name)}
+  return {saved,hidden};
+}
+// The comments above the first page stay; the pages are written again, the hidden games after them.
+function teamOrderText(old,names,hidden){
+  const nl=old.includes('\n')&&!old.includes('\r\n')?'\n':'\r\n',lines=old.split(/\r?\n/),first=lines.findIndex(l=>/^\s*#\s*page\b/i.test(l)||/^\s*#.*\bhidden\b\W*$/i.test(l)||l.trim()&&!l.trim().startsWith('#')),head=(first<0?lines:lines.slice(0,first)).join('\n').trimEnd(),out=head?[...head.split('\n'),'']:[];
+  for(let i=0;i<names.length;i+=TEAM_PAGE)out.push(`# page ${i/TEAM_PAGE+1}`,...names.slice(i,i+TEAM_PAGE),'');
+  if(hidden.length)out.push(lines.find(l=>/^\s*#.*\bhidden\b\W*$/i.test(l))||'# hidden',...hidden.map(n=>`-${n}`),'');
+  return out.join(nl);
+}
+function syncTeam(){
+  ARRANGE.team=null;if(!teamMode()||!ARRANGE.folders.size&&STICK.found!=='team')return;
+  const items=new Map(),off=new Set(TEAMORDER.hidden.map(n=>n.toLowerCase())),add=(name,o)=>{const key=name.toLowerCase();if(!items.has(key))items.set(key,{key,file:`${name}.md`,title:name,name,...o})};
+  for(const st of ARRANGE.folders.values())for(const item of st.items.values())add(basename(item.file),{...item,key:basename(item.file).toLowerCase(),title:basename(item.file),item,home:st.folder});
+  for(const name of TEAM_BUILT_IN)if(!off.has(name.toLowerCase()))add(name,{label:'Built in',rating:arrangeRating('megadrive',`${name}.md`,name)});
+  // A name without a game on the stick keeps its place and its line.
+  for(const name of TEAMORDER.saved)add(name,{label:off.has(name.toLowerCase())?'Hidden':'No game file',rating:null});
+  const was=TEAMORDER.saved.map(n=>n.toLowerCase()),rest=have=>{const r=[...items.values()].filter(i=>!have.has(i.key)),own=i=>i.label==='Built in'?TEAM_BUILT_IN.indexOf(i.name):99;return r.sort((a,b)=>own(a)-own(b)||a.title.localeCompare(b.title,'en',{sensitivity:'base'})).map(i=>i.key)};
+  const natural=[...was,...rest(new Set(was))],mine=TEAMORDER.order?.filter(k=>items.has(k)),order=mine?[...mine,...rest(new Set(mine))]:natural;
+  ARRANGE.team={folder:TEAM,items,order,fixed:[],planned:[...ARRANGE.folders.values()].reduce((n,f)=>n+f.planned,0),dirty:order.join('\n')!==natural.join('\n')};
+}
+async function writeTeamOrder(root){
+  const st=ARRANGE.team,old=await usbText(root,['SonicCab','order.txt'])||'',text=teamOrderText(old,st.order.map(k=>st.items.get(k).name),TEAMORDER.hidden);
+  if(text!==old){
+    const dir=await ensurePath(root,['SonicCab']),had=!!await tryFile(dir,'order.txt');writeProgress(100,'Menu order');await writeText(dir,'order.txt',text);ARCADE.written.push([dir,'order.txt']);
+    if(await usbText(root,['SonicCab','order.txt'])!==text){if(had)await writeText(dir,'order.txt',old);else await removeIfExists(dir,'order.txt');throw new Error('The menu order was not saved correctly, so it was put back. Run it again.')}
+  }
+  TEAMORDER.order=null;return 'Menu order saved.';
+}
+// The user's new order of the two menus that are not one system's.
+function keepOrder(st){if(st===ARRANGE.fav)FAVS.list=[...st.order];if(st===ARRANGE.team)TEAMORDER.order=[...st.order]}
+// Favorites: one menu with games of any system. A Pegasus game has one place in the order, shared by every menu it is in, so a favorite is a
+// small stand-in file with the game's title, pictures and start command, pointing at the real file in its own folder (the kit's "Sonic
+// Arcade" entry works the same way). The list is <folder>.metadata.pegasus.txt in a folder the kit already reads (ROMs/sonic): Pegasus takes
+// every *.metadata.pegasus.txt of its game folders, and the cabinet does not look for new folders once a stick is set up.
+// list: "<folder>/<lower-case file>" in menu order. saved: what the USB has. at: the folder with the list. key: its sort-by.
+const FAV='favorites',FAV_DIR='sra-favorites',FAV_FILE=`${FAV_DIR}.metadata.pegasus.txt`,FAVS={list:[],saved:[],at:null,key:''};
+function openMenu(){return ARRANGE.tab===TEAM?ARRANGE.team:ARRANGE.tab===FAV?ARRANGE.fav:ARRANGE.folders.get(ARRANGE.tab)}
+// The favorites as a menu. A favorite whose game is not there (not picked any more, or deleted) is left out.
+function syncFavorites(){
+  const items=new Map();
+  if(!cabMode())for(const id of FAVS.list){const i=id.indexOf('/'),home=id.slice(0,i),item=ARRANGE.folders.get(home)?.items.get(id.slice(i+1));if(item)items.set(id,{...item,key:id,item,home})}
+  const order=[...items.keys()],was=FAVS.saved.filter(id=>{const i=id.indexOf('/');return ARRANGE.folders.get(id.slice(0,i))?.items.has(id.slice(i+1))});
+  ARRANGE.fav={folder:FAV,items,order,fixed:[],planned:0,dirty:order.join('\n')!==was.join('\n')};
+}
+function favToggle(id){
+  const i=FAVS.list.indexOf(id);if(i<0)FAVS.list.push(id);else FAVS.list.splice(i,1);
+  renderArrange();renderSummary();
+  toast(i<0?'Added to Favorites. Saved when you write to the USB.':'Removed from Favorites. Saved when you write to the USB.');
+}
+// The start command of one game in a menu file: its own entry's, else the menu's. Long commands go over several indented lines.
+function launchOf(text,file){
+  let menu='',game=null,key='';const games=[];
+  for(const raw of text.split('\n')){
+    const l=raw.replace(/\r$/,'');if(/^\s*(#|$)/.test(l))continue;
+    const more=/^[ \t]+(\S.*)$/.exec(l)?.[1].trim(),m=more?null:/^([A-Za-z0-9._-]+):[ \t]*(.*)$/.exec(l);if(!more&&!m)continue;if(m)key=m[1].toLowerCase();const v=more||m[2].trim();
+    if(m&&key==='collection')game=null;else if(m&&key==='game')games.push(game={files:[],launch:''});
+    else if(/^files?$/.test(key)&&game)game.files.push(v.replace(/^\.\//,'').toLowerCase());
+    else if(key==='launch'){if(game)game.launch=m?v:`${game.launch} ${v}`;else menu=m?v:`${menu} ${v}`}
+  }
+  return (games.find(g=>g.launch&&g.files.includes(file.toLowerCase()))?.launch||menu).trim();
+}
+// The same command for a stand-in in ROMs/<at>/sra-favorites. Null for a command that needs an Android address of the file.
+function favLaunch(cmd,folder,file){
+  if(!cmd||/\{file\.(uri|documenturi)\}/.test(cmd))return null;
+  const dir=`{file.dir}/../../${folder}`,put=t=>t.replaceAll('{file.dir}','\u0001').replaceAll('{file.path}',()=>`\u0001/${file}`).replaceAll('{file.name}',()=>file).replaceAll('{file.basename}',()=>basename(file)).replaceAll('\u0001',()=>dir);
+  return (cmd.match(/"[^"]*"|'[^']*'|\S+/g)||[]).map(t=>put(/^(["']).*\1$/.test(t)?t.slice(1,-1):t)).map(t=>/[\s']/.test(t)||!t?`"${t}"`:t).join(' ');
+}
+// Writes the list and its stand-ins again, so they fit the games, logos and start commands on the USB now.
+async function writeFavorites(root,ids,key){
+  const roms=await tryDir(root,'ROMs'),out={text:'',problem:false};if(!roms||!ids.length&&!FAVS.at)return out;
+  const at=FAVS.at||(await usbHas(root,['ROMs','sonic','metadata.pegasus.txt'])?'sonic':SYSORDER.list.find(x=>x.folder!==FAV)?.folder),dir=at&&await tryDir(roms,at);if(!dir)return out;
+  const old=await tryFile(dir,FAV_FILE),now=old?await (await old.getFile()).text():'',texts=new Map(),stands=new Map(),lines=[],left=[];
+  for(const id of ids){
+    const i=id.indexOf('/'),folder=id.slice(0,i),item=ARRANGE.folders.get(folder)?.items.get(id.slice(i+1)),home=item&&await tryDir(roms,folder),game=home&&await tryFile(home,item.file);if(!game)continue;
+    if(!texts.has(folder)){const m=await tryFile(home,'metadata.pegasus.txt');texts.set(folder,m?await (await m.getFile()).text():'')}
+    const launch=favLaunch(launchOf(texts.get(folder),item.file),folder,item.file);if(!launch){left.push(item.title);continue}
+    const stand=`${folder} - ${item.file}.fav`;stands.set(stand,item.title);
+    lines.push('',`game: ${oneLine(item.title)}`,`file: ${FAV_DIR}/${stand}`,`sort-by: ${String(stands.size).padStart(4,'0')}`,`launch: ${launch}`,`x-favorite: ${folder}/${item.file}`);
+    for(const kind of ['logo','panel','titlescreen'])if(await mediaFind(root,folder,basename(item.file),kind))lines.push(`assets.${kind}: ../${folder}/media/${basename(item.file)}/${kind}.png`);
+  }
+  const text=lines.length?['# Favorites: made by the SonicRetroARCH manager (step 4), which writes this file again each time.','collection: Favorites','shortname: favorites',`sort-by: ${key}`,...lines,''].join('\n'):'';
+  if(stands.size){const d=await ensurePath(dir,[FAV_DIR]);for(const [n,title] of stands)if(!await tryFile(d,n)){await writeText(d,n,`Stands for "${title}" in the Favorites menu. The game itself is in its own system's folder.\n`);ARCADE.written.push([d,n])}}
+  if(text!==now){
+    if(text){await writeText(dir,FAV_FILE,text);ARCADE.written.push([dir,FAV_FILE]);if(await (await (await dir.getFileHandle(FAV_FILE)).getFile()).text()!==text){if(old)await writeText(dir,FAV_FILE,now);else await removeIfExists(dir,FAV_FILE);throw new Error('The Favorites menu was not saved correctly, so it was put back. Run it again.')}}
+    else await removeIfExists(dir,FAV_FILE);
+    out.text=stands.size?`Favorites saved: ${stands.size} game${stands.size===1?'':'s'}.`:'The Favorites menu was removed. The games are still in their own menus.';
+  }
+  // Stand-ins of games that are no longer favorites go; nothing else does.
+  const d=await tryDir(dir,FAV_DIR);if(d){let rest=0;const names=[];for await(const [n,h] of d.entries())names.push([n,h]);for(const [n,h] of names)if(h.kind==='file'&&n.endsWith('.fav')&&!stands.has(n))await removeIfExists(d,n);else rest++;if(!rest)await removeIfExists(dir,FAV_DIR)}
+  FAVS.at=text?at:null;
+  if(left.length){out.problem=true;out.text+=` Not in Favorites, because the manager does not know how their menu starts them: ${shortList(left)}.`}
+  return out;
+}
 // Step 4's "Find missing logos" (every system) and "Auto logos" (one page of the open one): every game without a logo on the USB or one chosen here.
 const FINDING={on:false,page:0,text:''};
 async function findMissingLogos(page=0){
-  const tab=ARRANGE.folders.get(ARRANGE.tab);if(!tab||FINDING.on)return;
-  Object.assign(FINDING,{on:true,page,text:'Finding logos…'});const per=ARRANGE.grid.perPage,where=page?(cabMode()?'This box':`Page ${page}`):'All systems',todo=[],systems=new Set();let done=0,online=0;
+  const tab=openMenu();if(!tab||FINDING.on)return;
+  Object.assign(FINDING,{on:true,page,text:'Finding logos…'});const per=ARRANGE.grid.perPage,where=page?(logosOnly()?'This box':`Page ${page}`):'All systems',todo=[],systems=new Set();let done=0,online=0;
   showFinding();
   try{
     for(const st of page?[tab]:[...ARRANGE.folders.values()])for(const k of page?st.order.slice((page-1)*per,page*per):[...st.order]){
-      const item=st.items.get(k),id=`${st.folder}/${k}`;if(!item||ARRANGE.custom.has(id))continue;
-      if(item.onUsb&&await orderLogo(st.folder,item,document.createElement('div')))continue;todo.push({folder:st.folder,item,id});systems.add(st.folder)}
+      const it=st.items.get(k),item=it?.item||it,folder=it?.home||st.folder,id=`${folder}/${item?.key}`;if(!item||it.label||ARRANGE.custom.has(id))continue;
+      if(item.onUsb&&await orderLogo(folder,item,document.createElement('div')))continue;todo.push({folder,item,id});systems.add(folder)}
     const queue=[...todo];
     await Promise.all(Array.from({length:4},async()=>{while(queue.length){const {folder,item,id}=queue.shift(),r=await autoLogo(folder,item.title,item);
       // A logo the user chose while this was looking stays.
@@ -3027,7 +3134,7 @@ function setCollectionSortBy(text,value){
   if(after<0)return text;
   lines.splice(after+1,0,`sort-by: ${value}${cr}`);return lines.join('\n');
 }
-function sysShown(folder){return folder==='sonic'||ARRANGE.folders.has(folder)}
+function sysShown(folder){return folder===FAV?!!ARRANGE.fav?.order.length:folder==='sonic'||ARRANGE.folders.has(folder)}
 function sysMove(folder,d){
   const shown=SYSORDER.list.filter(x=>sysShown(x.folder)),i=shown.findIndex(x=>x.folder===folder),j=i+d;if(i<0||j<0||j>=shown.length)return;
   const a=SYSORDER.list.indexOf(shown[i]),b=SYSORDER.list.indexOf(shown[j]);[SYSORDER.list[a],SYSORDER.list[b]]=[SYSORDER.list[b],SYSORDER.list[a]];
@@ -3039,10 +3146,15 @@ function renderSysOrder(){
     li.innerHTML=`<span class="n">${i+1}</span><span>${esc(x.label)}</span><button class="btn small ghost" type="button" data-d="-1" aria-label="Move ${esc(x.label)} earlier" ${i?'':'disabled'}>◀</button><button class="btn small ghost" type="button" data-d="1" aria-label="Move ${esc(x.label)} later" ${i<shown.length-1?'':'disabled'}>▶</button>`;
     for(const b of li.querySelectorAll('button'))b.addEventListener('click',()=>sysMove(x.folder,+b.dataset.d));ol.appendChild(li)});
 }
+// The menus that get a number: Favorites only when it has games. It writes its own number (favKey, see writeFavorites).
+function sysNumbered(){return SYSORDER.list.filter(x=>x.folder!==FAV||sysShown(FAV))}
+const sysWidth=list=>Math.max(2,String(list.length-1).length);
+// "0" comes before the kit's "00", so a new Favorites menu is the first one.
+function favKey(){if(!SYSORDER.dirty)return FAVS.key||'0';const list=sysNumbered(),i=list.findIndex(x=>x.folder===FAV);return i<0?'0':String(i).padStart(sysWidth(list),'0')}
 // Writes the systems order: each menu's header sort-by, two digits from 00. Returns the sentence for the result.
 async function writeSysOrder(root){
-  const roms=await tryDir(root,'ROMs');if(!roms)return '';const width=Math.max(2,String(SYSORDER.list.length-1).length);let n=0;
-  for(const [i,x] of SYSORDER.list.entries()){
+  const roms=await tryDir(root,'ROMs');if(!roms)return '';const list=sysNumbered(),width=sysWidth(list);let n=0;
+  for(const [i,x] of list.entries()){
     const dir=await tryDir(roms,x.folder),meta=dir&&await tryFile(dir,'metadata.pegasus.txt');if(!meta)continue;
     const now=await (await meta.getFile()).text(),text=setCollectionSortBy(now,String(i).padStart(width,'0'));if(text===now)continue;
     await writeText(dir,'metadata.pegasus.txt',text);ARCADE.written.push([dir,'metadata.pegasus.txt']);
@@ -3112,10 +3224,12 @@ function orderMetadata(text,files,present,{arcade=false,titles=new Map()}={}){
 }
 // The theme's page size (from the USB's theme.qml when it says), and what each menu folder on the USB has.
 async function readArrangeUsb(root){
-  ARRANGE.usb.clear();ARRANGE.grid={...THEME_GRID};ARRANGE.root=root||null;SYSORDER.list=[];SYSORDER.dirty=false;
+  ARRANGE.usb.clear();ARRANGE.grid={...THEME_GRID};ARRANGE.root=root||null;SYSORDER.list=[];SYSORDER.dirty=false;Object.assign(FAVS,{list:[],saved:[],at:null,key:''});
   for(const p of ARRANGE.logos.values())p.then(u=>{if(u)URL.revokeObjectURL(u)});ARRANGE.logos.clear();await readControls(root);if(!root)return;
   try{let d=root;for(const n of THEME_DIR)d=await d.getDirectoryHandle(n);const t=await (await (await tryFile(d,'theme.qml')).getFile()).text();
     const c=+/^\s*property int cols:\s*(\d+)/m.exec(t)?.[1],p=+/^\s*property int perPage:\s*(\d+)/m.exec(t)?.[1];if(c>0&&p>0&&p%c===0&&p<=60)ARRANGE.grid={cols:c,perPage:p}}catch{}
+  Object.assign(TEAMORDER,{saved:[],hidden:[]});
+  if(teamMode()){ARRANGE.grid={cols:2,perPage:TEAM_PAGE};Object.assign(TEAMORDER,parseTeamOrder(await usbText(root,['SonicCab','order.txt'])||''))}
   if(cabMode()){
     const names=new Map((isExposed()&&await usbText(root,[...SC_FOLDERS.fbneo.at,'names.txt'])||'').split(/\r?\n/).filter(l=>l.trim()&&!/^\s*#/.test(l)&&l.includes('=')).map(l=>[`${l.slice(0,l.indexOf('=')).trim().toLowerCase()}.zip`,l.slice(l.indexOf('=')+1).replace(/#.*/,'').trim()]));
     for(const folder of Object.keys(scFolders()))ARRANGE.usb.set(folder,{exts:scFolders()[folder].exts,files:(await scGames(root,folder)).map(g=>g.file),titles:folder==='fbneo'?names:new Map(),outside:new Set(),saved:[]});
@@ -3125,7 +3239,8 @@ async function readArrangeUsb(root){
   const sys=[];
   for await(const [folder,d] of roms.entries()){
     if(d.kind!=='directory')continue;const meta=await tryFile(d,'metadata.pegasus.txt');if(!meta)continue;
-    const text=await (await meta.getFile()).text();
+    const text=await (await meta.getFile()).text(),fav=!FAVS.at&&await tryFile(d,FAV_FILE);
+    if(fav){const t=await (await fav.getFile()).text();Object.assign(FAVS,{at:folder,key:collectionSortBy(t),saved:[...new Set([...t.matchAll(/^x-favorite:[ \t]*([^/\r\n]+)\/(.+?)\r?$/gm)].map(m=>`${m[1]}/${m[2].toLowerCase()}`))]})}
     sys.push({folder,label:folder==='sonic'?`${/^collection:[ \t]*(.+?)\r?$/m.exec(text)?.[1]||'Sonic Arcade'} (built-in)`:orderLabel(folder),key:collectionSortBy(text),name:(/^collection:[ \t]*(.+?)\r?$/m.exec(text)?.[1]||folder).toLowerCase()});
     if(folder==='sonic')continue;
     const segs=metaSegments(text),exts=folderExts(text),hidden=ignoredFiles(text),ours=new Set(),files=[];
@@ -3134,9 +3249,11 @@ async function readArrangeUsb(root){
     ARRANGE.usb.set(folder,{dir:d,exts,files,titles:entryTitles(text),outside:outsideFiles(segs),saved:savedOrder(text).map(f=>f.toLowerCase())});
   }
   // As Pegasus sorts them: sort-by (text), then the collection name.
+  FAVS.list=[...FAVS.saved];if(sys.length)sys.push({folder:FAV,label:'Favorites',key:FAVS.key||'0',name:'favorites'});
   const k=x=>x.key||x.name;SYSORDER.list=sys.sort((a,b)=>k(a).localeCompare(k(b),'en')||a.name.localeCompare(b.name,'en'));
 }
-async function arrangeUsbChanged(){ARRANGE.folders.clear();ARRANGE.sel=null;ARRANGE.pages=ORDER_PAGES;await readArrangeUsb(arcadeUsb())}
+// Favorites chosen before there was a USB stay, after the ones the USB has.
+async function arrangeUsbChanged(){const early=ARRANGE.root?[]:FAVS.list;TEAMORDER.order=null;ARRANGE.folders.clear();ARRANGE.sel=null;ARRANGE.pages=ORDER_PAGES;await readArrangeUsb(arcadeUsb());FAVS.list=[...new Set([...FAVS.list,...early])]}
 function folderSys(folder,file){const keys=Object.keys(CONSOLE_SYS).filter(k=>CONSOLE_SYS[k].folder===folder);return keys.find(k=>CONSOLE_SYS[k].exts.includes(ext(file)))||keys[0]||null}
 function arrangeTitle(folder,file){
   if(!ARCADE_FOLDERS.has(folder))return basename(file);
@@ -3174,9 +3291,11 @@ function syncArrange(){
   }
   for(const k of [...ARRANGE.folders.keys()])if(!seen.has(k))ARRANGE.folders.delete(k);
   if(!SYSORDER.list.length)ARRANGE.folders=new Map(names.filter(f=>ARRANGE.folders.has(f)).map(f=>[f,ARRANGE.folders.get(f)]));
-  if(!ARRANGE.folders.has(ARRANGE.tab)){ARRANGE.tab=[...ARRANGE.folders.keys()][0]||null;ARRANGE.sel=null;ARRANGE.pages=ORDER_PAGES}
+  syncFavorites();syncTeam();
+  if(ARRANGE.team){if(ARRANGE.tab!==TEAM){ARRANGE.tab=TEAM;ARRANGE.sel=null;ARRANGE.pages=ORDER_PAGES}}
+  else if(!ARRANGE.folders.has(ARRANGE.tab)&&!(ARRANGE.tab===FAV&&!cabMode()&&ARRANGE.folders.size)){ARRANGE.tab=[...ARRANGE.folders.keys()][0]||null;ARRANGE.sel=null;ARRANGE.pages=ORDER_PAGES}
 }
-function orderLabel(folder){return cabMode()&&folder==='fbneo'?'Arcade':FOLDER_LABEL[folder]||folder}
+function orderLabel(folder){return folder===TEAM?'All games':folder===FAV?'Favorites':cabMode()&&folder==='fbneo'?'Arcade':FOLDER_LABEL[folder]||folder}
 // Menus whose order is written: the ones the user changed, and the ones that get new games.
 function orderFoldersToWrite(){return cabMode()?[]:[...ARRANGE.folders.values()].filter(st=>st.dirty||st.planned).map(st=>st.folder)}
 function orderInitials(t){const w=String(t).replace(/[^A-Za-z0-9 ]+/g,' ').trim().split(/\s+/).filter(Boolean);return (w.length>1?w[0][0]+w[1][0]:(w[0]||'?').slice(0,2)).toUpperCase()}
@@ -3185,37 +3304,44 @@ function renderArrange(){
   // Tabs in the systems order (a move there reorders them).
   if(SYSORDER.list.length){const pos=f=>{const i=SYSORDER.list.findIndex(x=>x.folder===f);return i<0?99:i};const sorted=[...ARRANGE.folders.entries()].sort((a,b)=>pos(a[0])-pos(b[0]));ARRANGE.folders=new Map(sorted)}
   renderSysOrder();
-  const tabs=$('orderTabs'),st=ARRANGE.folders.get(ARRANGE.tab);tabs.innerHTML='';
-  for(const f of ARRANGE.folders.values()){const b=document.createElement('button');b.type='button';b.className='tab';b.role='tab';b.dataset.folder=f.folder;b.id=`order-${f.folder}`;
-    b.setAttribute('aria-selected',String(f.folder===ARRANGE.tab));b.tabIndex=f.folder===ARRANGE.tab?0:-1;b.innerHTML=`${esc(orderLabel(f.folder))}<span>${f.items.size.toLocaleString('en-US')}${f.dirty?' · moved':''}</span>`;
+  const tabs=$('orderTabs'),st=openMenu(),menus=ARRANGE.team?[ARRANGE.team]:[...ARRANGE.folders.values()];tabs.innerHTML='';
+  // The Favorites tab is always there, at its place in the systems order (first when it has none).
+  if(!cabMode()&&menus.length){const pos=f=>SYSORDER.list.findIndex(x=>x.folder===f),at=pos(FAV);menus.splice(menus.filter(f=>at>=0&&pos(f.folder)>=0&&pos(f.folder)<at).length,0,ARRANGE.fav)}
+  for(const f of menus){const b=document.createElement('button');b.type='button';b.className='tab';b.role='tab';b.dataset.folder=f.folder;b.id=`order-${f.folder}`;
+    b.setAttribute('aria-selected',String(f.folder===ARRANGE.tab));b.tabIndex=f.folder===ARRANGE.tab?0:-1;b.innerHTML=`${f.folder===FAV?'★ ':''}${esc(orderLabel(f.folder))}<span>${f.items.size.toLocaleString('en-US')}${f.dirty?f.folder===FAV?' · changed':' · moved':''}</span>`;
     b.addEventListener('click',()=>{ARRANGE.tab=f.folder;ARRANGE.sel=null;ARRANGE.pages=ORDER_PAGES;renderArrange();$(`order-${f.folder}`)?.focus()});tabs.appendChild(b)}
   $('orderArea').classList.toggle('hidden',!st);$('orderLogosRow').classList.toggle('hidden',!st);$('orderEmpty').classList.toggle('hidden',!!st);
-  const any=SYSORDER.dirty||ARRANGE.custom.size>0||ARRANGE.controls.size>0||[...ARRANGE.folders.values()].some(f=>f.dirty);$('orderDirty').classList.toggle('hidden',!any);$('step4').classList.toggle('done',any);
+  const any=SYSORDER.dirty||ARRANGE.custom.size>0||ARRANGE.controls.size>0||ARRANGE.fav.dirty||!!ARRANGE.team?.dirty||[...ARRANGE.folders.values()].some(f=>f.dirty);$('orderDirty').classList.toggle('hidden',!any);$('step4').classList.toggle('done',any);
   if(!st)return;
   const {cols,perPage}=ARRANGE.grid,n=st.order.length,pages=Math.ceil(n/perPage),shown=Math.min(pages,ARRANGE.pages);
-  $('orderHelp').textContent=cabMode()?`Click a game to choose its logo.${st.planned?' New games from step 3 are marked New.':''}`:`Drag a game to another place, or click it and use the buttons above. Click a game's logo square to choose its logo. Each box is one page of the cabinet's menu: ${perPage} games, ${cols} across.${st.planned?' New games from step 3 are marked New.':''}`;
-  $('orderCount').textContent=`${n.toLocaleString('en-US')} game${n===1?'':'s'}${cabMode()?'':` · ${pages} page${pages===1?'':'s'}`}`;
+  $('orderHelp').textContent=logosOnly()?`Click a game to choose its logo.${st.planned?' New games from step 3 are marked New.':''}`:`Drag a game to another place, or click it and use the buttons above. Click a game's logo square to choose its logo. Each box is one page of the cabinet's menu: ${perPage} games${teamMode()?'':`, ${cols} across`}.${st.planned?' New games from step 3 are marked New.':''}`;
+  if(st===ARRANGE.fav)$('orderHelp').textContent=n?'Games of any system in one menu. They stay in their own menus too. Click the star to take one out; drag to change the order.':'Nothing here yet. Open another system and click the star on a game to add it. The game stays in its own menu too.';
+  const off=st===ARRANGE.team?TEAMORDER.hidden:[];$('orderHidden').classList.toggle('hidden',!off.length);$('orderHidden').textContent=off.length?`Hidden on the cabinet: ${off.join(', ')}.`:'';
+  $('orderCount').textContent=`${n.toLocaleString('en-US')} game${n===1?'':'s'}${logosOnly()?'':` · ${pages} page${pages===1?'':'s'}`}`;
   const box=$('orderPages');box.innerHTML='';box.style.setProperty('--cols',cols);
   for(let p=0;p<shown;p++){
     const page=document.createElement('div');page.className='order-page';page.dataset.page=p+1;
-    page.innerHTML=`<div class="order-page-head">${cabMode()?'Games':`Page ${p+1}`}<button type="button" class="btn small ghost page-logos" data-page="${p+1}" title="Find a logo online for every game ${cabMode()?'in this box':'on this page'} that has none" aria-label="Auto logos for ${cabMode()?'box':'page'} ${p+1}">Auto logos</button><span>${p*perPage+1}–${Math.min(n,(p+1)*perPage)}</span></div><div class="slots"></div>`;
+    page.innerHTML=`<div class="order-page-head">${logosOnly()?'Games':`Page ${p+1}`}<button type="button" class="btn small ghost page-logos" data-page="${p+1}" title="Find a logo online for every game ${logosOnly()?'in this box':'on this page'} that has none" aria-label="Auto logos for ${logosOnly()?'box':'page'} ${p+1}">Auto logos</button><span>${p*perPage+1}–${Math.min(n,(p+1)*perPage)}</span></div><div class="slots"></div>`;
     page.querySelector('.page-logos').addEventListener('click',()=>findMissingLogos(p+1));const slots=page.querySelector('.slots');
     for(let i=p*perPage;i<(p+1)*perPage;i++){
-      const key=st.order[i],item=key&&st.items.get(key),slot=document.createElement('div');
+      const key=st.order[i],it=key&&st.items.get(key),item=it?.item||it,home=it?.home||st.folder,slot=document.createElement('div');
       if(!item){slot.className='slot blank';slot.setAttribute('aria-hidden','true');slot.addEventListener('dragover',e=>{if(ARRANGE.drag){e.preventDefault();slot.classList.add('drop')}});slot.addEventListener('dragleave',()=>slot.classList.remove('drop'));
         slot.addEventListener('drop',e=>{e.preventDefault();if(ARRANGE.drag)orderMove(ARRANGE.drag,st.order.length-1)});slots.appendChild(slot);continue}
-      slot.className='slot';slot.draggable=!cabMode();slot.tabIndex=0;slot.role='button';slot.dataset.key=key;slot.dataset.pos=i+1;if(!cabMode())slot.setAttribute('aria-pressed',String(key===ARRANGE.sel));
-      slot.setAttribute('aria-label',cabMode()?`Choose a logo for ${item.title}`:`${item.title}, place ${i+1}`);slot.title=`${item.title}\n${item.file}`;
-      const mine=ARRANGE.custom.get(`${st.folder}/${key}`);
-      slot.innerHTML=`<button type="button" class="slot-logo${mine?' mine':''}" title="Choose a logo: from this computer or online" aria-label="Choose a logo for ${esc(item.title)}">${mine?`<img alt="" src="${mine.url}">`:`<b>${esc(orderInitials(item.title))}</b>`}</button><div class="slot-name">${esc(item.title)}</div><div class="slot-meta">${cabMode()?'':`<span>${i+1}</span>`}${ratingBadge(item.rating)}${CAB.limited?'':`<button type="button" class="slot-ctl${controlsFor(`${st.folder}/${key}`)?' mine':''}" title="Controls: see the control picture and change its labels" aria-label="Controls for ${esc(item.title)}"><svg viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 4.9 4l1 6.2a3 3 0 0 1-5.3 2.3L15.5 12h-7l-2.1 2.5a3 3 0 0 1-5.3-2.3l1-6.2A5 5 0 0 1 7 2zM6 7h4M8 5v4"/><circle cx="15" cy="8.4" r=".9" fill="currentColor"/><circle cx="18" cy="5.8" r=".9" fill="currentColor"/></svg></button>`}${item.isNew?'<span class="new">New</span>':''}</div>`;
-      const pick=()=>cabMode()?openLogo(st.folder,item):orderSelect(key);slot.addEventListener('click',pick);slot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});
+      slot.className='slot';slot.draggable=!logosOnly();slot.tabIndex=0;slot.role='button';slot.dataset.key=key;slot.dataset.pos=i+1;if(!logosOnly())slot.setAttribute('aria-pressed',String(key===ARRANGE.sel));
+      slot.setAttribute('aria-label',logosOnly()?`Choose a logo for ${item.title}`:`${item.title}, place ${i+1}`);slot.title=it.label?item.title:`${item.title}\n${item.file}`;
+      const id=`${home}/${item.key}`,mine=ARRANGE.custom.get(id),fav=FAVS.list.includes(id);
+      slot.innerHTML=`<button type="button" class="slot-logo${mine?' mine':''}" title="Choose a logo: from this computer or online" aria-label="Choose a logo for ${esc(item.title)}">${mine?`<img alt="" src="${mine.url}">`:`<b>${esc(orderInitials(item.title))}</b>`}</button>${st===ARRANGE.fav||st===ARRANGE.team&&(it.label||ARRANGE.folders.size>1)?`<div class="sys">${esc(it.label||(ARCADE_FOLDERS.has(home)?'Arcade':orderLabel(home)))}</div>`:''}<div class="slot-name">${esc(item.title)}</div><div class="slot-meta">${logosOnly()?'':`<span>${i+1}</span>`}${ratingBadge(item.rating)}${CAB.limited||it.label?'':`<button type="button" class="slot-ctl${controlsFor(id)?' mine':''}" title="Controls: see the control picture and change its labels" aria-label="Controls for ${esc(item.title)}"><svg viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 4.9 4l1 6.2a3 3 0 0 1-5.3 2.3L15.5 12h-7l-2.1 2.5a3 3 0 0 1-5.3-2.3l1-6.2A5 5 0 0 1 7 2zM6 7h4M8 5v4"/><circle cx="15" cy="8.4" r=".9" fill="currentColor"/><circle cx="18" cy="5.8" r=".9" fill="currentColor"/></svg></button>`}${item.isNew?'<span class="new">New</span>':''}</div>${cabMode()?'':`<button type="button" class="slot-fav${fav?' mine':''}" aria-pressed="${fav}" title="${fav?'Take out of Favorites':'Add to Favorites'}" aria-label="${fav?'Take':'Add'} ${esc(item.title)} ${fav?'out of':'to'} Favorites">${fav?'★':'☆'}</button>`}`;
+      const pick=()=>logosOnly()?openLogo(home,item):orderSelect(key);slot.addEventListener('click',pick);slot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});
       slot.addEventListener('dragstart',e=>{ARRANGE.drag=key;slot.classList.add('dragging');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',item.title)}catch{}});
       slot.addEventListener('dragend',()=>{ARRANGE.drag=null;for(const s of box.querySelectorAll('.slot'))s.classList.remove('dragging','drop')});
       slot.addEventListener('dragover',e=>{if(ARRANGE.drag&&ARRANGE.drag!==key){e.preventDefault();slot.classList.add('drop')}});slot.addEventListener('dragleave',()=>slot.classList.remove('drop'));
       slot.addEventListener('drop',e=>{e.preventDefault();const from=ARRANGE.drag;ARRANGE.drag=null;if(from&&from!==key){ARRANGE.sel=from;orderMove(from,st.order.indexOf(key))}});
-      const lb=slot.querySelector('.slot-logo');lb.addEventListener('click',e=>{e.stopPropagation();openLogo(st.folder,item)});lb.addEventListener('keydown',e=>e.stopPropagation());lb.addEventListener('dragstart',e=>e.preventDefault());
-      const cb=slot.querySelector('.slot-ctl');cb?.addEventListener('click',e=>{e.stopPropagation();openControls(st.folder,item)});cb?.addEventListener('keydown',e=>e.stopPropagation());
-      slots.appendChild(slot);if(item.onUsb&&!mine)orderLogo(st.folder,item,lb);
+      // The built-in games' logos are in the cabinet.
+      const lb=slot.querySelector('.slot-logo');if(it.label){lb.disabled=true;lb.title='';slots.appendChild(slot);continue}
+      lb.addEventListener('click',e=>{e.stopPropagation();openLogo(home,item)});lb.addEventListener('keydown',e=>e.stopPropagation());lb.addEventListener('dragstart',e=>e.preventDefault());
+      const cb=slot.querySelector('.slot-ctl');cb?.addEventListener('click',e=>{e.stopPropagation();openControls(home,item)});cb?.addEventListener('keydown',e=>e.stopPropagation());
+      const fb=slot.querySelector('.slot-fav');fb?.addEventListener('click',e=>{e.stopPropagation();favToggle(id);document.querySelector(`#orderPages .slot[data-key="${CSS.escape(key)}"] .slot-fav`)?.focus()});fb?.addEventListener('keydown',e=>e.stopPropagation());
+      slots.appendChild(slot);if(item.onUsb&&!mine)orderLogo(home,item,lb);
     }
     box.appendChild(page);
   }
@@ -3236,17 +3362,17 @@ async function orderLogo(folder,item,el){
     try{return h?URL.createObjectURL(await h.getFile()):''}catch{return ''}})();ARRANGE.logos.set(id,p)}
   const url=await p;if(url&&!ARRANGE.custom.has(id))el.innerHTML=`<img alt="" src="${url}">`;return url;
 }
-function orderSelect(key){ARRANGE.sel=ARRANGE.sel===key?null:key;for(const s of $('orderPages').querySelectorAll('.slot[data-key]'))s.setAttribute('aria-pressed',String(s.dataset.key===ARRANGE.sel));const st=ARRANGE.folders.get(ARRANGE.tab),at=st?st.order.indexOf(ARRANGE.sel):-1;for(const id of ['orderTopBtn','orderUpBtn'])$(id).disabled=at<=0;$('orderDownBtn').disabled=at<0||at>=(st?.order.length||0)-1}
+function orderSelect(key){ARRANGE.sel=ARRANGE.sel===key?null:key;for(const s of $('orderPages').querySelectorAll('.slot[data-key]'))s.setAttribute('aria-pressed',String(s.dataset.key===ARRANGE.sel));const st=openMenu(),at=st?st.order.indexOf(ARRANGE.sel):-1;for(const id of ['orderTopBtn','orderUpBtn'])$(id).disabled=at<=0;$('orderDownBtn').disabled=at<0||at>=(st?.order.length||0)-1}
 function orderMove(key,to){
-  const st=ARRANGE.folders.get(ARRANGE.tab);if(!st)return;const from=st.order.indexOf(key);if(from<0)return;to=Math.max(0,Math.min(to,st.order.length-1));if(from===to)return;
-  st.order.splice(from,1);st.order.splice(to,0,key);st.dirty=true;ARRANGE.pages=Math.max(ARRANGE.pages,Math.ceil((to+1)/ARRANGE.grid.perPage));
+  const st=openMenu();if(!st)return;const from=st.order.indexOf(key);if(from<0)return;to=Math.max(0,Math.min(to,st.order.length-1));if(from===to)return;
+  st.order.splice(from,1);st.order.splice(to,0,key);st.dirty=true;keepOrder(st);ARRANGE.pages=Math.max(ARRANGE.pages,Math.ceil((to+1)/ARRANGE.grid.perPage));
   renderArrange();renderSummary();document.querySelector(`#orderPages .slot[data-key="${CSS.escape(key)}"]`)?.focus();
 }
-function orderStep(d){const st=ARRANGE.folders.get(ARRANGE.tab);if(!st||!ARRANGE.sel)return;orderMove(ARRANGE.sel,d==='top'?0:st.order.indexOf(ARRANGE.sel)+d)}
+function orderStep(d){const st=openMenu();if(!st||!ARRANGE.sel)return;orderMove(ARRANGE.sel,d==='top'?0:st.order.indexOf(ARRANGE.sel)+d)}
 $('orderLogosBtn').addEventListener('click',()=>findMissingLogos());
 $('orderTopBtn').addEventListener('click',()=>orderStep('top'));$('orderUpBtn').addEventListener('click',()=>orderStep(-1));$('orderDownBtn').addEventListener('click',()=>orderStep(1));
 for(const [id,by] of [['orderRatingBtn','rating'],['orderNameBtn','name']])$(id).addEventListener('click',()=>{
-  const st=ARRANGE.folders.get(ARRANGE.tab);if(!st)return;st.order=sortItems(st.order.map(k=>st.items.get(k)),by).map(i=>i.key);st.dirty=true;ARRANGE.pages=ORDER_PAGES;renderArrange();renderSummary();
+  const st=openMenu();if(!st)return;st.order=sortItems(st.order.map(k=>st.items.get(k)),by).map(i=>i.key);st.dirty=true;keepOrder(st);ARRANGE.pages=ORDER_PAGES;renderArrange();renderSummary();
   toast(`${orderLabel(st.folder)}: ${by==='rating'?'best rated first':'A to Z'}. Saved when you write to the USB.`);
 });
 $('orderTabs').addEventListener('keydown',e=>{const b=[...$('orderTabs').children],i=b.findIndex(x=>x.dataset.folder===ARRANGE.tab);if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=b[(i+(e.key==='ArrowRight'?1:b.length-1))%b.length];n?.click()}});
@@ -3275,9 +3401,10 @@ function renderSummary(){
   const rows=[],{games,files}=arcadeFiles(),cons=chosenConsoles();let total=0;$('logosOpt').classList.toggle('hidden',!games.length);
   if(games.length){const size=files.reduce((t,f)=>t+f.size,0),extra=files.length-games.length;total+=size;rows.push([`Arcade: ${games.length} game${games.length===1?'':'s'}${extra?` (+ ${extra} parent, BIOS or disk file${extra===1?'':'s'})`:''}`,formatBytes(size)])}
   for(const [k,l] of TABS.slice(1)){const mine=cons.filter(f=>CONSOLE_SYS[f.sys].tab===k);if(!mine.length)continue;const size=mine.reduce((t,f)=>t+f.size,0),onlineN=mine.filter(f=>f.online).length;total+=size;rows.push([`${l}: ${mine.length} game${mine.length===1?'':'s'}${onlineN?` (${onlineN} online)`:''}`,formatBytes(size)])}
-  const free=USBINFO.free,nl=ARRANGE.custom.size,np=ARRANGE.controls.size,moved=[...(SYSORDER.dirty?['the systems']:[]),...(nl?[`${nl} logo${nl===1?'':'s'}`]:[]),...(np?[`${np} control picture${np===1?'':'s'}`]:[]),...(layoutWaits()?[`${LAYOUT.on}-inch button order`]:[]),...[...ARRANGE.folders.values()].filter(f=>f.dirty).map(f=>orderLabel(f.folder))];
-  if(!rows.length&&moved.length){$('writeSummary').innerHTML=`<tr><td>${cabMode()?'Pictures':'Menu order'}: ${esc(moved.join(', '))}</td><td>${cabMode()?'only pictures change':'only the menu lists and pictures change'}</td></tr>`;$('writeBtn').disabled=ARCADE.busy||SCAN.running;return}
-  if(moved.length)rows.push([`${cabMode()?'Pictures':'Menu order'}: ${moved.join(', ')}`,'']);
+  const free=USBINFO.free,nl=ARRANGE.custom.size,np=ARRANGE.controls.size,moved=[...(SYSORDER.dirty?['the systems']:[]),...(nl?[`${nl} logo${nl===1?'':'s'}`]:[]),...(np?[`${np} control picture${np===1?'':'s'}`]:[]),...(layoutWaits()?[`${LAYOUT.on}-inch button order`]:[]),...(ARRANGE.fav?.dirty?['Favorites']:[]),...(ARRANGE.team?.dirty?['the games']:[]),...[...ARRANGE.folders.values()].filter(f=>f.dirty).map(f=>orderLabel(f.folder))];
+  const picturesOnly=cabMode()&&!ARRANGE.team?.dirty;
+  if(!rows.length&&moved.length){$('writeSummary').innerHTML=`<tr><td>${picturesOnly?'Pictures':'Menu order'}: ${esc(moved.join(', '))}</td><td>${picturesOnly?'only pictures change':'only the menu lists and pictures change'}</td></tr>`;$('writeBtn').disabled=ARCADE.busy||SCAN.running;return}
+  if(moved.length)rows.push([`${picturesOnly?'Pictures':'Menu order'}: ${moved.join(', ')}`,'']);
   $('writeSummary').innerHTML=rows.length?rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')+`<tr class="total"><td>Total</td><td>${esc(formatBytes(total))}</td></tr><tr><td class="muted">Free on the USB</td><td>${free==null?'unknown':`${esc(formatBytes(free))} now · about ${esc(formatBytes(Math.max(0,free-total)))} after${total>free?' — <span class="bad">not enough space</span>':''}`}</td></tr>`:'<tr><td class="muted">Pick games in step 3. Games already on the USB are skipped.</td><td></td></tr>';
   $('writeBtn').disabled=!rows.length||ARCADE.busy||SCAN.running;
 }
@@ -3296,7 +3423,7 @@ async function consolesNeedKit(root,games){
 }
 async function writeAll(){
   if(ARCADE.busy||SCAN.running)return;
-  syncArrange();const arcadeN=arcadeFiles().games.length,cons=chosenConsoles(),orderN=orderFoldersToWrite().length+(SYSORDER.dirty?1:0)+ARRANGE.custom.size+ARRANGE.controls.size+(layoutWaits()?1:0);if(!arcadeN&&!cons.length&&!orderN)return;
+  syncArrange();const arcadeN=arcadeFiles().games.length,cons=chosenConsoles(),orderN=orderFoldersToWrite().length+(SYSORDER.dirty?1:0)+(ARRANGE.fav.dirty?1:0)+(ARRANGE.team?.dirty?1:0)+ARRANGE.custom.size+ARRANGE.controls.size+(layoutWaits()?1:0);if(!arcadeN&&!cons.length&&!orderN)return;
   clearCheck();$('writeResult').classList.add('hidden');ARCADE.written=[];document.body.dataset.writing='1';
   const root=arcadeUsb()||await chooseArcadeUsb();if(!root){delete document.body.dataset.writing;return}
   const lock=on=>{for(const id of ['step1','step2','step3','step4','shutdownBtn'])$(id).inert=on;$('writeBtn').disabled=on};
@@ -3309,7 +3436,7 @@ async function writeAll(){
         :!cabMode()&&((arcadeN&&await usbKitVersion(root)===null)||await consolesNeedKit(root,cons))?['Put RetroArch on the stick first','The games go into the kit\'s folders, and they are not (all) on this stick. Step 1 has the download and the steps. Nothing was written.']:null;
       if(stop){await askConfirm(...stop,'OK',{cancel:false});$('setupGuide').classList.toggle('hidden',!STICK.kind);$('setupGuide').open=true;$('step1').scrollIntoView?.({block:'start'});return}
       // The stick is read again: the kit may have been copied by hand in between (a menu the user arranged keeps its order).
-      await readArrangeUsb(root);syncArrange();
+      const favs=FAVS.list;await readArrangeUsb(root);FAVS.list=favs;syncArrange();
     }
     // Reading again forgets a systems order the user changed: it is put back.
     if(sysWanted&&SYSORDER.list.length){const at=f=>{const i=sysWanted.indexOf(f);return i<0?1e9:i};const was=SYSORDER.list.map(x=>x.folder);SYSORDER.list.sort((a,b)=>at(a.folder)-at(b.folder)||was.indexOf(a.folder)-was.indexOf(b.folder));SYSORDER.dirty=true}
@@ -3319,14 +3446,17 @@ async function writeAll(){
     if(cons.length){writeProgress(0,'Console games');const c=await writeConsolePart(root,cons);parts.push(c.text);problem||=c.problem}
     // The menu order last, when every game is on the USB.
     const folders=orderFoldersToWrite();if(folders.length)parts.push(await writeOrderPart(root,folders));
-    if(SYSORDER.dirty)parts.push(await writeSysOrder(root));
+    const teamMoved=!!ARRANGE.team?.dirty;if(teamMoved)parts.push(await writeTeamOrder(root));
+    const favAt=favKey();if(SYSORDER.dirty)parts.push(await writeSysOrder(root));
     if(ARRANGE.custom.size)parts.push(await writeCustomLogos(root));
     if(panelsOn()){const c=await writeConsolePanels(root);if(c.text)parts.push(c.text);problem||=c.problem}
     if(ARRANGE.controls.size){const c=await writeCustomControls(root);parts.push(c.text);problem||=c.problem}
+    // Favorites last: they name the pictures that are there now.
+    if(!cabMode()){const f=await writeFavorites(root,ARRANGE.fav.order,favAt);parts.push(f.text);problem||=f.problem}
     if(cabMode()&&(isExposed()?!await usbHas(root,['SonicCab','retroarch','RetroArch.apk']):!await usbHas(root,['SonicUpdate.state'])&&!await usbHas(root,['SonicUpdate17.state'])))parts.push('The cabinet software is not on this stick yet: step 1 has the download and the steps.');
     await removeMacTwins();
     const games=arcadeN||cons.length;
-    showResult(games?problem?'Games added, with problems':'Games added':problem?'Menu saved, with problems':cabMode()?'Pictures saved':'Menu order saved',parts,removable,problem?'problem':'');
+    showResult(games?problem?'Games added, with problems':'Games added':problem?'Menu saved, with problems':cabMode()&&!teamMoved?'Pictures saved':'Menu order saved',parts,removable,problem?'problem':'');
   }catch(e){showResult('The games could not be written',[errorText(e)],[],'error')}
   finally{
     ARCADE.busy=false;lock(false);$('writeBox').classList.add('hidden');

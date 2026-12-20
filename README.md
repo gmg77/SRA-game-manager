@@ -29,7 +29,7 @@ You need a Windows, Mac or Linux computer with [Python 3](https://www.python.org
 
 **4. Pick games.** Only games that fit the cabinet are shown: up to 3 buttons and 2 players. **Top 25** is a good start, because fewer games are easier to choose from.
 
-**5. Arrange the menu.** Drag games into the order you want, and use **Find missing logos** or **Auto logos**.
+**5. Arrange the menu.** Drag games into the order you want, and use **Find missing logos** or **Auto logos**. Click the star on a game to add it to **Favorites**, one menu for games of any system (RetroArch with Pegasus only).
 
 ![Step 4: the menu pages with game logos](docs/images/arrange-menu.jpg)
 
