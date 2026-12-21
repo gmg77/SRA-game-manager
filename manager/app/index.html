@@ -3514,24 +3514,36 @@ function lookTheme(template,look){
 }
 // More backgrounds: each gets the canvas, its size, the look and the same made-up random numbers every time.
 const LOOK_DRAW={
-  // A black sphere in a grid of space that sinks toward it, with the dashed horizon around it and arrows for what falls in.
+  // A black sphere in a grid of space that sinks toward it, with the dashed horizon around it, and a burst of energy that gets away.
   hole(x,W,H,l,rnd){
-    const cx=W/2,cy=H*.46,R=H*.145,g=x.createRadialGradient(cx,cy,R*.5,cx,cy,W*.62);g.addColorStop(0,lookShade(l.main,.12));g.addColorStop(1,lookShade(l.main,-.8));x.fillStyle=g;x.fillRect(0,0,W,H);
+    const cx=W/2,R=H*.03625,flat=H*.4,deep=H*.3,sink=r=>deep/(1+(r/(R*3))**1.55),cy=flat+sink(R)-R*.35,g=x.createRadialGradient(cx,cy,R*.5,cx,cy,W*.62);g.addColorStop(0,lookShade(l.main,.12));g.addColorStop(1,lookShade(l.main,-.8));x.fillStyle=g;x.fillRect(0,0,W,H);
     for(let i=0;i<190;i++){const r=W*(.0006+rnd()**4*.002);x.fillStyle=`rgba(255,255,255,${.25+rnd()*.7})`;x.beginPath();x.arc(rnd()*W,rnd()*H,r,0,7);x.fill()}
-    const at=(r,a)=>[cx+r*Math.cos(a),cy+r*.4*Math.sin(a)+R*.62*((R/r)**1.6-.18)*(r>R*1.02?1:.0)+(r>R*1.02?0:R*.5)],space=near=>{
-      for(let i=0,r=R*1.03;i<17;i++,r*=1.13){x.globalAlpha=Math.max(.16,.8-i*.045);x.beginPath();for(let k=0;k<=48;k++){const a=(near?0:Math.PI)+k*Math.PI/48,p=at(r,a);k?x.lineTo(...p):x.moveTo(...p)}x.stroke()}
-      for(let n=0;n<=22;n++){const a=(near?0:Math.PI)+n*Math.PI/22;for(let i=0,r=R*1.03;i<16;i++,r*=1.13){x.globalAlpha=Math.max(.14,.75-i*.045);x.beginPath();x.moveTo(...at(r,a));x.lineTo(...at(r*1.065,a));x.lineTo(...at(r*1.13,a));x.stroke()}}x.globalAlpha=1};
+    // Space is a flat sheet far away and a deep well near the sphere, which sits at the bottom.
+    const at=(r,a)=>[cx+r*Math.cos(a),flat+r*.4*Math.sin(a)+sink(r)],space=near=>{
+      for(let i=0,r=R*1.03;i<28;i++,r*=1.13){x.globalAlpha=Math.max(.16,.8-i*.03)*(near&&r<R*2?.3:1);x.beginPath();for(let k=0;k<=48;k++){const a=(near?0:Math.PI)+k*Math.PI/48,p=at(r,a);k?x.lineTo(...p):x.moveTo(...p)}x.stroke()}
+      for(let n=0;n<=22;n++){const a=(near?0:Math.PI)+n*Math.PI/22;for(let i=0,r=R*1.03;i<27;i++,r*=1.13){x.globalAlpha=Math.max(.14,.75-i*.03)*(near&&r<R*2?.3:1);x.beginPath();x.moveTo(...at(r,a));x.lineTo(...at(r*1.065,a));x.lineTo(...at(r*1.13,a));x.stroke()}}x.globalAlpha=1};
     x.strokeStyle=l.high;x.lineWidth=W/620;space(false);
+    // The hot disc, sliding down the well: thin rings, white near the sphere and red further out.
+    x.save();x.globalCompositeOperation='lighter';for(let i=0;i<64;i++){const t=i/64,r=R*(1.12+t*3.8),c=t<.34?'235,238,255':t<.55?'170,150,255':'255,96,60',a=rnd()*7;x.strokeStyle=`rgba(${c},${(.72-.6*t)*(.5+rnd()*.5)})`;x.lineWidth=R*.05;x.beginPath();const len=3+rnd()*3.2;for(let k=0;k<=40;k++)x.lineTo(...at(r,a+len*k/40));x.stroke()}x.restore();
     // The light bent around it.
     const glow=x.createRadialGradient(cx,cy,R*.92,cx,cy,R*1.75);glow.addColorStop(0,'rgba(255,214,150,.95)');glow.addColorStop(.12,'rgba(255,150,60,.55)');glow.addColorStop(1,'rgba(255,90,40,0)');x.fillStyle=glow;x.beginPath();x.arc(cx,cy,R*1.75,0,7);x.fill();
-    const ball=x.createRadialGradient(cx-R*.35,cy-R*.45,R*.1,cx,cy,R);ball.addColorStop(0,'#1b2a5c');ball.addColorStop(.55,'#070a1c');ball.addColorStop(1,'#000004');x.fillStyle=ball;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();
+    const ball=x.createRadialGradient(cx-R*.35,cy-R*.45,R*.1,cx,cy,R);ball.addColorStop(0,'#101a3e');ball.addColorStop(.45,'#04060f');ball.addColorStop(1,'#000004');x.fillStyle=ball;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();
     x.lineWidth=W/900;x.strokeStyle=lookFade(l.high,.42);for(let i=1;i<6;i++){x.beginPath();x.ellipse(cx,cy,R*Math.cos(i*Math.PI/12),R,0,0,7);x.stroke()}x.beginPath();x.moveTo(cx,cy-R);x.lineTo(cx,cy+R);x.stroke();
     for(let i=-4;i<=4;i++){const a=i*Math.PI/10,ry=R*Math.cos(a);x.beginPath();x.ellipse(cx,cy-R*Math.sin(a)*.93,ry,ry*.3,0,0,Math.PI);x.stroke()}
     x.strokeStyle='#fff3dc';x.lineWidth=W/420;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();
     x.strokeStyle=l.high;x.lineWidth=W/620;space(true);
     x.strokeStyle='#ff4d5e';x.lineWidth=W/330;x.setLineDash([W*.012,W*.008]);x.beginPath();for(let k=0;k<=96;k++){const p=at(R*1.42,k*Math.PI/48);k?x.lineTo(...p):x.moveTo(...p)}x.stroke();x.setLineDash([]);
-    x.strokeStyle=x.fillStyle='#b79bff';x.lineWidth=W/330;for(let i=0;i<14;i++){const a=(i+.5)*Math.PI/7,c=Math.cos(a),s=Math.sin(a),px=cx+c*R*2.15,py=cy+s*R*1.72,qx=cx+c*R*1.78,qy=cy+s*R*1.4,t=Math.atan2(qy-py,qx-px),n=W*.013;
-      x.beginPath();x.moveTo(px,py);x.lineTo(qx,qy);x.stroke();x.beginPath();x.moveTo(qx+Math.cos(t)*n,qy+Math.sin(t)*n);x.lineTo(qx+Math.cos(t+2.3)*n*.8,qy+Math.sin(t+2.3)*n*.8);x.lineTo(qx+Math.cos(t-2.3)*n*.8,qy+Math.sin(t-2.3)*n*.8);x.fill()}
+    // The burst: a violet jet out of the top, strands that wind around it.
+    x.save();x.globalCompositeOperation='lighter';const from=cy-R*.8,J=H*.0725,wide=y=>J*(.17+.55*((from-y)/from)**.6);
+    for(const [k,a] of [[2.8,.1],[1.6,.1],[.7,.1]])for(let y=from;y>0;y-=4){const w=wide(y)*k,m=cx+Math.sin(y/H*13)*J*.09,fade=1-.45*(from-y)/from,j=x.createLinearGradient(m-w,0,m+w,0);j.addColorStop(0,'rgba(120,70,255,0)');j.addColorStop(.5,`rgba(165,125,255,${a*fade})`);j.addColorStop(1,'rgba(120,70,255,0)');x.fillStyle=j;x.fillRect(m-w,y-4,w*2,4)}
+    for(let n=0;n<26;n++){const p=rnd()*7,q=rnd()*7,f=5+rnd()*8,s=(rnd()-.5)*1.5,thin=n%4===0;x.beginPath();for(let y=from;y>0;y-=5)x.lineTo(cx+(Math.sin(y/H*f+p)*.55+Math.sin(y/H*f*3.7+q)*.16+s*.5)*wide(y),y);
+      // Wide and faint first, so a strand looks like glowing gas and not like a wire.
+      for(const [w,a] of thin?[[.2,.03],[.09,.06],[.025,.3]]:[[.34,.022],[.18,.03],[.07,.04]]){x.strokeStyle=`rgba(${thin?'215,190,255':'140,85,255'},${a})`;x.lineWidth=J*w;x.stroke()}}
+    // Wisps thrown up around the sphere.
+    for(let n=0;n<16;n++){const s=(n/15-.5)*2,h=R*(1+rnd()*1.5);x.strokeStyle=`rgba(175,130,255,${.25+rnd()*.3})`;x.lineWidth=R*.03;x.beginPath();x.moveTo(cx+s*R*1.15,cy-R*(.2+.5*(1-s*s)));x.quadraticCurveTo(cx+s*R*(.9+rnd()*.4),cy-h*.8,cx+s*R*.18,cy-R*.6-h);x.stroke()}
+    const flash=(px,py,r,stops)=>{const f=x.createRadialGradient(px,py,0,px,py,r);stops.forEach(([o,c])=>f.addColorStop(o,c));x.fillStyle=f;x.fillRect(px-r,py-r,r*2,r*2)};
+    flash(cx,from,R*1.5,[[0,'rgba(235,220,255,.75)'],[.3,'rgba(160,110,255,.4)'],[1,'rgba(110,60,255,0)']]);
+    for(let n=0;n<46;n++){const y=rnd()*from,s=(rnd()-.5)*4;x.fillStyle=`rgba(225,205,255,${.3+rnd()*.6})`;x.beginPath();x.arc(cx+s*wide(y),y,W*(.0006+rnd()*.0016),0,7);x.fill()}x.restore();
   },
   // The Mandelbrot set as an old computer would show it: big pixels, few colors, a dot pattern between them and faint scan lines.
   fractal(x,W,H,l){
