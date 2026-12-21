@@ -1483,6 +1483,123 @@ test('menu look: with games; a kit copied again; a stick that refuses; and not f
   assert.deepEqual(r.full,['The menu look could not be written','disk full']);assert.ok(r.kept2);assert.equal(r.last,'Neon grid');assert.ok(r.gone);
   await usb();assert.ok(await run(`${mkfiles}${ARRANGE_HELPERS}await reread();return $('lookBox').classList.contains('hidden')`),'offered for Team Encoder\'s menu');
 });
+// Things the user chose, or has to be told, that went missing without a word.
+test('while the manager writes, the USB button at the top is off too',async()=>{
+  await usb();const r=await run(`${MK}${ARRANGE_HELPERS}${LOOK_HELPERS}await theme(${JSON.stringify(KIT_THEME)});await reread();pack('Midnight');
+    const real=FileSystemFileHandle.prototype.createWritable,pick=window.showDirectoryPicker,b=$('driveBtn');let asked=0;FileSystemFileHandle.prototype.createWritable=async function(...a){await wait(300);return real.apply(this,a)};window.showDirectoryPicker=async(...a)=>{asked++;return pick(...a)};
+    $('writeBtn').click();b.click();await wait(200);const during=!!b.closest('[inert]');b.click();await wait(50);const out=[during,asked];await until(written);FileSystemFileHandle.prototype.createWritable=real;out.push(result()[0],!!b.closest('[inert]'));b.click();await wait(100);out.push(asked);return out`);
+  assert.deepEqual(r,[true,0,'Menu look saved',false,1]);
+});
+test('arcade: zips with capital letters are recognized, and written with small ones; also when they are on the USB already',async()=>{
+  await usb('SonicUpdate.state',{sources:[{id:'t',name:'Test',url:'https://example.invalid',licence:'CC0',version:'1'}],rules:'test',systems:{},arcade:{}});
+  const r=await run(`${arcadeSetup()}${MK}${ARRANGE_HELPERS}const out={},stop=answer([]);await roms.removeEntry('goodfb.zip');await put(roms,'GOODFB.ZIP',await make({'a.bin':'ROM A','b.bin':'ROM B'}));await roms.removeEntry('neogeo.zip');await put(roms,'NeoGeo.Zip',await make({'n1.bin':'BIOS 1'}));await rescan('.arcade-row');
+    out.rows=rows().filter(x=>/^(good|neo)/.test(x));await serveKit(await make({...${JSON.stringify(BASEKIT)}}));await mk(drive,'ROMs/fbneo/ROBOTRON.ZIP','on the stick');await reread();choose('goodfb');out.slots=slots();out.result=await write();out.files=Object.keys(await snapshot()).filter(k=>/^ROMs\\/fbneo\\/(goodfb|robotron|media.*panel)/i.test(k)).sort();out.meta=(await snapshot())['ROMs/fbneo/metadata.pegasus.txt'];stop();return out`);
+  assert.deepEqual(r.rows,['goodfb | FinalBurn Neo ✓ · MAME 2010 ✓','neogame | FinalBurn Neo ✓'].map(x=>r.rows.find(y=>y.split(' | ')[0]===x.split(' | ')[0])));assert.equal(r.rows.length,2);
+  assert.deepEqual(r.slots.map(s=>s.replace(' *','')).sort(),['Good Game','Robotron FB'],'the title of a game on the USB');
+  assert.equal(r.result[0],'Games added');assert.deepEqual(r.files,['ROMs/fbneo/ROBOTRON.ZIP','ROMs/fbneo/goodfb.zip','ROMs/fbneo/media/ROBOTRON/panel.png','ROMs/fbneo/media/goodfb/panel.png']);assert.match(r.meta,/file: goodfb\.zip/);
+});
+test('menu look: a logo from Skraper stays when missing logos are looked up',async()=>{
+  await usb();const r=await run(`${MK}${ARRANGE_HELPERS}${LOOK_HELPERS}await theme(${JSON.stringify(KIT_THEME)});await reread();$('lookBox').open=true;pack('Midnight');$('lookSide').click();
+    const other=await (await navigator.storage.getDirectory()).getDirectoryHandle('SKRLOGO',{create:true});await mk(other,'nes/media/wheels/Bravo.png',await pic(80,60,'#ffff00'));const real=window.showDirectoryPicker;window.showDirectoryPicker=async o=>o.id==='sonicretroarch-skraper'?other:real(o);$('sideFolderBtn').click();await until(()=>/^Found/.test($('sideStatus').textContent));
+    const blue=await pic(400,300,'#0000ff');web['/thumbs/']=()=>new Response(blue);const color=async n=>(await pixel(await (await realFetch(slot(n).querySelector('.slot-logo.mine img').src)).blob())).slice(2);
+    $('toast').textContent='';$('orderLogosBtn').click();await until(()=>$('toast').textContent&&!$('orderLogosBtn').disabled);await wait(100);return [$('toast').textContent,await color('Bravo'),await color('Charlie')]`);
+  assert.match(r[0],/^1 logo added/);assert.deepEqual(r[1],[255,255,0],'the logo from Skraper was replaced');assert.deepEqual(r[2],[0,0,255]);
+});
+test('online: a game that unpacks to another file type keeps its star, its logo and its own labels',async()=>{
+  await usb('SonicUpdate.state',RATED);const r=await run(`${mkfiles}${ARRANGE_HELPERS}localStorage.removeItem('sonicretroarch.archiveIds');web['/data/console-button-usage.json']=()=>new Response(JSON.stringify(${JSON.stringify(CONSOLE_DATA)}));
+    const z=await make({'Hop Hero (USA).smc':'SNES HOP HERO ONLINE'});for(const [p,b] of Object.entries({...${JSON.stringify(BASEKIT)},'ROMs/snes/metadata.pegasus.txt':${JSON.stringify(SNES_HEAD)}}))await mk(drive,p,b);
+    web['archive.org/metadata/custom-snes']=()=>new Response(JSON.stringify({metadata:{title:'Custom SNES'},files:[{name:'Hop Hero (USA).zip',size:String(z.size)}]}));web['cors.archive.org/cors/custom-snes/']=()=>new Response(z,{headers:{'content-length':String(z.size)}});
+    $('usbBtn').click();await until(()=>!$('usbCard').classList.contains('hidden'));await wait(200);$('addArchiveBtn').click();$('archiveSys').value='snes';$('archiveSys').dispatchEvent(new Event('change'));$('archiveIdInput').value='custom-snes';$('archiveLoadBtn').click();await until(()=>document.querySelector('.console-row'));
+    document.querySelector('.console-row input').click();await wait(100);const name=slots()[0].replace(' *',''),out={name,key:document.querySelector('#orderPages .slot[data-key]').dataset.key};
+    slot(name).querySelector('.slot-fav').click();slot(name).querySelector('.slot-logo').click();await until(()=>document.querySelector('#logoResults button'));document.querySelector('#logoResults button').click();await wait(150);
+    slot(name).querySelector('.slot-ctl').click();await until(()=>!$('ctlOverlay').classList.contains('hidden'));await wait(200);type('ctlBlue','My label');$('ctlSaveBtn').click();await wait(100);
+    const stop=answer([]);out.result=await write();stop();const s=await snapshot();out.files=Object.keys(s).filter(k=>/Hop Hero/.test(k)).sort();out.fav=Object.entries(s).find(([k])=>k.endsWith('sra-favorites.metadata.pegasus.txt'))?.[1]||'';out.own=Object.entries(s).find(([k])=>k.endsWith('controls.json'))?.[1]||'';
+    await reread();out.starred=!!document.querySelector('.slot-fav[aria-pressed="true"]');return out`);
+  assert.match(r.key,/\.sfc$/);assert.ok(r.files.includes('ROMs/snes/Hop Hero (USA).smc'),r.files.join('|'));assert.match(r.fav,/x-favorite: snes\/Hop Hero \(USA\)\.smc/);assert.ok(r.starred);
+  assert.match(r.own,/"snes\/hop hero \(usa\)\.smc"/);assert.match(r.own,/My label/);assert.ok(r.files.includes('ROMs/snes/media/Hop Hero (USA)/logo.png'));assert.equal(r.result[0],'Games added',r.result[1]);
+});
+test('too little space on the stick: restoring saves says so, and Write asks first',async()=>{
+  await usb('');const r=await run(`${mkfiles}${ARRANGE_HELPERS}const out={},P='Android/data/com.retroarch/files/saves/Snes9x/',f=new File([await make({[P+'G.srm']:'save'})],'b.zip');web['/drives']=()=>new Response(JSON.stringify([{root:'X:',label:'USB',free:10,total:1000,fs:'FAT32'}]));
+    for(const [p,b] of Object.entries({'cabinet-kit/kit.txt':'202612191-x','ROMs/nes/metadata.pegasus.txt':${JSON.stringify(NES_HEAD)}}))await mk(drive,p,b);$('usbBtn').click();await until(()=>/10 B/.test($('usbFree').textContent));await wait(200);
+    const real=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.id!=='basePicker')return real.call(this);const d=new DataTransfer();d.items.add(f);this.files=d.files;this.dispatchEvent(new Event('change'))};
+    let stop=answer([true]);$('restoreSavesBtn').click();await until(()=>/could not be restored/.test($('progressTitle').textContent));await wait(100);out.seen=[!$('progressOverlay').classList.contains('hidden'),$('progressText').textContent];$('completeDoneBtn').click();stop();HTMLInputElement.prototype.click=real;out.closed=$('progressOverlay').classList.contains('hidden');
+    const g=await fresh('BIG');await mk(g,'nes/Big.nes','MORE THAN TEN BYTES');await addFolder(g);await tab('nes');$('selectAllBtn').click();await wait(100);const before=JSON.stringify(await snapshot());
+    stop=answer([]);$('writeBtn').click();await wait(400);await until(()=>!document.body.dataset.writing);stop();out.asked=[titles,texts];out.same=JSON.stringify(await snapshot())===before;out.on=[!$('writeBtn').disabled,!$('step3').inert,!!document.querySelector('.console-row input:checked')];
+    stop=answer([true]);out.result=await write();stop();out.big=(await snapshot())['ROMs/nes/Big.nes'];return out`);
+  assert.deepEqual(r.seen,[true,'There is not enough free space on the stick. Nothing was changed.']);assert.ok(r.closed);
+  assert.deepEqual(r.asked[0],['Not enough space on the USB']);assert.match(r.asked[1][0],/19 B.*10 B/);assert.ok(r.same,'something was written before the answer');assert.deepEqual(r.on,[true,true,true]);assert.equal(r.result[0],'Games added');assert.equal(r.big,'MORE THAN TEN BYTES');
+});
+test('menu look: side panel info of a game that is gone does not wait forever',async()=>{
+  await usb();const r=await run(`${MK}${ARRANGE_HELPERS}${LOOK_HELPERS}await theme(${JSON.stringify(KIT_THEME)});for(const n of ['Alpha','Bravo'])await mk(drive,'ROMs/nes/media/images/'+n+'.png',await pic(100,80,'#00ff00'));await reread();$('lookBox').open=true;pack('Midnight');$('lookSide').click();$('sideUsbBtn').click();await until(()=>/^Found/.test($('sideStatus').textContent));
+    const d=await (await drive.getDirectoryHandle('ROMs')).getDirectoryHandle('nes');await d.removeEntry('Alpha.nes');const out={result:await write()};out.summary=$('writeSummary').textContent;out.off=$('writeBtn').disabled;return out`);
+  assert.match(r.result[1],/Side panel: 1 game from Skraper saved\. 1 game is no longer on the stick, so its info was left out\./);assert.doesNotMatch(r.summary,/side panel/);assert.ok(r.off);
+});
+test('menu look: with the kit\'s look back, the control pictures still show',async()=>{
+  await usb();const r=await run(`${arcadeSetup()}${MK}${ARRANGE_HELPERS}${LOOK_HELPERS}const out={},stop=answer([]),kit=${JSON.stringify(KIT_THEME)},qml=async()=>(await snapshot())[at+'theme.qml'];await serveKit(await make({...${JSON.stringify(BASEKIT)}}));await theme(kit);await reread();
+    pack('Midnight');await write();$('lookKit').click();await wait(50);out.plain=(await write(),await qml()===kit);
+    pack('Midnight');await write();choose('goodfb');await write();$('clearBtn').click();await wait(50);$('lookKit').click();await wait(50);out.result=await write();out.card=await qml();out.kept=(await snapshot())[at+'theme.qml.original']===kit;await reread();out.state=state();stop();return out`);
+  assert.ok(r.plain,'a stick without control pictures gets the kit\'s file back exactly');assert.match(r.card,/cardShown/);assert.doesNotMatch(r.card,/\/\/ look: /);assert.ok(r.kept);assert.match(r.result[1],/The kit's menu look is back/);
+});
+test('Genesis: saving the emulator choices keeps what is not written yet in step 4',async()=>{
+  await usb('SonicUpdate.state',RATED);const r=await run(`${mkfiles}${ARRANGE_HELPERS}for(const [p,b] of Object.entries({...${JSON.stringify(BASEKIT)},'cabinet-kit/cores/picodrive_libretro_android.so':'core','ROMs/nes/metadata.pegasus.txt':${JSON.stringify(NES_HEAD)},'ROMs/megadrive/metadata.pegasus.txt':${JSON.stringify(MD_HEAD)},
+      'ROMs/nes/A.nes':'A','ROMs/nes/B.nes':'B','ROMs/megadrive/Hog.md':'H','ROMs/megadrive/Fox.md':'F'}))await mk(drive,p,b);
+    $('usbBtn').click();await until(()=>document.querySelector('#order-nes'));await wait(200);const open=async f=>{$('order-'+f).click();await wait(50)},star=t=>slot(t).querySelector('.slot-fav').click(),sys=()=>[...document.querySelectorAll('#sysList li')].map(l=>l.dataset.folder),out={};
+    await open('nes');star('A');let stop=answer([]);await write();await open('nes');star('B');drag('B','A');out.nes=slots();await open('megadrive');star('Hog');drag(slots()[1],slots()[0]);out.md=slots();document.querySelector('#sysList li[data-folder="megadrive"] button[data-d="-1"]').click();out.sys=sys();const fav=async()=>Object.entries(await snapshot()).find(([k])=>k.endsWith('sra-favorites.metadata.pegasus.txt'))[1];out.fav=await fav();
+    const s=document.querySelector('.genesis-row[data-file="Hog.md"] select');s.value='pico';s.dispatchEvent(new Event('change'));$('genesisSaveBtn').click();await until(()=>/Genesis choices saved/.test($('toast').textContent));await wait(100);
+    await open('nes');out.nes2=slots();await open('megadrive');out.md2=slots();out.sys2=sys();out.fav2=await fav();await open('favorites');out.list=slots();out.result=await write();stop();out.fav3=await fav();await reread();await open('nes');out.nes3=slots();await open('megadrive');out.md3=slots();return out`);
+  assert.deepEqual(r.nes2,r.nes);assert.deepEqual(r.md2,r.md);assert.deepEqual(r.sys2,r.sys);assert.deepEqual(r.list,['A','B','Hog']);assert.equal(r.fav2,r.fav,'favorites that were not written yet are not saved here');
+  assert.match(r.result[1],/Favorites saved: 3 games/);assert.match(r.fav3,/launch: .*megadrive\/Hog\.md .*picodrive/);assert.deepEqual(r.nes3,r.nes);assert.deepEqual(r.md3,r.md);
+});
+test('remove: console games go with their pictures, entries and star; saves, other games and what waits in step 4 stay',async()=>{
+  const GEN='\n# SonicRetroARCH Genesis start: x\n\ngame: Hog\nfile: Hog.md\nlaunch: am start\n  -e LIBRETRO pico.so\n\n# SonicRetroARCH Genesis end\n';
+  await usb('SonicUpdate.state',RATED);const r=await run(`${mkfiles}${ARRANGE_HELPERS}const out={},SAVE='Android/data/com.retroarch/files/saves/Nestopia/A.srm',home=await fresh('HOME');
+    for(const [p,b] of Object.entries({...${JSON.stringify(BASEKIT)},'ROMs/nes/metadata.pegasus.txt':${JSON.stringify(NES_HEAD)}+'\\ngame: Own entry\\nfile: Own.nes\\n','ROMs/megadrive/metadata.pegasus.txt':${JSON.stringify(MD_LF)}+${JSON.stringify(GEN)},[SAVE]:'my save','ROMs/nes/A.nes':'AAAA','ROMs/nes/._A.nes':'mac','ROMs/nes/B.nes':'B','ROMs/nes/C.nes':'C','ROMs/nes/Own.nes':'O',
+      'ROMs/nes/media/A/logo.png':'LOGO','ROMs/nes/media/A/mine.jpg':'x','ROMs/nes/media/B/logo.png':'LOGO B','ROMs/megadrive/Hog.md':'H','ROMs/megadrive/Hog.gen':'G','ROMs/megadrive/media/Hog/logo.png':'HOG'}))await mk(drive,p,b);
+    $('usbBtn').click();await until(()=>document.querySelector('#order-nes'));await wait(200);const open=async f=>{$('order-'+f).click();await wait(50)},b=$('orderRemoveBtn'),mark=async t=>{pick(t);b.click();await wait(100)},star=t=>slot(t).querySelector('.slot-fav').click();
+    await open('nes');out.none=b.disabled;star('A');star('B');drag('C','A');let stop=answer([]);await write();stop();out.fixed=/Own/.test($('orderFixed').textContent);
+    // Marked, unmarked, and marked again with the Delete key.
+    await open('nes');await mark('A');out.marked=[b.textContent,slot('A').classList.contains('leaving'),$('writeSummary').textContent,$('orderDirty').classList.contains('hidden')];b.click();await wait(100);out.kept=[b.textContent,$('writeBtn').disabled];
+    slot('A').dispatchEvent(new KeyboardEvent('keydown',{key:'Delete',bubbles:true}));await wait(100);
+    // What still waits: an order and a logo for another game, and a logo for the one that goes.
+    drag('B','C');for(const n of ['A','C']){slot(n).querySelector('.slot-logo').click();await until(()=>document.querySelector('#logoResults button'));document.querySelector('#logoResults button').click();await wait(100)}
+    await open('favorites');pick('B');out.fav=[b.disabled,b.title];await open('nes');
+    const before=await snapshot();stop=answer([false]);$('writeBtn').click();await wait(400);await until(()=>!document.body.dataset.writing);stop();out.ask=[titles[0],texts[0]];out.same=JSON.stringify(await snapshot())===JSON.stringify(before);out.still=[slots(),slot('A').classList.contains('leaving'),document.querySelectorAll('.slot-logo.mine').length,$('writeBtn').disabled];
+    await open('megadrive');document.querySelector('.slot[data-key="hog.md"]').click();b.click();await wait(100);await open('nes');stop=answer([true]);out.result=await write();stop();const after=await snapshot();
+    out.gone=Object.keys(before).filter(k=>!(k in after)).sort();out.new=Object.keys(after).filter(k=>!(k in before)).sort();out.nes=after['ROMs/nes/metadata.pegasus.txt'];out.md=after['ROMs/megadrive/metadata.pegasus.txt'];out.save=after[SAVE];out.favs=Object.entries(after).find(([k])=>k.endsWith('sra-favorites.metadata.pegasus.txt'))[1];await open('nes');out.after=slots();out.clean=$('writeBtn').disabled;return out`);
+  assert.ok(r.none);assert.ok(r.fixed);assert.equal(r.marked[0],'Keep on USB');assert.ok(r.marked[1]);assert.match(r.marked[2],/^Remove: 1 game from the USBfrees 4 B$/);assert.equal(r.marked[3],false);assert.deepEqual(r.kept,['Remove from USB',true]);
+  assert.deepEqual(r.fav,[true,'Open the game\'s own system to remove it. The star takes it out of Favorites']);assert.equal(r.ask[0],'Delete 1 game from the USB?');assert.match(r.ask[1],/A \(NES\).*cannot be undone.*Saves stay/);
+  assert.ok(r.same,'something was written after Cancel');assert.deepEqual(r.still,[['B','C','A'],true,2,false],'Cancel lost what was waiting');
+  assert.equal(r.result[0],'Games removed',r.result[1]);assert.match(r.result[1],/^2 games deleted from the USB \(5 B freed\)\. Saves were not touched\./);assert.equal(r.save,'my save');
+  assert.deepEqual(r.gone.filter(k=>!/sra-fav/.test(k)),['ROMs/megadrive/Hog.md','ROMs/nes/._A.nes','ROMs/nes/A.nes','ROMs/nes/media/A/','ROMs/nes/media/A/logo.png','ROMs/nes/media/A/mine.jpg'],'the pictures of the other Hog stay');
+  assert.equal(r.md,MD_LF,'the Genesis list is as it was without the game');assert.ok(r.new.every(k=>k.startsWith('ROMs/nes/media/C/')),r.new.join('|'));assert.doesNotMatch(r.nes,/file: A\.nes/);assert.match(r.nes,/file: B\.nes\nsort-by: 0001/);assert.match(r.nes,/file: C\.nes\nsort-by: 0002/);assert.match(r.nes,/game: Own entry\nfile: Own\.nes/);
+  assert.doesNotMatch(r.favs,/A\.nes/);assert.match(r.favs,/B\.nes/);assert.deepEqual(r.after,['B','C']);assert.ok(r.clean);
+});
+test('remove: an arcade zip that another game needs is only hidden; disk images go when nobody needs them; a picked game cannot be marked',async()=>{
+  const chd={...LISTS,fbneo:{...LISTS.fbneo,games:{...LISTS.fbneo.games,diskgame:game('Disk Game',[crc('ROM Z')],{d:[['disk','aa',1]]})}}};
+  await usb();const r=await run(`${arcadeSetup(chd)}${MK}${ARRANGE_HELPERS}const out={};await serveKit(await make({...${JSON.stringify(BASEKIT)}}));let stop=answer([]);
+    for(const [p,b] of Object.entries({'ROMs/fbneo/diskgame.zip':'z','ROMs/fbneo/diskgame/disk.chd':'chd!','ROMs/mame/other.zip':'o'}))await mk(drive,p,b);await reread();for(const n of ['goodfb','clonefb','neogame'])choose(n);await write();$('clearBtn').click();await wait(50);
+    const b=$('orderRemoveBtn'),mark=async t=>{pick(t);b.click();await wait(100)},meta=async()=>(await snapshot())['ROMs/fbneo/metadata.pegasus.txt'];$('order-fbneo').click();await wait(50);
+    choose('neogame');pick('Neo Game');out.picked=[b.disabled,b.title];$('clearBtn').click();await wait(50);
+    await mark('Good Game');await mark('Neo Game');await mark('Disk Game');out.marked=document.querySelectorAll('.slot.leaving').length;choose('neogame');await wait(50);out.unmarked=document.querySelectorAll('.slot.leaving').length;$('clearBtn').click();await wait(50);await mark('Neo Game');stop();
+    const before=await snapshot();stop=answer([true]);out.result=await write();out.hand=$('writeRemovable').textContent;const s=await snapshot();out.gone=Object.keys(before).filter(k=>!(k in s)).sort();out.meta=s['ROMs/fbneo/metadata.pegasus.txt'];out.slots=slots();
+    // Then the clone goes as well: nobody needs the hidden zip any more.
+    await mark(slots()[0]);stop();stop=answer([true]);out.last=await write();out.hand2=$('writeRemovable').textContent;out.zip='ROMs/fbneo/goodfb.zip' in await snapshot();out.meta2=await meta();
+    // Without the lists nothing is deleted.
+    $('order-mame').click();await wait(50);web['/arcade/refresh']=()=>new Response(JSON.stringify({fbneo:{games:{}},mame2003plus:{name:'x',games:{}}}));$('refreshListsBtn').click();await wait(400);await mark(slots()[0]);stop();stop=answer([true]);out.nolist=await write();out.other='ROMs/mame/other.zip' in await snapshot();stop();return out`);
+  assert.deepEqual(r.picked,[true,'Picked in step 3: untick it there']);assert.equal(r.marked,3);assert.equal(r.unmarked,2);
+  assert.equal(r.result[0],'Games removed');assert.match(r.result[1],/^2 games deleted from the USB/);assert.match(r.result[1],/Hidden from the menu but not deleted, because another game needs its file: Good Game \(for Good Game \(clone\)\)\./);
+  assert.deepEqual(r.gone,['ROMs/fbneo/diskgame.zip','ROMs/fbneo/diskgame/','ROMs/fbneo/diskgame/disk.chd','ROMs/fbneo/media/goodfb/','ROMs/fbneo/media/goodfb/panel.png','ROMs/fbneo/media/neogame/','ROMs/fbneo/media/neogame/panel.png','ROMs/fbneo/neogame.zip']);
+  assert.match(r.hand,/ROMs\/fbneo\/neogeo\.zip/);assert.match(r.meta,/ignore-files:\n {2}goodfb\.zip\n {2}neogeo\.zip\n/);assert.doesNotMatch(r.meta,/file: (goodfb|neogame|diskgame)\.zip/);assert.match(r.meta,/file: clonefb\.zip/);assert.deepEqual(r.slots,['Good Game (clone)']);
+  assert.match(r.last[1],/^1 game deleted/);assert.match(r.hand2,/ROMs\/fbneo\/goodfb\.zip/);assert.ok(r.zip);assert.doesNotMatch(r.meta2,/^game:/m);
+  assert.equal(r.nolist[0],'Games removed, with problems');assert.match(r.nolist[1],/cannot tell whether other games need these files/);assert.ok(r.other);
+});
+test('remove: a file that cannot be deleted is named, and the others still go; not offered for Team Encoder\'s menu',async()=>{
+  await usb('SonicUpdate.state',RATED);const r=await run(`${mkfiles}${ARRANGE_HELPERS}const out={};for(const [p,b] of Object.entries({...${JSON.stringify(BASEKIT)},'ROMs/nes/metadata.pegasus.txt':${JSON.stringify(NES_HEAD)},'ROMs/nes/A.nes':'A','ROMs/nes/B.nes':'B','ROMs/nes/C.nes':'C'}))await mk(drive,p,b);await reread();
+    for(const t of ['A','B']){pick(t);$('orderRemoveBtn').click();await wait(100)}const real=FileSystemDirectoryHandle.prototype.removeEntry;FileSystemDirectoryHandle.prototype.removeEntry=function(n,...a){return n==='A.nes'?Promise.reject(new DOMException('In use','NoModificationAllowedError')):real.call(this,n,...a)};
+    const stop=answer([true]);out.result=await write();stop();FileSystemDirectoryHandle.prototype.removeEntry=real;out.slots=slots();return out`);
+  assert.equal(r.result[0],'Games removed, with problems');assert.match(r.result[1],/^1 game deleted.*A could not be removed: In use/);assert.deepEqual(r.slots,['A','C']);
+  await usb();assert.ok(await run(`${ARRANGE_HELPERS}$('usbBtn').click();await until(()=>document.querySelector('#orderPages .slot'));return $('orderRemoveBtn').classList.contains('hidden')`));
+});
 test('Shut down stops the server',async()=>{
   await usb();assert.deepEqual(await run(`$('shutdownBtn').click();const asked=$('confirmTitle').textContent;$('confirmCancel').click();await wait(200);const still=(await fetch('/')).ok;
     $('shutdownBtn').click();$('confirmOk').click();await until(done);await wait(1200);const gone=await fetch('/').then(()=>false,()=>true);return [asked,still,$('progressTitle').textContent,$('completeActions').classList.contains('hidden'),gone]`),['Shut down the manager',true,'The manager has stopped',true,true]);

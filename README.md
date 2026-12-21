@@ -34,7 +34,7 @@ It opens at `http://localhost:8795`. The first start needs internet for the list
 
 **4. Pick games.** Only games that fit the cabinet are shown: up to 3 buttons and 2 players. **Top 25** is a good start, because fewer games are easier to choose from.
 
-**5. Arrange the menu.** Drag games into the order you want, and use **Find missing logos** or **Auto logos**. Click the star on a game to add it to **Favorites**, one menu for games of any system (RetroArch with Pegasus only). **Menu look** (optional, also Pegasus only) changes the menu's colors and background: choose a theme pack or your own picture and see your games in the preview. **Side panel** adds a panel about the highlighted game, with pictures and descriptions from [Skraper](https://www.skraper.net) if you have run it. **Put the kit's look back** undoes it all.
+**5. Arrange the menu.** Drag games into the order you want, and use **Find missing logos** or **Auto logos**. Click the star on a game to add it to **Favorites**, one menu for games of any system (RetroArch with Pegasus only). **Remove from USB** marks a game to delete with the next Write (Pegasus only): the game, its pictures and its menu entry go, saves stay. **Menu look** (optional, also Pegasus only) changes the menu's colors and background: choose a theme pack or your own picture and see your games in the preview. **Side panel** adds a panel about the highlighted game, with pictures and descriptions from [Skraper](https://www.skraper.net) if you have run it. **Put the kit's look back** undoes it all.
 
 ![Menu look: the Favorites menu with the Logarithmic theme pack and the side panel](docs/images/menu-look.jpg)
 
