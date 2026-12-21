@@ -18,6 +18,19 @@ FocusScope {
     property real lookLeft: 0.028
     property bool lookPictureLeft: false
     property bool lookSide: false
+    property string musicMode: "once"
+    property var songs: ["assets/menu_bg_music.mp3"]
+    property var systemSongs: ({})
+    property real musicVolume: 0.6
+    property real soundVolume: 1
+    property string moveSound: "assets/navigation.wav"
+    property string playSound: "assets/accept.wav"
+    property string backSound: "assets/back.wav"
+    property bool motion: false
+    property bool dimOthers: false
+    property bool drift: true
+    property string floating: ""
+    property string introVideo: ""
     // look end
 
     // Step 4 of the manager reads these two lines to show the same pages.
@@ -92,8 +105,13 @@ FocusScope {
         gameIndex = Math.max(0, Math.min(place, gameCount - 1));
     }
 
+    function sound(which) {
+        if (which.source != "")
+            which.again();
+    }
+
     function choose(index) {
-        soundMove.again();
+        sound(soundMove);
         if (index < 0 || index >= gameCount || index === gameIndex)
             return;
         gameIndex = index;
@@ -110,8 +128,11 @@ FocusScope {
             return;
         }
         var row = place - column;
+        var was = page;
         var other = (page + step + pageCount) % pageCount;
         choose(Math.min(other * perPage + row + (step > 0 ? 0 : cols - 1), gameCount - 1));
+        if (page !== was)
+            arrive(step);
     }
 
     // Up and down stay on the page and go round.
@@ -128,10 +149,14 @@ FocusScope {
     function changeSystem(step) {
         if (systemCount < 1)
             return;
-        soundMove.again();
+        sound(soundMove);
         gameIndex = 0;
         systemIndex = (systemIndex + step + systemCount) % systemCount;
         remember();
+        systemRest.restart();
+        arrive(step);
+        if (motion)
+            namePop.restart();
     }
 
     function systemName(step) {
@@ -143,21 +168,79 @@ FocusScope {
             return;
         remember();
         starting = game;
+        away = true;
+        if (introVideo !== "")
+            api.memory.set("sraInGame", true);
+        if (motion) {
+            zoomIn.restart();
+            zoomOut.restart();
+        }
         bgm.stop();
-        soundPlay.again();
+        sound(soundPlay);
         startDelay.start();
     }
 
     // Time for the sound before the game takes over.
     Timer { id: startDelay; interval: 400; onTriggered: root.starting.launch() }
 
+    // Animations, as chosen in the manager. floating: "rings", "embers", "stars", "snow", "fireworks", "lightning" or none.
+    // Everything that keeps moving stops while a game is in front.
+    // It pauses while something covers the menu (a control picture, the intro) and when no button was pressed for a while,
+    // so that a menu nobody uses is not drawn again and again.
+    property bool idle: false
+    property int idleAfter: 120000
+    property bool resting: motion && !away && (cardShown || idle || introShows)
+    Timer { id: idleTimer; interval: root.idleAfter; running: root.motion; onTriggered: root.idle = true }
+    function awake() {
+        idle = false;
+        if (motion)
+            idleTimer.restart();
+    }
+    onAwayChanged: if (!away) awake()
+
+    property real bob: 0
+    property real zoom: 0
+
+    // The page or system that opens comes in from the side it was on.
+    function arrive(step) {
+        if (!motion)
+            return;
+        slide.x = step * 90 * u;
+        slideIn.restart();
+    }
+
+    SequentialAnimation {
+        running: root.motion && !root.away
+        paused: root.resting
+        loops: Animation.Infinite
+        NumberAnimation { target: root; property: "bob"; to: 1; duration: 1300; easing.type: Easing.InOutSine }
+        NumberAnimation { target: root; property: "bob"; to: -1; duration: 1300; easing.type: Easing.InOutSine }
+    }
+    ParallelAnimation {
+        id: slideIn
+        NumberAnimation { target: slide; property: "x"; to: 0; duration: 260; easing.type: Easing.OutCubic }
+        NumberAnimation { target: tiles; property: "opacity"; from: 0.15; to: 1; duration: 260 }
+    }
+    NumberAnimation { id: namePop; target: nameplate; property: "scale"; from: 1.16; to: 1; duration: 260; easing.type: Easing.OutBack }
+    NumberAnimation { id: titleFade; target: title; property: "opacity"; from: 0.1; to: 1; duration: 240 }
+    NumberAnimation { id: zoomIn; target: root; property: "zoom"; from: 0; to: 1; duration: 380; easing.type: Easing.InQuad }
+    Timer { id: zoomOut; interval: 1800; onTriggered: root.zoom = 0 }
+
     Keys.onPressed: {
+        awake();
+        // Any button ends the intro, and does nothing else.
+        if (root.introShows) {
+            if (!event.isAutoRepeat)
+                endIntro();
+            event.accepted = true;
+            return;
+        }
         // CONTROL-CARD-KEY
         if (api.keys.isAccept(event)) {
             if (!event.isAutoRepeat)
                 play();
         } else if (api.keys.isCancel(event)) {
-            soundBack.again();
+            sound(soundBack);
         } else if (api.keys.isPrevPage(event) || api.keys.isPageUp(event)) {
             changeSystem(-1);
         } else if (api.keys.isNextPage(event) || api.keys.isPageDown(event)) {
@@ -178,12 +261,73 @@ FocusScope {
 
     Rectangle { anchors.fill: parent; color: Qt.darker(root.lookMain, 2.5) }
 
-    Image {
-        anchors.fill: parent
-        source: root.lookPicture
-        fillMode: Image.PreserveAspectCrop
-        horizontalAlignment: root.lookPictureLeft ? Image.AlignLeft : Image.AlignHCenter
-        verticalAlignment: root.lookPictureLeft ? Image.AlignTop : Image.AlignVCenter
+    Item {
+        id: backdrop
+        width: root.width
+        height: root.height
+        scale: root.motion && root.drift ? 1.07 : 1
+        SequentialAnimation {
+            running: root.motion && root.drift && !root.away
+            paused: root.drift && root.resting
+            loops: Animation.Infinite
+            NumberAnimation { target: backdrop; property: "x"; to: root.width * 0.03; duration: 14000; easing.type: Easing.InOutSine }
+            NumberAnimation { target: backdrop; property: "x"; to: root.width * -0.03; duration: 14000; easing.type: Easing.InOutSine }
+        }
+        Image {
+            anchors.fill: parent
+            source: root.lookPicture
+            fillMode: Image.PreserveAspectCrop
+            horizontalAlignment: root.lookPictureLeft ? Image.AlignLeft : Image.AlignHCenter
+            verticalAlignment: root.lookPictureLeft ? Image.AlignTop : Image.AlignVCenter
+        }
+    }
+
+    // Rings and embers go up, snowflakes come down, stars twinkle where they are.
+    Repeater {
+        model: root.motion && root.floating !== "" && root.floating !== "fireworks" && root.floating !== "lightning" ? 14 : 0
+        Rectangle {
+            id: bit
+            property bool ring: root.floating === "rings"
+            property bool star: root.floating === "stars"
+            property bool snow: root.floating === "snow"
+            property real near: Math.random()
+            property int life: star ? 2600 + near * 2600 : 17000 - near * 8000
+            // Where it is on its way: 0 to 1.
+            property real run: 0
+            property real fromX: Math.random()
+            property real fromY: Math.random()
+            property real sway: star ? 0 : (Math.random() - 0.5) * 0.13
+            x: (fromX + sway * run) * root.width
+            y: star ? fromY * (root.height - root.barHeight) : snow ? (root.height - root.barHeight + height) * run - height : (root.height - root.barHeight) * (1 - run) - height * run
+            width: (ring ? 16 + near * 30 : star ? 4 + near * 6 : snow ? 14 + near * 22 : 5 + near * 8) * root.u
+            height: width
+            radius: width / 2
+            antialiasing: true
+            opacity: 0.75 * (run < 0.25 ? run * 4 : run < 0.65 ? 1 : (1 - run) / 0.35)
+            color: ring || snow ? "transparent" : star ? "#ffffff" : root.lookHigh
+            border.color: root.lookHigh
+            border.width: ring ? (3 + near * 3) * root.u : 0
+            rotation: snow ? run * 230 : 0
+            // A snowflake: three bars across each other, each with a short one near both ends.
+            Repeater {
+                model: bit.snow ? 3 : 0
+                Item {
+                    anchors.fill: parent
+                    rotation: index * 60
+                    Rectangle { anchors.centerIn: parent; width: parent.width; height: parent.width * 0.09; antialiasing: true }
+                    Rectangle { x: parent.width * 0.115; anchors.verticalCenter: parent.verticalCenter; width: parent.width * 0.09; height: parent.width * 0.28; antialiasing: true }
+                    Rectangle { x: parent.width * 0.795; anchors.verticalCenter: parent.verticalCenter; width: parent.width * 0.09; height: parent.width * 0.28; antialiasing: true }
+                }
+            }
+            SequentialAnimation {
+                running: !root.away
+                paused: root.resting
+                loops: Animation.Infinite
+                PauseAnimation { duration: index * 400 }
+                NumberAnimation { target: bit; property: "run"; from: 0; to: 1; duration: bit.life }
+                ScriptAction { script: { bit.run = 0; bit.fromX = Math.random(); bit.fromY = Math.random(); } }
+            }
+        }
     }
 
     // The systems: the open one in the middle, its neighbors beside it.
@@ -252,6 +396,7 @@ FocusScope {
         width: root.areaWidth
         height: root.height - root.barHeight - 74 * root.u - y
         columns: root.cols
+        transform: Translate { id: slide }
 
         Repeater {
             model: root.perPage
@@ -260,12 +405,28 @@ FocusScope {
                 property int number: root.page * root.perPage + index
                 property var item: number < root.gameCount ? root.collection.games.get(number) : null
                 property bool chosen: number === root.gameIndex
+                // 1 for the highlighted game, 0 for the others.
+                property real near: chosen ? 1 : 0
+                Behavior on near { enabled: root.motion; NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
+                opacity: root.dimOthers ? 0.5 + 0.5 * near : 1
+                scale: chosen ? 1 + 0.4 * root.zoom : 1
+                z: chosen ? 1 : 0
                 width: tiles.width / root.cols
                 height: tiles.height * root.cols / root.perPage
 
                 Rectangle {
                     anchors.fill: parent
-                    anchors.margins: (place.chosen ? 4 : 9) * root.u
+                    anchors.margins: -3 * root.u
+                    visible: root.motion && place.chosen && place.item !== null
+                    radius: 22 * root.u
+                    color: "transparent"
+                    opacity: 0.35 + 0.25 * root.bob
+                    border.color: root.lookHigh
+                    border.width: 7 * root.u
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: (9 - 5 * place.near) * root.u
                     visible: place.item !== null
                     radius: 16 * root.u
                     color: root.lookMain
@@ -276,8 +437,9 @@ FocusScope {
                 Image {
                     id: logo
                     anchors.centerIn: parent
-                    width: parent.width * (place.chosen ? 0.84 : 0.76)
-                    height: parent.height * (place.chosen ? 0.76 : 0.68)
+                    anchors.verticalCenterOffset: place.chosen ? root.bob * 5 * root.u : 0
+                    width: parent.width * (0.76 + 0.08 * place.near)
+                    height: parent.height * (0.68 + 0.08 * place.near)
                     source: place.item ? place.item.assets.logo : ""
                     sourceSize.width: 512
                     fillMode: Image.PreserveAspectFit
@@ -295,6 +457,144 @@ FocusScope {
                     verticalAlignment: Text.AlignVCenter
                     fontSizeMode: Text.Fit
                     minimumPixelSize: 14 * root.u
+                }
+            }
+        }
+    }
+
+    // Fireworks: a spark goes up, then sixteen streaks fly apart, fall a little and fade. In front of the games.
+    Repeater {
+        model: root.motion && root.floating === "fireworks" ? 4 : 0
+        Item {
+            id: rocket
+            property real run: 0
+            property real burst: Math.max(0, (run - 0.3) / 0.7)
+            property real rise: Math.min(1, run / 0.3)
+            property color tone: root.lookHigh
+            property real size: 150
+            property real fromX: 0.5
+            property real fromY: 0.3
+            function aim() {
+                run = 0;
+                fromX = 0.1 + 0.8 * Math.random();
+                fromY = 0.14 + 0.46 * Math.random();
+                size = 130 + 110 * Math.random();
+                tone = [root.lookHigh, "#ff5a7a", "#5fe0ff", "#8dff6a", "#ffffff"][Math.floor(Math.random() * 5)];
+            }
+            Component.onCompleted: aim()
+            x: root.width * fromX
+            y: (root.height - root.barHeight) * (1 - (1 - fromY) * (1 - (1 - rise) * (1 - rise)))
+            visible: run > 0
+            Rectangle { visible: rocket.burst === 0; width: 4 * root.u; height: 22 * root.u; color: rocket.tone }
+            Repeater {
+                model: 16
+                Item {
+                    visible: rocket.burst > 0
+                    y: rocket.burst * rocket.burst * 70 * root.u
+                    rotation: index * 22.5
+                    opacity: Math.min(1, 1.6 * (1 - rocket.burst))
+                    Rectangle {
+                        x: rocket.size * root.u * (1 - Math.pow(1 - rocket.burst, 3)) * (index % 2 ? 1 : 0.6)
+                        y: -height / 2
+                        width: (8 + 34 * (1 - rocket.burst)) * root.u
+                        height: 6 * root.u
+                        radius: height / 2
+                        color: rocket.tone
+                        antialiasing: true
+                    }
+                }
+            }
+            SequentialAnimation {
+                running: !root.away
+                paused: root.resting
+                loops: Animation.Infinite
+                PauseAnimation { duration: index * 700 }
+                NumberAnimation { target: rocket; property: "run"; from: 0; to: 1; duration: 2800 + index * 300 }
+                ScriptAction { script: rocket.aim() }
+            }
+        }
+    }
+
+    // Lightning: now and then a bolt strikes from above, flickers once and fades, with a soft light from the top.
+    Repeater {
+        model: root.motion && root.floating === "lightning" ? 1 : 0
+        Item {
+            id: storm
+            property real power: 0
+            property int strikes: 0
+            // The pieces of the bolt, [from x, from y, length, angle, width]: a crooked line with two branches.
+            property var parts: []
+            width: root.width
+            height: root.height - root.barHeight
+            visible: power > 0
+            function piece(x, y, nx, ny, thick) {
+                return [x, y, Math.sqrt((nx - x) * (nx - x) + (ny - y) * (ny - y)), Math.atan2(ny - y, nx - x) * 180 / Math.PI, thick];
+            }
+            function strike() {
+                var list = [], at = [], step = height / root.u * (0.5 + 0.4 * Math.random()) / 14;
+                var x = width / root.u * (0.1 + 0.8 * Math.random()), y = 0;
+                for (var i = 0; i < 14; i++) {
+                    var nx = x + (Math.random() - 0.5) * 95, ny = y + step;
+                    list.push(piece(x, y, nx, ny, 9 - i * 0.4));
+                    x = nx;
+                    y = ny;
+                    at.push([x, y]);
+                }
+                for (var b = 0; b < 2; b++) {
+                    var side = Math.random() < 0.5 ? -1 : 1, from = at[3 + b * 4 + Math.floor(Math.random() * 3)];
+                    x = from[0];
+                    y = from[1];
+                    for (var k = 0; k < 5; k++) {
+                        var bx = x + side * (12 + 45 * Math.random()), by = y + step * (0.35 + 0.6 * Math.random());
+                        list.push(piece(x, y, bx, by, 4.5 - k * 0.6));
+                        x = bx;
+                        y = by;
+                    }
+                }
+                parts = list;
+                strikes++;
+                flicker.restart();
+            }
+            // How many of these steps until the next strike. It waits with everything else and then goes on where it was.
+            property int calm: 0
+            SequentialAnimation {
+                running: !root.away
+                paused: root.resting
+                loops: Animation.Infinite
+                PauseAnimation { duration: 700 }
+                ScriptAction { script: if (--storm.calm < 0) { storm.calm = 1 + Math.floor(6 * Math.random()); storm.strike(); } }
+            }
+            SequentialAnimation {
+                id: flicker
+                NumberAnimation { target: storm; property: "power"; from: 0; to: 1; duration: 40 }
+                NumberAnimation { target: storm; property: "power"; to: 0.3; duration: 90 }
+                NumberAnimation { target: storm; property: "power"; to: 1; duration: 40 }
+                NumberAnimation { target: storm; property: "power"; to: 0; duration: 450 }
+            }
+            Rectangle {
+                width: parent.width
+                height: parent.height * 0.8
+                opacity: storm.power
+                gradient: Gradient {
+                    GradientStop { position: 0; color: "#42ffffff" }
+                    GradientStop { position: 1; color: "#00ffffff" }
+                }
+            }
+            // First the glow, then the bolt itself.
+            Repeater {
+                model: 48
+                Rectangle {
+                    property bool glow: index < 24
+                    property var part: storm.parts.length === 24 ? storm.parts[index % 24] : [0, 0, 0, 0, 0]
+                    height: part[4] * (glow ? 4 : 1) * root.u
+                    width: part[2] * root.u + height
+                    x: part[0] * root.u - height / 2
+                    y: part[1] * root.u - height / 2
+                    radius: height / 2
+                    transform: Rotation { origin.x: height / 2; origin.y: height / 2; angle: part[3] }
+                    color: glow ? root.lookHigh : "#ffffff"
+                    opacity: storm.power * (glow ? 0.3 : 1)
+                    antialiasing: true
                 }
             }
         }
@@ -379,6 +679,8 @@ FocusScope {
     }
 
     Text {
+        id: title
+        onTextChanged: if (root.motion) titleFade.restart()
         anchors { left: tiles.left; leftMargin: 9 * root.u; right: counter.left; rightMargin: 20 * root.u; verticalCenter: counter.verticalCenter }
         text: root.game ? root.game.title : ""
         elide: Text.ElideRight
@@ -443,23 +745,155 @@ FocusScope {
         }
     }
 
+    Rectangle { anchors.fill: parent; color: "#ffffff"; visible: opacity > 0; opacity: Math.max(0, root.zoom - 0.6) * 2.1 }
+
     // CONTROL-CARD
 
-    // The kit's own music and sounds.
-    Audio { id: bgm; source: "assets/menu_bg_music.mp3"; volume: 0.6 }
-    Audio { id: soundMove; source: "assets/navigation.wav"; function again() { seek(0); play(); } }
-    Audio { id: soundPlay; source: "assets/accept.wav"; function again() { seek(0); play(); } }
-    Audio { id: soundBack; source: "assets/back.wav"; function again() { seek(0); play(); } }
+    // Music and sounds, as chosen in the manager; without a choice the kit's own.
+    // musicMode: "once" (the first song, as the kit does), "loop", "order", "shuffle", "system" (systemSongs: short name -> song) or "off".
+    property int songIndex: 0
+    property int songErrors: 0
+    // Another app, so a game, is in front or about to be.
+    property bool away: false
+    property bool songRepeats: musicMode === "loop" || musicMode === "system" || songs.length < 2
+
+    function systemSong() {
+        var number = collection ? systemSongs[collection.shortName] : 0;
+        return number > 0 && number < songs.length ? number : 0;
+    }
+
+    function startMusic() {
+        if (musicMode === "off" || songs.length < 1)
+            return;
+        songIndex = musicMode === "system" ? systemSong() : musicMode === "shuffle" ? Math.floor(Math.random() * songs.length) : 0;
+        bgm.play();
+    }
+
+    function nextSong() {
+        if (away || songRepeats || musicMode === "once" || songErrors >= songs.length)
+            return;
+        songIndex = musicMode === "shuffle" ? (songIndex + 1 + Math.floor(Math.random() * (songs.length - 1))) % songs.length : (songIndex + 1) % songs.length;
+        bgm.play();
+    }
+
+    function changeSong() {
+        if (away || musicMode !== "system" || systemSong() === songIndex)
+            return;
+        bgm.stop();
+        songIndex = systemSong();
+        bgm.play();
+    }
+
+    Audio {
+        id: bgm
+        source: root.songs.length > 0 ? root.songs[root.songIndex] : ""
+        volume: root.musicVolume
+        loops: root.musicMode !== "once" && root.songRepeats ? Audio.Infinite : 1
+        onStatusChanged: {
+            if (status === Audio.EndOfMedia) {
+                root.songErrors = 0;
+                songEnd.restart();
+            } else if (status === Audio.InvalidMedia) {
+                root.songErrors++;
+                songEnd.restart();
+            }
+        }
+    }
+    Timer { id: songEnd; interval: 300; onTriggered: root.nextSong() }
+    // Going quickly past systems does not start each one's song.
+    Timer { id: systemRest; interval: 500; onTriggered: root.changeSong() }
+
+    Audio { id: soundMove; source: root.moveSound; volume: root.soundVolume; function again() { seek(0); play(); } }
+    Audio { id: soundPlay; source: root.playSound; volume: root.soundVolume; function again() { seek(0); play(); } }
+    Audio { id: soundBack; source: root.backSound; volume: root.soundVolume; function again() { seek(0); play(); } }
     Connections {
         target: Qt.application
         function onStateChanged() {
-            if (Qt.application.state !== Qt.ApplicationActive)
+            if (Qt.application.state !== Qt.ApplicationActive) {
+                root.away = true;
                 bgm.stop();
+                root.endIntro();
+            } else if (root.away) {
+                root.away = false;
+                root.zoom = 0;
+                if (root.introVideo !== "")
+                    api.memory.set("sraInGame", false);
+                // The kit's music plays only when the menu starts.
+                if (root.musicMode !== "once")
+                    root.startMusic();
+            }
+        }
+    }
+
+    // The intro video: when the menu starts, but not when it was loaded again after a game. The music waits for its end.
+    property bool introShows: introVideo !== ""
+    property bool introPlays: false
+
+    function startIntro() {
+        var after = introVideo !== "" && api.memory.has("sraInGame") && api.memory.get("sraInGame") === true;
+        if (after)
+            api.memory.set("sraInGame", false);
+        introPlays = introVideo !== "" && !after;
+        introShows = introPlays;
+        return introPlays;
+    }
+
+    function endIntro() {
+        if (!introPlays)
+            return;
+        introPlays = false;
+        introShows = false;
+        // The control picture waits for the menu, too.
+        gameIndexChanged();
+        if (!away)
+            startMusic();
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        color: "#000000"
+        visible: opacity > 0
+        opacity: root.introShows ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 400 } }
+    }
+    Loader {
+        anchors.fill: parent
+        active: root.introPlays
+        sourceComponent: Component {
+            Item {
+                Video {
+                    id: film
+                    anchors.fill: parent
+                    source: root.introVideo
+                    volume: root.musicVolume
+                    fillMode: VideoOutput.PreserveAspectFit
+                    autoPlay: true
+                    onStatusChanged: if (status === MediaPlayer.EndOfMedia || status === MediaPlayer.InvalidMedia) introOver.start()
+                    onErrorChanged: if (error !== MediaPlayer.NoError) introOver.start()
+                }
+                Rectangle {
+                    anchors { left: parent.left; bottom: parent.bottom }
+                    height: 6 * root.u
+                    width: film.duration > 0 ? parent.width * Math.min(1, film.position / film.duration) : 0
+                    color: root.lookHigh
+                    Behavior on width { NumberAnimation { duration: 900 } }
+                }
+                Timer { id: introOver; interval: 1; onTriggered: root.endIntro() }
+                // A video that does not start or never says that it ended must not keep the menu away.
+                Timer { interval: 7000; running: true; onTriggered: if (film.position < 1) root.endIntro() }
+                Timer { interval: 70000; running: true; onTriggered: root.endIntro() }
+            }
         }
     }
 
     Component.onCompleted: {
         recall();
-        bgm.play();
+        if (startIntro())
+            return;
+        // Not over a game, should the menu be loaded again behind one.
+        if (musicMode !== "once" && Qt.application.state !== Qt.ApplicationActive)
+            away = true;
+        else
+            startMusic();
     }
 }

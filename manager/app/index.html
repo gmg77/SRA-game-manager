@@ -182,6 +182,18 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 .look-none{display:grid;place-items:center;min-height:240px;padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:10px}
 .look-packs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
 .look-pack{display:flex;align-items:center;gap:9px;padding:5px 8px 5px 5px;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--text);font:inherit;font-size:13px;font-weight:600;line-height:1.2;text-align:left;cursor:pointer}.look-pack:hover{border-color:#4d6a7e}.look-pack:disabled{opacity:.4;cursor:not-allowed}.look-pack canvas{flex:none;width:44px;height:34px;border:0;border-radius:6px}
+.look-part{margin-top:20px;padding-top:20px;border-top:1px solid var(--line2)}.sound{border:0;margin:0;padding:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 32px;align-items:start}@media(max-width:760px){.sound{grid-template-columns:minmax(0,1fr)}}.sound .row-line{min-height:40px}.sound:disabled{opacity:.45}.sound label{display:inline-flex;align-items:center;gap:8px;font-size:13px}.sound input[type=range]{accent-color:var(--cyan);width:130px}.sound .sel{max-width:100%;min-width:0}
+.song-list{margin:10px 0;padding:0;list-style:none;display:grid;gap:6px}.song-list li{display:flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card2);font-size:13px;min-width:0}.song-list span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sound-effects select{min-width:150px}.sound-effects,#soundSystems{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:12px 0}#soundSystems.hidden{display:none}.sound-effects b,#soundSystems b{flex:0 0 130px;font-weight:600}
+.look-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 24px;margin-top:22px}@media(max-width:560px){.look-pair{grid-template-columns:minmax(0,1fr)}}
+.popup-screen{display:block;width:100%;height:auto;border:1px solid var(--line2);border-radius:10px;background:#091015;margin-bottom:14px}video.popup-screen{max-height:46vh}.popup-screen.hidden{display:none}.popup-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}.popup-row>label{display:inline-flex;align-items:center;gap:9px;color:var(--text)}
+/* The lists that open: Chrome and Edge let a page draw them; other browsers keep their own. */
+@supports (appearance:base-select){
+.look select,.modal select{appearance:base-select;display:inline-flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;cursor:pointer}.look select:hover:not(:disabled),.modal select:hover:not(:disabled){border-color:#4d6a7e}.look select:disabled,.modal select:disabled{opacity:.4;cursor:not-allowed}
+.look select::picker-icon,.modal select::picker-icon{content:'';width:7px;height:7px;margin:-4px 2px 0 0;border:solid var(--cyan);border-width:0 2px 2px 0;rotate:45deg;transition:rotate .15s}.look select:open::picker-icon,.modal select:open::picker-icon{rotate:225deg;margin-top:3px}
+.look select::picker(select),.modal select::picker(select){appearance:base-select;margin:5px 0;padding:6px;border:1px solid var(--line2);border-radius:12px;background:#101820;color:var(--text);box-shadow:0 18px 50px rgba(0,0,0,.6);max-height:340px;font-size:14px;scrollbar-color:var(--line2) transparent}
+.look option,.modal option{padding:8px 14px 8px 10px;border-radius:8px;min-height:0;gap:8px;cursor:pointer}.look option:hover,.look option:focus,.modal option:hover,.modal option:focus{background:var(--cyan-soft);outline:0}.look option:checked,.modal option:checked{color:var(--cyan);font-weight:650}.look option:disabled,.modal option:disabled{opacity:.4}.look option::checkmark,.modal option::checkmark{color:var(--cyan)}
+}
 .look [aria-pressed=true]{border-color:var(--cyan);background:var(--cyan-soft)}
 .look-colors{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:18px;font-size:13px}.look-colors label{display:flex;align-items:center;gap:8px}
 .look-colors input{width:38px;height:28px;padding:2px;border:1px solid var(--line2);border-radius:7px;background:var(--field);cursor:pointer}.look-colors input:disabled{opacity:.35}
@@ -297,7 +309,7 @@ footer a{color:#7fb9d6}footer h2{font-size:13px;margin:0 0 8px;color:var(--muted
       <div id="pickEmpty" class="empty"><b>No games yet</b>Add a folder in step 2 to see your games here.</div>
       <div id="genesisPanel" class="sub-block hidden">
         <h3>Genesis games already on the USB <span id="genesisFound" class="chip">USB not read</span></h3>
-        <p id="genesisInfo" class="muted small" style="margin:4px 0 8px">The Genesis games in <span class="mono">ROMs/megadrive</span> on the USB. Each can use Genesis Plus GX (the kit's) or PicoDrive.</p>
+        <p id="genesisInfo" class="muted small" style="margin:4px 0 8px">The Genesis games in <span class="mono">ROMs/megadrive</span> on the USB. Each can use Genesis Plus GX (the default) or PicoDrive.</p>
         <div id="genesisList"></div>
         <div class="row-line" style="margin-top:10px"><button id="genesisSaveBtn" class="btn small go" type="button" disabled>Save Genesis choices</button><button id="genesisReadBtn" class="btn small ghost" type="button">Read again</button></div>
       </div>
@@ -333,7 +345,7 @@ footer a{color:#7fb9d6}footer h2{font-size:13px;margin:0 0 8px;color:var(--muted
         <p class="muted small">How the Pegasus menu looks on the cabinet. Your games, logos, order and Favorites stay as they are. Nothing goes on the stick until you click Write to USB in step 5.</p>
         <div class="look-grid">
           <div>
-            <div id="lookNone" class="look-none">The kit's own look is chosen. Click a theme pack to see your games in it.</div>
+            <div id="lookNone" class="look-none">The default look is chosen. Click a theme pack to see your games in it.</div>
             <div id="lookPreview"><canvas id="lookCanvas" width="1280" height="1024" role="img" aria-label="Preview of the cabinet's menu"></canvas>
               <div class="row-line" style="margin-top:8px"><span id="lookShapes" class="row-line"><button class="btn small" type="button" data-shape="5:4">5:4 screen (19-inch)</button><button class="btn small" type="button" data-shape="4:3">4:3 screen</button></span><button id="lookCardBtn" class="btn small" type="button" aria-pressed="false">Control picture</button><span class="muted tiny">Shows the menu that is open above. Click a game to highlight it; its control picture comes after a second, as on the cabinet, and the next click takes it away. Letters can look a little different on the cabinet.</span></div></div>
             <h3 class="order-sub" style="margin-top:18px">Colors</h3>
@@ -341,16 +353,37 @@ footer a{color:#7fb9d6}footer h2{font-size:13px;margin:0 0 8px;color:var(--muted
             <h3 class="order-sub">Background</h3>
             <div class="row-line"><select id="lookBack" class="sel" aria-label="Background"></select><button id="lookOwnBtn" class="btn small hidden" type="button">Choose another picture…</button><input id="lookFile" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" aria-label="Background picture"></div>
             <h3 class="order-sub" style="margin-top:18px">Side panel</h3>
-            <label class="check"><input id="lookSide" type="checkbox"> Show a panel about the highlighted game</label><p id="sideKit" class="muted small hidden" style="margin:6px 0 0">Not with the kit's picture: Sonic is in its place.</p>
+            <label class="check"><input id="lookSide" type="checkbox"> Show a panel about the highlighted game</label><p id="sideKit" class="muted small hidden" style="margin:6px 0 0">Not with the default picture: Sonic is in its place.</p>
             <div id="sideTools" class="hidden" style="margin-top:8px"><div class="row-line"><b class="small">Pictures and texts from Skraper</b><button id="sideFolderBtn" class="btn small" type="button">Choose a folder…</button><button id="sideUsbBtn" class="btn small" type="button">Look on this USB</button><button id="sideClearBtn" class="btn small ghost hidden" type="button">Don't add them</button></div>
               <p id="sideStatus" class="muted small" style="margin:8px 0 0" role="status"></p></div>
-            <div class="row-line" style="margin-top:18px"><button id="lookKit" class="btn small" type="button">Put the kit's look back</button><button id="lookUndo" class="btn small ghost" type="button">Undo changes</button></div>
+            <div class="look-pair">
+              <div><h3 class="order-sub">Animations</h3><div class="row-line"><select id="lookMotion" class="sel" aria-label="Animations"></select><button id="motionBtn" class="btn small" type="button">Options…</button></div></div>
+              <div><h3 class="order-sub">Intro video</h3><div class="row-line" style="min-height:40px"><label class="check"><input id="lookIntro" type="checkbox"> Play at start</label><button id="introBtn" class="btn small" type="button">Choose video…</button></div></div>
+            </div>
           </div>
           <div>
             <h3 class="order-sub">Theme packs</h3><div id="lookPacks" class="look-packs"></div>
             <h3 class="order-sub">Sonic colors</h3><div id="lookSonic" class="look-packs"></div>
           </div>
         </div>
+        <div class="look-part">
+          <p id="soundKit" class="muted small" style="margin:0 0 12px">The default look keeps its own music and sounds. Click a theme pack to choose others.</p>
+          <fieldset id="soundBox" class="sound">
+            <div><h3 class="order-sub">Music</h3>
+              <div class="row-line"><label>Volume <input id="soundVol" type="range" min="0" max="100" step="5" aria-label="Music volume"></label></div>
+              <select id="soundMode" class="sel" style="margin-top:12px" aria-label="What to play"></select>
+              <div id="soundSongs"><ol id="soundList" class="song-list"></ol>
+                <select id="soundTune" class="sel" aria-label="Add a song"></select><input id="soundFile" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.opus" multiple class="hidden" aria-label="Songs">
+                <div id="soundSystems" class="hidden"></div>
+                <p class="muted tiny" style="margin:10px 0 0">MP3 songs are copied as they are. Other songs are turned into WAV: mono, up to 4 minutes.</p></div></div>
+            <div><h3 class="order-sub">Sounds</h3>
+              <div class="row-line"><label>Volume <input id="soundFx" type="range" min="0" max="100" step="5" aria-label="Sound volume"></label></div>
+              <div id="soundEffects" class="sound-effects"></div>
+              <input id="soundOwn" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.opus" class="hidden" aria-label="Sound">
+              <p class="muted tiny" style="margin:10px 0 0">Your own sounds use the first 1.5 seconds of the file.</p></div>
+          </fieldset>
+        </div>
+        <div class="look-part row-line"><button id="lookKit" class="btn small" type="button">Put the default look back</button><button id="lookUndo" class="btn small ghost" type="button">Undo changes</button></div>
       </details>
     </div>
   </section>
@@ -414,6 +447,20 @@ footer a{color:#7fb9d6}footer h2{font-size:13px;margin:0 0 8px;color:var(--muted
     <div class="field-row"><label for="ctlNotes">Gameplay notes / tips</label><textarea id="ctlNotes" rows="3" maxlength="320"></textarea></div>
   </div></div>
 </div><div class="modal-foot"><button id="ctlResetBtn" class="btn ghost" type="button">Back to automatic</button><button id="ctlCancelBtn" class="btn" type="button">Cancel</button><button id="ctlSaveBtn" class="btn primary" type="button">Use these controls</button></div></div></div>
+
+<div id="motionOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="motionTitle"><div class="modal"><div class="modal-head"><h2 id="motionTitle">Animations</h2></div><div class="modal-body">
+  <canvas id="motionCanvas" class="popup-screen" width="1280" height="1024" role="img" aria-label="Preview of the animations"></canvas>
+  <div class="popup-row"><label class="check"><input id="motionDim" type="checkbox"> Dim the other games</label><label class="check"><input id="motionDrift" type="checkbox"> Moving background</label><label>Floating <select id="motionFloat" class="sel"></select></label></div>
+  <p id="motionNote" class="muted small" style="margin:12px 0 0">Animations may affect menu performance.</p>
+  <p id="motionStill" class="muted small hidden" style="margin:8px 0 0">The preview stands still because animations are turned off in Windows.</p>
+</div><div class="modal-foot"><button id="motionCloseBtn" class="btn primary" type="button">Done</button></div></div></div>
+
+<div id="introOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="introTitle"><div class="modal"><div class="modal-head"><h2 id="introTitle">Intro video</h2></div><div class="modal-body">
+  <video id="introFilm" class="popup-screen hidden" controls muted playsinline preload="metadata" aria-label="The intro video"></video><div id="introNone" class="look-none" style="min-height:150px;margin-bottom:14px">No video yet</div>
+  <div class="row-line"><button id="introPickBtn" class="btn" type="button">Choose a video…</button><button id="introRemoveBtn" class="btn ghost hidden" type="button">Remove</button></div><input id="introFile" type="file" accept="video/mp4,.mp4,.m4v" class="hidden" aria-label="Intro video file">
+  <p id="introStatus" class="small" style="margin:10px 0 0;color:var(--text)" role="status"></p>
+  <p class="muted small" style="margin:10px 0 0">An MP4 of about 10 seconds. Any button skips it, and it does not play after a game. Its sound follows the music volume.</p>
+</div><div class="modal-foot"><button id="introCloseBtn" class="btn primary" type="button">Done</button></div></div></div>
 
 <!-- blocking progress (checks, saves, shutdown) -->
 <div id="progressOverlay" class="overlay hidden">
@@ -1403,7 +1450,7 @@ const BUILTIN_LAUNCH=`launch: am start -n com.arcade/${BUILTIN_ACTIVITY} -e ROM 
 const BUILTIN_EXTS=['.md','.gen','.bin','.smd','.32x','.sms','.cue','.chd'];
 // A kit has cabinet-kit/kit-features.txt with "builtin-launcher" when its Sonic menu update has the activity.
 const KIT_FEATURES='kit-features.txt',BUILTIN_FEATURE='builtin-launcher';
-const GENESIS_CHOICES=[['gpgx','Genesis Plus GX (kit default)'],['pico','PicoDrive'],['builtin','Built-in emulator (fast start, no saves)']];
+const GENESIS_CHOICES=[['gpgx','Genesis Plus GX (default)'],['pico','PicoDrive'],['builtin','Built-in emulator (fast start, no saves)']];
 // The built-in emulator is only listed when the kit on the USB has it, or for a game that was set to it before.
 const genesisChoices=now=>GENESIS_CHOICES.filter(([v])=>v!=='builtin'||GENESIS.builtin||now===v);
 const GENESIS={dir:null,text:'',games:[],launch:null,picoCore:false,builtin:false,changed:false};
@@ -1454,7 +1501,7 @@ async function readGenesis(given){
   if(seq!==GENESIS.seq)return;
   GENESIS.games=games.sort((a,b)=>a.file.localeCompare(b.file));
   $('genesisFound').textContent=genesisCount(GENESIS.games.filter(g=>g.choice!=='gpgx'),`${GENESIS.games.length} game${GENESIS.games.length===1?'':'s'} · `,' · ');
-  $('genesisInfo').textContent=[`ROMs/megadrive: ${GENESIS.games.length} game${GENESIS.games.length===1?'':'s'}. Genesis Plus GX is the kit's emulator for this folder; PicoDrive is faster on weak hardware but less exact.${GENESIS.builtin?' The built-in emulator (the Sonic menu\'s own) starts fastest but keeps no saves.':''}`,
+  $('genesisInfo').textContent=[`ROMs/megadrive: ${GENESIS.games.length} game${GENESIS.games.length===1?'':'s'}. Genesis Plus GX is the default for this folder; PicoDrive is faster on weak hardware but less exact.${GENESIS.builtin?' The built-in emulator (the Sonic menu\'s own) starts fastest but keeps no saves.':''}`,
     !GENESIS.picoCore&&`Warning: cabinet-kit/cores/picodrive_libretro_android.so is not on this USB, so PicoDrive cannot be chosen.${kitStamp?' A newer kit has it (see step 1).':''}`,
     partKit.trim(),
     !known&&'The folder\'s launch command does not use Genesis Plus GX as in the kit, so it is left alone.'].filter(Boolean).join(' ');
@@ -3554,7 +3601,7 @@ async function writeOrderPart(root,folders){
 
 // Menu look (step 4, optional): our own theme for the kit's Pegasus menu, app/templates/menu-look.qml, with the user's colors and
 // background filled in. It replaces the kit's theme.qml, as the kit chooses its theme only during setup. The file that was there is kept as
-// theme-before-look.txt and put back by "Put the kit's look back". The look itself is a line in theme.qml, so there is one thing to read.
+// theme-before-look.txt and put back by "Put the default look back". The look itself is a line in theme.qml, so there is one thing to read.
 const LOOK_MARK='// SonicRetroARCH menu look:',LOOK_BEFORE='theme-before-look.txt',LOOK_PICTURE='sra-background.jpg',KIT_PICTURE='local_sonic_bg.png';
 const LOOK_SONIC=[['Sonic',{main:'#0e4aa3',high:'#ffd21f',bar:'#f5a81c',back:'kit'}],
   ['Shadow',{main:'#1d1518',high:'#ff4338',bar:'#8f1414',back:'bolts'}],
@@ -3583,16 +3630,45 @@ const LOOK_PACKS=[['Midnight',{main:'#12306b',high:'#5fd8ff',bar:'#0d1f45',back:
   ['Speedway',{main:'#2b2f36',high:'#ffe14d',bar:'#b51f24',back:'checks'}],
   ['Logarithmic',{main:'#43168a',high:'#d9a0ff',bar:'#2a0c66',back:'log'}],
   ['Schwarzschild',{main:'#1a2360',high:'#8fc0ff',bar:'#0a0d2a',back:'hole'}],
-  ['Mandelbrot',{main:'#2c1673',high:'#ffd23f',bar:'#8f1f78',back:'fractal'}],...LOOK_SONIC];
-const LOOK_BACKS=[['stars','Stars'],['sun','Setting sun'],['diamonds','Diamonds'],['grid','Neon grid'],['city','City at night'],['waves','Waves'],['lava','Lava'],['snow','Snow'],['bubbles','Bubbles'],['carpet','Arcade carpet'],['checks','Checkered road'],['log','Curved grid'],['hole','Black hole'],['fractal','Fractal'],
-  ['bolts','Lightning'],['burst','Sunburst'],['plates','Steel plates'],['peaks','Mountains'],['clouds','Clouds'],['hearts','Hearts'],['gems','Gems'],['hill','Green hills'],['jungle','Jungle'],['factory','Factory'],['studio','Studio city'],['casino','Casino'],['lines','Lines'],['kit','The kit\'s picture'],['own','My own picture']];
+  ['Mandelbrot',{main:'#2c1673',high:'#ffd23f',bar:'#8f1f78',back:'fractal'}],
+  ['Geometric',{main:'#14305e',high:'#ffc81e',bar:'#ffab1f',back:'hexes'}],
+  ['Buckyball',{main:'#4c1f7a',high:'#52dcf5',bar:'#c9306f',back:'bucky'}],...LOOK_SONIC];
+const LOOK_BACKS=[['own','My own picture'],['stars','Stars'],['sun','Setting sun'],['diamonds','Diamonds'],['grid','Neon grid'],['city','City at night'],['waves','Waves'],['lava','Lava'],['snow','Snow'],['bubbles','Bubbles'],['carpet','Arcade carpet'],['checks','Checkered road'],['log','Curved grid'],['hole','Black hole'],['fractal','Fractal'],['hexes','Honeycomb'],['bucky','Buckyball'],
+  ['bolts','Lightning'],['burst','Sunburst'],['plates','Steel plates'],['peaks','Mountains'],['clouds','Clouds'],['hearts','Hearts'],['gems','Gems'],['hill','Green hills'],['jungle','Jungle'],['factory','Factory'],['studio','Studio city'],['casino','Casino'],['lines','Lines'],['kit','Default picture']];
+// Animations are `anim` in the `// look:` line, left out while they are off. `intro`: true or false while the stick has an intro video, else left out.
+const LOOK_INTRO='sra-intro.mp4',MOTION=[['off','Off'],['on','On']],FLOATS=[['rings','Rings'],['embers','Embers'],['stars','Stars'],['snow','Snowflakes'],['fireworks','Fireworks'],['lightning','Lightning'],['none','Nothing']],MOTION_OFF={level:'off',float:'rings',dim:false,drift:true};
+// "smooth" and "full" were the choices before "on".
+function motionClean(a){if(!a||typeof a!=='object')return null;const out={level:['on','smooth','full'].includes(a.level)?'on':'off',float:a.level==='smooth'?'none':FLOATS.some(([k])=>k===a.float)?a.float:'rings',dim:a.dim===true,drift:a.drift!==false&&a.level!=='smooth'};return JSON.stringify(out)===JSON.stringify(MOTION_OFF)?null:out}
+// The menu's music and sounds are part of the look: `sound` in the `// look:` line, left out while everything is the kit's own.
+// Songs and sounds are files of ours beside the kit's, which stay: assets/sra-music-*.mp3 or .wav, and sra-sound-<move|play|back>.wav.
+const KIT_SONG='menu_bg_music.mp3',SONG_FILE=/^sra-music-[a-z0-9-]+\.(?:mp3|wav)$/,OUR_SOUNDS=/^sra-(?:music|sound)-/,SOUND_KEYS=['move','play','back'],KIT_SOUND={move:'navigation.wav',play:'accept.wav',back:'back.wav'};
+const SOUND_MODES=[['once','The first song, once (default)'],['loop','The first song, on repeat'],['order','All songs, in order'],['shuffle','All songs, shuffled'],['system','A song for each system'],['off','No music']];
+const SOUND_FX=[['own','My own sound…'],['kit','Default sound'],['blip','Blip'],['click','Click'],['ding','Ding'],['chime','Chime'],['whoosh','Whoosh'],['zap','Zap'],['thump','Thump'],['none','No sound']];
+const SOUND_KIT={mode:'once',vol:60,songs:[{name:'Default song',file:KIT_SONG}],sys:{},move:'kit',play:'kit',back:'kit',fx:100};
+// files: what the stick's assets folder has. songs: new songs of the user, not on the stick yet ("new-1" -> blob). own: new sounds of the user.
+const SOUND={files:new Set(),songs:new Map(),own:{},made:new Map(),seq:0,last:0,audio:null,playing:'',busy:false};
+function soundClean(s){
+  if(!s||typeof s!=='object')return null;const part=(v,d)=>Number.isFinite(v)?Math.max(0,Math.min(100,Math.round(v))):d,seen=new Set();
+  const songs=(Array.isArray(s.songs)?s.songs:SOUND_KIT.songs).filter(x=>x&&typeof x.file==='string'&&(x.file===KIT_SONG||SONG_FILE.test(x.file)||/^new-\d+$/.test(x.file))&&!seen.has(x.file)&&seen.add(x.file)).map(x=>({name:x.file===KIT_SONG?SOUND_KIT.songs[0].name:String(x.name||x.file).replace(/[\p{C}\u2028\u2029]/gu,' ').trim().slice(0,60)||x.file,file:x.file}));
+  const sys=Object.fromEntries(Object.entries(s.sys||{}).filter(([k,f])=>/^[\w.-]+$/.test(k)&&seen.has(f)&&f!==songs[0]?.file).sort(([a],[b])=>a<b?-1:1));
+  const out={mode:SOUND_MODES.some(([k])=>k===s.mode)?s.mode:'once',vol:part(s.vol,60),songs,sys};for(const k of SOUND_KEYS)out[k]=SOUND_FX.some(([f])=>f===s[k])?s[k]:'kit';out.fx=part(s.fx,100);
+  return JSON.stringify(out)===JSON.stringify(SOUND_KIT)?null:out;
+}
+// The same choices as lines for menu-look.qml.
+function soundLines(sound){
+  const s=sound||SOUND_KIT,at=f=>`assets/${f}`,sys=Object.fromEntries(Object.entries(s.sys).map(([k,f])=>[k,s.songs.findIndex(x=>x.file===f)]));
+  return `    property string musicMode: "${s.songs.length?s.mode:'off'}"\n    property var songs: ${JSON.stringify(s.songs.map(x=>at(x.file)))}\n    property var systemSongs: (${JSON.stringify(sys)})\n    property real musicVolume: ${s.vol/100}\n    property real soundVolume: ${s.fx/100}\n`
+    +SOUND_KEYS.map(k=>`    property string ${k}Sound: "${s[k]==='none'?'':at(s[k]==='kit'?KIT_SOUND[k]:`sra-sound-${k}.wav`)}"\n`).join('');
+}
 // saved: the look on the stick (null: another theme, so the kit's). now: the look shown here. picture: the user's own background, new (blob) or from the stick.
-const LOOK={root:null,dir:null,saved:null,now:null,picture:null,fresh:null,kit:null,shape:'5:4',side:false,sel:0,seq:0,images:new Map(),card:null,cardSeq:0,timer:0};
+const LOOK={root:null,anim:null,intro:null,video:null,film:false,introNote:'',layers:null,frame:0,last:0,born:0,moves:0,moving:'',from:null,bucky:null,dir:null,saved:null,now:null,picture:null,fresh:null,kit:null,shape:'5:4',side:false,sound:null,sel:0,seq:0,images:new Map(),card:null,cardSeq:0,timer:0};
 const lookSame=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-const lookDirty=()=>!!LOOK.dir&&(!lookSame(LOOK.saved,LOOK.now)||!!LOOK.fresh&&LOOK.now?.back==='own');
-function lookClean(l){const c=x=>/^#[0-9a-f]{6}$/i.test(x);return l&&c(l.main)&&c(l.high)&&c(l.bar)&&LOOK_BACKS.some(([k])=>k===l.back)?{main:l.main.toLowerCase(),high:l.high.toLowerCase(),bar:l.bar.toLowerCase(),back:l.back,...(l.side===true&&l.back!=='kit'?{side:true}:{})}:null}
+const lookDirty=()=>!!LOOK.dir&&(!lookSame(LOOK.saved,LOOK.now)||!!LOOK.fresh&&LOOK.now?.back==='own'||!!LOOK.video&&LOOK.now?.intro!=null||SOUND_KEYS.some(k=>SOUND.own[k]&&LOOK.now?.sound?.[k]==='own'));
+function lookClean(l){const c=x=>/^#[0-9a-f]{6}$/i.test(x);return l&&c(l.main)&&c(l.high)&&c(l.bar)&&LOOK_BACKS.some(([k])=>k===l.back)?{main:l.main.toLowerCase(),high:l.high.toLowerCase(),bar:l.bar.toLowerCase(),back:l.back,...(l.side===true&&l.back!=='kit'?{side:true}:{}),...(soundClean(l.sound)?{sound:soundClean(l.sound)}:{}),...(motionClean(l.anim)?{anim:motionClean(l.anim)}:{}),...(typeof l.intro==='boolean'?{intro:l.intro}:{})}:null}
 function parseLook(text){if(!text.includes(LOOK_MARK))return null;let l=null;try{l=lookClean(JSON.parse(/^\/\/ look: (\{.*\})\r?$/m.exec(text)?.[1]||'null'))}catch{}return l||{...LOOK_PACKS[0][1]}}
 const lookRgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+// What floats over the background, if anything.
+const floatOf=l=>l.anim?.level==='on'&&l.anim.float!=='none'?l.anim.float:'';
 // k below 0 goes to black, above 0 to white.
 const lookShade=(c,k)=>`#${lookRgb(c).map(v=>Math.round(k<0?v*(1+k):v+(255-v)*k).toString(16).padStart(2,'0')).join('')}`;
 const lookFade=(c,a)=>`rgba(${lookRgb(c).join(',')},${a})`;
@@ -3603,13 +3679,70 @@ const lookLeft=l=>l.back==='kit'||l.side?.335:.028;
 function lookTheme(template,look){
   const l=lookClean(look),t=template.replace(/\r\n/g,'\n'),a=t.indexOf('    // look start\n'),b=t.indexOf('    // look end\n');
   const mine=['main','mainInk','high','bar','barInk'].map(k=>[`look${k[0].toUpperCase()}${k.slice(1)}`,{mainInk:lookInk(l.main),barInk:lookInk(l.bar)}[k]||l[k]]).map(([n,v])=>`    property color ${n}: "${v}"\n`).join('')
-    +`    property string lookPicture: "assets/${l.back==='kit'?KIT_PICTURE:LOOK_PICTURE}"\n    property real lookLeft: ${lookLeft(l)}\n    property bool lookPictureLeft: ${l.back==='kit'}\n    property bool lookSide: ${!!l.side}\n`;
+    +`    property string lookPicture: "assets/${l.back==='kit'?KIT_PICTURE:LOOK_PICTURE}"\n    property real lookLeft: ${lookLeft(l)}\n    property bool lookPictureLeft: ${l.back==='kit'}\n    property bool lookSide: ${!!l.side}\n`+soundLines(l.sound)
+    +`    property bool motion: ${l.anim?.level==='on'}\n    property bool dimOthers: ${!!l.anim?.dim}\n    property bool drift: ${l.anim?.drift!==false}\n    property string floating: "${floatOf(l)}"\n    property string introVideo: "${l.intro?`assets/${LOOK_INTRO}`:''}"\n`;
   if(!t.startsWith(LOOK_MARK)||a<0||b<a||!t.includes('\n// look: {}\n')||!t.includes('    // CONTROL-CARD\n')||!t.includes('        // CONTROL-CARD-KEY\n'))throw new Error('The menu look file of this manager is damaged. Download the manager again.');
   return (t.slice(0,a)+'    // look start\n'+mine+t.slice(b)).replace('\n// look: {}\n',()=>`\n// look: ${JSON.stringify(l)}\n`)
     .replace('        // CONTROL-CARD-KEY\n',()=>`${THEME_KEY_LINE}\n`).replace('    // CONTROL-CARD\n',()=>`${THEME_BLOCK.join('\n')}\n`);
 }
 // More backgrounds: each gets the canvas, its size, the look and the same made-up random numbers every time.
 const LOOK_DRAW={
+  // A honeycomb of thin lines: bright on the left and in a few places, almost gone elsewhere, with some cells cut into the faces of a cube.
+  hexes(x,W,H,l,rnd){
+    const g=x.createLinearGradient(0,0,W,H*.5);g.addColorStop(0,lookShade(l.main,-.25));g.addColorStop(.45,lookShade(l.main,-.55));g.addColorStop(1,lookShade(l.main,-.72));x.fillStyle=g;x.fillRect(0,0,W,H);
+    const spots=[[.06,.12,.4],[.12,.72,.42],[.98,.05,.24],[.86,.95,.36]].map(([a,b,r])=>[a*W,b*H,r*W]),rgb=lookRgb(l.main),line=`#${rgb.map(v=>Math.round(40+v*205/Math.max(...rgb,1)).toString(16).padStart(2,'0')).join('')}`,R=W/27,w=R*Math.sqrt(3);
+    for(const [a,b,r] of spots){const s=x.createRadialGradient(a,b,0,a,b,r);s.addColorStop(0,lookFade(lookShade(l.main,.25),.45));s.addColorStop(1,lookFade(l.main,0));x.fillStyle=s;x.fillRect(0,0,W,H)}
+    const corner=(cx,cy,r,i)=>[cx+r*Math.sin(i*Math.PI/3),cy-r*Math.cos(i*Math.PI/3)],hex=(cx,cy,r)=>{x.beginPath();for(let i=0;i<6;i++)x.lineTo(...corner(cx,cy,r,i));x.closePath()};
+    for(let j=-1;j*R*1.5<H+R;j++)for(let i=-1;i*w<W+w;i++){
+      const cx=(i+(j&1)/2)*w,cy=j*R*1.5,near=Math.max(0,...spots.map(([a,b,r])=>1-Math.hypot(cx-a,cy-b)/r)),pick=rnd(),glow=Math.min(1,.13+near*.95);
+      if(pick<.1+near*.22)for(let k=0;k<3;k++){x.beginPath();x.moveTo(cx,cy);for(let n=0;n<3;n++)x.lineTo(...corner(cx,cy,R*.86,k*2+n+1));x.closePath();x.fillStyle=lookFade(line,glow*[.08,.34,.18][k]);x.fill();x.strokeStyle=lookFade(line,glow*.55);x.lineWidth=W/1100;x.stroke()}
+      else if(pick>.8){hex(cx,cy,R*.6);x.strokeStyle=lookFade(line,glow*.5);x.lineWidth=W/1100;x.stroke()}
+      hex(cx,cy,R*.93);x.strokeStyle=lookFade(line,glow*.2);x.lineWidth=W/240;x.stroke();x.strokeStyle=lookFade(line,glow*.9);x.lineWidth=W/800;x.stroke();
+      if(pick>.965&&near>.05){hex(cx,cy,R*.93);x.strokeStyle=lookFade(l.high,.22);x.lineWidth=W/170;x.stroke();x.strokeStyle=lookFade(l.high,.85);x.lineWidth=W/640;x.stroke()}
+    }
+  },
+  // Carbon balls (C60) adrift, near and far, worked out from the real shape: 60 atoms, 90 bonds, 12 five-sided and 20 six-sided rings.
+  // Drawn once for each set of colors, as it is slow: LOOK.bucky.
+  bucky(x,W,H,l,rnd){
+    const key=l.main+l.high+l.bar,smooth=x.imageSmoothingQuality;x.imageSmoothingQuality='high';if(LOOK.bucky?.key===key){x.drawImage(LOOK.bucky.canvas,0,0,W,H);x.imageSmoothingQuality=smooth;return}
+    const page=document.createElement('canvas');page.width=1280;page.height=1024;const out=page.getContext('2d');out.scale(1280/W,1024/H);
+    const mix=(a,b,t)=>{const p=lookRgb(a),q=lookRgb(b);return `#${p.map((v,i)=>Math.round(v+(q[i]-v)*t).toString(16).padStart(2,'0')).join('')}`},haze=(c,cx,cy,r,color,a)=>{const g=c.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,lookFade(color,a));g.addColorStop(.5,lookFade(color,a*.45));g.addColorStop(1,lookFade(color,0));c.fillStyle=g;c.fillRect(cx-r,cy-r,r*2,r*2)};
+    const g=out.createLinearGradient(0,0,W,H);g.addColorStop(0,lookShade(l.main,-.45));g.addColorStop(.5,lookShade(l.main,-.12));g.addColorStop(1,mix(lookShade(l.main,-.35),l.bar,.3));out.fillStyle=g;out.fillRect(0,0,W,H);
+    haze(out,W*.36,H*.4,H*.75,mix(l.high,l.main,.45),.42);haze(out,W*.82,H*.66,H*.6,l.bar,.42);haze(out,W*.05,H*.95,H*.5,l.bar,.25);
+    const f=(1+Math.sqrt(5))/2,atoms=[],bonds=[],size=Math.hypot(1,3*f);
+    for(const p of [[0,1,3*f],[1,2+f,2*f],[f,2,2*f+1]])for(let s=0;s<8;s++){const q=p.map((v,i)=>s>>i&1?-v:v);if(p[0]===0&&s&1)continue;for(let k=0;k<3;k++)atoms.push([q[k],q[(k+1)%3],q[(k+2)%3]])}
+    atoms.forEach((a,i)=>atoms.forEach((b,j)=>{if(j>i&&Math.abs(Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])-2)<.01)bonds.push([i,j])}));
+    // metal: the color of the atoms. glow: the light inside. deep: how far the back of the ball fades into it.
+    const ball=(c,cx,cy,R,[ax,ay,az],metal,glow,deep)=>{
+      const at=atoms.map(([a,b,d])=>{let t=a*Math.cos(az)-b*Math.sin(az);b=a*Math.sin(az)+b*Math.cos(az);a=t;t=b*Math.cos(ax)-d*Math.sin(ax);d=b*Math.sin(ax)+d*Math.cos(ax);b=t;t=a*Math.cos(ay)+d*Math.sin(ay);d=d*Math.cos(ay)-a*Math.sin(ay);const z=d/size,k=3.6/(3.6-z);return [cx+t/size*R*k,cy+b/size*R*k,z,k]});
+      const parts=[...bonds.map(([i,j])=>({z:(at[i][2]+at[j][2])/2-.03,i,j})),...at.map((p,i)=>({z:p[2],i}))].sort((a,b)=>a.z-b.z);let inside=false;
+      for(const {z,i,j} of parts){
+        if(!inside&&z>-.05){inside=true;haze(c,cx,cy,R*1.02,glow,.62);haze(c,cx,cy,R*.5,lookShade(glow,.45),.4)}
+        const m=mix(metal,glow,z<0?deep*Math.min(1,-z*1.5):0),lit=lookShade(m,.62),dark=lookShade(m,-.72),[cx1,cy1,,k]=at[i];let px=cx1,py=cy1;
+        if(j!==undefined){
+          // A rod starts where it leaves the atom, 17 percent of the way.
+          let [qx,qy,,k2]=at[j];const sx=(qx-px)*.17,sy=(qy-py)*.17;px+=sx;py+=sy;qx-=sx;qy-=sy;const len=Math.hypot(qx-px,qy-py)||1,nx=-(qy-py)/len,ny=(qx-px)/len,a=R*.037*k,b=R*.037*k2,mx=(px+qx)/2,my=(py+qy)/2,t=.5-.3*(nx*.55+ny*.8);
+          const s=c.createLinearGradient(mx-nx*a,my-ny*a,mx+nx*a,my+ny*a);s.addColorStop(0,dark);s.addColorStop(Math.max(.05,t-.22),m);s.addColorStop(t,lit);s.addColorStop(Math.min(.95,t+.22),m);s.addColorStop(1,dark);
+          c.fillStyle=s;c.beginPath();c.moveTo(px-nx*a,py-ny*a);c.lineTo(qx-nx*b,qy-ny*b);c.lineTo(qx+nx*b,qy+ny*b);c.lineTo(px+nx*a,py+ny*a);c.fill()}
+        else{const r=R*.083*k,s=c.createRadialGradient(px-r*.36,py-r*.42,r*.04,px,py,r);s.addColorStop(0,lookShade(m,.88));s.addColorStop(.25,lit);s.addColorStop(.6,m);s.addColorStop(1,dark);c.fillStyle=s;c.beginPath();c.arc(px,py,r,0,7);c.fill();
+          // Light from inside the ball on the edge that looks at it.
+          const dx=cx-px,dy=cy-py,d=Math.hypot(dx,dy)||1,e=c.createRadialGradient(px-dx/d*r*.5,py-dy/d*r*.5,r*.85,px-dx/d*r*.5,py-dy/d*r*.5,r*1.5);e.addColorStop(0,lookFade(glow,0));e.addColorStop(1,lookFade(lookShade(glow,.35),.75*Math.min(1,d/R*1.4)));c.fillStyle=e;c.fill()}
+      }};
+    const soft=(blur,alpha,draw)=>{const c=document.createElement('canvas');c.width=1280;c.height=1024;const p=c.getContext('2d');p.scale(1280/W,1024/H);draw(p);out.save();out.setTransform(1,0,0,1,0,0);out.globalAlpha=alpha;if(blur)out.filter=`blur(${blur}px)`;out.drawImage(c,0,0);out.restore()};
+    const bead=(c,px,py,r,tail,turn)=>{if(tail){const tx=px+Math.cos(turn)*r*tail,ty=py+Math.sin(turn)*r*tail,s=c.createLinearGradient(px,py,tx,ty);s.addColorStop(0,lookFade(l.high,.5));s.addColorStop(1,lookFade(l.high,0));c.strokeStyle=s;c.lineWidth=r*1.7;c.lineCap='round';c.beginPath();c.moveTo(px,py);c.lineTo(tx,ty);c.stroke()}
+      const s=c.createRadialGradient(px-r*.3,py-r*.35,r*.05,px,py,r);s.addColorStop(0,lookShade(l.high,.85));s.addColorStop(.35,l.high);s.addColorStop(.8,mix(l.high,l.main,.4));s.addColorStop(1,mix(l.high,l.main,.75));c.fillStyle=s;c.beginPath();c.arc(px,py,r,0,7);c.fill()};
+    const turn=()=>[rnd()*6,rnd()*6,rnd()*6],rose=mix(lookShade(l.bar,.35),lookShade(l.main,.4),.45),steel=mix(lookShade(l.main,.18),'#8b93b8',.42);
+    // Far away and blurred, then nearer and sharper, and last one so near that it is out of focus again.
+    soft(5,.6,c=>{for(const [a,b,r] of [[.04,.3,.05],[.17,.06,.045],[.3,.88,.05],[.56,.04,.05],[.62,.86,.045],[.7,.22,.04],[.97,.44,.05],[.52,.62,.035]])ball(c,W*a,H*b,H*r,turn(),rose,mix(l.bar,l.main,.4),.6)});
+    soft(4,.75,c=>{for(let i=0;i<26;i++)bead(c,rnd()*W,rnd()*H,W*(.003+rnd()*.005),i%3?2+rnd()*4:0,rnd()*7)});
+    soft(2,.85,c=>{for(const [a,b,r] of [[.07,.62,.1],[.6,.17,.085],[.17,.83,.075],[.93,.88,.08],[.55,.79,.07]])ball(c,W*a,H*b,H*r,turn(),rose,mix(l.bar,l.main,.25),.5)});
+    ball(out,W*.35,H*.41,H*.325,[.35,.5,.15],steel,mix(l.high,'#3c5cff',.5),.62);
+    ball(out,W*.8,H*.6,H*.235,[1.1,.25,.6],mix(lookShade(l.bar,.45),'#d9c4dc',.3),lookShade(l.bar,.12),.5);
+    for(const [a,b,r,t] of [[.625,.4,.017,3],[.09,.17,.021,0],[.5,.89,.013,4],[.955,.27,.012,3],[.665,.72,.009,4]])bead(out,W*a,H*b,W*r,t,-2.4);
+    soft(9,.92,c=>ball(c,W*1.02,H*-.02,H*.3,[.7,1.3,.3],mix(steel,l.bar,.25),l.bar,.4));
+    const low=out.createLinearGradient(0,H*.76,0,H*.86);low.addColorStop(0,lookFade(lookShade(l.main,-.85),0));low.addColorStop(1,lookFade(lookShade(l.main,-.85),.62));out.fillStyle=low;out.fillRect(0,H*.76,W,H*.24);
+    LOOK.bucky={key,canvas:page};x.drawImage(page,0,0,W,H);x.imageSmoothingQuality=smooth;
+  },
   // A black sphere in a grid of space that sinks toward it, with the dashed horizon around it, and a burst of energy that gets away.
   hole(x,W,H,l,rnd){
     const cx=W/2,R=H*.03625,flat=H*.4,deep=H*.3,sink=r=>deep/(1+(r/(R*3))**1.55),cy=flat+sink(R)-R*.35,g=x.createRadialGradient(cx,cy,R*.5,cx,cy,W*.62);g.addColorStop(0,lookShade(l.main,.12));g.addColorStop(1,lookShade(l.main,-.8));x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -3667,108 +3800,6 @@ const LOOK_DRAW={
     for(let y=0;y<H;y+=H/90){const a=near(y+H/180);line(a,W*(y<bend?.0011:.0011+.0012*Math.min(1,(y-bend)/(H*.3))),()=>{for(let n=-14;n<=14;n++){const px=W/2+n*gap(y),q=W/2+n*gap(y+H/90);if(Math.max(px,q)<0||Math.min(px,q)>W)continue;x.moveTo(px,y);x.lineTo(q,y+H/90)}})}
     const row=y=>line(near(y)*.85,W*.0012,()=>{x.moveTo(0,y);x.lineTo(W,y)});
     for(let d=H*.007,y=bend;y>0;d*=1.19){y-=d;row(y)}for(let d=H*.008,y=bend;y<H;d*=1.27){y+=d;row(y)}x.globalAlpha=1;
-  },
-  jungle(x,W,H,l,rnd){
-    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,lookShade(l.main,-.35));g.addColorStop(.45,lookShade(l.main,.35));g.addColorStop(1,lookShade(l.main,-.3));x.fillStyle=g;x.fillRect(0,0,W,H);
-    // Light through the trees, trunks from far to near, a waterfall between them.
-    for(let i=0;i<6;i++){const px=W*(.1+i*.17);x.fillStyle=lookFade(l.high,.07);x.beginPath();x.moveTo(px,0);x.lineTo(px+W*.05,0);x.lineTo(px-W*.05,H*.8);x.lineTo(px-W*.19,H*.8);x.fill()}
-    for(let i=0;i<9;i++){const px=W*(i+rnd()*.6)/8.5,w=W*(.012+rnd()*.014);x.fillStyle=lookShade(l.main,-.2);x.fillRect(px,0,w,H*.8)}
-    const fx=W*.6,fw=W*.12,fall=x.createLinearGradient(fx,0,fx+fw,0);fall.addColorStop(0,'#4fb8d8');fall.addColorStop(.5,'#d6f7ff');fall.addColorStop(1,'#4fb8d8');x.fillStyle=fall;x.fillRect(fx,H*.2,fw,H*.6);
-    for(let i=0;i<26;i++){x.fillStyle=rnd()<.5?'rgba(255,255,255,.5)':'rgba(30,120,160,.35)';x.fillRect(fx+rnd()*fw*.96,H*(.2+rnd()*.5),W*.003,H*(.04+rnd()*.12))}
-    x.fillStyle='#3d6b45';x.beginPath();x.ellipse(fx+fw/2,H*.2,fw*.75,H*.03,0,0,7);x.fill();x.fillStyle='rgba(235,252,255,.75)';for(let i=0;i<12;i++){x.beginPath();x.arc(fx+fw*(i/11),H*.775,W*(.01+rnd()*.012),0,7);x.fill()}
-    for(const [px,w] of [[.02,.05],[.345,.045],[.93,.055]]){const t=x.createLinearGradient(W*px,0,W*(px+w),0);t.addColorStop(0,'#3e2410');t.addColorStop(.4,'#8a5a2b');t.addColorStop(1,'#2e1a0b');x.fillStyle=t;x.beginPath();x.moveTo(W*px,0);x.lineTo(W*(px+w),0);x.quadraticCurveTo(W*(px+w*.85),H*.6,W*(px+w*1.5),H*.86);x.lineTo(W*(px-w*.5),H*.86);x.quadraticCurveTo(W*(px+w*.15),H*.6,W*px,0);x.fill();
-      x.strokeStyle='rgba(30,14,4,.5)';x.lineWidth=W/400;for(let i=1;i<14;i++){x.beginPath();x.moveTo(W*(px+w*.08),H*i*.058);x.quadraticCurveTo(W*(px+w*.5),H*(i*.058+.018),W*(px+w*.92),H*i*.058);x.stroke()}}
-    const leaf=(px,py,len,a,c)=>{x.save();x.translate(px,py);x.rotate(a);x.fillStyle=c;x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(len*.45,-len*.3,len,0);x.quadraticCurveTo(len*.45,len*.3,0,0);x.fill();x.strokeStyle='rgba(255,255,255,.2)';x.lineWidth=W/700;x.beginPath();x.moveTo(0,0);x.lineTo(len*.92,0);x.stroke();x.restore()};
-    // Vines hang in swings from the top.
-    for(let i=0;i<5;i++){const a=W*(i*.22-.03),b=a+W*.26,d=H*(.16+rnd()*.14);x.strokeStyle='#4a7a1e';x.lineWidth=W*.004;x.beginPath();x.moveTo(a,H*.06);x.quadraticCurveTo((a+b)/2,d*2,b,H*.06);x.stroke();for(let k=1;k<9;k++){const t=k/9,px=a+(b-a)*t,py=(1-t)**2*H*.06+2*t*(1-t)*d*2+t*t*H*.06;leaf(px,py,W*.02,k%2?1.1:2.1,k%2?'#6cc23a':'#3f9a35')}}
-    for(let i=0;i<34;i++){const px=W*(i+rnd())/33;leaf(px,-H*.01,W*(.05+rnd()*.05),1.57+(rnd()-.5)*1.7,lookShade(['#1f7a3a','#2f9a3f','#14602f'][i%3],-.15))}
-    x.fillStyle='#16451f';x.beginPath();x.moveTo(0,H);x.lineTo(0,H*.8);for(let i=0;i<=20;i++)x.lineTo(W*i/20,H*(.8+Math.sin(i*1.3)*.012));x.lineTo(W,H);x.fill();
-    for(let i=0;i<12;i++){const px=W*(i+.2+rnd()*.6)/12,py=H*.825,n=W*(.045+rnd()*.03);[-2.8,-2.3,-1.85,-1.3,-.85,-.35].forEach((a,k)=>leaf(px,py,n*(k===2||k===3?1.15:.9),a,k%2?'#3fb24a':'#238a3b'))}
-    for(const [q,c] of [[.17,'#ff5a7a'],[.5,'#ffb02e'],[.8,'#ff5a7a']]){for(let i=0;i<6;i++)leaf(W*q,H*.775,W*.02,i*1.047,c);x.fillStyle='#fff3a0';x.beginPath();x.arc(W*q,H*.775,W*.006,0,7);x.fill()}
-    x.fillStyle=lookShade(l.main,-.72);x.fillRect(0,H*.825,W,H*.18);
-  },
-  factory(x,W,H,l,rnd){
-    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,lookShade(l.main,-.65));g.addColorStop(1,lookShade(l.main,.1));x.fillStyle=g;x.fillRect(0,0,W,H);
-    // The plant far away: towers, chimneys and small lights.
-    for(let k=0;k<2;k++){let px=-10;while(px<W){const w=W*(.03+rnd()*.05),h=H*(.5-k*.14+rnd()*.2);x.fillStyle=lookShade(l.main,-.25-k*.2);x.fillRect(px,H*.84-h,w,h);if(rnd()<.35)x.fillRect(px+w*.35,H*.84-h-H*.07,w*.2,H*.07);for(let i=0;i<7;i++)if(rnd()<.55){x.fillStyle=rnd()<.5?lookFade(l.high,.8):'rgba(120,220,255,.7)';x.fillRect(px+w*(.15+rnd()*.65),H*.84-h+rnd()*h*.9,W*.004,H*.006)}px+=w+W*.008}}
-    // Tanks of glowing liquid in glass, with bubbles.
-    for(const [px,c] of [[.035,'#ff4fc8'],[.35,'#3fd8ff'],[.665,'#ff4fc8'],[.955,'#3fd8ff']]){const a=W*(px-.035),w=W*.07,y=H*.2,h=H*.56,t=x.createLinearGradient(a,0,a+w,0);t.addColorStop(0,lookShade(c,-.55));t.addColorStop(.35,c);t.addColorStop(1,lookShade(c,-.6));
-      x.fillStyle='rgba(190,225,255,.18)';x.fillRect(a,y,w,h);x.fillStyle=t;x.fillRect(a,y+h*.24,w,h*.76);x.fillStyle=lookShade(c,.55);x.beginPath();x.ellipse(a+w/2,y+h*.24,w/2,H*.009,0,0,7);x.fill();
-      for(let i=0;i<12;i++){x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.arc(a+w*(.15+rnd()*.7),y+h*(.3+rnd()*.66),W*(.002+rnd()*.004),0,7);x.fill()}x.fillStyle='rgba(255,255,255,.28)';x.fillRect(a+w*.12,y,w*.1,h);
-      for(const q of [y-H*.02,y+h-H*.005]){x.fillStyle='#8d9bb8';x.fillRect(a-W*.008,q,w+W*.016,H*.03);x.fillStyle='rgba(0,0,0,.35)';x.fillRect(a-W*.008,q+H*.021,w+W*.016,H*.009)}}
-    // Pipes: a dark edge, the color and a line of light.
-    const pipe=(pts,c,w)=>{x.lineJoin='round';for(const [col,k] of [[lookShade(c,-.6),1],[c,.72],[lookShade(c,.55),.16]]){x.strokeStyle=col;x.lineWidth=w*k;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(W*a,H*b):x.moveTo(W*a,H*b));x.stroke()}
-      for(const [a,b] of pts.slice(1,-1)){x.fillStyle=lookShade(c,-.45);x.beginPath();x.arc(W*a,H*b,w*.62,0,7);x.fill();x.fillStyle=lookShade(c,.2);x.beginPath();x.arc(W*a,H*b,w*.3,0,7);x.fill()}};
-    pipe([[-.05,.095],[.2,.095],[.2,.33],[.5,.33],[.5,.1],[1.05,.1]],'#2f6fe0',W*.026);pipe([[-.05,.565],[.19,.565],[.19,.7],[.52,.7],[.52,.58],[.81,.58],[.81,.34],[1.05,.34]],l.high,W*.026);
-    // Yellow and black edge, plates, and the pink pool under it.
-    const y=H*.775;x.fillStyle='#4a5674';x.fillRect(0,y,W,H*.23);for(let i=0;i<17;i++){x.fillStyle=i%2?'#56638a':'#414d6c';x.fillRect(i*W/16,y+H*.03,W/16-2,H*.03)}
-    x.save();x.beginPath();x.rect(0,y,W,H*.026);x.clip();x.fillStyle='#15151c';x.fillRect(0,y,W,H);x.fillStyle=l.high;for(let i=-1;i<30;i++){const a=i*W/28;x.beginPath();x.moveTo(a,y+H*.026);x.lineTo(a+W/56,y+H*.026);x.lineTo(a+W/56+H*.026,y);x.lineTo(a+H*.026,y);x.fill()}x.restore();
-    const pool=x.createLinearGradient(0,H*.83,0,H*.9);pool.addColorStop(0,'#a53aa8');pool.addColorStop(1,'#3a1050');x.fillStyle=pool;x.beginPath();x.moveTo(0,H);for(let i=0;i<=64;i++)x.lineTo(i*W/64,H*(.823+.004*Math.sin(i*.9)));x.lineTo(W,H);x.fill();
-  },
-  studio(x,W,H,l,rnd){
-    const g=x.createLinearGradient(0,0,0,H*.8);g.addColorStop(0,lookShade(l.main,-.35));g.addColorStop(.6,lookShade(l.bar,.05));g.addColorStop(1,'#ff9d4a');x.fillStyle=g;x.fillRect(0,0,W,H);
-    // Searchlights behind the skyline.
-    for(const [px,a] of [[.12,-.3],[.3,.25],[.66,-.22],[.88,.3]]){x.save();x.translate(W*px,H*.8);x.rotate(a);const b=x.createLinearGradient(0,0,0,-H*.85);b.addColorStop(0,'rgba(255,250,210,.5)');b.addColorStop(1,'rgba(255,250,210,0)');x.fillStyle=b;x.beginPath();x.moveTo(-W*.006,0);x.lineTo(-W*.05,-H*.85);x.lineTo(W*.05,-H*.85);x.lineTo(W*.006,0);x.fill();x.restore()}
-    const colors=['#23b5c4','#e8408f','#6a4fd8','#f08a2c'];
-    for(let k=0;k<2;k++){let px=-W*.02,n=k;while(px<W){const w=W*(.07+rnd()*.05),h=H*(k?.2+rnd()*.24:.42+rnd()*.24),y=H*.8-h,c=lookShade(colors[n++%4],k?-.42:-.62);x.fillStyle=c;x.fillRect(px,y,w,h);x.fillStyle=lookShade(c,.18);x.fillRect(px,y,w*.1,h);x.fillStyle=lookShade(c,.3);x.fillRect(px-2,y,w+4,H*.007);
-      const d=w/6;for(let a=px+d*.7;a<px+w-d;a+=d*1.05)for(let b=y+H*.025;b<H*.79;b+=H*.03)if(rnd()<.55){x.fillStyle=rnd()<.7?'rgba(255,232,150,.85)':'rgba(120,240,255,.8)';x.fillRect(a,b,d*.6,H*.014)}
-      // A dish or a mast on some roofs.
-      if(k&&rnd()<.6){const cx=px+w*.5;x.strokeStyle='#e8ecf4';x.lineWidth=W/420;x.beginPath();x.moveTo(cx,y);x.lineTo(cx,y-H*.03);x.stroke();x.fillStyle='#dfe6f2';x.save();x.translate(cx,y-H*.035);x.rotate(-.6);x.beginPath();x.arc(0,0,W*.018,0,Math.PI);x.fill();x.restore();x.fillStyle='#ff4d5e';x.beginPath();x.arc(cx+W*.008,y-H*.052,W*.003,0,7);x.fill()}px+=w}}
-    // A film reel, a television and a clapperboard as signs, with bulbs around them.
-    const bulbs=(a,b,w,h)=>{for(let i=0;i<30;i++){const t=i/30*2*(w+h),[px,py]=t<w?[a+t,b]:t<w+h?[a+w,b+t-w]:t<2*w+h?[a+w-(t-w-h),b+h]:[a,b+h-(t-2*w-h)];x.fillStyle=i%2?'#fff6c8':l.high;x.beginPath();x.arc(px,py,W*.0032,0,7);x.fill()}};
-    const reel=(cx,cy,r)=>{x.fillStyle='#20243a';x.beginPath();x.arc(cx,cy,r*1.12,0,7);x.fill();x.fillStyle='#cfd8e8';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.fillStyle='#20243a';for(let i=0;i<5;i++){const a=i*1.257-1.57;x.beginPath();x.arc(cx+Math.cos(a)*r*.56,cy+Math.sin(a)*r*.56,r*.24,0,7);x.fill()}x.beginPath();x.arc(cx,cy,r*.12,0,7);x.fill()};
-    reel(W*.345,H*.345,W*.052);reel(W*.965,H*.6,W*.045);
-    {const a=W*.625,b=H*.55,w=W*.085,h=H*.085;x.strokeStyle='#e8ecf4';x.lineWidth=W/300;x.beginPath();x.moveTo(a+w*.25,b-h*.5);x.lineTo(a+w*.5,b);x.lineTo(a+w*.8,b-h*.55);x.stroke();x.fillStyle='#2a2040';x.fillRect(a,b,w,h);['#fff','#ffe14d','#40e0e0','#4fd85a','#e84fd0','#ff4d4d','#3f5fff'].forEach((c,i)=>{x.fillStyle=c;x.fillRect(a+w*(.08+i*.12),b+h*.12,w*.121,h*.76)});bulbs(a,b,w,h)}
-    {const a=W*.02,b=H*.56,w=W*.085,h=H*.09;x.fillStyle='#1c1c26';x.fillRect(a,b,w,h);x.save();x.translate(a,b);x.rotate(-.18);for(let i=0;i<6;i++){x.fillStyle=i%2?'#1c1c26':'#fff';x.fillRect(w*i/6,-h*.3,w/6+1,h*.26)}x.restore();for(let i=0;i<3;i++){x.fillStyle='rgba(255,255,255,.75)';x.fillRect(a+w*.1,b+h*(.25+i*.24),w*(.75-i*.14),h*.06)}}
-    // The street: a strip of film, then the dark road with its line.
-    const y=H*.79;x.fillStyle='#17141f';x.fillRect(0,y,W,H*.22);for(let i=0;i<40;i++){x.fillStyle='#f3efe2';x.fillRect(i*W/40+W*.006,y+H*.003,W*.013,H*.006);x.fillRect(i*W/40+W*.006,y+H*.019,W*.013,H*.006)}for(let i=0;i<20;i++){x.fillStyle=lookFade(colors[i%4],.8);x.fillRect(i*W/20+2,y+H*.0105,W/20-4,H*.007)}
-  },
-  casino(x,W,H,l,rnd){
-    const g=x.createLinearGradient(0,0,0,H*.85);g.addColorStop(0,lookShade(l.main,-.7));g.addColorStop(1,lookShade(l.main,.12));x.fillStyle=g;x.fillRect(0,0,W,H);
-    for(let i=0;i<110;i++){x.fillStyle=`rgba(255,255,255,${.25+rnd()*.7})`;x.fillRect(rnd()*W,rnd()*H*.55,W*.002,W*.002)}
-    // The town: dark towers outlined in lights.
-    const neon=['#ff4fb0','#3fe0ff','#ffd84a','#7dff7a','#b47bff'];
-    let px=-W*.01,n=0;while(px<W){const w=W*(.06+rnd()*.05),h=H*(.26+rnd()*.32),y=H*.78-h,c=neon[n++%5];x.fillStyle=lookShade(l.main,-.55);x.beginPath();if(n%3===0){x.moveTo(px,H*.78);x.lineTo(px,y+H*.05);x.lineTo(px+w/2,y);x.lineTo(px+w,y+H*.05);x.lineTo(px+w,H*.78)}else if(n%3===1){x.moveTo(px,H*.78);x.lineTo(px,y+w/2);x.arc(px+w/2,y+w/2,w/2,Math.PI,0);x.lineTo(px+w,H*.78)}else x.rect(px,y,w,h);x.fill();x.strokeStyle=lookFade(c,.85);x.lineWidth=W/420;x.stroke();
-      for(let b=y+H*.08;b<H*.76;b+=H*.032)for(let a=0;a<4;a++)if(rnd()<.6){x.fillStyle=lookFade(c,.35+rnd()*.5);x.beginPath();x.arc(px+w*(.2+a*.2),b,W*.0032,0,7);x.fill()}px+=w+W*.006}
-    const glow=(c,b)=>{x.shadowColor=c;x.shadowBlur=b},off=()=>{x.shadowBlur=0};
-    const suit=(k,cx,cy,s,c)=>{x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle=c;x.beginPath();
-      if(k===0){x.moveTo(0,.9);x.bezierCurveTo(-1.5,-.1,-.8,-1.1,0,-.35);x.bezierCurveTo(.8,-1.1,1.5,-.1,0,.9)}else if(k===1){x.moveTo(0,-1);x.lineTo(.72,0);x.lineTo(0,1);x.lineTo(-.72,0)}
-      else if(k===2){x.moveTo(0,-.95);x.bezierCurveTo(1.5,.1,.8,.95,.12,.4);x.lineTo(.35,1);x.lineTo(-.35,1);x.lineTo(-.12,.4);x.bezierCurveTo(-.8,.95,-1.5,.1,0,-.95)}
-      else{for(const [a,b] of [[0,-.5],[-.48,.18],[.48,.18]]){x.moveTo(a+.44,b);x.arc(a,b,.44,0,7)}x.moveTo(-.1,.1);x.lineTo(-.35,1);x.lineTo(.35,1);x.lineTo(.1,.1)}x.fill();x.restore()};
-    // Cards, a slot machine's window, and pinball bumpers.
-    const card=(cx,cy,w,a,k)=>{x.save();x.translate(cx,cy);x.rotate(a);x.fillStyle='#fdfbf4';x.beginPath();x.roundRect(-w/2,-w*.7,w,w*1.4,w*.1);x.fill();x.strokeStyle='#c9b98a';x.lineWidth=W/600;x.stroke();const c=k<2?'#e0243c':'#1d1a2b';suit(k,0,0,w*.27,c);suit(k,-w*.34,-w*.52,w*.09,c);suit(k,w*.34,w*.52,w*.09,c);x.restore()};
-    card(W*.33,H*.35,W*.062,-.32,0);card(W*.365,H*.345,W*.062,.18,2);card(W*.945,H*.36,W*.066,.24,1);card(W*.03,H*.6,W*.066,-.2,3);
-    {const w=W*.15,h=H*.085,a=W*.59,b=H*.545;x.fillStyle='#b5123c';x.beginPath();x.roundRect(a-w*.07,b-h*.2,w*1.14,h*1.4,h*.2);x.fill();x.strokeStyle=l.high;x.lineWidth=W/260;x.stroke();for(let i=0;i<3;i++){x.fillStyle='#fffdf2';x.fillRect(a+w*(i/3+.02),b,w*.293,h);if(i===1)suit(1,a+w*.5,b+h/2,h*.32,'#2a8cff');else{x.fillStyle='#e0243c';x.font=`900 ${h*.8}px Arial Black, Arial`;x.textAlign='center';x.textBaseline='middle';x.fillText('7',a+w*(i/3+.165),b+h*.54)}}}
-    for(const [q,b,c] of [[.35,.61,'#ff4fb0'],[.955,.63,'#3fe0ff'],[.17,.725,'#ffd84a'],[.8,.735,'#ff4fb0']]){const r=W*.028;glow(c,W*.02);x.fillStyle=lookShade(c,-.3);x.beginPath();x.arc(W*q,H*b,r,0,7);x.fill();off();x.fillStyle='#fff';x.beginPath();x.arc(W*q,H*b,r*.76,0,7);x.fill();x.fillStyle=c;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-1.57,k=i%2?.28:.64;x.lineTo(W*q+Math.cos(a)*r*k,H*b+Math.sin(a)*r*k)}x.fill()}
-    // The floor: a string of bulbs over red and gold tiles.
-    const y=H*.785;for(let i=0;i<24;i++){x.fillStyle=i%2?'#7a1030':'#a3163f';x.fillRect(i*W/24,y,W/24+1,H*.028)}x.fillStyle=lookShade(l.main,-.72);x.fillRect(0,y+H*.028,W,H*.2);
-    for(let i=0;i<=48;i++){const c=neon[i%5];glow(c,W*.008);x.fillStyle=lookShade(c,.45);x.beginPath();x.arc(i*W/48,y,W*.0045,0,7);x.fill()}off();
-  },
-  hill(x,W,H,l,rnd){
-    const sky=x.createLinearGradient(0,0,0,H*.6);sky.addColorStop(0,lookShade(l.main,-.15));sky.addColorStop(1,lookShade(l.main,.6));x.fillStyle=sky;x.fillRect(0,0,W,H);
-    const blob=(cx,cy,r,c)=>{x.fillStyle=c;x.beginPath();for(const [a,b,k] of [[-1.5,.25,.6],[-.7,-.15,.9],[.2,-.4,1.1],[1.1,-.05,.85],[1.8,.3,.5]]){x.moveTo(cx+a*r+k*r,cy+b*r);x.arc(cx+a*r,cy+b*r,k*r,0,7)}x.fill()};
-    for(let i=0;i<7;i++){const cx=W*(i+rnd()*.7)/6.5,cy=H*(.14+rnd()*.24),r=W*(.014+rnd()*.02);blob(cx,cy+r*.18,r,lookShade(l.main,.62));blob(cx,cy,r,'#ffffff')}
-    // Far hills, then the water with its glitter.
-    for(const [y,c,a] of [[.5,lookShade(l.main,.35),.07],[.55,'#4f9f8f',.05]]){x.fillStyle=c;x.beginPath();x.moveTo(0,H*.62);for(let px=0,up=1;px<=W*1.08;px+=W*.06,up=!up)x.lineTo(px,H*(y+(up?-a:a*.3)*(.5+rnd()*.7)));x.lineTo(W,H*.62);x.fill()}
-    const sea=x.createLinearGradient(0,H*.58,0,H*.74);sea.addColorStop(0,'#1c6fd6');sea.addColorStop(1,'#58c7f2');x.fillStyle=sea;x.fillRect(0,H*.58,W,H*.18);
-    for(let i=0;i<90;i++){const t=rnd();x.fillStyle=`rgba(255,255,255,${.25+rnd()*.5})`;x.fillRect(rnd()*W,H*(.585+t*.14),W*(.006+t*.02),H*.0025)}
-    // The ground: checkered earth under a fringe of grass, along one rolling line.
-    const top=px=>H*(.715+.022*Math.sin(px/W*6.3+.6)+.01*Math.sin(px/W*15)),s=W/26;
-    const along=(from,off)=>{for(let px=from;px<=W+8;px+=8)x.lineTo(px,top(px)+off)};
-    const palm=(px,h,lean)=>{const y=top(px)+6,tx=px+lean,ty=y-h;for(let i=0;i<11;i++){const t=i/11,v=(i+1)/11,cx=q=>px+lean*q*q,w=W*.0085*(1-t*.35);x.fillStyle=i%2?'#a8612a':'#c98239';x.beginPath();x.moveTo(cx(t)-w,y-h*t);x.lineTo(cx(t)+w,y-h*t);x.lineTo(cx(v)+w*.8,y-h*v);x.lineTo(cx(v)-w*.8,y-h*v);x.fill()}
-      const f=h*.42;[[-1.05,.3],[-.95,-.12],[-.55,-.42],[.1,-.5],[.62,-.38],[1,-.08],[1.05,.34]].forEach(([a,b],i)=>{const ex=tx+a*f,ey=ty+b*f+f*.16,mx=tx+a*f*.5,my=ty+b*f*.5-f*.28;x.fillStyle=i%2?'#2fb53a':'#1a8f2f';x.beginPath();x.moveTo(tx,ty-f*.05);x.quadraticCurveTo(mx,my,ex,ey);x.quadraticCurveTo(mx+f*.02,my+f*.3,tx,ty+f*.1);x.fill()});
-      x.fillStyle='#7c4418';for(const d of [-.06,.07]){x.beginPath();x.arc(tx+d*f,ty+f*.1,f*.07,0,7);x.fill()}};
-    palm(W*.055,H*.4,W*.018);palm(W*.7,H*.5,-W*.022);palm(W*.945,H*.36,W*.012);palm(W*.36,H*.3,W*.014);
-    x.save();x.beginPath();x.moveTo(0,H);x.lineTo(0,top(0));along(0,0);x.lineTo(W,H);x.clip();
-    for(let c=0;c*s<W;c++)for(let r=0;r<12;r++){const y=top((c+.5)*s)+r*s*.86;x.fillStyle=(c+r)%2?'#b8692a':'#7a3d14';x.fillRect(c*s,y-s,s+1,s*.86+s);x.fillStyle='rgba(255,220,160,.16)';x.fillRect(c*s,y,s,s*.07)}
-    // Darker further down, where the menu writes the game's name and number.
-    const deep=x.createLinearGradient(0,H*.77,0,H*.84);deep.addColorStop(0,'rgba(30,12,0,0)');deep.addColorStop(1,'rgba(30,12,0,.6)');x.fillStyle=deep;x.fillRect(0,H*.77,W,H*.23);
-    x.restore();
-    x.fillStyle='#157a26';x.beginPath();x.moveTo(0,top(0));along(0,0);for(let px=W+8,i=0;px>=-8;px-=s/4,i++)x.lineTo(px,top(px)+(i%2?H*.05:H*.026));x.fill();
-    x.fillStyle='#3fd046';x.beginPath();x.moveTo(0,top(0)-5);along(0,-5);for(let px=W+8,i=0;px>=-8;px-=s/4,i++)x.lineTo(px,top(px)+(i%2?H*.032:H*.014));x.fill();
-    x.strokeStyle='#a4f26b';x.lineWidth=W/400;x.beginPath();along(0,-5);x.stroke();
-    for(const [q,k] of [[.15,1],[.27,.75],[.46,.95],[.56,.7],[.83,1]]){const px=W*q,y=top(px),h=H*.085*k,r=W*.0085*k;x.strokeStyle='#157a26';x.lineWidth=W/300;x.beginPath();x.moveTo(px,y);x.lineTo(px,y-h);x.stroke();x.fillStyle='#2fb53a';x.beginPath();x.ellipse(px+r*1.3,y-h*.35,r*1.4,r*.55,-.5,0,7);x.ellipse(px-r*1.3,y-h*.22,r*1.4,r*.55,.5,0,7);x.fill();
-      x.fillStyle=l.high;for(let i=0;i<10;i++){const a=i*Math.PI/5;x.beginPath();x.arc(px+Math.cos(a)*r*1.35,y-h+Math.sin(a)*r*1.35,r*.55,0,7);x.fill()}x.fillStyle='#8a3d12';x.beginPath();x.arc(px,y-h,r,0,7);x.fill()}
   },
   bolts(x,W,H,l,rnd){
     const g=x.createRadialGradient(W*.5,H*.45,0,W*.5,H*.45,W*.6);g.addColorStop(0,lookFade(l.high,.3));g.addColorStop(1,lookFade(l.high,0));x.fillStyle=g;x.fillRect(0,0,W,H);x.lineJoin='miter';
@@ -3835,6 +3866,157 @@ const LOOK_DRAW={
     for(let i=0;i<9;i++){x.fillStyle=lookFade(l.high,.1+.04*i);x.fillRect(0,y-H*(.36-i*.041),W,H*.004*(1+i*.45))}
   },
 };
+// The five scenes below are pixel art as on a 16-bit console: 320 x 256 dots, 8 steps of each color, and dots mixed in a fixed pattern
+// where one color goes over in the next. All drawn here, our own designs.
+const DOTS=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function pixelPage(){
+  const W=320,H=256,dots=new Uint32Array(W*H),known=new Map(),step=v=>Math.round(Math.max(0,Math.min(255,v))/255*7)*255/7|0,pack=(r,g,b)=>(255<<24|step(b)<<16|step(g)<<8|step(r))>>>0;
+  const code=c=>{let v=known.get(c);if(v===undefined){v=pack(...lookRgb(c));known.set(c,v)}return v};
+  // A color is '#rrggbb', or a function of the dot that gives one, or nothing for no dot.
+  const p={W,H,dots,dot(x,y,c){x=Math.floor(x);y=Math.floor(y);if(x<0||y<0||x>=W||y>=H)return;if(typeof c==='function')c=c(x,y);if(c)dots[y*W+x]=code(c)},
+    mix(list,t,x,y){return list[Math.max(0,Math.min(list.length-1,Math.floor(Math.max(0,Math.min(1,t))*(list.length-1)+(DOTS[(y&3)*4+(x&3)]+.5)/16)))]},
+    tint(x,y,c,a){x=Math.floor(x);y=Math.floor(y);if(x<0||y<0||x>=W||y>=H)return;const o=dots[y*W+x],n=lookRgb(c);dots[y*W+x]=pack(...[0,8,16].map((s,i)=>(o>>>s&255)*(1-a)+n[i]*a))},
+    box(x,y,w,h,c){x=Math.round(x);y=Math.round(y);for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)p.dot(i,j,c)},
+    fade(x,y,w,h,list){p.box(x,y,w,h,(i,j)=>p.mix(list,(j-y)/(h-1),i,j))},
+    disc(cx,cy,r,c){for(let j=Math.floor(cy-r);j<=cy+r;j++)for(let i=Math.floor(cx-r);i<=cx+r;i++)if((i-cx)**2+(j-cy)**2<=r*r+r*.4)p.dot(i,j,c)},
+    ball(cx,cy,r,list){p.disc(cx,cy,r,(i,j)=>p.mix(list,.55-((i-cx)*.45+(j-cy)*.6)/r*.62,i,j))},
+    line(x0,y0,x1,y1,c,w=1){const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let i=0;i<=n;i++)p.box(x0+(x1-x0)*i/n-(w-1)/2,y0+(y1-y0)*i/n-(w-1)/2,w,w,c)},
+    poly(points,c){const ys=points.map(q=>q[1]);for(let y=Math.floor(Math.min(...ys));y<=Math.max(...ys);y++){const hit=[];points.forEach(([x0,y0],i)=>{const [x1,y1]=points[(i+1)%points.length];if(y0<=y&&y1>y||y1<=y&&y0>y)hit.push(x0+(y-y0)/(y1-y0)*(x1-x0))});hit.sort((a,b)=>a-b);for(let k=0;k+1<hit.length;k+=2)for(let x=Math.round(hit[k]);x<Math.round(hit[k+1]);x++)p.dot(x,y,c)}},
+    // A round bar seen from the side: dark edges, a line of light at a third.
+    bar(x,y,w,h,list,flat){const n=flat?h:w;x=Math.round(x);y=Math.round(y);p.box(x,y,w,h,(i,j)=>{const t=((flat?j-y:i-x)+.5)/n;return p.mix(list,t<.33?.25+t/.33*.75:1-(t-.33)/.67,i,j)})},
+    sprite(x,y,rows,colors){rows.forEach((r,j)=>{for(let i=0;i<r.length;i++){const c=colors[r[i]];if(c)p.dot(x+i,y+j,c)}})},
+    leaf(x,y,len,a,[dark,mid,light]){const ca=Math.cos(a),sa=Math.sin(a);for(let u=0;u<=len;u+=.5){const w=Math.sin(Math.PI*Math.min(1,.08+u/len*.92))*len*.2;for(let v=-w;v<=w;v+=.5)p.dot(x+u*ca-v*sa,y+u*sa+v*ca,Math.abs(v)<.5?dark:v*ca<0?light:v>w-1?dark:mid)}}};
+  return p;
+}
+const PIXEL_RING=['...oooo...','..oyyyyo..','.oywooyyo.','oywo..oyyo','oyo....oyo','oyo....oyo','oyyo..oyyo','.oyyooyyo.','..oyyyyo..','...oooo...'],RING_COLORS={o:'#b66d00',y:'#ffdb00',w:'#ffffff'};
+const PIXEL_SUN=['....yy.yy....','..yyyyyyyyy..','.yyyoooooyyy.','.yyooooooooy.','yyooobboooyyy','yyoobbbbooyyy','.yooobbooooy.','yyooooooooyyy','yyyooooooyyy.','.yyyyooooyyy.','..yyyyyyyyy..','....yy.yy....'];
+// Short words of big dots, for signs. A letter is five rows of three dots.
+const PIXEL_FONT={A:'25755',I:'72227',N:'57755',O:'75557',R:'65655',7:'71244',' ':'00000'};
+function pixelWord(p,x,y,word,c,k=1){for(const ch of word){[...PIXEL_FONT[ch]].forEach((r,j)=>{for(let i=0;i<3;i++)if(+r>>(2-i)&1)p.box(x+i*k,y+j*k,k,k,c)});x+=4*k}}
+// Grass over the edge of the ground: light on top, long and short blades below.
+function pixelGrass(p,top,[edge,dark,mid,light],deep=7){for(let x=0;x<p.W;x++){const y=top(x),n=deep+[0,2,5,8,6,3,1,4,7,9,5,2][x%12];for(let j=-2;j<=n;j++)p.dot(x,y+j,j===n?edge:j>n-3?dark:j<1?light:j<4&&(x+j)%3===0?light:mid)}}
+const PIXEL_ART={
+  hill(p,l,rnd){
+    const m=k=>lookShade(l.main,k);p.fade(0,0,320,152,[m(-.5),m(-.25),m(0),m(.25),m(.5),m(.75)]);
+    const cloud=(cx,y,s)=>{for(const [a,b,r] of [[-1.9,.1,.55],[-1.1,-.2,.8],[0,-.5,1.05],[1,-.25,.85],[1.8,.1,.55]])p.disc(cx+a*s,y+b*s,r*s,(i,j)=>j>y+s*.35?'':j>y+s*.1?m(.45):p.mix(['#ffffff','#ffffff',m(.6)],(j-y+s*.9)/s,i,j))};
+    for(const [a,b,s] of [[34,30,13],[118,20,9],[196,38,14],[292,24,11],[84,66,8],[156,74,6],[262,72,8],[12,80,6]])cloud(a,b,s);
+    // Mountains: the left side of each peak in the light.
+    for(const [tops,cols] of [[[[-8,60],[46,86],[92,64],[140,90],[196,62],[250,92],[300,70]],[m(.55),m(.3),m(.1)]],[[[20,40],[72,50],[118,36],[168,52],[224,40],[280,54],[330,40]],['#6dc9b6','#49a092','#246d6d']]])for(const [cx,h] of tops)for(let y=0;y<h;y++){const w=y*.72+((y*7+cx)%5>2?2:0),cut=(y*5+cx)%7-3+y*.12;for(let i=-w;i<=w;i++)p.dot(cx+i,152-h+y,(a,b)=>p.mix(i<cut?[cols[0],cols[1]]:[cols[1],cols[2]],(i<cut?0:.3)+y/h,a,b))}
+    for(let i=0;i<27;i++)p.ball(i*12.6,150,5+rnd()*5,['#004924','#006d24','#24922a','#6ddb49']);
+    // The sea, with light on the waves.
+    p.fade(0,150,320,50,['#92dbff','#49b6ff','#2492ff','#246ddb','#0049b6']);for(let y=151;y<200;y+=2){const n=(y-146)/6;for(let x=rnd()*20;x<320;x+=8+rnd()*(36-n*2))p.box(x,y,2+rnd()*n,1,rnd()<.6?'#ffffff':'#b6ffff')}
+    const top=x=>Math.round(188+5*Math.sin(x/320*6.3+.7)+2.4*Math.sin(x/21)),brown=(a,b,x,y,edge)=>{const on=(a+b)&1;return edge===1?(on?'#ffb66d':'#b66d24'):edge===2?(on?'#924900':'#492400'):on?((x*3+y*5)%23===0?'#ffb66d':'#db9249'):(x*7+y*3)%19===0?'#b66d24':'#924900'};
+    // A loop of the same checkered earth, with grass on its track.
+    {const cx=236,cy=122,R=66,r=46;for(let y=cy-R;y<=cy+R;y++)for(let x=cx-R;x<=cx+R;x++){const d=Math.hypot(x+.5-cx,y+.5-cy);if(d>R||d<r-4)continue;const a=(Math.atan2(y-cy,x-cx)+Math.PI)/6.2832*32,b=(d-r)/10,ea=a%1,eb=((b%1)+1)%1;
+      p.dot(x,y,d<r?(d<r-3?'#b6ff49':d<r-1.5?'#49db24':'#006d00'):d>R-1.5?'#492400':brown(a|0,b|0,x,y,ea<.1||eb>.9?1:ea>.9||eb<.1?2:0))}}
+    const palm=(x,h,lean)=>{const y=top(x)+4;for(let i=0;i<h;i++){const t=i/h,cx=x+lean*t*t,w=5-t*1.6,k=i%6;for(let a=-w;a<w;a++)p.dot(cx+a,y-i,k===0?'#492400':a<-w*.3?'#ffb66d':a<w*.4?(k<3?'#db9249':'#b66d24'):'#6d3600')}
+      const tx=x+lean,ty=y-h,f=h*.42;for(const [a,b] of [[-1.1,.35],[1.1,.4],[-1.15,-.05],[1.15,-.02],[-.75,-.42],[.8,-.4]])for(let k=0;k<=60;k++){const t=k/60,qx=tx+a*f*1.1*t,qy=ty-f*1.2*t*(1-t)+b*f*t*t,d=Math.round((1-t*.75)*f*.2)+[0,2,4,1,3][Math.floor(k/2)%5];for(let j=-2;j<d;j++)p.dot(qx,qy+j,j<0?'#b6ff49':j>d-2?'#004900':j>d*.5?'#009224':'#24b624')}
+      for(const [a,b] of [[-3,3],[4,4],[0,6]])p.ball(tx+a,ty+b,2.6,['#492400','#924900','#db9249'])};
+    palm(22,98,9);palm(132,82,-8);palm(306,104,-6);
+    for(let x=0;x<320;x++)for(let y=top(x);y<256;y++){const g=y-top(x&~15),u=x%16,v=(g+28)%14,a=x>>4,b=Math.floor((g+28)/14),low=y>211||y>205&&(x+y)&1;p.dot(x,y,low?(u===15||v===13?'#240000':(a+b)&1?(u===0||v===0?'#924900':'#6d2400'):'#490000'):brown(a,b,x,y,u===0||v===0?1:u===15||v===13?2:0))}
+    pixelGrass(p,top,['#004900','#009224','#24b624','#b6ff49']);
+    for(const [x,h] of [[58,20],[92,15],[156,18],[178,13],[282,17]]){const y=top(x);p.line(x,y,x,y-h,'#006d00',2);p.leaf(x,y-4,9,-.7,['#004900','#24b624','#6ddb24']);p.leaf(x,y-7,9,-2.5,['#004900','#24b624','#6ddb24']);p.sprite(x-6,y-h-9,PIXEL_SUN,{y:l.high,o:'#ff9200',b:'#6d2400'})}
+    for(const x of [44,76,110,202,270]){const y=top(x)-5;for(const [a,b] of [[-2,0],[2,0],[0,-2],[0,2]])p.disc(x+a,y+b,1.4,x%4?'#ff6ddb':'#db49ff');p.box(x,y,1,1,'#ffff92')}
+    for(let i=0;i<6;i++)p.sprite(50+i*13,112-Math.round(Math.sin((i+.5)/6*Math.PI)*22),PIXEL_RING,RING_COLORS);for(let i=0;i<3;i++)p.sprite(215+i*16,112,PIXEL_RING,RING_COLORS);
+  },
+  jungle(p,l,rnd){
+    const m=k=>lookShade(l.main,k),G=[['#00241c','#004924','#006d36'],['#004924','#249236','#6ddb49'],['#003624','#006d36','#249249']];p.fade(0,0,320,200,[m(-.75),m(-.45),m(-.1),m(.2),m(.4),m(.15)]);
+    for(let k=0;k<2;k++)for(let i=0;i<13-k*3;i++){const x=Math.round((i+rnd()*.7)*(26+k*8)),w=5+k*5+rnd()*5;p.box(x,0,w,200,(a,b)=>a<x+2?m(k?-.05:.22):p.mix(k?[m(-.35),m(-.6)]:[m(.1),m(-.2)],(a-x)/w,a,b));if(k)for(let n=0;n<3;n++){const y=40+rnd()*110,s=n%2?1:-1;p.line(x+w/2,y,x+w/2+16*s,y-14,m(-.45),2);p.disc(x+w/2+19*s,y-17,7,(a,b)=>p.mix([m(-.05),m(-.35)],(b-y+24)/14,a,b))}}
+    // Light through the leaves, one dot in two.
+    for(const [x,w] of [[60,26],[118,18],[250,30]])for(let y=0;y<196;y++)for(let i=0;i<w+y*.12;i++){const a=Math.floor(x+i-y*.38);if((a+y)&1)p.tint(a,y,l.high,.3)}
+    // The waterfall behind an old wall.
+    const fx=178,fw=54;for(let x=0;x<fw;x++){let y=54;while(y<196){const n=4+rnd()*16,c=x<3||x>fw-4?'#2492b6':['#ffffff','#b6ffff','#6ddbff','#49b6db','#2492b6','#6ddbff'][rnd()*6|0];p.box(fx+x,y,1,n+1,c);y+=n}}
+    for(let i=0;i<17;i++)p.disc(fx+i*3.4,193-rnd()*6,4+rnd()*3,(a,b)=>p.mix(['#ffffff','#b6ffff','#6ddbdb'],(b-184)/16,a,b));
+    const stone=(x,y,w,h,moss)=>p.box(x,y,w,h,(a,b)=>moss&&b<y+3+(a*7%4)?(b===y?'#b6ff6d':'#49b649'):a===x||b===y?'#92b692':a===x+w-1||b===y+h-1?'#243636':(a*5+b*3)%17===0?'#49806d':p.mix(['#6d9280','#496d64'],(b-y)/h,a,b));
+    for(let i=0;i<5;i++)stone(fx-8+i*14,44+(i%2)*2,14,12,true);for(const [x,n] of [[fx-20,11],[fx+fw+4,10]])for(let j=0;j<n;j++)stone(x+(j%2),194-(j+1)*13,17,13,j===n-1||j%4===2);
+    for(const [x,n] of [[70,6],[104,4]]){for(let j=0;j<n;j++)stone(x+2,196-(j+1)*13,16,13,false);stone(x-1,196-n*13-7,22,8,true)}
+    // Trees close by, with rough bark.
+    for(const [x,w] of [[-12,40],[290,44]])for(let y=0;y<200;y++){const f=y>150?(y-150)**2/140:0,a=x-f,b=x+w+f;for(let i=Math.floor(a);i<b;i++){const t=(i-a)/(b-a),g=Math.sin(i*.9+Math.sin(y*.09+i*.2)*2.2);p.dot(i,y,(q,v)=>g>.72?'#24120a':p.mix(['#3f2410','#6d4924','#b67a3f','#92602f','#6d4924','#3f2410'],t+g*.08,q,v))}}
+    for(const [x,y] of [[2,60],[14,120],[300,90],[312,150]])for(const [a,b,n] of [[0,0,7],[-5,4,5],[6,5,6],[1,9,4]])p.disc(x+a,y+b,n,(i,j)=>j>y+b+1?'':j>y+b-1?'#004924':(i*3+j*5)%7<4?'#249236':'#6ddb49');
+    const vine=(a,b,d)=>{for(let k=0;k<=80;k++){const t=k/80,x=a+(b-a)*t,y=12+Math.sin(t*Math.PI)*d;p.box(x,y,2,2,k%6<3?'#499224':'#246d12');if(k%7===3)p.leaf(x,y+1,7,k%2?1.1:2.1,G[1])}};vine(20,110,52);vine(96,182,34);vine(170,262,40);vine(236,306,60);
+    for(const x of [50,146,246]){const n=66+rnd()*34;for(let y=10;y<n;y++){p.dot(x+Math.sin(y*.12)*2,y,'#499224');if(y%8===0)p.leaf(x+Math.sin(y*.12)*2,y,7,y%16?.7:2.4,G[1])}}
+    for(let k=0;k<3;k++)for(let i=0;i<20;i++)p.leaf(i*17+rnd()*10-4,-4+k*4,30-k*6+rnd()*10,1.57+(rnd()-.5)*1.9,G[[0,2,1][k]]);
+    // The ground: earth with stones, and plants on it.
+    const top=x=>Math.round(192+2.6*Math.sin(x/27)+1.6*Math.sin(x/11));for(let x=0;x<320;x++)for(let y=top(x);y<256;y++)p.dot(x,y,p.mix(['#6d4924','#492400','#240000'],(y-196)/16,x,y));
+    for(let i=0;i<34;i++){const y=204+rnd()*46;p.ball(rnd()*320,y,2+rnd()*3,y>211?['#121c18','#24362f','#36493f']:['#24362f','#496d64','#92b692'])}
+    for(let i=0;i<15;i++){const x=i*23+rnd()*12,y=top(x)+1,n=13+rnd()*9;[-2.75,-.4,-2.25,-.9,-1.57].forEach((a,k)=>p.leaf(x,y,n*(k===4?1.1:.95),a,G[k<2?2:1]))}
+    pixelGrass(p,top,['#00241c','#006d24','#24a236',l.high],4);
+    for(const [x,c] of [[62,'#ff496d'],[128,'#ffb624'],[164,'#ff6ddb'],[262,'#ff496d']]){const y=top(x)-13;p.line(x,y,x,y+12,'#249236');for(let i=0;i<6;i++)p.disc(x+Math.cos(i*1.047)*4,y+Math.sin(i*1.047)*4,2.2,(a,b)=>b>y+2?lookShade(c,-.35):c);p.disc(x,y,1.6,'#ffff92')}
+    for(const x of [92,246]){const y=top(x);p.box(x-1,y-8,4,8,'#ffdbb6');p.disc(x+.5,y-9,6,(a,b)=>b>y-8?'':(a+b*2)%7<2?'#ffffff':'#db2424')}
+    for(let i=0;i<22;i++)p.box(30+rnd()*260,60+rnd()*120,1,1,'#ffff92');for(let i=0;i<4;i++)p.sprite(120+i*13,142-(i%2)*2,PIXEL_RING,RING_COLORS);
+  },
+  factory(p,l,rnd){
+    const m=k=>lookShade(l.main,k),b=k=>lookShade(l.bar,k),steel=['#243649','#496d92','#92b6db','#dbffff'],glow=['#ff49b6','#24dbff'];p.fade(0,0,320,196,['#000024',b(-.75),b(-.55),b(-.3),b(.05),b(.35)]);
+    // The plant by night: towers of small windows, chimneys, lights.
+    for(let k=0;k<3;k++){let x=-6;while(x<320){const w=16+(rnd()*4|0)*6,y=196-Math.round([104,78,52][k]+rnd()*46),c=[b(-.45),m(-.35),m(-.62)][k],hi=[b(-.2),m(-.1),m(-.4)][k],x0=Math.round(x);p.box(x0,y,w,200-y,i=>i<x0+2?hi:c);p.box(x0-1,y,w+2,2,hi);if(rnd()<.5){p.box(x0+w*.3,y-14,5,14,c);p.box(x0+w*.3,y-14,1,14,hi);p.box(x0+w*.3,y-15,5,1,'#ff4949')}
+      const lamp=[l.high,'#ff9249','#49dbff'][rnd()*3|0];for(let j=y+6;j<194;j+=k?6:5)for(let i=x0+4;i<x0+w-3;i+=k?5:4)if(rnd()<.5)p.box(i,j,k?3:2,k?3:2,rnd()<.8?lamp:'#ffffff');x=x0+w+(k?2+rnd()*8:1)}}
+    // Lattice masts and a turning wheel.
+    const mast=(x,w,y)=>{for(let j=y;j<190;j+=w){p.line(x,j,x+w,j+w,'#6d92b6');p.line(x+w,j,x,j+w,'#496d92');p.box(x,j,w,1,'#92b6db')}p.box(x-1,y,3,190-y,i=>i===x?'#dbffff':'#496d92');p.box(x+w-1,y,3,190-y,i=>i===x+w?'#92b6db':'#243649')};mast(268,16,34);mast(118,14,70);
+    {const cx=196,cy=134,R=33;for(let i=0;i<12;i++){const a=i*.5236;p.poly([[-.12,.95],[.12,.95],[.09,1.2],[-.09,1.2]].map(([t,r])=>[cx+Math.cos(a+t)*R*r,cy+Math.sin(a+t)*R*r]),'#6d80a4')}p.ball(cx,cy,R,['#24365b','#49608a','#6d92b6','#b6dbff']);p.disc(cx,cy,R*.72,'#24365b');p.disc(cx,cy,R*.66,(i,j)=>{const a=(Math.atan2(j-cy,i-cx)+6.2832)%1.0472;return a>.4&&a<.65?'#6d92b6':b(-.65)});p.ball(cx,cy,9,steel);p.disc(cx,cy,3,'#243649')}
+    // Glass tanks with bubbling liquid.
+    const tank=(x,y,w,h,c)=>{const lv=Math.round(y+h*.3);p.bar(x,y,w,h,['#122449','#24497a','#49809f']);p.bar(x,lv,w,y+h-lv,[lookShade(c,-.7),lookShade(c,-.35),c,lookShade(c,.45)]);for(let i=0;i<w;i++)p.box(x+i,lv+Math.round(Math.sin(i*.6)*1.2)-1,1,3,lookShade(c,.7));for(let i=0;i<w*.9;i++)p.disc(x+3+rnd()*(w-6),lv+5+rnd()*(y+h-lv-10),rnd()<.3?1.6:.6,lookShade(c,.75));
+      p.box(x+4,y,2,h,(i,j)=>(j&1)||i===x+4?'#ffffff':'');for(const j of [y-7,Math.round(y+h*.62),y+h-2]){p.bar(x-3,j,w+6,8,steel,true);for(let i=x;i<x+w;i+=7)p.box(i,j+3,2,2,'#122436')}p.poly([[x,y-7],[x+w,y-7],[x+w-6,y-15],[x+6,y-15]],(i,j)=>p.mix(['#dbffff','#92b6db','#496d92','#243649'],(i-x)/w,i,j))};
+    tank(8,64,34,120,glow[0]);tank(74,96,30,90,glow[1]);tank(238,78,28,108,glow[0]);tank(292,56,36,128,glow[1]);
+    // Pipes with flanges on the way and a round joint at every corner.
+    const pipe=(pts,c,w)=>{const list=[lookShade(c,-.7),lookShade(c,-.35),c,lookShade(c,.6)],h=Math.floor(w/2);pts.slice(1).forEach(([x1,y1],i)=>{const [x0,y0]=pts[i],flat=y0===y1,a=Math.min(x0,x1),t=Math.min(y0,y1),n=flat?Math.abs(x1-x0):Math.abs(y1-y0);if(flat)p.bar(a,t-h,n,w,list,true);else p.bar(a-h,t,w,n,list);
+      for(let k=22;k<n-16;k+=40)if(flat)p.bar(a+k,t-h-2,5,w+4,steel,true);else p.bar(a-h-2,t+k,w+4,5,steel)});for(const [x,y] of pts.slice(1,-1))p.ball(x,y,w*.74,list)};
+    pipe([[-10,24],[58,24],[58,52],[150,52],[150,26],[330,26]],'#246dff',13);pipe([[-10,150],[56,150],[56,172],[164,172],[164,92],[226,92],[226,44],[330,44]],l.high,12);
+    for(const [x,y] of [[56,100],[226,70]]){p.ball(x,y,8,steel);p.disc(x,y,5.5,'#ffffff');p.line(x,y,x+3,y-3,'#db0000');p.dot(x,y,'#000000')}
+    // Warning stripes, riveted plates, and the pool.
+    p.box(0,184,320,9,(i,j)=>j===184?'#ffffff':j===192?'#492400':(i+j)%16<8?l.high:'#24121c');p.box(0,193,320,10,(i,j)=>{const u=i%32,v=j-193;return v===0||u===0?'#b6dbdb':v===9||u===31?'#243649':(u===3||u===28)&&(v===3||v===6)?'#dbffff':p.mix(['#6d80a4','#49608a'],v/10,i,j)});
+    p.box(0,201,320,55,(i,j)=>{const w=202+Math.round(Math.sin(i*.16)*1.4);return j<w?'':j<w+2?'#ffb6ff':j<w+4&&(i+j)&1?'#ff6ddb':p.mix(['#b6249f','#6d1280','#36004f'],(j-w)/12,i,j)});for(let i=0;i<14;i++)p.disc(rnd()*320,206+rnd()*3,1.4,'#ff92ff');
+  },
+  studio(p,l,rnd){
+    const m=k=>lookShade(l.main,k),b=k=>lookShade(l.bar,k);p.fade(0,0,320,196,[m(-.55),m(-.2),m(.05),b(-.1),b(.2),'#ff6d49','#ffb649','#ffdb92']);for(let i=0;i<40;i++)p.box(rnd()*320,rnd()*60,1,1,'#ffffff');
+    for(const [x,a] of [[40,-.34],[104,.26],[214,-.24],[286,.3]])for(let y=0;y<189;y++){const w=2+y*.11;for(let i=-w;i<w;i++){const q=Math.floor(x+a*y+i);if((q+y)&1)p.tint(q,188-y,'#ffdbb6',.55-y/420)}}
+    for(let i=0;i<4;i++)p.box(20+i*84+rnd()*20,72+rnd()*34,26+rnd()*18,3,(x,y)=>(x+y)&1?'#ffb6b6':'');
+    // Three rows of towers, the near ones in the colors of the lights.
+    const tint=['#24b6c9','#ff49a4','#6d49db','#ff9224'];
+    for(let k=0;k<3;k++){let x=-8,n=k;while(x<320){const w=[20,26,32][k]+(rnd()*3|0)*4,y=196-Math.round([96,70,38][k]+rnd()*[50,40,34][k]),c=lookShade(tint[n++%4],[-.72,-.5,-.18][k]),hi=lookShade(c,.28),lo=lookShade(c,-.35),shape=(n+k)%3,x0=x;
+      if(shape===1){p.box(x+w*.2,y-8,w*.6,8,c);p.box(x+w*.2,y-8,2,8,hi);p.box(x+w*.38,y-15,w*.24,7,c);p.box(x+w*.5-1,y-26,1,11,hi);p.box(x+w*.5-2,y-28,3,3,'#ff4949')}else if(shape===2)p.poly([[x,y],[x+w,y-12],[x+w,y+1],[x,y+1]],hi);
+      p.box(x,y,w,200-y,(i,j)=>i<x0+2?hi:i>x0+w-5&&(i+j)&1?lo:c);p.box(x-1,y,w+2,2,hi);const lamp=['#ffff92','#ffdb6d','#92ffff'][rnd()*3|0],s=k?4:3;for(let j=y+6;j<192;j+=s+3)for(let i=x+4;i<x+w-s-2;i+=s+2)p.box(i,j,s,s,rnd()<.6?lamp:lo);
+      if(k===2&&shape===0){const q=x+w/2;p.box(q-1,y-8,2,8,'#dbdbff');p.disc(q,y-12,8,(i,j)=>(i-q)*.7+(j-y+12)<-1?'':p.mix(['#ffffff','#b6b6db','#6d6da4'],(i-q+8)/16,i,j));p.line(q,y-12,q-5,y-18,'#ffffff');p.box(q-6,y-20,2,2,'#ff2424')}x+=w+(k?1:0)}}
+    const bulbs=(x,y,w,h)=>{let n=0;const at=(i,j)=>p.box(i,j,2,2,n++%2?'#ffffff':l.high);for(let i=0;i<w;i+=4)at(x+i,y);for(let j=0;j<h;j+=4)at(x+w,y+j);for(let i=w;i>0;i-=4)at(x+i,y+h);for(let j=h;j>0;j-=4)at(x,y+j)};
+    // Signs over the roofs: a film reel, a television, a clapperboard and a light that says ON AIR.
+    const reel=(cx,cy,r)=>{p.disc(cx,cy,r+2,'#12122a');p.ball(cx,cy,r,['#6d6d92','#9292b6','#dbdbff','#ffffff']);for(let i=0;i<5;i++)p.disc(cx+Math.cos(i*1.257-1.57)*r*.58,cy+Math.sin(i*1.257-1.57)*r*.58,r*.25,'#24244f');p.disc(cx,cy,r*.13,'#24244f')};reel(108,92,17);reel(300,134,14);
+    {const x=204,y=108,w=44,h=32;p.line(x+20,y-3,x+10,y-15,'#dbdbff');p.line(x+22,y-3,x+33,y-16,'#dbdbff');p.box(x-4,y-3,w+9,h+8,(i,j)=>i<x-2||j<y-1?'#926db6':'#49246d');bulbs(x-5,y-4,w+9,h+8);['#ffffff','#ffff24','#24dbdb','#24db49','#db49db','#ff2449','#2449ff'].forEach((c,i)=>p.box(x+1+i*6,y+1,6,h-8,(a,q)=>q%4===3?lookShade(c,-.25):c));p.box(x+1,y+h-7,42,7,i=>((i-x-1)/6|0)%2?'#24244f':'#6d6db6')}
+    {const x=8,y=126,w=40;for(let i=0;i<w;i++)for(let j=0;j<7;j++)p.dot(x+i,y-9+j-Math.round(i*.16),((i+j)/7|0)%2?'#ffffff':'#24242f');p.box(x,y,w,26,(i,j)=>i===x||j===y?'#6d6d80':'#24242f');for(let i=0;i<w;i++)for(let j=1;j<6;j++)p.dot(x+i,y+j,((i-j+7)/7|0)%2?'#ffffff':'#24242f');for(let j=0;j<3;j++)p.box(x+4,y+10+j*5,30-j*7,2,'#b6b6db')}
+    {const x=134,y=140;p.box(x,y,51,17,(i,j)=>i===x||j===y?'#ffb6b6':i===x+50||j===y+16?'#490012':'#b60024');pixelWord(p,x+3,y+4,'ON AIR','#ffffff',2);bulbs(x-3,y-3,55,21)}
+    // The street is a strip of film.
+    p.box(0,184,320,20,(i,j)=>j===184?'#6d6d92':'#12121f');for(let i=0;i<320;i+=8){p.box(i+2,186,4,2,'#ffffdb');p.box(i+2,200,4,2,'#ffffdb')}for(let i=0;i<10;i++){const c=tint[i%4];p.box(i*32+2,190,28,8,(a,q)=>p.mix([lookShade(c,.35),c,lookShade(c,-.45)],(q-190)/7,a,q));p.box(i*32+4,191,6,1,'#ffffff')}
+    p.box(0,204,320,52,(i,j)=>p.mix(['#24244f','#12122a'],(j-204)/12,i,j));for(let i=0;i<320;i+=24)p.box(i,220,13,2,l.high);
+  },
+  casino(p,l,rnd){
+    const m=k=>lookShade(l.main,k),b=k=>lookShade(l.bar,k),neon=['#ff49b6','#24dbff',l.high,'#6dff49','#b66dff'];p.fade(0,0,320,196,['#000024',m(-.62),m(-.4),m(-.1),b(-.2),b(.1)]);for(let i=0;i<120;i++)p.box(rnd()*320,rnd()*120,1,1,rnd()<.3?neon[i%5]:'#ffffff');for(let i=0;i<9;i++){const x=Math.round(rnd()*320),y=Math.round(rnd()*70);p.box(x-2,y,5,1,'#dbdbff');p.box(x,y-2,1,5,'#dbdbff')}
+    // The town: dark halls drawn in rows of lamps.
+    for(let k=0;k<2;k++){let x=-10,n=k*2;while(x<320){const w=30+(rnd()*4|0)*6,h=[104,62][k]+rnd()*44|0,y=192-h,c=neon[n%5],dark=[m(-.4),m(-.62)][k],q=x+w/2,shape=n++%4,lamp=(i,j,a)=>p.box(i,j,2,2,a%3===0?'#ffffff':a%3===1?c:lookShade(c,-.45));let a=0,side=y+20;
+      if(shape===0){side=y+w/2;p.disc(q,side,w/2,dark);p.box(x,side,w,h,dark);for(let t=0;t<=22;t++)lamp(q-Math.cos(t/22*Math.PI)*(w/2-1)-1,side-Math.sin(t/22*Math.PI)*(w/2-1),a++);p.box(q-1,y-12,2,12,c);p.disc(q,y-14,3,'#ffffff')}
+      else if(shape===1){p.poly([[x,y+20],[q,y],[x+w,y+20]],dark);p.box(x,y+20,w,h,dark);for(let t=0;t<=9;t++){lamp(x+t*w/18,y+20-t*20/9,a++);lamp(x+w-2-t*w/18,y+20-t*20/9,a)}}
+      else if(shape===2)for(let s=0;s<3;s++){p.box(x+s*5,y+20-s*10,w-s*10,h,dark);for(let i=x+s*5;i<x+w-s*5;i+=4)lamp(i,y+20-s*10,a++)}
+      else{side=y;p.box(x,y,w,h,dark);for(let i=x;i<x+w;i+=4)lamp(i,y,a++);for(let s=0;s<4;s++)p.box(x+6,y+8+s*5,w-12,2,s%2?c:lookShade(c,-.3))}
+      for(let j=side+4;j<190;j+=4){lamp(x,j,a++);lamp(x+w-2,j,a)}for(let j=side+14+(shape===3?20:0);j<186;j+=7)for(let i=x+6;i<x+w-6;i+=6)if(rnd()<.62)p.box(i,j,3,4,(g,v)=>v===Math.round(j)?'#ffffff':lookShade(c,-.12));x+=w+3}}
+    // Cards, tilted dot by dot.
+    const suits={h:['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],d:['...r...','..rrr..','.rrrrr.','rrrrrrr','.rrrrr.','..rrr..','...r...'],s:['...b...','..bbb..','.bbbbb.','bbbbbbb','bb.b.bb','...b...','..bbb..'],c:['..bbb..','..bbb..','bb.b.bb','bbbbbbb','bb.b.bb','...b...','..bbb..']},ink={r:'#db0024',b:'#12122a'};
+    const card=(x,y,s,turn)=>{const ca=Math.cos(turn),sa=Math.sin(turn);for(let j=-24;j<=24;j++)for(let i=-24;i<=24;i++){const u=Math.round(i*ca+j*sa)+12,v=Math.round(j*ca-i*sa)+17;if(u<0||v<0||u>24||v>34||(u<1||u>23)&&(v<1||v>33))continue;const big=suits[s][Math.floor((v-11)/2)]?.[Math.floor((u-5)/2)],small=suits[s][v-3]?.[u-2]||suits[s][31-v]?.[22-u];p.dot(x+i,y+j,ink[big]||ink[small]||(u===0||v===0||u===24||v===34?'#6d6d92':u>21||v>31?'#dbdbdb':'#ffffff'))}};
+    card(84,80,'h',-.42);card(104,74,'s',-.05);card(124,79,'d',.35);card(300,70,'c',.25);
+    // A slot machine's window with three wheels.
+    {const x=184,y=118,w=84,h=40;p.box(x-6,y-14,w+12,h+22,(i,j)=>i<x-4||j<y-12?'#ff92a4':i>x+w+3||j>y+h+5?'#49000c':p.mix(['#ff2449','#b60024','#6d0018'],(j-y+14)/(h+22),i,j));for(let i=0;i<19;i++){p.box(x-4+i*5,y-11,3,3,i%2?'#ffffff':l.high);p.box(x-4+i*5,y+h+2,3,3,i%2?l.high:'#ffffff')}
+      for(let k=0;k<3;k++){const q=x+2+k*28;p.box(q-1,y,26,h,'#24000c');p.box(q,y,24,h,(i,j)=>p.mix(['#6d6d92','#dbdbff','#ffffff','#ffffff','#dbdbff','#6d6d92'],(j-y)/h,i,j));if(k!==1){pixelWord(p,q+6,y+9,'7','#6d0012',5);pixelWord(p,q+5,y+8,'7','#ff2424',5)}else{p.line(q+7,y+20,q+13,y+8,'#246d12',2);p.line(q+17,y+22,q+13,y+8,'#246d12',2);p.leaf(q+13,y+8,9,.2,['#004900','#24b624','#6ddb49']);for(const [i,j] of [[7,25],[17,27]])p.ball(q+i,y+j,5.5,['#6d0012','#db0024','#ff6d6d','#ffffff'])}}
+      p.box(x-3,y+h/2,w+6,1,i=>i&1?'#ff2424':'');p.bar(x+w+8,y+4,4,24,['#49496d','#b6b6db','#ffffff']);p.ball(x+w+10,y+1,5,['#6d0012','#db0024','#ff6d6d','#ffffff'])}
+    // Bumpers with a star, dice and chips.
+    for(const [x,y,c] of [[28,96,neon[0]],[58,140,neon[1]],[156,112,neon[3]],[300,136,neon[2]]]){p.disc(x,y,15,(i,j)=>(i+j)&1?lookShade(c,-.2):'');p.ball(x,y,13,[lookShade(c,-.7),lookShade(c,-.35),c,lookShade(c,.6)]);p.disc(x,y,9.5,'#ffffff');p.poly([...Array(10)].map((_,i)=>[x+.5+Math.cos(i*.6283-1.571)*(i%2?3.4:8),y+.5+Math.sin(i*.6283-1.571)*(i%2?3.4:8)]),lookShade(c,-.15))}
+    const die=(x,y,n)=>{p.poly([[x,y+6],[x+9,y],[x+24,y+3],[x+15,y+10]],'#ffb6c9');p.poly([[x,y+6],[x+15,y+10],[x+15,y+26],[x,y+21]],'#ff496d');p.poly([[x+15,y+10],[x+24,y+3],[x+24,y+18],[x+15,y+26]],'#b60036');for(const [a,q] of n)p.box(x+a,y+q,2,2,'#ffffff');p.box(x+11,y+4,3,2,'#b60036');p.box(x+18,y+12,2,3,'#ffffff')};die(92,154,[[3,10],[7,14],[11,18]]);die(120,158,[[3,10],[11,12],[3,17],[11,20]]);
+    for(const [x,n,c] of [[8,6,neon[1]],[38,4,neon[0]],[154,5,neon[2]],[290,5,neon[3]]])for(let k=0;k<n;k++){const y=178-k*5;p.box(x,y,24,5,(i,j)=>j===y?'#ffffff':j===y+4?'#12121f':(i-x)%8<3?'#ffffff':i-x>17?lookShade(c,-.45):c)}
+    // The floor: lamps over red and gold tiles.
+    p.box(0,183,320,18,(i,j)=>{const u=i%20,v=j-183,d=Math.abs(u-10)+Math.abs(v-9);return v<1?'#ffffff':d<4?'#ffffb6':d<7?l.high:d<8?'#924900':(i/20|0)%2?b(-.2):b(-.45)});for(let i=0;i<320;i+=8){p.disc(i+3,181,2.5,neon[(i/8)%5]);p.box(i+2,180,1,1,'#ffffff')}
+    p.box(0,201,320,55,(i,j)=>j===201?l.high:p.mix([m(-.4),m(-.62)],(j-201)/14,i,j));
+  },
+};
+function drawPixels(x,W,H,l,rnd){
+  const p=pixelPage(),c=document.createElement('canvas');PIXEL_ART[l.back](p,l,rnd);c.width=p.W;c.height=p.H;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p.dots.buffer),p.W,p.H),0,0);
+  // Hard dots when it is made larger, soft when it is made small for a button.
+  const smooth=x.imageSmoothingEnabled;x.imageSmoothingEnabled=x.getTransform().a*W<p.W;x.drawImage(c,0,0,W,H);x.imageSmoothingEnabled=smooth;
+}
 // The backgrounds, drawn here from the look's own colors.
 function drawLookBack(x,W,H,l){
   let seed=7;const rnd=()=>(seed=seed*48271%2147483647)/2147483647,g=x.createLinearGradient(0,0,0,H);
@@ -3853,7 +4035,7 @@ function drawLookBack(x,W,H,l){
     const y=H*.5,h=x.createLinearGradient(0,y-H*.2,0,y+H*.02);h.addColorStop(0,lookFade(l.high,0));h.addColorStop(1,lookFade(l.high,.5));x.fillStyle=h;x.fillRect(0,y-H*.2,W,H*.2);
     x.fillStyle=lookShade(l.main,-.82);x.fillRect(0,y,W,H-y);x.strokeStyle=lookFade(l.high,.55);x.lineWidth=W/640;x.beginPath();
     for(let i=-24;i<=24;i++){x.moveTo(W/2+i*W*.035,y);x.lineTo(W/2+i*W*.22,H)}for(let i=0;i<13;i++){const p=y+(H-y)*(i/12)**2.2;x.moveTo(0,p);x.lineTo(W,p)}x.stroke();
-  }else LOOK_DRAW[l.back]?.(x,W,H,l,rnd);
+  }else if(PIXEL_ART[l.back])drawPixels(x,W,H,l,rnd);else LOOK_DRAW[l.back]?.(x,W,H,l,rnd);
 }
 // The user's own picture: fills the screen, a little darker so the logos stand out.
 function drawOwnBack(x,W,H,image){const k=Math.max(W/image.width,H/image.height);x.drawImage(image,(W-image.width*k)/2,(H-image.height*k)/2,image.width*k,image.height*k);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,0,W,H)}
@@ -3869,23 +4051,24 @@ async function readLook(root){
   LOOK.root=root||null;LOOK.dir=h?dir:null;LOOK.saved=h?parseLook(await (await h.getFile()).text()):null;
   const at=h&&await tryDir(dir,'assets'),image=async n=>{const f=at&&await tryFile(at,n);try{return f?await createImageBitmap(await f.getFile()):null}catch{return null}};
   LOOK.kit=await image(KIT_PICTURE);LOOK.picture=LOOK.saved?.back==='own'?await image(LOOK_PICTURE):null;
-  if(!keep||!LOOK.dir){LOOK.now=LOOK.saved&&{...LOOK.saved};LOOK.fresh=null;LOOK.side=!!LOOK.saved?.side}
+  if(!keep||!LOOK.dir){LOOK.now=LOOK.saved&&{...LOOK.saved};LOOK.fresh=null;LOOK.side=!!LOOK.saved?.side;LOOK.sound=LOOK.saved?.sound||null;LOOK.anim=LOOK.saved?.anim||null;LOOK.intro=LOOK.saved?.intro??null;LOOK.video=null;SOUND.songs.clear();SOUND.own={};stopSound()}
+  SOUND.files=new Set();if(at)for await(const n of at.keys())SOUND.files.add(n);LOOK.film=SOUND.files.has(LOOK_INTRO);
   const texts=LOOK.dir&&await tryFile(LOOK.dir,SIDE_FILE);SIDE.saved=texts?parseSide(await (await texts.getFile()).text()):new Map();if(!keep){SIDE.seq++;SIDE.fresh.clear();SIDE.message=''}
 }
-// The side panel is a choice of its own: another pack or background keeps it, except beside the kit's Sonic, which has its place.
-function setLook(change){if(change){const {side,...rest}=change;change={...rest,...(LOOK.side&&rest.back!=='kit'?{side:true}:{})}}LOOK.now=change;renderArrange();renderSummary()}
+// The side panel, sounds, animations and intro are choices of their own: another pack or background keeps them. The panel is not shown beside the kit's Sonic, which has its place.
+function setLook(change){if(change){const {side,sound,anim,intro,...rest}=change;change={...rest,...(LOOK.side&&rest.back!=='kit'?{side:true}:{}),...(LOOK.sound?{sound:LOOK.sound}:{}),...(LOOK.anim?{anim:LOOK.anim}:{}),...(LOOK.intro!=null?{intro:LOOK.intro}:{})}}LOOK.now=change;renderArrange();renderSummary()}
 function renderLook(){
   const box=$('lookBox');box.classList.toggle('hidden',!LOOK.dir);if(!LOOK.dir)return;
   hideLookCard();const l=LOOK.now,dirty=lookDirty(),pack=l&&LOOK_PACKS.find(([,p])=>lookSame(p,{main:l.main,high:l.high,bar:l.bar,back:l.back}));
-  $('lookState').textContent=`${pack?pack[0]:l?'My own look':'The kit\'s look'}${dirty?' · changed':''}`;
-  for(const b of $('lookBox').querySelectorAll('.look-pack')){b.setAttribute('aria-pressed',String(b.dataset.pack===pack?.[0]));if(b.dataset.back==='kit'){b.disabled=!LOOK.kit;b.title=LOOK.kit?'':'The kit\'s picture is not on this stick'}}
+  $('lookState').textContent=`${pack?pack[0]:l?'My own look':'Default look'}${dirty?' · changed':''}`;
+  for(const b of $('lookBox').querySelectorAll('.look-pack')){b.setAttribute('aria-pressed',String(b.dataset.pack===pack?.[0]));if(b.dataset.back==='kit'){b.disabled=!LOOK.kit;b.title=LOOK.kit?'':'The default picture is not on this stick'}}
   for(const k of ['main','high','bar']){const i=$(`look-${k}`);i.disabled=!l;if(l)i.value=l[k]}
   const s=$('lookBack');s.disabled=!l;s.value=l?.back||'stars';s.querySelector('[value=kit]').disabled=!LOOK.kit;
   $('lookKit').disabled=!l;$('lookUndo').disabled=!dirty;
   $('lookPreview').classList.toggle('hidden',!l);$('lookNone').classList.toggle('hidden',!!l);
   for(const b of $('lookShapes').children)b.setAttribute('aria-pressed',String(b.dataset.shape===LOOK.shape));
   $('lookOwnBtn').classList.toggle('hidden',l?.back!=='own');
-  showSide();if(l&&box.open)drawLook();
+  showSide();showSound();showMotion();if(l&&box.open)drawLook();
 }
 // The games of the menu that is open above, as the cabinet will show them.
 function lookGames(){
@@ -4016,7 +4199,7 @@ async function drawLook(){
   const l=LOOK.now,seq=++LOOK.seq,show=lookGames(),page=show.games.slice(0,9);LOOK.sel=Math.max(0,Math.min(LOOK.sel,page.length-1));
   const pics=await Promise.all(page.map(lookLogo)),about=l?.side&&page.length?await lookSide(page[LOOK.sel],pics[LOOK.sel]).catch(()=>null):null;if(seq!==LOOK.seq||!LOOK.now)return;
   const c=$('lookCanvas'),W=1280,H=LOOK.shape==='5:4'?1024:960;c.width=W;c.height=H;
-  const x=c.getContext('2d'),u=Math.min(1,H/1024),bar=H*.13,left=W*lookLeft(l),wide=W-left-36*u,ink=lookInk(l.main),sans='Roboto, Arial, sans-serif';
+  let x;const layer=()=>{const k=document.createElement('canvas');k.width=W;k.height=H;x=k.getContext('2d');return k},u=Math.min(1,H/1024),back=layer(),bar=H*.13,left=W*lookLeft(l),wide=W-left-36*u,ink=lookInk(l.main),sans='Roboto, Arial, sans-serif';
   const own=LOOK.fresh||LOOK.picture;
   // The background is made for 5:4 and cut to the screen's shape, as the menu does.
   if(l.back==='kit'&&LOOK.kit){const k=Math.max(W/LOOK.kit.width,H/LOOK.kit.height);x.drawImage(LOOK.kit,0,0,LOOK.kit.width*k,LOOK.kit.height*k)}
@@ -4024,18 +4207,19 @@ async function drawLook(){
   const text=(t,px,py,size,color,{align='left',max=Infinity,line=false}={})=>{x.font=`700 ${size}px ${sans}`;x.textAlign=align;x.textBaseline='middle';
     if(x.measureText(t).width>max){while(t&&x.measureText(`${t}…`).width>max)t=t.slice(0,-1);t+='…'}if(line){x.lineJoin='round';x.lineWidth=3;x.strokeStyle='#000';x.strokeText(t,px,py)}x.fillStyle=color;x.fillText(t,px,py)};
   const round=(px,py,w,h,r,fill,edge,line,alpha=1)=>{x.beginPath();x.roundRect(px+line/2,py+line/2,w-line,h-line,r);x.globalAlpha=alpha;x.fillStyle=fill;x.fill();x.strokeStyle=edge;x.lineWidth=line;x.stroke();x.globalAlpha=1};
-  x.font=`700 ${26*u}px ${sans}`;const nw=Math.min(wide*.6,x.measureText(show.name).width+56*u),mid=left+wide/2,ny=45*u;
+  const rest=layer();x.font=`700 ${26*u}px ${sans}`;const nw=Math.min(wide*.6,x.measureText(show.name).width+56*u),mid=left+wide/2,ny=45*u;
   round(mid-nw/2,18*u,nw,54*u,12*u,l.main,l.high,3*u);text(show.name,mid,ny,26*u,ink,{align:'center',max:nw-40*u});
   const side=wide/2-nw/2-18*u;text(show.before,mid-nw/2-18*u,ny,17*u,'#fff',{align:'right',max:side,line:true});text(show.after,mid+nw/2+18*u,ny,17*u,'#fff',{max:side,line:true});
-  const gy=88*u,cw=wide/3,ch=(H-bar-74*u-gy)/3;
+  const gy=88*u,cw=wide/3,ch=(H-bar-74*u-gy)/3,on=LOOK.sel,tile=page.length?{x:left+on%3*cw,y:gy+Math.floor(on/3)*ch,w:cw,h:ch}:null,tiles=layer(),frame=layer(),logo=layer();
   page.forEach((g,i)=>{
     const on=i===LOOK.sel,m=(on?4:9)*u,px=left+i%3*cw,py=gy+Math.floor(i/3)*ch,w=cw*(on?.84:.76),h=ch*(on?.76:.68),lx=px+(cw-w)/2,ly=py+(ch-h)/2;
-    round(px+m,py+m,cw-2*m,ch-2*m,16*u,l.main,on?l.high:'rgba(255,255,255,.33)',(on?6:1.5)*u,on?.95:.72);
+    x=(on?frame:tiles).getContext('2d');round(px+m,py+m,cw-2*m,ch-2*m,16*u,l.main,on?l.high:'rgba(255,255,255,.33)',(on?6:1.5)*u,on?.95:.72);if(on)x=logo.getContext('2d');
     const p=pics[i];if(p){const k=Math.min(w/p.width,h/p.height);x.drawImage(p,lx+(w-p.width*k)/2,ly+(h-p.height*k)/2,p.width*k,p.height*k);return}
     let size=34*u,lines;for(;;size-=2){x.font=`700 ${size}px ${sans}`;lines=[];let now='';for(const word of g.item.title.split(/\s+/)){const next=now?`${now} ${word}`:word;if(now&&x.measureText(next).width>w){lines.push(now);now=word}else now=next}lines.push(now);
       if(size<=14*u||lines.length*size*1.17<=h&&lines.every(t=>x.measureText(t).width<=w))break}
     lines.forEach((t,k)=>text(t,lx+w/2,ly+h/2+(k-(lines.length-1)/2)*size*1.17,size,ink,{align:'center',max:w}));
   });
+  x=rest.getContext('2d');
   if(l.side){
     const px=W*.028,w=W*.335-px-9*u,py=gy+9*u,h=H-bar-74*u-gy-18*u,m=20*u,ix=px+m,iw=w-2*m,ph=about?.pic?h*.36:0,mid=ix+iw/2;round(px,py,w,h,16*u,l.main,l.high,3*u,.86);
     if(about){
@@ -4055,10 +4239,223 @@ async function drawLook(){
   const ws=parts.map(([c,t])=>c?38*u:x.measureText(t).width+10*u);let bx=(W-ws.reduce((a,b)=>a+b,0)-12*u*5)/2;
   parts.forEach(([col,t],i)=>{if(col)round(bx,by-19*u,38*u,38*u,19*u,col,'#fff',3*u);if(t)text(t,bx+ws[i]/2,by,(col?16:24)*u,col?'#111':bi,{align:'center'});bx+=ws[i]+12*u});
   text('IN A GAME: HOLD 1P FOR THE MENU',W/2,H-bar/2+30*u,17*u,bi,{align:'center'});
+  LOOK.layers={W,H,u,l,bar,tile,back,rest,tiles,frame,logo};x=c.getContext('2d');paintLook(x,LOOK.layers);
   // The control card's own lines in the menu: dimmed to 35 percent, the picture inside a 16-pixel edge.
   if(LOOK.card){const p=LOOK.card,k=Math.min((W-32)/p.width,(H-32)/p.height);x.fillStyle='rgba(0,0,0,.65)';x.fillRect(0,0,W,H);x.drawImage(p,(W-p.width*k)/2,(H-p.height*k)/2,p.width*k,p.height*k)}
-  c.dataset.card=LOOK.card?'1':'';c.dataset.drawn=seq;
+  c.dataset.card=LOOK.card?'1':'';c.dataset.drawn=seq;startMotion();
 }
+// The menu's sounds. Tunes and effects are made here from plain tones and noise: our own, so there is nothing to download.
+// A tune is A A B A. A melody has 8 steps a bar: a number is a note of the scale, "." holds it and "-" is a rest.
+const TUNES={
+  run:{name:'Morning Run (happy)',bpm:132,key:60,minor:false,lead:'square',beat:'full',a:[1,5,6,4],b:[4,5,3,6,2,5,1,5],
+    am:'3 . 5 . 8 . 5 3 | 2 . 5 . 7 . 5 . | 6 . 8 7 6 . 3 . | 4 . 6 . 5 . . -',bm:'6 6 . 8 . 6 4 . | 7 7 . 9 . 7 5 . | 7 . 5 . 3 . 5 . | 6 . 5 6 . 8 . - | 4 . 6 . 9 . 6 . | 5 . 7 . 9 . 7 . | 8 . 5 . 3 . 5 . | 7 . 5 . 2 . . -'},
+  drive:{name:'Neon Drive (cool)',bpm:108,key:57,minor:true,lead:'sawtooth',beat:'half',a:[1,6,3,7],b:[4,6,1,5],
+    am:'5 . . 3 . . 1 . | 3 . . 1 . . 6 . | 5 . . 7 . . 5 . | 4 . 2 . 4 . . -',bm:'8 . 6 . 4 . 6 . | 8 . . 6 . . 3 . | 5 . 3 . 1 . 3 . | 2 . 5 . 7 . . -'},
+  race:{name:'Sky Race (fast)',bpm:164,key:62,minor:false,lead:'square',beat:'full',a:[1,4,1,5,1,4,5,1],b:[6,4,1,5],
+    am:'1 3 5 3 8 . 5 . | 6 . 4 6 8 . 6 . | 5 3 1 3 5 . 8 . | 7 . 5 . 2 . . - | 1 3 5 3 8 . 10 . | 9 8 6 . 4 . 6 . | 5 . 7 . 9 . 7 . | 8 . . . - 5 8 -',bm:'8 . 10 . 8 6 . - | 8 . 6 . 4 6 . - | 5 . 8 . 5 3 . - | 7 9 7 5 2 5 7 -'},
+  round:{name:'Final Round (tense)',bpm:148,key:52,minor:true,lead:'sawtooth',beat:'full',a:[1,1,6,7],b:[4,1,2,5],
+    am:'8 - 8 - 7 8 - 5 | 8 - 8 - 10 9 8 7 | 6 - 8 - 6 5 - 3 | 7 - 7 9 7 - 4 2',bm:'11 . 10 . 8 . 6 . | 10 . 8 . 5 . 3 . | 9 . 8 . 6 . 4 . | 7 . 9 . 11 . 9 7'},
+  tide:{name:'Slow Tide (calm)',bpm:84,key:65,minor:false,lead:'triangle',beat:'soft',a:[1,6,4,5],b:[2,5,3,6],
+    am:'5 . . . 3 . . . | 6 . . 5 3 . . . | 4 . 6 . 8 . . . | 7 . . 5 . . . -',bm:'4 . . 6 . . 9 . | 7 . . . 5 . . . | 7 . . 5 . . 3 . | 6 . 5 . 3 . . -'},
+  coin:{name:'Insert Coin (retro)',bpm:122,key:59,minor:true,lead:'square',beat:'full',a:[1,4,7,3],b:[6,7,1,5],
+    am:'1 . 1 3 . 5 . - | 6 . 4 . 6 8 . - | 7 . 7 9 . 7 . - | 5 . 3 . 5 7 . -',bm:'8 8 - 6 6 - 3 . | 9 9 - 7 7 - 4 . | 8 . 7 . 5 . 3 . | 5 7 9 7 5 . . -'}};
+function wavBlob(samples,rate){
+  const n=samples.length,v=new DataView(new ArrayBuffer(44+n*2)),word=(at,s)=>{for(let i=0;i<4;i++)v.setUint8(at+i,s.charCodeAt(i))};
+  word(0,'RIFF');v.setUint32(4,36+n*2,true);word(8,'WAVE');word(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);word(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,samples[i]))*32767),true);return new Blob([v.buffer],{type:'audio/wav'});
+}
+// Draws sounds on an offline track. The noise is the same every time. loud: tunes are made equally loud, with the highest peaks rounded off.
+async function makeSound(seconds,rate,peak,draw,loud=0){
+  const c=new OfflineAudioContext(1,Math.ceil(seconds*rate),rate),hiss=c.createBuffer(1,rate,rate),d=hiss.getChannelData(0);let seed=77;for(let i=0;i<d.length;i++){seed=seed*48271%2147483647;d[i]=seed/1073741823.5-1}
+  const shape=(at,len,vol,rise)=>{const g=c.createGain();g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(vol,at+rise);g.gain.exponentialRampToValueAtTime(.0008,at+len);g.connect(c.destination);return g};
+  const tone=(type,from,to,at,len,vol,rise=.004)=>{const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(from,at);if(to!==from)o.frequency.exponentialRampToValueAtTime(to,at+len);o.connect(shape(at,len,vol,rise));o.start(at);o.stop(at+len)};
+  const noise=(type,from,to,at,len,vol,rise=.002)=>{const s=c.createBufferSource(),f=c.createBiquadFilter();s.buffer=hiss;s.loop=true;f.type=type;f.frequency.setValueAtTime(from,at);f.frequency.exponentialRampToValueAtTime(to,at+len);s.connect(f);f.connect(shape(at,len,vol,rise));s.start(at);s.stop(at+len)};
+  draw(tone,noise);const out=(await c.startRendering()).getChannelData(0);let top=0;for(const x of out)top=Math.max(top,Math.abs(x));if(loud){const k=loud/Math.sqrt(out.reduce((t,x)=>t+x*x,0)/out.length);for(let i=0;i<out.length;i++)out[i]=peak*Math.tanh(out[i]*k/peak)}else if(top)for(let i=0;i<out.length;i++)out[i]*=peak/top;return wavBlob(out,rate);
+}
+const EFFECTS={blip:[.09,t=>t('square',520,780,0,.085,.4)],click:[.035,(t,n)=>n('highpass',2600,2600,0,.03,.8)],ding:[.5,t=>{t('triangle',1175,1175,0,.48,.6);t('sine',2350,2350,0,.2,.2)}],chime:[.8,t=>[784,988,1319].forEach((f,i)=>t('sine',f,f,i*.09,.6,.4))],
+  whoosh:[.32,(t,n)=>n('bandpass',350,2600,0,.3,.8,.12)],zap:[.26,t=>t('sawtooth',1500,140,0,.25,.4)],thump:[.24,(t,n)=>{t('sine',150,42,0,.23,.9);n('lowpass',1200,300,0,.05,.3)}]};
+const makeEffect=k=>makeSound(EFFECTS[k][0],44100,.7,EFFECTS[k][1]);
+function makeTune(id){
+  const s=TUNES[id],scale=s.minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],hz=(n,oct)=>440*2**((s.key-69+scale[(n-1)%7]+12*(Math.floor((n-1)/7)+oct))/12),step=30/s.bpm;
+  const bars=['a','a','b','a'].flatMap(p=>s[`${p}m`].split('|').map((m,i)=>[s[p][i%s[p].length],m.trim().split(/\s+/)]));
+  return makeSound(bars.length*8*step,22050,.75,(tone,noise)=>bars.forEach(([chord,notes],bar)=>{
+    const at=bar*8*step;
+    notes.forEach((x,i)=>{if(!+x)return;let len=1;while(notes[i+len]==='.')len++;tone(s.lead,hz(+x,0),hz(+x,0),at+i*step,step*(len+.3),s.lead==='triangle'?.34:.15,.012)});
+    for(let i=0;i<8;i++){if(s.beat!=='soft'||i%4===0){const f=hz(chord,-2)*(i%4===3&&s.beat==='full'?1.5:1);tone('triangle',f,f,at+i*step,step*(s.beat==='soft'?3.6:.95),.42)}
+      if(bar>=s.a.length||s.beat==='soft'){const f=hz(chord+[0,2,4,2][i%4],0);tone('square',f,f,at+i*step,step*.8,.035)}}
+    for(let i=0;i<8;i+=2){const t=at+i*step;if(s.beat==='full'?i%4===0||i===6&&bar%2:s.beat==='half'&&i===0)tone('sine',130,45,t,.16,.7);if(s.beat!=='soft'&&i%4===2)noise('bandpass',1700,1500,t,.11,.32);noise('highpass',7000,7000,t+step,.035,s.beat==='soft'?.05:.12)}
+  }),.13);
+}
+const tuneOf=file=>/^sra-music-tune-([a-z]+)\.wav$/.exec(file)?.[1],madeSound=(key,make)=>{if(!SOUND.made.has(key))SOUND.made.set(key,make().catch(e=>{SOUND.made.delete(key);throw e}));return SOUND.made.get(key)};
+// A file of the user's as mono WAV. fade: a short sound, cut off softly.
+async function soundToWav(file,seconds,rate,fade){
+  const all=await new OfflineAudioContext(1,1,rate).decodeAudioData(await file.arrayBuffer()),len=Math.min(all.duration,seconds);if(!(len>0))throw new Error('empty');const c=new OfflineAudioContext(1,Math.ceil(len*rate),rate),s=c.createBufferSource(),g=c.createGain();
+  s.buffer=all;if(fade){g.gain.setValueAtTime(1,Math.max(0,len-.05));g.gain.linearRampToValueAtTime(0,len)}s.connect(g);g.connect(c.destination);s.start();return wavBlob((await c.startRendering()).getChannelData(0),rate);
+}
+const mp3Plays=file=>new Promise(ok=>{const a=new Audio(),url=URL.createObjectURL(file),end=v=>{URL.revokeObjectURL(url);ok(v)};a.preload='metadata';a.onloadedmetadata=()=>end(a.duration>0);a.onerror=()=>end(false);a.src=url});
+const soundNow=()=>LOOK.now?.sound||SOUND_KIT;
+function setSound(change){if(!LOOK.now)return;LOOK.sound=soundClean({...soundNow(),...change});setLook({...LOOK.now})}
+// More than one song needs a way to play them all.
+function addSongs(songs){
+  // The user's own songs go on top, after their others there.
+  const s=soundNow(),mine=x=>x.file!==KIT_SONG&&!tuneOf(x.file),first=s.songs.findIndex(x=>!mine(x)),at=!mine(songs[0]||{file:KIT_SONG})||first<0?s.songs.length:first,list=[...s.songs.slice(0,at),...songs,...s.songs.slice(at)];
+  setSound({songs:list,mode:!['once','off','loop'].includes(s.mode)?s.mode:list.length>1?'order':'loop'})}
+async function soundOnUsb(name){const at=LOOK.dir&&await tryDir(LOOK.dir,'assets'),f=at&&await tryFile(at,name);if(!f)throw new Error('missing');return f.getFile()}
+const songBlob=async file=>{const tune=tuneOf(file);return SOUND.songs.get(file)||(TUNES[tune]?madeSound(`tune ${tune}`,()=>makeTune(tune)):soundOnUsb(file))};
+const effectBlob=async key=>{const v=soundNow()[key];return v==='kit'?soundOnUsb(KIT_SOUND[key]):v==='own'?SOUND.own[key]||soundOnUsb(`sra-sound-${key}.wav`):madeSound(v,()=>makeEffect(v))};
+function stopSound(){SOUND.seq++;SOUND.playing='';if(SOUND.audio){SOUND.audio.pause();URL.revokeObjectURL(SOUND.audio.src);SOUND.audio=null}showPlaying()}
+function showPlaying(){for(const b of document.querySelectorAll('#soundBox [data-listen]')){const on=b.dataset.listen===SOUND.playing;b.textContent=on?'■':'▶';b.setAttribute('aria-pressed',String(on));b.title=on?'Stop':'Listen'}}
+async function listen(key,get,volume){
+  const again=SOUND.playing===key;stopSound();if(again)return;const seq=SOUND.seq;SOUND.playing=key;showPlaying();
+  try{const blob=await get();if(seq!==SOUND.seq)return;const a=SOUND.audio=new Audio(URL.createObjectURL(blob));a.volume=volume/100;a.onended=()=>{if(seq===SOUND.seq)stopSound()};await a.play()}
+  catch(e){if(seq===SOUND.seq){stopSound();if(e?.name!=='NotAllowedError')toast(e?.message==='missing'?'That file is not on this stick.':'That sound could not be played.')}}
+}
+const listenEffect=key=>listen(key,()=>effectBlob(key),soundNow().fx);
+function showSound(){
+  const s=soundNow(),l=LOOK.now;$('soundKit').classList.toggle('hidden',!!l);$('soundBox').disabled=!l||SOUND.busy;
+  $('soundMode').value=s.mode;$('soundVol').value=s.vol;$('soundFx').value=s.fx;$('soundSongs').classList.toggle('hidden',s.mode==='off');
+  $('soundList').innerHTML=s.songs.map((x,i)=>`<li><span title="${esc(x.name)}">${i+1}. ${esc(x.name)}${!SOUND.songs.has(x.file)&&!tuneOf(x.file)&&!SOUND.files.has(x.file)?' <em class="bad">(not on this stick)</em>':''}</span>${[['listen','▶','Listen'],['up','↑','Move up'],['down','↓','Move down'],['drop','✕','Take off the list']].map(([k,t,w])=>`<button class="btn small" type="button" data-song="${i}" data-do="${k}"${k==='listen'?` data-listen="${esc(x.file)}"`:''} title="${w}" aria-label="${w}: ${esc(x.name)}"${k==='up'&&!i||k==='down'&&i===s.songs.length-1?' disabled':''}>${t}</button>`).join('')}</li>`).join('')||'<li><span>No songs: the menu is quiet.</span></li>';
+  $('soundTune').innerHTML=`<option value="" hidden>Add a song…</option><option value="own">My own songs…</option>${Object.entries(TUNES).filter(([k])=>!s.songs.some(x=>tuneOf(x.file)===k)).map(([k,t])=>`<option value="${k}">${esc(t.name)}</option>`).join('')}<option value="all">All built-in tunes, shuffled</option>`;
+  const systems=s.mode==='system'&&s.songs.length?SYSORDER.list.filter(x=>x.folder!==FAV||FAVS.list.length):[];$('soundSystems').classList.toggle('hidden',!systems.length);
+  $('soundSystems').innerHTML=systems.map(x=>`<label><b>${esc(x.label)}</b><select class="sel" data-system="${esc(x.folder)}">${s.songs.map((g,i)=>`<option value="${esc(g.file)}"${(s.sys[x.folder]||s.songs[0].file)===g.file?' selected':''}>${i+1}. ${esc(g.name)}</option>`).join('')}</select></label>`).join('');
+  for(const k of SOUND_KEYS)document.querySelector(`[data-effect="${k}"]`).value=s[k];showPlaying();
+}
+// The sound files of Write to USB, before theme.qml that uses them. New songs get numbers no file on the stick has.
+async function writeSounds(sound,put){
+  let next=Math.max(0,...[...SOUND.files].map(n=>+/^sra-music-(\d+)\./.exec(n)?.[1]||0));const names=new Map(),songs=[];
+  for(const [i,x] of sound.songs.entries()){
+    const blob=SOUND.songs.get(x.file);let file=x.file;writeProgress(100,`Menu music ${i+1} of ${sound.songs.length}`);
+    if(blob){file=`sra-music-${++next}.${blob.type==='audio/wav'?'wav':'mp3'}`;names.set(x.file,file);await put(file,blob,'music')}else if(TUNES[tuneOf(file)]&&!SOUND.files.has(file))await put(file,await songBlob(file),'music');
+    songs.push({name:x.name,file});
+  }
+  for(const k of SOUND_KEYS){const v=sound[k],file=`sra-sound-${k}.wav`;if(v==='own'?SOUND.own[k]:EFFECTS[v]&&(LOOK.saved?.sound?.[k]!==v||!SOUND.files.has(file)))await put(file,await effectBlob(k),'sound')}
+  return {...sound,songs,sys:Object.fromEntries(Object.entries(sound.sys).map(([k,f])=>[k,names.get(f)||f]))};
+}
+// Only files of ours that the menu no longer uses.
+async function dropSounds(at,keep){const old=[];for await(const n of at.keys())if(OUR_SOUNDS.test(n)&&!keep.includes(n))old.push(n);for(const n of old)await removeIfExists(at,n)}
+$('soundMode').innerHTML=SOUND_MODES.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('');
+$('soundEffects').innerHTML=[['move','Moving'],['play','Starting a game'],['back','Going back']].map(([k,t])=>`<label><b>${t}</b><select class="sel" data-effect="${k}">${SOUND_FX.map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join('')}</select><button class="btn small" type="button" data-listen="${k}" data-try="${k}" aria-label="Listen: ${t}">▶</button></label>`).join('');
+$('soundMode').addEventListener('change',e=>{if(e.target.value==='off')stopSound();setSound({mode:e.target.value})});
+$('soundVol').addEventListener('change',e=>setSound({vol:+e.target.value}));$('soundVol').addEventListener('input',e=>{if(SOUND.audio&&!SOUND_KEYS.includes(SOUND.playing))SOUND.audio.volume=e.target.value/100});
+$('soundFx').addEventListener('change',e=>{setSound({fx:+e.target.value});if(soundNow().move!=='none'){stopSound();listenEffect('move')}});
+$('soundList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-do]');if(!b)return;const s=soundNow(),i=+b.dataset.song,x=s.songs[i],list=[...s.songs],what=b.dataset.do;if(what==='listen'){listen(x.file,()=>songBlob(x.file),s.vol);return}
+  list.splice(i,1);if(what==='drop'){if(SOUND.playing===x.file)stopSound();SOUND.songs.delete(x.file)}const to=i+(what==='up'?-1:1);if(what!=='drop')list.splice(to,0,x);
+  setSound({songs:list,...(what==='drop'&&list.length<2&&['order','shuffle'].includes(s.mode)?{mode:'loop'}:{})});if(what!=='drop')(document.querySelector(`[data-song="${to}"][data-do="${what}"]:enabled`)||document.querySelector(`[data-song="${to}"][data-do="listen"]`)).focus();
+});
+$('soundSystems').addEventListener('change',e=>{const k=e.target.dataset.system;setSound({sys:{...soundNow().sys,[k]:e.target.value}});for(const s of document.querySelectorAll('#soundSystems select'))if(s.dataset.system===k)s.focus()});
+$('soundTune').addEventListener('change',e=>{
+  const k=e.target.value,have=new Set(soundNow().songs.map(x=>x.file)),song=id=>({name:TUNES[id].name,file:`sra-music-tune-${id}.wav`});if(!k)return;if(k==='own'){e.target.value='';$('soundFile').click();return}
+  if(k==='all'){addSongs(Object.keys(TUNES).map(song).filter(x=>!have.has(x.file)));setSound({mode:'shuffle'})}else{const x=song(k);addSongs([x]);stopSound();listen(x.file,()=>songBlob(x.file),soundNow().vol)}
+});
+$('soundFile').addEventListener('change',async e=>{
+  const files=[...e.target.files],root=LOOK.root,done=[],bad=[];e.target.value='';if(!files.length||!LOOK.now||SOUND.busy)return;SOUND.busy=true;showSound();
+  try{for(const f of files){toast(`Reading ${f.name}…`);let blob=null;try{if(/\.mp3$/i.test(f.name)){if(f.size<=60e6&&await mp3Plays(f))blob=new Blob([await f.arrayBuffer()],{type:'audio/mpeg'})}else blob=await soundToWav(f,240,32000)}catch(err){console.warn(err)}
+    if(blob)done.push([{name:f.name.replace(/\.[^.]+$/,''),file:`new-${++SOUND.last}`},blob]);else bad.push(f.name)}}finally{SOUND.busy=false;showSound()}
+  if(LOOK.root!==root||!LOOK.now)return;for(const [x,b] of done)SOUND.songs.set(x.file,b);if(done.length)addSongs(done.map(([x])=>x));
+  toast(bad.length?`Not added, as ${bad.length===1?'it':'they'} could not be read as music: ${bad.join(', ')}`:`Added ${done.length} song${done.length===1?'':'s'}.`);
+});
+$('soundEffects').addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(b){e.preventDefault();if(soundNow()[b.dataset.try]!=='none')listenEffect(b.dataset.try)}});
+$('soundEffects').addEventListener('change',e=>{
+  const k=e.target.dataset.effect,v=e.target.value;if(!k)return;stopSound();if(v==='own'){e.target.value=soundNow()[k];$('soundOwn').dataset.key=k;$('soundOwn').click();return}
+  delete SOUND.own[k];setSound({[k]:v});if(v!=='none')listenEffect(k);
+});
+$('soundOwn').addEventListener('change',async e=>{const f=e.target.files?.[0],k=e.target.dataset.key;e.target.value='';if(!f||!LOOK.now)return;try{const wav=await soundToWav(f,1.5,44100,true);if(!LOOK.now)return;SOUND.own[k]=wav;setSound({[k]:'own'});listenEffect(k)}catch(err){console.warn(err);toast('That file could not be read as a sound. Try an MP3 or WAV.')}});
+
+// Animations: how they look here, in the preview, is worked out from the time; on the cabinet menu-look.qml does the same with its own.
+const stillLook=matchMedia('(prefers-reduced-motion: reduce)'),motionNow=()=>LOOK.now?.anim||MOTION_OFF,popupOpen=id=>!$(id).classList.contains('hidden');
+// The pieces of a bolt, [from x, from y, to x, to y, width]: a crooked line from the top with two branches. The menu file has the same.
+function boltParts(rnd,W,room){
+  const parts=[],step=room*(.5+.4*rnd())/14,at=[];let x=W*(.1+.8*rnd()),y=0;
+  for(let i=0;i<14;i++){const nx=x+(rnd()-.5)*95,ny=y+step;parts.push([x,y,nx,ny,9-i*.4]);x=nx;y=ny;at.push([x,y])}
+  for(let b=0;b<2;b++){const side=rnd()<.5?-1:1;[x,y]=at[3+b*4+Math.floor(rnd()*3)];for(let i=0;i<5;i++){const nx=x+side*(12+45*rnd()),ny=y+step*(.35+.6*rnd());parts.push([x,y,nx,ny,4.5-i*.6]);x=nx;y=ny}}
+  return parts;
+}
+const SPARKS=['#ff5a7a','#5fe0ff','#8dff6a','#ffffff'];
+// k: the layers drawLook made. t: milliseconds, or null for a picture that stands still.
+function paintLook(x,k,t=null){
+  const {W,H,u,l,bar,tile}=k,on=t!==null&&motionNow().level==='on',turn=Math.PI*2,bob=on?Math.sin(t/2600*turn):0,come=on?1-(1-Math.min(1,Math.max(0,t-LOOK.born)/260))**3:1;
+  const drift=on&&motionNow().drift,wide=drift?1.07:1,shift=drift?Math.sin(t/28000*turn)*W*.03:0;x.globalAlpha=1;x.drawImage(k.back,W*(1-wide)/2+shift,H*(1-wide)/2,W*wide,H*wide);
+  const float=on?floatOf(l):'',room=H-bar,some=n=>{const v=Math.sin(n*127.1+11.7)*43758.5453;return v-Math.floor(v)};
+  if(float&&float!=='fireworks'&&float!=='lightning')for(let i=0;i<14;i++){
+    const near=some(i),star=float==='stars',snow=float==='snow',life=star?2600+near*2600:17000-near*8000,run=t/life+some(i+50),n=Math.floor(run),p=run-n,s=(float==='rings'?16+near*30:star?4+near*6:snow?14+near*22:5+near*8)*u;
+    const px=(some(i*7+n)+(star?0:p*(some(i+90)-.5)*.13))*W,py=star?some(i*3+n+.5)*room:snow?(room+s)*p-s:room*(1-p)-s*p;x.globalAlpha=.75*(p<.25?p*4:p<.65?1:(1-p)/.35);x.fillStyle=star||snow?'#fff':l.high;
+    if(snow){x.save();x.translate(px+s/2,py+s/2);x.rotate(p*4);for(let k=0;k<3;k++){x.rotate(turn/6);x.fillRect(-s/2,-s*.045,s,s*.09);for(const e of [-.34,.34])x.fillRect(s*e-s*.045,-s*.14,s*.09,s*.28)}x.restore();continue}
+    x.beginPath();x.arc(px+s/2,py+s/2,s/2,0,7);if(float==='rings'){x.lineWidth=(3+near*3)*u;x.strokeStyle=l.high;x.stroke()}else x.fill();
+  }
+  const away=(1-come)*90*u,seen=.15+.85*come;x.globalAlpha=seen*(l.anim?.dim?.5:1);x.drawImage(k.tiles,away,0);x.globalAlpha=seen;
+  if(tile){if(on){x.globalAlpha=seen*(.35+.25*bob);x.strokeStyle=l.high;x.lineWidth=7*u;x.beginPath();x.roundRect(tile.x+away+.5*u,tile.y+.5*u,tile.w-u,tile.h-u,22*u);x.stroke();x.globalAlpha=seen}x.drawImage(k.frame,away,0);x.drawImage(k.logo,away,bob*5*u)}
+  // Fireworks are in front of the games: a spark goes up, then sixteen streaks fly apart, fall a little and fade.
+  if(float==='fireworks')for(let i=0;i<4;i++){
+    const life=2800+i*300,run=t/life+i*.27,n=Math.floor(run),p=run-n,cx=W*(.1+.8*some(i*7+n)),cy=room*(.14+.46*some(i*3+n+.5)),size=(130+some(i+n*5)*110)*u;x.fillStyle=[l.high,...SPARKS][Math.floor(some(i*11+n)*5)];
+    if(p<.3){x.globalAlpha=.95;x.fillRect(cx-2*u,room-(room-cy)*(1-(1-p/.3)**2),4*u,22*u);continue}
+    const q=(p-.3)/.7,far=1-(1-q)**3;x.globalAlpha=Math.min(1,1.6*(1-q));for(let s=0;s<16;s++){x.save();x.translate(cx,cy+q*q*70*u);x.rotate(s*turn/16);x.beginPath();x.roundRect(size*far*(s%2?1:.6),-3*u,(8+34*(1-q))*u,6*u,3*u);x.fill();x.restore()}
+  }
+  // Lightning: now and then a bolt strikes from above, flickers once and fades, with a soft light from the top.
+  if(float==='lightning'){
+    const slot=2900,n=Math.floor(t/slot),since=t-n*slot-some(n)*(slot-700),power=since<0?0:since<40?since/40:since<130?1-(since-40)/90*.7:since<170?.3+(since-130)/40*.7:Math.max(0,1-(since-170)/450);
+    if(power>0){
+      const g=x.createLinearGradient(0,0,0,room*.8);g.addColorStop(0,'rgba(255,255,255,.26)');g.addColorStop(1,'rgba(255,255,255,0)');x.globalAlpha=power;x.fillStyle=g;x.fillRect(0,0,W,room);
+      let r=0;const parts=boltParts(()=>some(n*41+r++*1.7),W/u,room/u);x.lineCap='round';
+      for(const [wide,tone,alpha] of [[4,l.high,.4],[1,'#fff',1]]){x.strokeStyle=tone;x.globalAlpha=power*alpha;for(const [ax,ay,bx,by,w] of parts){x.lineWidth=w*wide*u;x.beginPath();x.moveTo(ax*u,ay*u);x.lineTo(bx*u,by*u);x.stroke()}}
+      x.lineCap='butt';
+    }
+  }
+  x.globalAlpha=1;x.drawImage(k.rest,0,0);
+}
+// One loop for both previews, about 30 pictures a second, only while one of them is on the screen.
+function moveLook(t){
+  LOOK.frame=0;const k=LOOK.layers;if(!k||!$('lookBox').open||!LOOK.now||motionNow().level==='off'||stillLook.matches)return;LOOK.frame=requestAnimationFrame(moveLook);if(t-LOOK.last<30)return;LOOK.last=t;
+  const c=popupOpen('motionOverlay')?$('motionCanvas'):LOOK.card?null:$('lookCanvas'),r=c?.getBoundingClientRect();if(!c||c.width!==k.W||c.height!==k.H||r.bottom<0||r.top>innerHeight)return;
+  paintLook(c.getContext('2d'),k,t);c.dataset.moves=++LOOK.moves;
+}
+function startMotion(){
+  const key=`${motionNow().level} ${ARRANGE.tab||''}`;if(LOOK.moving!==key){LOOK.moving=key;LOOK.born=performance.now()}
+  if(popupOpen('motionOverlay')&&LOOK.layers){const c=$('motionCanvas');c.width=LOOK.layers.W;c.height=LOOK.layers.H;paintLook(c.getContext('2d'),LOOK.layers)}
+  if(!LOOK.frame&&motionNow().level!=='off')LOOK.frame=requestAnimationFrame(moveLook);
+}
+function setMotion(change){if(!LOOK.now)return;LOOK.anim=motionClean({...motionNow(),...change});setLook({...LOOK.now})}
+// The intro video. LOOK.video: a new one, not written yet. LOOK.film: the stick has one.
+const introHave=()=>!!LOOK.video||LOOK.film&&LOOK.now?.intro!=null;
+function showMotion(){
+  const l=LOOK.now,a=motionNow(),have=!!l&&introHave();$('lookMotion').value=a.level;$('lookMotion').disabled=$('motionBtn').disabled=$('lookIntro').disabled=$('introBtn').disabled=!l;$('motionFloat').value=a.float;$('motionFloat').disabled=$('motionDrift').disabled=a.level==='off';$('motionDim').checked=a.dim;$('motionDrift').checked=a.drift;
+  $('motionStill').classList.toggle('hidden',!stillLook.matches);$('lookIntro').checked=l?.intro===true;$('introBtn').textContent=have?'Video…':'Choose video…';$('introRemoveBtn').classList.toggle('hidden',!have);$('introPickBtn').textContent=have?'Choose another video…':'Choose a video…';
+  $('introFilm').classList.toggle('hidden',!have);$('introNone').classList.toggle('hidden',have);
+}
+function openPopup(id,focus){LOOK.from=document.activeElement;$(id).classList.remove('hidden');$(focus).focus()}
+function closePopup(id){$(id).classList.add('hidden');if(id==='introOverlay')$('introFilm').pause();LOOK.from?.focus?.()}
+let introUrl='';
+async function showFilm(){
+  const f=$('introFilm');if(introUrl)URL.revokeObjectURL(introUrl);introUrl='';f.removeAttribute('src');$('introStatus').textContent=LOOK.introNote||'';if(!introHave())return;
+  try{const blob=LOOK.video||await soundOnUsb(LOOK_INTRO);introUrl=URL.createObjectURL(blob);f.src=introUrl;if(!LOOK.introNote)$('introStatus').textContent=`${LOOK.video?`${LOOK.video.name}, not written yet`:'On this stick'} · ${formatBytes(blob.size)}`}catch{$('introStatus').textContent='The video is not on this stick.'}
+}
+async function openIntro(){openPopup('introOverlay','introPickBtn');LOOK.introNote='';await showFilm()}
+// The cabinet plays H.264 in an MP4. Chrome plays more than that, so the file itself is read: its "moov" part names the kind of video.
+async function filmKind(f){
+  for(let at=0;at+16<=f.size;){
+    const v=new DataView(await f.slice(at,at+16).arrayBuffer()),name=String.fromCharCode(...new Uint8Array(v.buffer,4,4));let size=v.getUint32(0);if(size===1)size=Number(v.getBigUint64(8));else if(size===0)size=f.size-at;if(size<8)return '';
+    if(name==='moov'){const b=new Uint8Array(await f.slice(at,at+Math.min(size,2e7)).arrayBuffer());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));const i=s.indexOf('avcC');return i>0&&[66,77,88,100].includes(s.charCodeAt(i+5))?'h264':'other'}
+    at+=size;
+  }
+  return '';
+}
+const filmFacts=f=>new Promise(ok=>{const v=document.createElement('video'),url=URL.createObjectURL(f),end=x=>{clearTimeout(late);URL.revokeObjectURL(url);ok(x)},late=setTimeout(()=>end(null),10000);v.preload='metadata';v.muted=true;v.onloadedmetadata=()=>end(v.videoWidth?{time:v.duration,w:v.videoWidth,h:v.videoHeight}:null);v.onerror=()=>end(null);v.src=url});
+async function takeFilm(f){
+  const root=LOOK.root,kind=await filmKind(f).catch(()=>''),facts=kind==='h264'?await filmFacts(f):null;
+  const bad=!kind?'That file is not an MP4 video.':kind!=='h264'?'The cabinet cannot play this kind of video. Save it as an MP4 with H.264 video.':!facts?'That video could not be read.':facts.time>60?'That video is longer than a minute. About 10 seconds is best.':f.size>60e6?'That video is larger than 60 MB. Make it smaller first.':'';
+  if(LOOK.root!==root||!LOOK.now)return;if(bad){LOOK.introNote=bad;$('introStatus').textContent=bad;return}
+  LOOK.introNote=facts.w*facts.h>1280*1024?`${f.name}: ${facts.w} × ${facts.h}. It may stutter on the cabinet; 1280 × 720 or smaller plays best.`:'';LOOK.video=f;setIntro(true);await showFilm();
+}
+function setIntro(on){LOOK.intro=on;setLook({...LOOK.now})}
+$('lookMotion').innerHTML=MOTION.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('');$('motionFloat').innerHTML=FLOATS.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('');
+$('lookMotion').addEventListener('change',e=>setMotion({level:e.target.value}));$('motionFloat').addEventListener('change',e=>setMotion({float:e.target.value}));$('motionDim').addEventListener('change',e=>setMotion({dim:e.target.checked}));$('motionDrift').addEventListener('change',e=>setMotion({drift:e.target.checked}));
+$('motionBtn').addEventListener('click',()=>{hideLookCard();openPopup('motionOverlay','motionDim');startMotion()});stillLook.addEventListener('change',()=>{showMotion();drawLook()});
+$('lookIntro').addEventListener('change',e=>{if(e.target.checked&&!introHave()){e.target.checked=false;openIntro();return}setIntro(e.target.checked)});
+$('introBtn').addEventListener('click',openIntro);$('introPickBtn').addEventListener('click',()=>$('introFile').click());
+$('introFile').addEventListener('change',e=>{const f=e.target.files?.[0];e.target.value='';if(f&&LOOK.now)takeFilm(f)});
+$('introRemoveBtn').addEventListener('click',()=>{LOOK.video=null;LOOK.introNote='';setIntro(null);showFilm();$('introPickBtn').focus()});
+for(const [id,b] of [['motionOverlay','motionCloseBtn'],['introOverlay','introCloseBtn']]){$(b).addEventListener('click',()=>closePopup(id));$(id).addEventListener('keydown',e=>{if(e.key==='Escape')closePopup(id)})}
+
 // Whether a game on the stick has a control picture made by this manager.
 async function hasOurPanels(root){
   const roms=await tryDir(root,'ROMs');if(!roms)return false;
@@ -4068,25 +4465,30 @@ async function hasOurPanels(root){
 // The look part of Write to USB. The background and the copy of the old menu file come first; theme.qml, which uses them, is last.
 async function writeLook(root){
   const dir=await themeDir(root),h=dir&&await tryFile(dir,'theme.qml');if(!h)return {text:'The menu look was not changed: this stick has no pegasus-frontend/themes/oneup/theme.qml.',problem:true};
-  const old=await (await h.getFile()).text(),ours=old.includes(LOOK_MARK),read=async(d,n)=>{const f=await tryFile(d,n);return f?(await f.getFile()).text():null},l=LOOK.now;writeProgress(100,'Menu look');
+  const old=await (await h.getFile()).text(),ours=old.includes(LOOK_MARK),read=async(d,n)=>{const f=await tryFile(d,n);return f?(await f.getFile()).text():null};let l=LOOK.now;writeProgress(100,'Menu look');
   const save=async text=>{let ok=false;try{await writeText(dir,'theme.qml',text);ok=await read(dir,'theme.qml')===text}catch(e){await writeText(dir,'theme.qml',old).catch(()=>{});throw e}
     if(!ok){await writeText(dir,'theme.qml',old);throw new Error('The menu look was not saved correctly, so the old one was put back. Run it again.')}ARCADE.written.push([dir,'theme.qml'])};
   try{
     if(!l){
-      if(!ours){LOOK.saved=null;return {text:'The kit\'s menu look is on the stick already.',problem:false}}
-      const before=await read(dir,LOOK_BEFORE)||await read(dir,'theme.qml.original');if(!before)return {text:`The kit's look could not be put back: ${LOOK_BEFORE} is missing. Copy pegasus-frontend from the kit to the stick again.`,problem:true};
-      await save(before);const at=await tryDir(dir,'assets');if(at)await removeIfExists(at,LOOK_PICTURE);await removeIfExists(dir,LOOK_BEFORE);LOOK.saved=null;
+      if(!ours){LOOK.saved=null;return {text:'The default menu look is on the stick already.',problem:false}}
+      const before=await read(dir,LOOK_BEFORE)||await read(dir,'theme.qml.original');if(!before)return {text:`The default look could not be put back: ${LOOK_BEFORE} is missing. Copy pegasus-frontend from the kit to the stick again.`,problem:true};
+      await save(before);const at=await tryDir(dir,'assets');if(at){await removeIfExists(at,LOOK_PICTURE);await removeIfExists(at,LOOK_INTRO);await dropSounds(at,[])}await removeIfExists(dir,LOOK_BEFORE);LOOK.saved=null;
       // That file can be older than the stick's control pictures, and then does not show them.
       const card=patchKitTheme(before).state==='added'&&await hasOurPanels(root)?await applyArcadeTheme(root):'';
-      return card==='refused'?{text:'The kit\'s menu look is back, but Chrome would not write the copy of the menu theme, so it does not show the control pictures.',problem:true}:{text:'The kit\'s menu look is back.',problem:false};
+      return card==='refused'?{text:'The default menu look is back, but Chrome would not write the copy of the menu theme, so it does not show the control pictures.',problem:true}:{text:'The default menu look is back.',problem:false};
     }
     const r=await fetch('/templates/menu-look.qml',{cache:'no-store'});if(!r.ok)throw new Error('The menu look file of this manager is missing. Download the manager again.');
-    const text=lookTheme(await r.text(),l);
-    if(l.back==='kit'){if(!LOOK.kit)return {text:'The menu look was not saved: the kit\'s picture is not on this stick. Choose another background.',problem:true}}
-    else if(l.back!=='own'||LOOK.fresh){const at=await ensurePath(dir,['assets']),pic=await lookBackground(l);await writeBlob(at,LOOK_PICTURE,pic);ARCADE.written.push([at,LOOK_PICTURE]);
-      if(await fileSize(await tryFile(at,LOOK_PICTURE))!==pic.size)throw new Error('The menu background was not saved correctly. The menu itself was not changed. Run it again.')}
+    const template=await r.text(),put=async(name,blob,what)=>{const at=await ensurePath(dir,['assets']);await writeBlob(at,name,blob);ARCADE.written.push([at,name]);
+      if(await fileSize(await tryFile(at,name))!==blob.size)throw new Error(`The menu ${what} was not saved correctly. The menu itself was not changed. Run it again.`)};
+    if(l.back==='kit'){if(!LOOK.kit)return {text:'The menu look was not saved: the default picture is not on this stick. Choose another background.',problem:true}}
+    else if(l.back!=='own'||LOOK.fresh)await put(LOOK_PICTURE,await lookBackground(l),'background');
+    if(l.intro!=null&&LOOK.video){writeProgress(100,'Intro video');await put(LOOK_INTRO,LOOK.video,'intro video')}
+    if(l.sound)l={...l,sound:await writeSounds(l.sound,put)};const text=lookTheme(template,l);
     if(!ours){await writeText(dir,LOOK_BEFORE,old);ARCADE.written.push([dir,LOOK_BEFORE]);if(await read(dir,LOOK_BEFORE)!==old)throw new Error('The copy of the old menu file was not saved correctly. The menu itself was not changed. Run it again.')}
-    if(text!==old)await save(text);LOOK.saved={...l};LOOK.fresh=null;return {text:'Menu look saved. The old menu file is kept on the stick, and "Put the kit\'s look back" restores it.',problem:false};
+    if(text!==old)await save(text);LOOK.now={...l};LOOK.saved={...l};LOOK.sound=l.sound||null;LOOK.fresh=null;LOOK.video=null;SOUND.songs.clear();SOUND.own={};
+    const at=await tryDir(dir,'assets');if(at&&l.intro==null)await removeIfExists(at,LOOK_INTRO);if(at)await dropSounds(at,l.sound?[...l.sound.songs.map(x=>x.file),...SOUND_KEYS.filter(k=>!['kit','none'].includes(l.sound[k])).map(k=>`sra-sound-${k}.wav`)]:[]);
+    SOUND.files=new Set();if(at)for await(const n of at.keys())SOUND.files.add(n);LOOK.film=SOUND.files.has(LOOK_INTRO);
+    return {text:'Menu look saved. The old menu file is kept on the stick, and "Put the default look back" restores it.',problem:false};
   }catch(e){if(nameRefused(e))return {text:'Chrome would not write the menu look to this stick, so the menu was left as it is.',problem:true};throw e}
 }
 // Each pack's button has a small drawing of its background, highlight and bar. The kit's picture is on the stick, so that one is plain.
@@ -4101,7 +4503,7 @@ $('lookBack').addEventListener('change',e=>{const back=e.target.value;if(back===
 $('lookOwnBtn').addEventListener('click',()=>$('lookFile').click());
 $('lookFile').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f||!LOOK.now)return;try{LOOK.fresh=await createImageBitmap(f);setLook({...LOOK.now,back:'own'})}catch{toast('That file could not be read as a picture. Try a PNG or JPG.')}});
 $('lookKit').addEventListener('click',()=>setLook(null));
-$('lookUndo').addEventListener('click',()=>{LOOK.fresh=null;LOOK.side=!!LOOK.saved?.side;setLook(LOOK.saved&&{...LOOK.saved})});
+$('lookUndo').addEventListener('click',()=>{LOOK.fresh=null;LOOK.side=!!LOOK.saved?.side;LOOK.sound=LOOK.saved?.sound||null;LOOK.anim=LOOK.saved?.anim||null;LOOK.intro=LOOK.saved?.intro??null;LOOK.video=null;SOUND.songs.clear();SOUND.own={};stopSound();setLook(LOOK.saved&&{...LOOK.saved})});
 $('lookSide').addEventListener('change',e=>{LOOK.side=e.target.checked;if(LOOK.now)setLook({...LOOK.now})});
 $('sideUsbBtn').addEventListener('click',async()=>{const root=arcadeUsb();importSide(root&&await tryDir(root,'ROMs'),[])});
 $('sideFolderBtn').addEventListener('click',async()=>{let dir;try{dir=await window.showDirectoryPicker({id:'sonicretroarch-skraper',mode:'read'})}catch(e){if(e?.name!=='AbortError')toast(errorText(e));return}importSide(dir,[dir.name.toLowerCase()])});
@@ -4121,7 +4523,7 @@ function renderSummary(){
   for(const [k,l] of TABS.slice(1)){const mine=cons.filter(f=>CONSOLE_SYS[f.sys].tab===k);if(!mine.length)continue;const size=mine.reduce((t,f)=>t+f.size,0),onlineN=mine.filter(f=>f.online).length;total+=size;rows.push([`${l}: ${mine.length} game${mine.length===1?'':'s'}${onlineN?` (${onlineN} online)`:''}`,formatBytes(size)])}
   const free=USBINFO.free,nl=ARRANGE.custom.size,np=ARRANGE.controls.size,moved=[...(SYSORDER.dirty?['the systems']:[]),...(nl?[`${nl} logo${nl===1?'':'s'}`]:[]),...(np?[`${np} control picture${np===1?'':'s'}`]:[]),...(layoutWaits()?[`${LAYOUT.on}-inch button order`]:[]),...(ARRANGE.fav?.dirty?['Favorites']:[]),...(ARRANGE.team?.dirty?['the games']:[]),...(lookDirty()?['the look']:[]),...(sideWaits()?[`side panel info for ${SIDE.fresh.size} game${SIDE.fresh.size===1?'':'s'}`]:[]),...[...ARRANGE.folders.values()].filter(f=>f.dirty).map(f=>orderLabel(f.folder))];
   const picturesOnly=cabMode()&&!ARRANGE.team?.dirty,freed=[...REMOVE.values()].reduce((t,x)=>t+x.size,0),out=REMOVE.size?`<tr class="out"><td>Remove: ${REMOVE.size} game${REMOVE.size===1?'':'s'} from the USB</td><td>frees ${esc(formatBytes(freed))}</td></tr>`:'';
-  if(!rows.length&&(moved.length||out)){$('writeSummary').innerHTML=out+(moved.length?`<tr><td>${lookDirty()&&moved.length===1?`Menu look: ${esc($('lookState').textContent.split(' · ')[0])}`:`${picturesOnly?'Pictures':'Menu order'}: ${esc(moved.join(', '))}`}</td><td>${picturesOnly?'only pictures change':lookDirty()&&moved.length===1?'only how the menu looks changes':'only the menu lists and pictures change'}</td></tr>`:'');$('writeBtn').disabled=ARCADE.busy||SCAN.running;return}
+  if(!rows.length&&(moved.length||out)){$('writeSummary').innerHTML=out+(moved.length?`<tr><td>${lookDirty()&&moved.length===1?`Menu look: ${esc($('lookState').textContent.split(' · ')[0])}`:`${picturesOnly?'Pictures':'Menu order'}: ${esc(moved.join(', '))}`}</td><td>${picturesOnly?'only pictures change':lookDirty()&&moved.length===1?LOOK.now&&(SOUND_KEYS.some(k=>SOUND.own[k])||!lookSame(LOOK.saved?.sound,LOOK.now.sound))?'only how the menu looks and sounds changes':'only how the menu looks changes':'only the menu lists and pictures change'}</td></tr>`:'');$('writeBtn').disabled=ARCADE.busy||SCAN.running;return}
   if(moved.length)rows.push([`${picturesOnly?'Pictures':'Menu order'}: ${moved.join(', ')}`,'']);
   $('writeSummary').innerHTML=rows.length?out+rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')+`<tr class="total"><td>Total</td><td>${esc(formatBytes(total))}</td></tr><tr><td class="muted">Free on the USB</td><td>${free==null?'unknown':`${esc(formatBytes(free))} now · about ${esc(formatBytes(Math.max(0,free+freed-total)))} after${total>free+freed?' — <span class="bad">not enough space</span>':''}`}</td></tr>`:'<tr><td class="muted">Pick games in step 3. Games already on the USB are skipped.</td><td></td></tr>';
   $('writeBtn').disabled=!rows.length||ARCADE.busy||SCAN.running;
