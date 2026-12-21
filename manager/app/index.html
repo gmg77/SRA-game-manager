@@ -26,7 +26,7 @@ a{color:#6fd0ff}img{max-width:100%}
 .logo{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-style:italic;font-size:13px;letter-spacing:-.02em;background:linear-gradient(135deg,var(--cyan),#0a6694)}
 .brand-title{font-weight:800;letter-spacing:.06em;font-size:14px}.brand-title b{font-weight:900;color:var(--cyan)}.brand-sub{font-size:12px;color:var(--muted)}
 .top-right{margin-left:auto;display:flex;align-items:center;gap:10px}
-.pill{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--field)}
+.pill{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--field);font-family:inherit;cursor:pointer}.pill:hover{border-color:#3b5568;color:var(--text)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--muted2)}.dot.on{background:var(--green)}
 /* buttons */
 .btn{border:1px solid var(--line2);background:var(--card2);border-radius:10px;padding:9px 16px;min-height:40px;font-weight:650;cursor:pointer;transition:background .12s,border-color .12s}
@@ -221,7 +221,7 @@ footer a{color:#7fb9d6}footer h2{font-size:13px;margin:0 0 8px;color:var(--muted
   <div class="logo" aria-hidden="true">SRA</div>
   <div><div class="brand-title" aria-label="SonicRetroARCH"><b>S</b>ONIC<b>R</b>ETRO<b>A</b>RCH</div><div class="brand-sub">Game manager for Sonic cabinet based on Mystery Meets Sonic</div></div>
   <div class="top-right">
-    <div class="pill"><span id="driveDot" class="dot"></span><span id="driveLabel">No USB chosen</span></div>
+    <button id="driveBtn" class="pill" type="button" title="Choose USB stick"><span id="driveDot" class="dot"></span><span id="driveLabel">No USB chosen</span></button>
     <button id="shutdownBtn" class="btn ghost small" type="button" title="Stop the manager on this computer">Shut down</button>
   </div>
 </div></header>
@@ -721,14 +721,15 @@ async function scCoins(root,games){
 }
 // Chrome names a drive root "\\" (no letter, no label): then the drive letter the server matched (refreshUsbStatus), or "USB drive".
 function usbLabel(r){const n=String(r?.name||'').replace(/[\\/]+$/,'');let d='';try{d=USBINFO.drive?.root||''}catch{}return n||d.replace(/[\\/]+$/,'')||'USB drive'}
-function showArcadeUsb(){const r=arcadeUsb();$('driveLabel').textContent=r?usbLabel(r):'No USB chosen';$('driveDot').classList.toggle('on',!!r);$('usbInfo').textContent=STICK.found&&ARCADE.emuNote||'';$('usbBtn').textContent=r?'Change':'Choose USB stick';$('usbBtn').className=r?'btn':'btn primary'}
+function showArcadeUsb(){const r=arcadeUsb();$('driveLabel').textContent=r?usbLabel(r):'No USB chosen';$('driveDot').classList.toggle('on',!!r);$('driveBtn').title=r?'Choose another USB stick':'Choose USB stick';$('usbInfo').textContent=STICK.found&&ARCADE.emuNote||'';$('usbBtn').textContent=r?'Change':'Choose USB stick';$('usbBtn').className=r?'btn':'btn primary'}
 async function chooseArcadeUsb(){
   try{if(!window.showDirectoryPicker)throw new Error('Direct USB access is unavailable. Use Chrome or Edge on a desktop computer.');ARCADE.usb=await window.showDirectoryPicker({id:'sonicretroarch-usb',mode:'readwrite'})}
   catch(e){if(e?.name!=='AbortError')toast(errorText(e));return null}
   showArcadeUsb();await usbChanged();
   return ARCADE.usb;
 }
-$('usbBtn').addEventListener('click',chooseArcadeUsb);
+// The USB status at the top of the page does the same as the button in step 1.
+for(const id of ['usbBtn','driveBtn'])$(id).addEventListener('click',chooseArcadeUsb);
 async function usbHas(root,parts){let d=root;for(const p of parts.slice(0,-1)){d=await tryDir(d,p);if(!d)return false}return !!await tryFile(d,parts.at(-1))}
 async function usbHasDir(root,parts){let d=root;for(const p of parts){d=await tryDir(d,p);if(!d)return false}return true}
 // An emulator can be used when the kit has its core and its menu folder.

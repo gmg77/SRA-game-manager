@@ -569,6 +569,16 @@ test('ratings: without ratings.json the page sorts by name and says so',async()=
 const NES_HEAD=kitHead('Nintendo NES','nes','07','nes, fds, unf','fceumm');
 const GB_HEAD=kitHead('Game Boy / Color','gb','09','gb, gbc','gambatte');
 const MD_LF=MD_HEAD.replace(/\r\n/g,'\n');
+test('the USB status at the top of the page chooses the stick, and changes it later',async()=>{
+  await usb();const r=await run(`const b=$('driveBtn'),out={},now=()=>[b.textContent.trim(),b.title,$('driveDot').classList.contains('on')];out.before=now();
+    b.click();await until(()=>!$('usbCard').classList.contains('hidden'));out.after=now();
+    const pick=window.showDirectoryPicker;let asked=0;window.showDirectoryPicker=async()=>{asked++;throw new DOMException('closed','AbortError')};b.click();await wait(100);out.closed=[asked,...now()];window.showDirectoryPicker=pick;
+    const at=()=>{const q=b.getBoundingClientRect();return b.contains(document.elementFromPoint(q.x+q.width/2,q.y+q.height/2))};out.free=at();$('progressOverlay').classList.remove('hidden');out.covered=!at();$('progressOverlay').classList.add('hidden');return out`);
+  assert.deepEqual(r.before,['No USB chosen','Choose USB stick',false]);
+  assert.equal(r.after[1],'Choose another USB stick');assert.equal(r.after[2],true);assert.notEqual(r.after[0],'No USB chosen');
+  assert.deepEqual(r.closed,[1,...r.after]);
+  assert.ok(r.free,'the button can be clicked');assert.ok(r.covered,'the working screen covers it');
+});
 test('consoles: NES, Game Boy and Genesis games go into the kit\'s folders; Genesis emulator per game; free space',async()=>{
   await usb();const r=await run(`${mkfiles}
     for(const [p,t] of Object.entries({'cabinet-kit/kit.txt':'202612161','cabinet-kit/cores/picodrive_libretro_android.so':'core','cabinet-kit/kit-features.txt':'builtin-launcher\\n',
