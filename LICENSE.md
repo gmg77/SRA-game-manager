@@ -26,6 +26,7 @@ Required Notice: The Sonic cabinet mod and menu app are by Team Encoder (https:/
 - Genesis button labels (`manager/data/genesis-controls.json`): read from manuals scanned on the Internet Archive and from Wikipedia (each game links its source), plus labels from SonicEncoder
 - [craftedbycindydo](https://github.com/craftedbycindydo/sonic-cabinet-kit): the Sonic cabinet kit, with RetroArch, Pegasus and Player 2 on the cabinet
 - [Team Encoder](https://team-encoder.com/): the cabinet mod, the Sonic menu app for both cabinet sizes, and the design our control screens follow
+- Jstro2019: the inspiration for Menu look (preview, theme packs, music and sounds, animations and intro video); its code, drawings and tunes here are our own
 - Ratings and logos: the rating sources are credited at the bottom of the manager's page; logos are looked up online and belong to their owners
 - Game lists: FinalBurn Neo DAT, MAME 2003-Plus XML (fixed to the complete list of 2026-12-13; later ones are cut short), MAME 2010 (0.139) XML
 - Controls: controls.dat 0.141.1 via [yo1dog/controls-dat-json](https://github.com/yo1dog/controls-dat-json), [benbaker76/ControlsDat](https://github.com/benbaker76/ControlsDat), [cracyc/mame-portnames](https://github.com/cracyc/mame-portnames)

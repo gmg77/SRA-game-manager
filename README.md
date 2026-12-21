@@ -10,6 +10,7 @@
 
 - **[Team Encoder](https://team-encoder.com/)** made the original Sonic cabinet mod, [Mystery Meets Sonic](https://team-encoder.com/sonic), and the menu app that everything here starts from. The look of this project, such as the control screens, follows their design.
 - **[craftedbycindydo](https://github.com/craftedbycindydo/sonic-cabinet-kit)** made the Sonic cabinet kit that brings RetroArch and the Pegasus menu to the cabinet.
+- **Jstro2019** inspired **Menu look**: the preview, theme packs, music, animations and intro video.
   
 Please support their work. This project is unofficial: it is not affiliated with or endorsed by Team Encoder, craftedbycindydo, Arcade1Up, SEGA, RetroArch or Pegasus. Please don't send them bug reports about it. [All credits](LICENSE.md#credits-and-sources)
 
