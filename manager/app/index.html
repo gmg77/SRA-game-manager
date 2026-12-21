@@ -58,7 +58,7 @@ a{color:#6fd0ff}img{max-width:100%}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-size:12.5px;border:1px solid var(--line2);background:var(--field);border-radius:999px;padding:3px 10px;color:#c9d5dc;white-space:nowrap}
 .chip b{color:var(--text)}
-.ok{color:var(--green)}.bad{color:var(--orange)}.warn-text{color:var(--yellow)}
+.ok{color:var(--green)}.bad{color:var(--orange)}.warn-text{color:var(--yellow)}.old-kit{padding:1px 9px;border:1px solid #7a3a3d;border-radius:99px;background:#2b1719;color:#ffa3a6;font-size:13px;font-weight:700}
 .note{border-left:3px solid var(--cyan);background:#0c1a22;color:#b4cbd7;padding:10px 12px;font-size:13px;border-radius:0 8px 8px 0}
 .note.warn{border-color:var(--yellow);background:#18160d;color:#dccf9a}
 .folders{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
@@ -175,6 +175,15 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 .ctl-grid textarea{resize:vertical;min-height:84px;display:block}
 .slot-meta .new{color:#9fd9f5;font-weight:700;margin-left:auto}
 .order-foot{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:13px;color:var(--muted)}
+.look{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:14px}.look>summary b{color:var(--text);font-size:15px}
+.look-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}@media(max-width:760px){.look-grid{grid-template-columns:minmax(0,1fr)}}
+.look-grid #lookCanvas{width:100%;height:auto;display:block;border:1px solid var(--line2);border-radius:10px;background:#091015;cursor:pointer}
+.look-none{display:grid;place-items:center;min-height:240px;padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:10px}
+.look-packs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.look-pack{display:flex;align-items:center;gap:9px;padding:5px 8px 5px 5px;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--text);font:inherit;font-size:13px;font-weight:600;line-height:1.2;text-align:left;cursor:pointer}.look-pack:hover{border-color:#4d6a7e}.look-pack:disabled{opacity:.4;cursor:not-allowed}.look-pack canvas{flex:none;width:44px;height:34px;border:0;border-radius:6px}
+.look [aria-pressed=true]{border-color:var(--cyan);background:var(--cyan-soft)}
+.look-colors{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:18px;font-size:13px}.look-colors label{display:flex;align-items:center;gap:8px}
+.look-colors input{width:38px;height:28px;padding:2px;border:1px solid var(--line2);border-radius:7px;background:var(--field);cursor:pointer}.look-colors input:disabled{opacity:.35}
 /* step 5 */
 .summary{width:100%;border-collapse:collapse;font-size:14px}
 .summary td{padding:7px 0;border-bottom:1px solid var(--line)}.summary td:last-child{text-align:right;color:var(--muted)}
@@ -244,7 +253,7 @@ footer a{color:#7fb9d6}footer h2{font-size:13px;margin:0 0 8px;color:var(--muted
         <label class="path"><input type="radio" name="setup" value="pegasus"><span><b>RetroArch with Pegasus</b><span>By craftedbycindydo. Installs RetroArch and the Pegasus menu on the cabinet. Plays arcade and console games.</span></span></label>
         <label class="path"><input type="radio" name="setup" value="cab17"><span><b>Team Encoder's menu for Deluxe (17-inch)</b><span>Mystery Meets Sonic for the Deluxe. The same Sega games.</span></span></label>
       </div>
-      <details id="setupGuide" class="hidden" style="margin-top:12px"><summary>How to set it up</summary><div id="setupSteps" class="small"></div></details>
+      <details id="setupGuide" class="hidden" style="margin-top:12px"><summary id="setupTitle">How to set it up</summary><div id="setupSteps" class="small"></div></details>
     </div>
   </section>
 
@@ -301,7 +310,7 @@ footer a{color:#7fb9d6}footer h2{font-size:13px;margin:0 0 8px;color:var(--muted
     <div class="step-body">
       <div id="sysOrder" class="sys-order hidden"><h3 class="order-sub">Systems</h3><div class="muted small">The order of the systems on the cabinet's menu, first on the left. Use ◀ ▶ to move one. <b>Sonic Arcade</b> is the cabinet's own Sonic menu with its built-in games, opened from Pegasus.</div><ol id="sysList" class="sys-list" aria-label="Order of the systems"></ol></div>
       <h3 id="orderSub" class="order-sub hidden">Games in each system</h3>
-      <div id="orderLogosRow" class="row-line hidden" style="margin:0 0 12px"><button id="orderLogosBtn" class="btn small primary" type="button" title="Look up a logo online for each game without one, in every system; the title as text when none is found">Find missing logos</button><span class="muted small">For every system at once.</span></div>
+      <div id="orderLogosRow" class="row-line hidden" style="margin:0 0 12px"><button id="orderLogosBtn" class="btn small primary" type="button" title="Look up a logo online for each game that has none or only its name as text, in every system; the title as text when none is found">Find missing logos</button><span class="muted small">For every system at once.</span></div>
       <div id="orderTabs" class="tabs" role="tablist" aria-label="Menus"></div>
       <div id="orderArea" class="hidden">
         <div class="order-tools">
@@ -317,6 +326,30 @@ footer a{color:#7fb9d6}footer h2{font-size:13px;margin:0 0 8px;color:var(--muted
         <div id="orderFixed" class="note hidden" style="margin-top:12px"></div>
       </div>
       <div id="orderEmpty" class="empty"><b>No games here yet</b>Choose the USB stick in step 1, or pick games in step 3.</div>
+      <details id="lookBox" class="look hidden">
+        <summary><b>Menu look</b> <span class="muted">(optional)</span> <span id="lookState" class="chip"></span></summary>
+        <p class="muted small">How the Pegasus menu looks on the cabinet. Your games, logos, order and Favorites stay as they are. Nothing goes on the stick until you click Write to USB in step 5.</p>
+        <div class="look-grid">
+          <div>
+            <div id="lookNone" class="look-none">The kit's own look is chosen. Click a theme pack to see your games in it.</div>
+            <div id="lookPreview"><canvas id="lookCanvas" width="1280" height="1024" role="img" aria-label="Preview of the cabinet's menu"></canvas>
+              <div class="row-line" style="margin-top:8px"><span id="lookShapes" class="row-line"><button class="btn small" type="button" data-shape="5:4">5:4 screen (19-inch)</button><button class="btn small" type="button" data-shape="4:3">4:3 screen</button></span><button id="lookCardBtn" class="btn small" type="button" aria-pressed="false">Control picture</button><span class="muted tiny">Shows the menu that is open above. Click a game to highlight it; its control picture comes after a second, as on the cabinet, and the next click takes it away. Letters can look a little different on the cabinet.</span></div></div>
+            <h3 class="order-sub" style="margin-top:18px">Colors</h3>
+            <div class="look-colors"><label>Main <input id="look-main" type="color"></label><label>Highlight <input id="look-high" type="color"></label><label>Bottom bar <input id="look-bar" type="color"></label></div>
+            <h3 class="order-sub">Background</h3>
+            <div class="row-line"><select id="lookBack" class="sel" aria-label="Background"></select><button id="lookOwnBtn" class="btn small hidden" type="button">Choose another picture…</button><input id="lookFile" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" aria-label="Background picture"></div>
+            <h3 class="order-sub" style="margin-top:18px">Side panel</h3>
+            <label class="check"><input id="lookSide" type="checkbox"> Show a panel about the highlighted game</label><p id="sideKit" class="muted small hidden" style="margin:6px 0 0">Not with the kit's picture: Sonic is in its place.</p>
+            <div id="sideTools" class="hidden" style="margin-top:8px"><div class="row-line"><b class="small">Pictures and texts from Skraper</b><button id="sideFolderBtn" class="btn small" type="button">Choose a folder…</button><button id="sideUsbBtn" class="btn small" type="button">Look on this USB</button><button id="sideClearBtn" class="btn small ghost hidden" type="button">Don't add them</button></div>
+              <p id="sideStatus" class="muted small" style="margin:8px 0 0" role="status"></p></div>
+            <div class="row-line" style="margin-top:18px"><button id="lookKit" class="btn small" type="button">Put the kit's look back</button><button id="lookUndo" class="btn small ghost" type="button">Undo changes</button></div>
+          </div>
+          <div>
+            <h3 class="order-sub">Theme packs</h3><div id="lookPacks" class="look-packs"></div>
+            <h3 class="order-sub">Sonic colors</h3><div id="lookSonic" class="look-packs"></div>
+          </div>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -1110,7 +1143,7 @@ async function showSetup(root){
     }else bad('The SonicCab folder is there, but SonicUpdate.state is missing, so the cabinet will not see this stick as an upgrade.');
   }else{
     const mine=USBINFO.kit;CAB.limited=false;
-    if(mine!==null){ready=!st.none;ok(`Pegasus kit</span> <span class="muted mono">${esc(mine)}`);if(kitIsOld(mine)){help=true;note(`Kit ${KIT_NEWEST.name} is newer.`)}}
+    if(mine!==null){ready=!st.none;ok(`Pegasus kit</span> <span class="muted mono">${esc(mine)}`);if(kitIsOld(mine)){help=true;say.push(`<div class="old-kit">Out of date: kit ${KIT_NEWEST.name} is out</div>`)}}
     else bad('The Pegasus kit is not complete (cabinet-kit/kit.txt is missing).');
     if(STICK.both)note('sonic.exposed is on this stick too. It removes Pegasus from the cabinet, so use one of the two.');
     if(st.none)bad('SonicUpdate.state is missing, so the cabinet will not offer the install.');else if(st.team||st.exposed){help=true;bad(`The cabinet update is ${esc(st.what)}, not the kit's.`)}
@@ -1131,6 +1164,15 @@ function showGuide(){
     <li>${fat('takes under 1 GB, plus your ROMs')}</li><li>Download <b>sonic-cabinet-kit.zip</b> (latest release) from ${a(KIT_SITE,'craftedbycindydo\'s page on GitHub')} and unzip it to the top of the stick, not into a folder.</li>
     <li>Choose the stick here again and add your games.</li>
     <li>${go} It takes about 10 minutes, and the screen may go black.</li></ol>`;
+  // The kit's own way to update a stick (its README): only what is in the zip's update folder, never the whole kit over an older one.
+  const old=!!STICK.kind&&!cabMode()&&kitIsOld(USBINFO.kit),wrong=USBINFO.fs&&!/^FAT/i.test(USBINFO.fs);$('setupTitle').textContent=old?'How to update the kit':'How to set it up';
+  const update=`${wrong?`<p class="bad">This stick is ${esc(USBINFO.fs)} and the cabinet needs FAT32. Formatting erases it, so copy your games and saves off it first. Then put the whole new kit on the empty stick, not the steps below.</p>`:''}<p>Your games, saves, BIOS files and button changes stay. Do not copy the whole kit over this stick.</p><ol>
+    <li>Download <b>sonic-cabinet-kit.zip</b> (latest release) from ${a(KIT_SITE,'craftedbycindydo\'s page on GitHub')} and unzip it on your computer.</li>
+    <li>From its <b>update</b> folder, copy to the stick (answer Replace):<ul>
+      <li><code>SonicUpdate.state</code> to the top of the stick</li><li>the 2 files in <code>cores</code> into <code>cabinet-kit/cores</code></li><li><code>kit.txt</code>, <code>arcade.version</code> and <code>retroarch.cfg</code> into <code>cabinet-kit</code></li>
+      <li>the 3 folders in <code>ROMs</code> into <code>ROMs</code></li><li><code>theme.qml</code> into <code>pegasus-frontend/themes/oneup</code></li></ul></li>
+    <li>Choose the stick here again. If you had picked a menu look in step 4, pick it again and write.</li>
+    <li>Turn the cabinet off, plug in the stick and turn it on. A short setup runs by itself.</li></ol>`;
   const pack=k=>`${a(TEAM_PACKS[k].at,TEAM_PACKS[k].tool)}`;
   const size=STICK.path==='cab19'?19:STICK.path==='cab17'?17:CAB.state?.s17||CAB.state?.is17?17:/19-inch/.test(CAB.state?.what||'')?19:null,sizes=size?[size]:[19,17],inch={19:'19-inch, Supreme',17:'17-inch, Deluxe'};
   const zip={19:`<b>sonic.zip</b> (${inch[19]}, 2.9 GB) from ${a(TEAM_SITE,'Team Encoder\'s page')}`,17:`<b>sonic-deluxe.zip</b> (${inch[17]}, 2.9 GB) from ${a('https://team-encoder.com/downloads/sonic-deluxe.zip','this download link')}`};
@@ -1150,7 +1192,7 @@ function showGuide(){
     ?[...state,['SonicCab','everything for the menu, with these inside:','dir'],['roms','games','dir in'],['icons','logos','dir in'],['controls','control pictures','dir in'],['order.txt','the order of the games','in']]
     :[['SonicUpdate.state','starts the install'],['cabinet-kit','RetroArch, Pegasus and the emulators','dir'],['pegasus-frontend','the look of the menu','dir'],['ROMs','games, one folder per system','dir'],['RetroArch','button settings for some games','dir'],['bios','BIOS files, if you have any','dir'],['update','only for updating an older kit','dir'],['README.txt','the kit\'s own notes']])}</ul>
     <p class="muted">Only one folder there? Move what is inside it to the top of the stick, or the cabinet will not find it.</p></div>`;
-  $('setupSteps').innerHTML=!STICK.kind?'':(cabMode()?cab:pegasus).replace('</ol>','</ol>'+layout);
+  $('setupSteps').innerHTML=!STICK.kind?'':old?update:(cabMode()?cab:pegasus).replace('</ol>','</ol>'+layout);
 }
 // Streamed, so a disk image of several GB is never held in memory. onBytes gets the bytes copied so far.
 async function copyZip(dir,name,file,onBytes){
@@ -1963,7 +2005,7 @@ async function refreshUsbStatus(){
       const m=await matchUsb(root);if(m){hit=m;USBINFO.drive={root:m.root}}
     }
     if(hit){USBINFO.free=hit.free;USBINFO.fs=hit.fs||'';$('usbFree').textContent=`${formatBytes(hit.free)} of ${formatBytes(hit.total)}`;
-      if(USBINFO.fs&&!/^FAT/i.test(USBINFO.fs))$('usbFree').insertAdjacentHTML('beforeend',` <span id="usbFormat" class="bad small">This stick is ${esc(USBINFO.fs)}. The cabinet needs FAT32.</span>`)}
+      if(USBINFO.fs&&!/^FAT/i.test(USBINFO.fs))$('usbFree').insertAdjacentHTML('beforeend',` <span id="usbFormat" class="bad small">This stick is ${esc(USBINFO.fs)}. The cabinet needs FAT32.</span>`);showGuide()}
   }catch(e){console.warn('Free space',e)}
   $('usbName').textContent=usbLabel(root);showArcadeUsb();await showSaves();
   renderSummary();
@@ -2848,7 +2890,8 @@ async function writeFavorites(root,ids,key){
     const launch=favLaunch(launchOf(texts.get(folder),item.file),folder,item.file);if(!launch){left.push(item.title);continue}
     const stand=`${folder} - ${item.file}.fav`;stands.set(stand,item.title);
     lines.push('',`game: ${oneLine(item.title)}`,`file: ${FAV_DIR}/${stand}`,`sort-by: ${String(stands.size).padStart(4,'0')}`,`launch: ${launch}`,`x-favorite: ${folder}/${item.file}`);
-    for(const kind of ['logo','panel','titlescreen'])if(await mediaFind(root,folder,basename(item.file),kind))lines.push(`assets.${kind}: ../${folder}/media/${basename(item.file)}/${kind}.png`);
+    const says=entryAbout(texts.get(folder)).get(item.key);if(says)for(const [k,v] of [['developer',says.maker],['release',says.year],['description',says.desc]])if(v)lines.push(`${k}: ${v}`);
+    for(const kind of ['logo','panel','titlescreen','boxFront'])if(await mediaFind(root,folder,basename(item.file),kind))lines.push(`assets.${kind}: ../${folder}/media/${basename(item.file)}/${kind}.png`);
   }
   const text=lines.length?['# Favorites: made by the SonicRetroARCH manager (step 4), which writes this file again each time.','collection: Favorites','shortname: favorites',`sort-by: ${key}`,...lines,''].join('\n'):'';
   if(stands.size){const d=await ensurePath(dir,[FAV_DIR]);for(const [n,title] of stands)if(!await tryFile(d,n)){await writeText(d,n,`Stands for "${title}" in the Favorites menu. The game itself is in its own system's folder.\n`);ARCADE.written.push([d,n])}}
@@ -2863,25 +2906,42 @@ async function writeFavorites(root,ids,key){
   if(left.length){out.problem=true;out.text+=` Not in Favorites, because the manager does not know how their menu starts them: ${shortList(left)}.`}
   return out;
 }
+// A game's name drawn as a picture is not a real logo. It is known by the exact color of its outline: ours (generateTitleLogo, also
+// SonicEncoder's) or Arcade Cabinet Manager's, which draws the zip's name. On a stick with 92 logos a third or more of every text logo
+// had that color and no real logo had any, so white logos such as Asterix are not taken for text. '' when it is not a text logo.
+const TEXT_LOGO_INKS=[['ours',[7,17,24]],['ours',[7,56,79]],['other',[13,16,32]]];
+async function textLogoKind(url){
+  try{
+    const bm=await createImageBitmap(await (await fetch(url)).blob()),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;
+    const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0);const d=x.getImageData(0,0,c.width,c.height).data,n=TEXT_LOGO_INKS.map(()=>0);let solid=0;
+    for(let i=0;i<d.length;i+=4)if(d[i+3]>250){solid++;TEXT_LOGO_INKS.forEach(([,k],j)=>{if(d[i]===k[0]&&d[i+1]===k[1]&&d[i+2]===k[2])n[j]++})}
+    return solid?TEXT_LOGO_INKS.find((_,j)=>n[j]>solid*.1)?.[0]||'':'';
+  }catch{return ''}
+}
 // Step 4's "Find missing logos" (every system) and "Auto logos" (one page of the open one): every game without a logo on the USB or one chosen here.
+// A text logo counts as none, unless the user picked it here (LOGO dialog). One of ours stays when nothing is found online.
 const FINDING={on:false,page:0,text:''};
 async function findMissingLogos(page=0){
   const tab=openMenu();if(!tab||FINDING.on)return;
-  Object.assign(FINDING,{on:true,page,text:'Finding logos…'});const per=ARRANGE.grid.perPage,where=page?(logosOnly()?'This box':`Page ${page}`):'All systems',todo=[],systems=new Set();let done=0,online=0;
+  Object.assign(FINDING,{on:true,page,text:'Finding logos…'});const per=ARRANGE.grid.perPage,where=page?(logosOnly()?'This box':`Page ${page}`):'All systems',todo=[],systems=new Set();let done=0,online=0,made=0,kept=0;
   showFinding();
   try{
     for(const st of page?[tab]:[...ARRANGE.folders.values()])for(const k of page?st.order.slice((page-1)*per,page*per):[...st.order]){
-      const it=st.items.get(k),item=it?.item||it,folder=it?.home||st.folder,id=`${folder}/${item?.key}`;if(!item||it.label||ARRANGE.custom.has(id))continue;
-      if(item.onUsb&&await orderLogo(folder,item,document.createElement('div')))continue;todo.push({folder,item,id});systems.add(folder)}
+      const it=st.items.get(k),item=it?.item||it,folder=it?.home||st.folder,id=`${folder}/${item?.key}`;const mine=ARRANGE.custom.get(id);if(!item||it.label||mine&&!mine.auto)continue;
+      const url=!mine&&item.onUsb&&await orderLogo(folder,item,document.createElement('div')),text=mine?'ours':url?await textLogoKind(url):'';if(url&&!text)continue;todo.push({folder,item,id,mine,text})}
     const queue=[...todo];
-    await Promise.all(Array.from({length:4},async()=>{while(queue.length){const {folder,item,id}=queue.shift(),r=await autoLogo(folder,item.title,item);
+    await Promise.all(Array.from({length:4},async()=>{while(queue.length){const {folder,item,id,mine,text}=queue.shift(),r=await autoLogo(folder,item.title,item);
       // A logo the user chose while this was looking stays.
-      if(!ARRANGE.custom.has(id)){ARRANGE.custom.set(id,{blob:r.blob,url:URL.createObjectURL(r.blob),file:item.file,folder,source:r.source});if(r.source!=='title as text')online++}
+      const words=r.source==='title as text';
+      if(words&&text==='ours')kept++;
+      else if(ARRANGE.custom.get(id)===mine){if(mine)URL.revokeObjectURL(mine.url);ARRANGE.custom.set(id,{blob:r.blob,url:URL.createObjectURL(r.blob),file:item.file,folder,source:r.source,auto:words});systems.add(folder);if(words)made++;else online++}
       FINDING.text=`Finding logos… ${++done} of ${todo.length}`;showFinding()}}));
   }finally{FINDING.on=false;showFinding()}
   if(!todo.length){toast(`${where}: every game has a logo.`);return}
   renderArrange();renderSummary();
-  toast(`${todo.length} logo${todo.length===1?'':'s'} added${page?'':` in ${systems.size} system${systems.size===1?'':'s'}`}: ${online} found online, ${todo.length-online} made from the title. Click a logo to change it. Saved when you write.`);
+  const n=online+made,stay=kept?` ${kept} still ha${kept===1?'s':'ve'} the title as text: nothing was found online.`:'';
+  if(!n){toast(`${where}: no new logos.${stay}`);return}
+  toast(`${n} logo${n===1?'':'s'} added${page?'':` in ${systems.size} system${systems.size===1?'':'s'}`}: ${online} found online, ${made} made from the title.${stay} Click a logo to change it. Saved when you write.`);
 }
 function showFinding(){
   const set=(b,on,text)=>{b.disabled=FINDING.on;b.textContent=on?FINDING.text:text};
@@ -3191,6 +3251,8 @@ function savedOrder(text){
 }
 // Lower-case file name -> the "game:" title of its entry, anywhere in the file.
 function entryTitles(text){const m=new Map();for(const b of text.split(/\r?\n[ \t]*\r?\n/)){const g=/^game:[ \t]*(.+?)\r?$/m.exec(b),f=/^file:[ \t]*(.+?)\r?$/m.exec(b);if(g&&f)m.set(f[1].trim().toLowerCase(),g[1].trim())}return m}
+// Lower-case file name -> what its entry says about the game: {desc, maker, year}.
+function entryAbout(text){const m=new Map(),val=(b,k)=>new RegExp(`^${k}:[ \\t]*(.+?)\\r?$`,'m').exec(b)?.[1].trim()||'';for(const b of text.split(/\r?\n[ \t]*\r?\n/)){const f=val(b,'file'),t={desc:val(b,'description'),maker:val(b,'developer'),year:val(b,'release').slice(0,4)};if(f&&(t.desc||t.maker||t.year))m.set(f.toLowerCase(),t)}return m}
 function ignoredFiles(text){const out=new Set();let on=false;for(const r of text.split('\n')){const l=r.replace(/\r$/,'');if(/^ignore-files?:/.test(l)){on=true;const v=l.replace(/^ignore-files?:/,'').trim();if(v)out.add(v.toLowerCase());continue}if(on&&/^[ \t]+\S/.test(l))out.add(l.trim().toLowerCase());else on=false}return out}
 // Writes the order: files are the folder's games in menu order, present the lower-case names of the files in the folder. Each one with an
 // entry in this manager's parts gets its sort-by line (after "file:"); one without any entry gets a short entry in the arcade part
@@ -3246,14 +3308,14 @@ async function readArrangeUsb(root){
     const segs=metaSegments(text),exts=folderExts(text),hidden=ignoredFiles(text),ours=new Set(),files=[];
     for(const s of segs)if(s.kind)for(const c of metaChunks(s.body)){const f=chunkFile(c);if(f)ours.add(f.toLowerCase())}
     for await(const [n,h] of d.entries()){const k=n.toLowerCase();if(h.kind==='file'&&!n.startsWith('._')&&k!=='metadata.pegasus.txt'&&(exts.includes(ext(n))||ours.has(k))&&!hidden.has(k))files.push(n)}
-    ARRANGE.usb.set(folder,{dir:d,exts,files,titles:entryTitles(text),outside:outsideFiles(segs),saved:savedOrder(text).map(f=>f.toLowerCase())});
+    ARRANGE.usb.set(folder,{dir:d,exts,files,titles:entryTitles(text),abouts:entryAbout(text),outside:outsideFiles(segs),saved:savedOrder(text).map(f=>f.toLowerCase())});
   }
   // As Pegasus sorts them: sort-by (text), then the collection name.
   FAVS.list=[...FAVS.saved];if(sys.length)sys.push({folder:FAV,label:'Favorites',key:FAVS.key||'0',name:'favorites'});
   const k=x=>x.key||x.name;SYSORDER.list=sys.sort((a,b)=>k(a).localeCompare(k(b),'en')||a.name.localeCompare(b.name,'en'));
 }
 // Favorites chosen before there was a USB stay, after the ones the USB has.
-async function arrangeUsbChanged(){const early=ARRANGE.root?[]:FAVS.list;TEAMORDER.order=null;ARRANGE.folders.clear();ARRANGE.sel=null;ARRANGE.pages=ORDER_PAGES;await readArrangeUsb(arcadeUsb());FAVS.list=[...new Set([...FAVS.list,...early])]}
+async function arrangeUsbChanged(){const early=ARRANGE.root?[]:FAVS.list;TEAMORDER.order=null;ARRANGE.folders.clear();ARRANGE.sel=null;ARRANGE.pages=ORDER_PAGES;await readArrangeUsb(arcadeUsb());await readLook(arcadeUsb());FAVS.list=[...new Set([...FAVS.list,...early])]}
 function folderSys(folder,file){const keys=Object.keys(CONSOLE_SYS).filter(k=>CONSOLE_SYS[k].folder===folder);return keys.find(k=>CONSOLE_SYS[k].exts.includes(ext(file)))||keys[0]||null}
 function arrangeTitle(folder,file){
   if(!ARCADE_FOLDERS.has(folder))return basename(file);
@@ -3266,11 +3328,11 @@ function sortItems(items,by){const name=(a,b)=>a.title.localeCompare(b.title,'en
 function plannedGames(){
   const out=new Map(),hide=new Map(),add=(m,folder,v)=>{if(!m.has(folder))m.set(folder,m===hide?new Set():[]);m===hide?m.get(folder).add(v):m.get(folder).push(v)};
   const {games,files}=arcadeFiles(),own=new Set(games.map(g=>`${g.emu}/${g.name}`));
-  for(const g of games){add(out,ARCADE_EMU[g.emu].folder,{file:`${g.name}.zip`,title:g.title,rating:g.rating});for(const k of Object.keys(ARCADE_EMU))if(k!==g.emu)add(hide,ARCADE_EMU[k].folder,`${g.name}.zip`.toLowerCase())}
+  for(const g of games){add(out,ARCADE_EMU[g.emu].folder,{file:`${g.name}.zip`,title:g.title,rating:g.rating,about:()=>[...entryAbout(arcadeEntry(g)).values()][0]});for(const k of Object.keys(ARCADE_EMU))if(k!==g.emu)add(hide,ARCADE_EMU[k].folder,`${g.name}.zip`.toLowerCase())}
   for(const f of files)if(!f.disk&&!own.has(`${f.emu}/${f.name}`))add(hide,ARCADE_EMU[f.emu].folder,`${f.name}.zip`.toLowerCase());
   for(const f of chosenConsoles()){
     const folder=CONSOLE_SYS[f.sys].folder,exts=ARRANGE.usb.get(folder)?.exts,keepZip=(zipped(f)||(f.online&&ext(f.name)==='.zip'))&&exts?.includes('.zip'),file=keepZip?f.name:f.target;
-    if(exts&&!exts.includes(ext(file)))continue;add(out,folder,{file,title:f.title,rating:f.rating});
+    if(exts&&!exts.includes(ext(file)))continue;add(out,folder,{file,title:f.title,rating:f.rating,about:()=>[...entryAbout(consoleEntry(f).join('\n')).values()][0]});
   }
   return {out,hide};
 }
@@ -3280,8 +3342,8 @@ function syncArrange(){
   const seen=new Set();
   for(const folder of names){
     const usb=ARRANGE.usb.get(folder),items=new Map(),gone=hide.get(folder)||new Set();
-    for(const n of usb?.files||[]){const k=n.toLowerCase();if(gone.has(k)&&!usb.outside.has(k))continue;const title=usb.titles.get(k)||arrangeTitle(folder,n);items.set(k,{key:k,file:n,title,rating:arrangeRating(folder,n,title),fixed:usb.outside.has(k),onUsb:true})}
-    for(const p of out.get(folder)||[]){const k=p.file.toLowerCase();if(!items.has(k))items.set(k,{key:k,file:p.file,title:p.title,rating:p.rating,fixed:!!usb?.outside.has(k),isNew:true})}
+    for(const n of usb?.files||[]){const k=n.toLowerCase();if(gone.has(k)&&!usb.outside.has(k))continue;const title=usb.titles.get(k)||arrangeTitle(folder,n);items.set(k,{key:k,file:n,title,rating:arrangeRating(folder,n,title),fixed:usb.outside.has(k),onUsb:true,about:usb.abouts?.get(k)})}
+    for(const p of out.get(folder)||[]){const k=p.file.toLowerCase();if(!items.has(k))items.set(k,{key:k,file:p.file,title:p.title,rating:p.rating,fixed:!!usb?.outside.has(k),isNew:true,about:p.about})}
     if(!items.size)continue;seen.add(folder);
     const st=ARRANGE.folders.get(folder)||{order:[],dirty:false};ARRANGE.folders.set(folder,st);
     const movable=[...items.values()].filter(i=>!i.fixed);
@@ -3311,7 +3373,7 @@ function renderArrange(){
     b.setAttribute('aria-selected',String(f.folder===ARRANGE.tab));b.tabIndex=f.folder===ARRANGE.tab?0:-1;b.innerHTML=`${f.folder===FAV?'★ ':''}${esc(orderLabel(f.folder))}<span>${f.items.size.toLocaleString('en-US')}${f.dirty?f.folder===FAV?' · changed':' · moved':''}</span>`;
     b.addEventListener('click',()=>{ARRANGE.tab=f.folder;ARRANGE.sel=null;ARRANGE.pages=ORDER_PAGES;renderArrange();$(`order-${f.folder}`)?.focus()});tabs.appendChild(b)}
   $('orderArea').classList.toggle('hidden',!st);$('orderLogosRow').classList.toggle('hidden',!st);$('orderEmpty').classList.toggle('hidden',!!st);
-  const any=SYSORDER.dirty||ARRANGE.custom.size>0||ARRANGE.controls.size>0||ARRANGE.fav.dirty||!!ARRANGE.team?.dirty||[...ARRANGE.folders.values()].some(f=>f.dirty);$('orderDirty').classList.toggle('hidden',!any);$('step4').classList.toggle('done',any);
+  renderLook();const any=lookDirty()||sideWaits()||SYSORDER.dirty||ARRANGE.custom.size>0||ARRANGE.controls.size>0||ARRANGE.fav.dirty||!!ARRANGE.team?.dirty||[...ARRANGE.folders.values()].some(f=>f.dirty);$('orderDirty').classList.toggle('hidden',!any);$('step4').classList.toggle('done',any);
   if(!st)return;
   const {cols,perPage}=ARRANGE.grid,n=st.order.length,pages=Math.ceil(n/perPage),shown=Math.min(pages,ARRANGE.pages);
   $('orderHelp').textContent=logosOnly()?`Click a game to choose its logo.${st.planned?' New games from step 3 are marked New.':''}`:`Drag a game to another place, or click it and use the buttons above. Click a game's logo square to choose its logo. Each box is one page of the cabinet's menu: ${perPage} games${teamMode()?'':`, ${cols} across`}.${st.planned?' New games from step 3 are marked New.':''}`;
@@ -3394,6 +3456,543 @@ async function writeOrderPart(root,folders){
   return done.length?`Menu order saved for ${done.join(', ')}.`:'';
 }
 
+// Menu look (step 4, optional): our own theme for the kit's Pegasus menu, app/templates/menu-look.qml, with the user's colors and
+// background filled in. It replaces the kit's theme.qml, as the kit chooses its theme only during setup. The file that was there is kept as
+// theme-before-look.txt and put back by "Put the kit's look back". The look itself is a line in theme.qml, so there is one thing to read.
+const LOOK_MARK='// SonicRetroARCH menu look:',LOOK_BEFORE='theme-before-look.txt',LOOK_PICTURE='sra-background.jpg',KIT_PICTURE='local_sonic_bg.png';
+const LOOK_SONIC=[['Sonic',{main:'#0e4aa3',high:'#ffd21f',bar:'#f5a81c',back:'kit'}],
+  ['Shadow',{main:'#1d1518',high:'#ff4338',bar:'#8f1414',back:'bolts'}],
+  ['Super',{main:'#6b4300',high:'#ffe45c',bar:'#c98a00',back:'burst'}],
+  ['Metal',{main:'#25324a',high:'#6fc8ff',bar:'#46566f',back:'plates'}],
+  ['Knuckles',{main:'#8c1a12',high:'#ffc24d',bar:'#1f7a43',back:'peaks'}],
+  ['Tails',{main:'#b3560f',high:'#ffe08a',bar:'#5a2c0a',back:'clouds'}],
+  ['Amy',{main:'#b32562',high:'#ffc1dc',bar:'#d14a86',back:'hearts'}],
+  ['Chaos Emerald',{main:'#0a4a38',high:'#8dffc2',bar:'#06302a',back:'gems'}],
+  ['Green Hill',{main:'#1466c8',high:'#ffe14d',bar:'#1f7d2c',back:'hill'}],
+  ['Jungle',{main:'#0f5a3c',high:'#c8f25a',bar:'#5a3714',back:'jungle'}],
+  ['Factory',{main:'#1f3078',high:'#ffd21f',bar:'#7a2a96',back:'factory'}],
+  ['City',{main:'#33277a',high:'#ffc23d',bar:'#b8276a',back:'studio'}],
+  ['Casino',{main:'#2c1c78',high:'#ffd84a',bar:'#a3163f',back:'casino'}],
+  ['Classic SEGA',{main:'#0b1f4d',high:'#4aa3ff',bar:'#0f3fae',back:'lines'}]];
+const LOOK_PACKS=[['Midnight',{main:'#12306b',high:'#5fd8ff',bar:'#0d1f45',back:'stars'}],
+  ['Sunset',{main:'#5a1f6e',high:'#ffd166',bar:'#d9572b',back:'sun'}],
+  ['Emerald',{main:'#0b5a43',high:'#ffd75e',bar:'#0a3d30',back:'diamonds'}],
+  ['Neon grid',{main:'#3a1466',high:'#ff5fd2',bar:'#17102e',back:'grid'}],
+  ['Neon night',{main:'#241248',high:'#3ff0e0',bar:'#b3228f',back:'city'}],
+  ['Ocean',{main:'#0b4a6f',high:'#7fe3ff',bar:'#07324d',back:'waves'}],
+  ['Lava',{main:'#5a1408',high:'#ffa02e',bar:'#2b0a06',back:'lava'}],
+  ['Ice',{main:'#2a6388',high:'#dff6ff',bar:'#163f5c',back:'snow'}],
+  ['Candy',{main:'#a02c78',high:'#ffe27a',bar:'#5b2a8c',back:'bubbles'}],
+  ['Arcade carpet',{main:'#1b1240',high:'#ff4fa3',bar:'#2d1a6b',back:'carpet'}],
+  ['Speedway',{main:'#2b2f36',high:'#ffe14d',bar:'#b51f24',back:'checks'}],
+  ['Logarithmic',{main:'#43168a',high:'#d9a0ff',bar:'#2a0c66',back:'log'}],
+  ['Schwarzschild',{main:'#1a2360',high:'#8fc0ff',bar:'#0a0d2a',back:'hole'}],
+  ['Mandelbrot',{main:'#2c1673',high:'#ffd23f',bar:'#8f1f78',back:'fractal'}],...LOOK_SONIC];
+const LOOK_BACKS=[['stars','Stars'],['sun','Setting sun'],['diamonds','Diamonds'],['grid','Neon grid'],['city','City at night'],['waves','Waves'],['lava','Lava'],['snow','Snow'],['bubbles','Bubbles'],['carpet','Arcade carpet'],['checks','Checkered road'],['log','Curved grid'],['hole','Black hole'],['fractal','Fractal'],
+  ['bolts','Lightning'],['burst','Sunburst'],['plates','Steel plates'],['peaks','Mountains'],['clouds','Clouds'],['hearts','Hearts'],['gems','Gems'],['hill','Green hills'],['jungle','Jungle'],['factory','Factory'],['studio','Studio city'],['casino','Casino'],['lines','Lines'],['kit','The kit\'s picture'],['own','My own picture']];
+// saved: the look on the stick (null: another theme, so the kit's). now: the look shown here. picture: the user's own background, new (blob) or from the stick.
+const LOOK={root:null,dir:null,saved:null,now:null,picture:null,fresh:null,kit:null,shape:'5:4',side:false,sel:0,seq:0,images:new Map(),card:null,cardSeq:0,timer:0};
+const lookSame=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const lookDirty=()=>!!LOOK.dir&&(!lookSame(LOOK.saved,LOOK.now)||!!LOOK.fresh&&LOOK.now?.back==='own');
+function lookClean(l){const c=x=>/^#[0-9a-f]{6}$/i.test(x);return l&&c(l.main)&&c(l.high)&&c(l.bar)&&LOOK_BACKS.some(([k])=>k===l.back)?{main:l.main.toLowerCase(),high:l.high.toLowerCase(),bar:l.bar.toLowerCase(),back:l.back,...(l.side===true&&l.back!=='kit'?{side:true}:{})}:null}
+function parseLook(text){if(!text.includes(LOOK_MARK))return null;let l=null;try{l=lookClean(JSON.parse(/^\/\/ look: (\{.*\})\r?$/m.exec(text)?.[1]||'null'))}catch{}return l||{...LOOK_PACKS[0][1]}}
+const lookRgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+// k below 0 goes to black, above 0 to white.
+const lookShade=(c,k)=>`#${lookRgb(c).map(v=>Math.round(k<0?v*(1+k):v+(255-v)*k).toString(16).padStart(2,'0')).join('')}`;
+const lookFade=(c,a)=>`rgba(${lookRgb(c).join(',')},${a})`;
+function lookInk(c){const [r,g,b]=lookRgb(c).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b>.3?'#111111':'#ffffff'}
+// The games start further right beside the kit's Sonic and beside the side panel.
+const lookLeft=l=>l.back==='kit'||l.side?.335:.028;
+// theme.qml for a look. The template's settings and the control card's lines are filled in; everything else stays.
+function lookTheme(template,look){
+  const l=lookClean(look),t=template.replace(/\r\n/g,'\n'),a=t.indexOf('    // look start\n'),b=t.indexOf('    // look end\n');
+  const mine=['main','mainInk','high','bar','barInk'].map(k=>[`look${k[0].toUpperCase()}${k.slice(1)}`,{mainInk:lookInk(l.main),barInk:lookInk(l.bar)}[k]||l[k]]).map(([n,v])=>`    property color ${n}: "${v}"\n`).join('')
+    +`    property string lookPicture: "assets/${l.back==='kit'?KIT_PICTURE:LOOK_PICTURE}"\n    property real lookLeft: ${lookLeft(l)}\n    property bool lookPictureLeft: ${l.back==='kit'}\n    property bool lookSide: ${!!l.side}\n`;
+  if(!t.startsWith(LOOK_MARK)||a<0||b<a||!t.includes('\n// look: {}\n')||!t.includes('    // CONTROL-CARD\n')||!t.includes('        // CONTROL-CARD-KEY\n'))throw new Error('The menu look file of this manager is damaged. Download the manager again.');
+  return (t.slice(0,a)+'    // look start\n'+mine+t.slice(b)).replace('\n// look: {}\n',()=>`\n// look: ${JSON.stringify(l)}\n`)
+    .replace('        // CONTROL-CARD-KEY\n',()=>`${THEME_KEY_LINE}\n`).replace('    // CONTROL-CARD\n',()=>`${THEME_BLOCK.join('\n')}\n`);
+}
+// More backgrounds: each gets the canvas, its size, the look and the same made-up random numbers every time.
+const LOOK_DRAW={
+  // A black sphere in a grid of space that sinks toward it, with the dashed horizon around it and arrows for what falls in.
+  hole(x,W,H,l,rnd){
+    const cx=W/2,cy=H*.46,R=H*.145,g=x.createRadialGradient(cx,cy,R*.5,cx,cy,W*.62);g.addColorStop(0,lookShade(l.main,.12));g.addColorStop(1,lookShade(l.main,-.8));x.fillStyle=g;x.fillRect(0,0,W,H);
+    for(let i=0;i<190;i++){const r=W*(.0006+rnd()**4*.002);x.fillStyle=`rgba(255,255,255,${.25+rnd()*.7})`;x.beginPath();x.arc(rnd()*W,rnd()*H,r,0,7);x.fill()}
+    const at=(r,a)=>[cx+r*Math.cos(a),cy+r*.4*Math.sin(a)+R*.62*((R/r)**1.6-.18)*(r>R*1.02?1:.0)+(r>R*1.02?0:R*.5)],space=near=>{
+      for(let i=0,r=R*1.03;i<17;i++,r*=1.13){x.globalAlpha=Math.max(.16,.8-i*.045);x.beginPath();for(let k=0;k<=48;k++){const a=(near?0:Math.PI)+k*Math.PI/48,p=at(r,a);k?x.lineTo(...p):x.moveTo(...p)}x.stroke()}
+      for(let n=0;n<=22;n++){const a=(near?0:Math.PI)+n*Math.PI/22;for(let i=0,r=R*1.03;i<16;i++,r*=1.13){x.globalAlpha=Math.max(.14,.75-i*.045);x.beginPath();x.moveTo(...at(r,a));x.lineTo(...at(r*1.065,a));x.lineTo(...at(r*1.13,a));x.stroke()}}x.globalAlpha=1};
+    x.strokeStyle=l.high;x.lineWidth=W/620;space(false);
+    // The light bent around it.
+    const glow=x.createRadialGradient(cx,cy,R*.92,cx,cy,R*1.75);glow.addColorStop(0,'rgba(255,214,150,.95)');glow.addColorStop(.12,'rgba(255,150,60,.55)');glow.addColorStop(1,'rgba(255,90,40,0)');x.fillStyle=glow;x.beginPath();x.arc(cx,cy,R*1.75,0,7);x.fill();
+    const ball=x.createRadialGradient(cx-R*.35,cy-R*.45,R*.1,cx,cy,R);ball.addColorStop(0,'#1b2a5c');ball.addColorStop(.55,'#070a1c');ball.addColorStop(1,'#000004');x.fillStyle=ball;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();
+    x.lineWidth=W/900;x.strokeStyle=lookFade(l.high,.42);for(let i=1;i<6;i++){x.beginPath();x.ellipse(cx,cy,R*Math.cos(i*Math.PI/12),R,0,0,7);x.stroke()}x.beginPath();x.moveTo(cx,cy-R);x.lineTo(cx,cy+R);x.stroke();
+    for(let i=-4;i<=4;i++){const a=i*Math.PI/10,ry=R*Math.cos(a);x.beginPath();x.ellipse(cx,cy-R*Math.sin(a)*.93,ry,ry*.3,0,0,Math.PI);x.stroke()}
+    x.strokeStyle='#fff3dc';x.lineWidth=W/420;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();
+    x.strokeStyle=l.high;x.lineWidth=W/620;space(true);
+    x.strokeStyle='#ff4d5e';x.lineWidth=W/330;x.setLineDash([W*.012,W*.008]);x.beginPath();for(let k=0;k<=96;k++){const p=at(R*1.42,k*Math.PI/48);k?x.lineTo(...p):x.moveTo(...p)}x.stroke();x.setLineDash([]);
+    x.strokeStyle=x.fillStyle='#b79bff';x.lineWidth=W/330;for(let i=0;i<14;i++){const a=(i+.5)*Math.PI/7,c=Math.cos(a),s=Math.sin(a),px=cx+c*R*2.15,py=cy+s*R*1.72,qx=cx+c*R*1.78,qy=cy+s*R*1.4,t=Math.atan2(qy-py,qx-px),n=W*.013;
+      x.beginPath();x.moveTo(px,py);x.lineTo(qx,qy);x.stroke();x.beginPath();x.moveTo(qx+Math.cos(t)*n,qy+Math.sin(t)*n);x.lineTo(qx+Math.cos(t+2.3)*n*.8,qy+Math.sin(t+2.3)*n*.8);x.lineTo(qx+Math.cos(t-2.3)*n*.8,qy+Math.sin(t-2.3)*n*.8);x.fill()}
+  },
+  // The Mandelbrot set as an old computer would show it: big pixels, few colors, a dot pattern between them and faint scan lines.
+  fractal(x,W,H,l){
+    const w=320,h=256,most=96;
+    // How fast each point runs away is the same for every color, so it is worked out once. 0 = never.
+    if(!LOOK.fractal){const f=LOOK.fractal=new Float32Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const cr=-2.28+i*3.1/w,ci=(j-h*.445)*3.1/w;let a=0,b=0,n=0;while(n<most&&a*a+b*b<64){const t=a*a-b*b+cr;b=2*a*b+ci;a=t;n++}f[j*w+i]=n===most?0:Math.max(.01,n+1-Math.log2(Math.log2(a*a+b*b)/2))}}
+    const stops=[lookShade(l.main,-.72),lookShade(l.main,-.35),l.main,lookShade(l.bar,-.1),lookShade(l.bar,.25),'#ff6b3d',l.high,'#fff7d0','#4fe3d6','#1f7fd8'].map(lookRgb),dots=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+    const c=document.createElement('canvas');c.width=w;c.height=h;const p=c.getContext('2d'),d=p.createImageData(w,h);
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){const n=LOOK.fractal[j*w+i],k=(j*w+i)*4;let rgb=[6,4,20];if(n){const t=Math.max(0,Math.log2(n+.6)*1.75-.6),s=Math.floor(t)+(t%1>(dots[j%4*4+i%4]+.5)/16?1:0);rgb=stops[s<stops.length?s:2+(s-2)%(stops.length-2)]}d.data[k]=rgb[0];d.data[k+1]=rgb[1];d.data[k+2]=rgb[2];d.data[k+3]=255}
+    p.putImageData(d,0,0);const smooth=x.imageSmoothingEnabled;x.imageSmoothingEnabled=x.getTransform().a<.5;x.drawImage(c,0,0,W,H);x.imageSmoothingEnabled=smooth;
+    x.fillStyle='rgba(0,0,10,.2)';for(let y=0;y<H;y+=H/128)x.fillRect(0,y,W,H/256);
+    // Darker where the menu writes the game's name.
+    const low=x.createLinearGradient(0,H*.77,0,H*.83);low.addColorStop(0,'rgba(6,4,20,0)');low.addColorStop(1,'rgba(6,4,20,.72)');x.fillStyle=low;x.fillRect(0,H*.77,W,H*.23);
+  },
+  // A wall of squares that bends into the floor: the rows get closer toward the bend and wider again after it, the columns fan out.
+  log(x,W,H,l){
+    const bend=H*.55,wall=x.createLinearGradient(0,0,0,bend);wall.addColorStop(0,lookShade(l.main,-.62));wall.addColorStop(.6,lookShade(l.main,-.5));wall.addColorStop(1,lookShade(l.main,-.68));x.fillStyle=wall;x.fillRect(0,0,W,H);
+    const spot=(cx,cy,r,c,flat)=>{x.save();x.translate(cx,cy);x.scale(1,flat);const g=x.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,c);g.addColorStop(1,lookFade('#000000',0));x.fillStyle=g;x.fillRect(-W,-H*3,W*2,H*6);x.restore()};
+    x.fillStyle='rgba(110,0,90,.2)';x.fillRect(0,0,W,bend);spot(W/2,H*.4,W*.45,'rgba(150,40,170,.42)',.8);
+    const floor=x.createLinearGradient(0,bend-H*.015,0,H*.87);floor.addColorStop(0,lookFade('#3a10d8',0));floor.addColorStop(.12,lookFade('#3f12d6',.72));floor.addColorStop(1,lookFade(lookShade(l.main,.1),.9));x.fillStyle=floor;x.fillRect(0,bend-H*.015,W,H*.47);
+    x.save();x.beginPath();x.rect(0,bend,W,H);x.clip();spot(W/2,H*.76,W*.45,lookFade(lookShade(l.high,.1),.3),.42);x.restore();
+    const edge=x.createLinearGradient(0,0,W,0);edge.addColorStop(0,'rgba(5,0,18,.6)');edge.addColorStop(.3,'rgba(5,0,18,0)');edge.addColorStop(.7,'rgba(5,0,18,0)');edge.addColorStop(1,'rgba(5,0,18,.6)');x.fillStyle=edge;x.fillRect(0,0,W,H);
+    const soft=v=>Math.log(1+Math.exp(v)),gap=y=>W/22*(1+.1*Math.max(0,1-y/bend)+.42*soft((y-bend)/(H*.034))),near=y=>y<bend?.16+.5*(1-y/bend):.22+.7*Math.min(1,(y-bend)/(H*.3));
+    x.strokeStyle=l.high;const line=(alpha,wide,path)=>{for(const [w,a] of [[5,.16],[1,1]]){x.globalAlpha=alpha*a;x.lineWidth=wide*w;x.beginPath();path();x.stroke()}};
+    for(let y=0;y<H;y+=H/90){const a=near(y+H/180);line(a,W*(y<bend?.0011:.0011+.0012*Math.min(1,(y-bend)/(H*.3))),()=>{for(let n=-14;n<=14;n++){const px=W/2+n*gap(y),q=W/2+n*gap(y+H/90);if(Math.max(px,q)<0||Math.min(px,q)>W)continue;x.moveTo(px,y);x.lineTo(q,y+H/90)}})}
+    const row=y=>line(near(y)*.85,W*.0012,()=>{x.moveTo(0,y);x.lineTo(W,y)});
+    for(let d=H*.007,y=bend;y>0;d*=1.19){y-=d;row(y)}for(let d=H*.008,y=bend;y<H;d*=1.27){y+=d;row(y)}x.globalAlpha=1;
+  },
+  jungle(x,W,H,l,rnd){
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,lookShade(l.main,-.35));g.addColorStop(.45,lookShade(l.main,.35));g.addColorStop(1,lookShade(l.main,-.3));x.fillStyle=g;x.fillRect(0,0,W,H);
+    // Light through the trees, trunks from far to near, a waterfall between them.
+    for(let i=0;i<6;i++){const px=W*(.1+i*.17);x.fillStyle=lookFade(l.high,.07);x.beginPath();x.moveTo(px,0);x.lineTo(px+W*.05,0);x.lineTo(px-W*.05,H*.8);x.lineTo(px-W*.19,H*.8);x.fill()}
+    for(let i=0;i<9;i++){const px=W*(i+rnd()*.6)/8.5,w=W*(.012+rnd()*.014);x.fillStyle=lookShade(l.main,-.2);x.fillRect(px,0,w,H*.8)}
+    const fx=W*.6,fw=W*.12,fall=x.createLinearGradient(fx,0,fx+fw,0);fall.addColorStop(0,'#4fb8d8');fall.addColorStop(.5,'#d6f7ff');fall.addColorStop(1,'#4fb8d8');x.fillStyle=fall;x.fillRect(fx,H*.2,fw,H*.6);
+    for(let i=0;i<26;i++){x.fillStyle=rnd()<.5?'rgba(255,255,255,.5)':'rgba(30,120,160,.35)';x.fillRect(fx+rnd()*fw*.96,H*(.2+rnd()*.5),W*.003,H*(.04+rnd()*.12))}
+    x.fillStyle='#3d6b45';x.beginPath();x.ellipse(fx+fw/2,H*.2,fw*.75,H*.03,0,0,7);x.fill();x.fillStyle='rgba(235,252,255,.75)';for(let i=0;i<12;i++){x.beginPath();x.arc(fx+fw*(i/11),H*.775,W*(.01+rnd()*.012),0,7);x.fill()}
+    for(const [px,w] of [[.02,.05],[.345,.045],[.93,.055]]){const t=x.createLinearGradient(W*px,0,W*(px+w),0);t.addColorStop(0,'#3e2410');t.addColorStop(.4,'#8a5a2b');t.addColorStop(1,'#2e1a0b');x.fillStyle=t;x.beginPath();x.moveTo(W*px,0);x.lineTo(W*(px+w),0);x.quadraticCurveTo(W*(px+w*.85),H*.6,W*(px+w*1.5),H*.86);x.lineTo(W*(px-w*.5),H*.86);x.quadraticCurveTo(W*(px+w*.15),H*.6,W*px,0);x.fill();
+      x.strokeStyle='rgba(30,14,4,.5)';x.lineWidth=W/400;for(let i=1;i<14;i++){x.beginPath();x.moveTo(W*(px+w*.08),H*i*.058);x.quadraticCurveTo(W*(px+w*.5),H*(i*.058+.018),W*(px+w*.92),H*i*.058);x.stroke()}}
+    const leaf=(px,py,len,a,c)=>{x.save();x.translate(px,py);x.rotate(a);x.fillStyle=c;x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(len*.45,-len*.3,len,0);x.quadraticCurveTo(len*.45,len*.3,0,0);x.fill();x.strokeStyle='rgba(255,255,255,.2)';x.lineWidth=W/700;x.beginPath();x.moveTo(0,0);x.lineTo(len*.92,0);x.stroke();x.restore()};
+    // Vines hang in swings from the top.
+    for(let i=0;i<5;i++){const a=W*(i*.22-.03),b=a+W*.26,d=H*(.16+rnd()*.14);x.strokeStyle='#4a7a1e';x.lineWidth=W*.004;x.beginPath();x.moveTo(a,H*.06);x.quadraticCurveTo((a+b)/2,d*2,b,H*.06);x.stroke();for(let k=1;k<9;k++){const t=k/9,px=a+(b-a)*t,py=(1-t)**2*H*.06+2*t*(1-t)*d*2+t*t*H*.06;leaf(px,py,W*.02,k%2?1.1:2.1,k%2?'#6cc23a':'#3f9a35')}}
+    for(let i=0;i<34;i++){const px=W*(i+rnd())/33;leaf(px,-H*.01,W*(.05+rnd()*.05),1.57+(rnd()-.5)*1.7,lookShade(['#1f7a3a','#2f9a3f','#14602f'][i%3],-.15))}
+    x.fillStyle='#16451f';x.beginPath();x.moveTo(0,H);x.lineTo(0,H*.8);for(let i=0;i<=20;i++)x.lineTo(W*i/20,H*(.8+Math.sin(i*1.3)*.012));x.lineTo(W,H);x.fill();
+    for(let i=0;i<12;i++){const px=W*(i+.2+rnd()*.6)/12,py=H*.825,n=W*(.045+rnd()*.03);[-2.8,-2.3,-1.85,-1.3,-.85,-.35].forEach((a,k)=>leaf(px,py,n*(k===2||k===3?1.15:.9),a,k%2?'#3fb24a':'#238a3b'))}
+    for(const [q,c] of [[.17,'#ff5a7a'],[.5,'#ffb02e'],[.8,'#ff5a7a']]){for(let i=0;i<6;i++)leaf(W*q,H*.775,W*.02,i*1.047,c);x.fillStyle='#fff3a0';x.beginPath();x.arc(W*q,H*.775,W*.006,0,7);x.fill()}
+    x.fillStyle=lookShade(l.main,-.72);x.fillRect(0,H*.825,W,H*.18);
+  },
+  factory(x,W,H,l,rnd){
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,lookShade(l.main,-.65));g.addColorStop(1,lookShade(l.main,.1));x.fillStyle=g;x.fillRect(0,0,W,H);
+    // The plant far away: towers, chimneys and small lights.
+    for(let k=0;k<2;k++){let px=-10;while(px<W){const w=W*(.03+rnd()*.05),h=H*(.5-k*.14+rnd()*.2);x.fillStyle=lookShade(l.main,-.25-k*.2);x.fillRect(px,H*.84-h,w,h);if(rnd()<.35)x.fillRect(px+w*.35,H*.84-h-H*.07,w*.2,H*.07);for(let i=0;i<7;i++)if(rnd()<.55){x.fillStyle=rnd()<.5?lookFade(l.high,.8):'rgba(120,220,255,.7)';x.fillRect(px+w*(.15+rnd()*.65),H*.84-h+rnd()*h*.9,W*.004,H*.006)}px+=w+W*.008}}
+    // Tanks of glowing liquid in glass, with bubbles.
+    for(const [px,c] of [[.035,'#ff4fc8'],[.35,'#3fd8ff'],[.665,'#ff4fc8'],[.955,'#3fd8ff']]){const a=W*(px-.035),w=W*.07,y=H*.2,h=H*.56,t=x.createLinearGradient(a,0,a+w,0);t.addColorStop(0,lookShade(c,-.55));t.addColorStop(.35,c);t.addColorStop(1,lookShade(c,-.6));
+      x.fillStyle='rgba(190,225,255,.18)';x.fillRect(a,y,w,h);x.fillStyle=t;x.fillRect(a,y+h*.24,w,h*.76);x.fillStyle=lookShade(c,.55);x.beginPath();x.ellipse(a+w/2,y+h*.24,w/2,H*.009,0,0,7);x.fill();
+      for(let i=0;i<12;i++){x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.arc(a+w*(.15+rnd()*.7),y+h*(.3+rnd()*.66),W*(.002+rnd()*.004),0,7);x.fill()}x.fillStyle='rgba(255,255,255,.28)';x.fillRect(a+w*.12,y,w*.1,h);
+      for(const q of [y-H*.02,y+h-H*.005]){x.fillStyle='#8d9bb8';x.fillRect(a-W*.008,q,w+W*.016,H*.03);x.fillStyle='rgba(0,0,0,.35)';x.fillRect(a-W*.008,q+H*.021,w+W*.016,H*.009)}}
+    // Pipes: a dark edge, the color and a line of light.
+    const pipe=(pts,c,w)=>{x.lineJoin='round';for(const [col,k] of [[lookShade(c,-.6),1],[c,.72],[lookShade(c,.55),.16]]){x.strokeStyle=col;x.lineWidth=w*k;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(W*a,H*b):x.moveTo(W*a,H*b));x.stroke()}
+      for(const [a,b] of pts.slice(1,-1)){x.fillStyle=lookShade(c,-.45);x.beginPath();x.arc(W*a,H*b,w*.62,0,7);x.fill();x.fillStyle=lookShade(c,.2);x.beginPath();x.arc(W*a,H*b,w*.3,0,7);x.fill()}};
+    pipe([[-.05,.095],[.2,.095],[.2,.33],[.5,.33],[.5,.1],[1.05,.1]],'#2f6fe0',W*.026);pipe([[-.05,.565],[.19,.565],[.19,.7],[.52,.7],[.52,.58],[.81,.58],[.81,.34],[1.05,.34]],l.high,W*.026);
+    // Yellow and black edge, plates, and the pink pool under it.
+    const y=H*.775;x.fillStyle='#4a5674';x.fillRect(0,y,W,H*.23);for(let i=0;i<17;i++){x.fillStyle=i%2?'#56638a':'#414d6c';x.fillRect(i*W/16,y+H*.03,W/16-2,H*.03)}
+    x.save();x.beginPath();x.rect(0,y,W,H*.026);x.clip();x.fillStyle='#15151c';x.fillRect(0,y,W,H);x.fillStyle=l.high;for(let i=-1;i<30;i++){const a=i*W/28;x.beginPath();x.moveTo(a,y+H*.026);x.lineTo(a+W/56,y+H*.026);x.lineTo(a+W/56+H*.026,y);x.lineTo(a+H*.026,y);x.fill()}x.restore();
+    const pool=x.createLinearGradient(0,H*.83,0,H*.9);pool.addColorStop(0,'#a53aa8');pool.addColorStop(1,'#3a1050');x.fillStyle=pool;x.beginPath();x.moveTo(0,H);for(let i=0;i<=64;i++)x.lineTo(i*W/64,H*(.823+.004*Math.sin(i*.9)));x.lineTo(W,H);x.fill();
+  },
+  studio(x,W,H,l,rnd){
+    const g=x.createLinearGradient(0,0,0,H*.8);g.addColorStop(0,lookShade(l.main,-.35));g.addColorStop(.6,lookShade(l.bar,.05));g.addColorStop(1,'#ff9d4a');x.fillStyle=g;x.fillRect(0,0,W,H);
+    // Searchlights behind the skyline.
+    for(const [px,a] of [[.12,-.3],[.3,.25],[.66,-.22],[.88,.3]]){x.save();x.translate(W*px,H*.8);x.rotate(a);const b=x.createLinearGradient(0,0,0,-H*.85);b.addColorStop(0,'rgba(255,250,210,.5)');b.addColorStop(1,'rgba(255,250,210,0)');x.fillStyle=b;x.beginPath();x.moveTo(-W*.006,0);x.lineTo(-W*.05,-H*.85);x.lineTo(W*.05,-H*.85);x.lineTo(W*.006,0);x.fill();x.restore()}
+    const colors=['#23b5c4','#e8408f','#6a4fd8','#f08a2c'];
+    for(let k=0;k<2;k++){let px=-W*.02,n=k;while(px<W){const w=W*(.07+rnd()*.05),h=H*(k?.2+rnd()*.24:.42+rnd()*.24),y=H*.8-h,c=lookShade(colors[n++%4],k?-.42:-.62);x.fillStyle=c;x.fillRect(px,y,w,h);x.fillStyle=lookShade(c,.18);x.fillRect(px,y,w*.1,h);x.fillStyle=lookShade(c,.3);x.fillRect(px-2,y,w+4,H*.007);
+      const d=w/6;for(let a=px+d*.7;a<px+w-d;a+=d*1.05)for(let b=y+H*.025;b<H*.79;b+=H*.03)if(rnd()<.55){x.fillStyle=rnd()<.7?'rgba(255,232,150,.85)':'rgba(120,240,255,.8)';x.fillRect(a,b,d*.6,H*.014)}
+      // A dish or a mast on some roofs.
+      if(k&&rnd()<.6){const cx=px+w*.5;x.strokeStyle='#e8ecf4';x.lineWidth=W/420;x.beginPath();x.moveTo(cx,y);x.lineTo(cx,y-H*.03);x.stroke();x.fillStyle='#dfe6f2';x.save();x.translate(cx,y-H*.035);x.rotate(-.6);x.beginPath();x.arc(0,0,W*.018,0,Math.PI);x.fill();x.restore();x.fillStyle='#ff4d5e';x.beginPath();x.arc(cx+W*.008,y-H*.052,W*.003,0,7);x.fill()}px+=w}}
+    // A film reel, a television and a clapperboard as signs, with bulbs around them.
+    const bulbs=(a,b,w,h)=>{for(let i=0;i<30;i++){const t=i/30*2*(w+h),[px,py]=t<w?[a+t,b]:t<w+h?[a+w,b+t-w]:t<2*w+h?[a+w-(t-w-h),b+h]:[a,b+h-(t-2*w-h)];x.fillStyle=i%2?'#fff6c8':l.high;x.beginPath();x.arc(px,py,W*.0032,0,7);x.fill()}};
+    const reel=(cx,cy,r)=>{x.fillStyle='#20243a';x.beginPath();x.arc(cx,cy,r*1.12,0,7);x.fill();x.fillStyle='#cfd8e8';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.fillStyle='#20243a';for(let i=0;i<5;i++){const a=i*1.257-1.57;x.beginPath();x.arc(cx+Math.cos(a)*r*.56,cy+Math.sin(a)*r*.56,r*.24,0,7);x.fill()}x.beginPath();x.arc(cx,cy,r*.12,0,7);x.fill()};
+    reel(W*.345,H*.345,W*.052);reel(W*.965,H*.6,W*.045);
+    {const a=W*.625,b=H*.55,w=W*.085,h=H*.085;x.strokeStyle='#e8ecf4';x.lineWidth=W/300;x.beginPath();x.moveTo(a+w*.25,b-h*.5);x.lineTo(a+w*.5,b);x.lineTo(a+w*.8,b-h*.55);x.stroke();x.fillStyle='#2a2040';x.fillRect(a,b,w,h);['#fff','#ffe14d','#40e0e0','#4fd85a','#e84fd0','#ff4d4d','#3f5fff'].forEach((c,i)=>{x.fillStyle=c;x.fillRect(a+w*(.08+i*.12),b+h*.12,w*.121,h*.76)});bulbs(a,b,w,h)}
+    {const a=W*.02,b=H*.56,w=W*.085,h=H*.09;x.fillStyle='#1c1c26';x.fillRect(a,b,w,h);x.save();x.translate(a,b);x.rotate(-.18);for(let i=0;i<6;i++){x.fillStyle=i%2?'#1c1c26':'#fff';x.fillRect(w*i/6,-h*.3,w/6+1,h*.26)}x.restore();for(let i=0;i<3;i++){x.fillStyle='rgba(255,255,255,.75)';x.fillRect(a+w*.1,b+h*(.25+i*.24),w*(.75-i*.14),h*.06)}}
+    // The street: a strip of film, then the dark road with its line.
+    const y=H*.79;x.fillStyle='#17141f';x.fillRect(0,y,W,H*.22);for(let i=0;i<40;i++){x.fillStyle='#f3efe2';x.fillRect(i*W/40+W*.006,y+H*.003,W*.013,H*.006);x.fillRect(i*W/40+W*.006,y+H*.019,W*.013,H*.006)}for(let i=0;i<20;i++){x.fillStyle=lookFade(colors[i%4],.8);x.fillRect(i*W/20+2,y+H*.0105,W/20-4,H*.007)}
+  },
+  casino(x,W,H,l,rnd){
+    const g=x.createLinearGradient(0,0,0,H*.85);g.addColorStop(0,lookShade(l.main,-.7));g.addColorStop(1,lookShade(l.main,.12));x.fillStyle=g;x.fillRect(0,0,W,H);
+    for(let i=0;i<110;i++){x.fillStyle=`rgba(255,255,255,${.25+rnd()*.7})`;x.fillRect(rnd()*W,rnd()*H*.55,W*.002,W*.002)}
+    // The town: dark towers outlined in lights.
+    const neon=['#ff4fb0','#3fe0ff','#ffd84a','#7dff7a','#b47bff'];
+    let px=-W*.01,n=0;while(px<W){const w=W*(.06+rnd()*.05),h=H*(.26+rnd()*.32),y=H*.78-h,c=neon[n++%5];x.fillStyle=lookShade(l.main,-.55);x.beginPath();if(n%3===0){x.moveTo(px,H*.78);x.lineTo(px,y+H*.05);x.lineTo(px+w/2,y);x.lineTo(px+w,y+H*.05);x.lineTo(px+w,H*.78)}else if(n%3===1){x.moveTo(px,H*.78);x.lineTo(px,y+w/2);x.arc(px+w/2,y+w/2,w/2,Math.PI,0);x.lineTo(px+w,H*.78)}else x.rect(px,y,w,h);x.fill();x.strokeStyle=lookFade(c,.85);x.lineWidth=W/420;x.stroke();
+      for(let b=y+H*.08;b<H*.76;b+=H*.032)for(let a=0;a<4;a++)if(rnd()<.6){x.fillStyle=lookFade(c,.35+rnd()*.5);x.beginPath();x.arc(px+w*(.2+a*.2),b,W*.0032,0,7);x.fill()}px+=w+W*.006}
+    const glow=(c,b)=>{x.shadowColor=c;x.shadowBlur=b},off=()=>{x.shadowBlur=0};
+    const suit=(k,cx,cy,s,c)=>{x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle=c;x.beginPath();
+      if(k===0){x.moveTo(0,.9);x.bezierCurveTo(-1.5,-.1,-.8,-1.1,0,-.35);x.bezierCurveTo(.8,-1.1,1.5,-.1,0,.9)}else if(k===1){x.moveTo(0,-1);x.lineTo(.72,0);x.lineTo(0,1);x.lineTo(-.72,0)}
+      else if(k===2){x.moveTo(0,-.95);x.bezierCurveTo(1.5,.1,.8,.95,.12,.4);x.lineTo(.35,1);x.lineTo(-.35,1);x.lineTo(-.12,.4);x.bezierCurveTo(-.8,.95,-1.5,.1,0,-.95)}
+      else{for(const [a,b] of [[0,-.5],[-.48,.18],[.48,.18]]){x.moveTo(a+.44,b);x.arc(a,b,.44,0,7)}x.moveTo(-.1,.1);x.lineTo(-.35,1);x.lineTo(.35,1);x.lineTo(.1,.1)}x.fill();x.restore()};
+    // Cards, a slot machine's window, and pinball bumpers.
+    const card=(cx,cy,w,a,k)=>{x.save();x.translate(cx,cy);x.rotate(a);x.fillStyle='#fdfbf4';x.beginPath();x.roundRect(-w/2,-w*.7,w,w*1.4,w*.1);x.fill();x.strokeStyle='#c9b98a';x.lineWidth=W/600;x.stroke();const c=k<2?'#e0243c':'#1d1a2b';suit(k,0,0,w*.27,c);suit(k,-w*.34,-w*.52,w*.09,c);suit(k,w*.34,w*.52,w*.09,c);x.restore()};
+    card(W*.33,H*.35,W*.062,-.32,0);card(W*.365,H*.345,W*.062,.18,2);card(W*.945,H*.36,W*.066,.24,1);card(W*.03,H*.6,W*.066,-.2,3);
+    {const w=W*.15,h=H*.085,a=W*.59,b=H*.545;x.fillStyle='#b5123c';x.beginPath();x.roundRect(a-w*.07,b-h*.2,w*1.14,h*1.4,h*.2);x.fill();x.strokeStyle=l.high;x.lineWidth=W/260;x.stroke();for(let i=0;i<3;i++){x.fillStyle='#fffdf2';x.fillRect(a+w*(i/3+.02),b,w*.293,h);if(i===1)suit(1,a+w*.5,b+h/2,h*.32,'#2a8cff');else{x.fillStyle='#e0243c';x.font=`900 ${h*.8}px Arial Black, Arial`;x.textAlign='center';x.textBaseline='middle';x.fillText('7',a+w*(i/3+.165),b+h*.54)}}}
+    for(const [q,b,c] of [[.35,.61,'#ff4fb0'],[.955,.63,'#3fe0ff'],[.17,.725,'#ffd84a'],[.8,.735,'#ff4fb0']]){const r=W*.028;glow(c,W*.02);x.fillStyle=lookShade(c,-.3);x.beginPath();x.arc(W*q,H*b,r,0,7);x.fill();off();x.fillStyle='#fff';x.beginPath();x.arc(W*q,H*b,r*.76,0,7);x.fill();x.fillStyle=c;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-1.57,k=i%2?.28:.64;x.lineTo(W*q+Math.cos(a)*r*k,H*b+Math.sin(a)*r*k)}x.fill()}
+    // The floor: a string of bulbs over red and gold tiles.
+    const y=H*.785;for(let i=0;i<24;i++){x.fillStyle=i%2?'#7a1030':'#a3163f';x.fillRect(i*W/24,y,W/24+1,H*.028)}x.fillStyle=lookShade(l.main,-.72);x.fillRect(0,y+H*.028,W,H*.2);
+    for(let i=0;i<=48;i++){const c=neon[i%5];glow(c,W*.008);x.fillStyle=lookShade(c,.45);x.beginPath();x.arc(i*W/48,y,W*.0045,0,7);x.fill()}off();
+  },
+  hill(x,W,H,l,rnd){
+    const sky=x.createLinearGradient(0,0,0,H*.6);sky.addColorStop(0,lookShade(l.main,-.15));sky.addColorStop(1,lookShade(l.main,.6));x.fillStyle=sky;x.fillRect(0,0,W,H);
+    const blob=(cx,cy,r,c)=>{x.fillStyle=c;x.beginPath();for(const [a,b,k] of [[-1.5,.25,.6],[-.7,-.15,.9],[.2,-.4,1.1],[1.1,-.05,.85],[1.8,.3,.5]]){x.moveTo(cx+a*r+k*r,cy+b*r);x.arc(cx+a*r,cy+b*r,k*r,0,7)}x.fill()};
+    for(let i=0;i<7;i++){const cx=W*(i+rnd()*.7)/6.5,cy=H*(.14+rnd()*.24),r=W*(.014+rnd()*.02);blob(cx,cy+r*.18,r,lookShade(l.main,.62));blob(cx,cy,r,'#ffffff')}
+    // Far hills, then the water with its glitter.
+    for(const [y,c,a] of [[.5,lookShade(l.main,.35),.07],[.55,'#4f9f8f',.05]]){x.fillStyle=c;x.beginPath();x.moveTo(0,H*.62);for(let px=0,up=1;px<=W*1.08;px+=W*.06,up=!up)x.lineTo(px,H*(y+(up?-a:a*.3)*(.5+rnd()*.7)));x.lineTo(W,H*.62);x.fill()}
+    const sea=x.createLinearGradient(0,H*.58,0,H*.74);sea.addColorStop(0,'#1c6fd6');sea.addColorStop(1,'#58c7f2');x.fillStyle=sea;x.fillRect(0,H*.58,W,H*.18);
+    for(let i=0;i<90;i++){const t=rnd();x.fillStyle=`rgba(255,255,255,${.25+rnd()*.5})`;x.fillRect(rnd()*W,H*(.585+t*.14),W*(.006+t*.02),H*.0025)}
+    // The ground: checkered earth under a fringe of grass, along one rolling line.
+    const top=px=>H*(.715+.022*Math.sin(px/W*6.3+.6)+.01*Math.sin(px/W*15)),s=W/26;
+    const along=(from,off)=>{for(let px=from;px<=W+8;px+=8)x.lineTo(px,top(px)+off)};
+    const palm=(px,h,lean)=>{const y=top(px)+6,tx=px+lean,ty=y-h;for(let i=0;i<11;i++){const t=i/11,v=(i+1)/11,cx=q=>px+lean*q*q,w=W*.0085*(1-t*.35);x.fillStyle=i%2?'#a8612a':'#c98239';x.beginPath();x.moveTo(cx(t)-w,y-h*t);x.lineTo(cx(t)+w,y-h*t);x.lineTo(cx(v)+w*.8,y-h*v);x.lineTo(cx(v)-w*.8,y-h*v);x.fill()}
+      const f=h*.42;[[-1.05,.3],[-.95,-.12],[-.55,-.42],[.1,-.5],[.62,-.38],[1,-.08],[1.05,.34]].forEach(([a,b],i)=>{const ex=tx+a*f,ey=ty+b*f+f*.16,mx=tx+a*f*.5,my=ty+b*f*.5-f*.28;x.fillStyle=i%2?'#2fb53a':'#1a8f2f';x.beginPath();x.moveTo(tx,ty-f*.05);x.quadraticCurveTo(mx,my,ex,ey);x.quadraticCurveTo(mx+f*.02,my+f*.3,tx,ty+f*.1);x.fill()});
+      x.fillStyle='#7c4418';for(const d of [-.06,.07]){x.beginPath();x.arc(tx+d*f,ty+f*.1,f*.07,0,7);x.fill()}};
+    palm(W*.055,H*.4,W*.018);palm(W*.7,H*.5,-W*.022);palm(W*.945,H*.36,W*.012);palm(W*.36,H*.3,W*.014);
+    x.save();x.beginPath();x.moveTo(0,H);x.lineTo(0,top(0));along(0,0);x.lineTo(W,H);x.clip();
+    for(let c=0;c*s<W;c++)for(let r=0;r<12;r++){const y=top((c+.5)*s)+r*s*.86;x.fillStyle=(c+r)%2?'#b8692a':'#7a3d14';x.fillRect(c*s,y-s,s+1,s*.86+s);x.fillStyle='rgba(255,220,160,.16)';x.fillRect(c*s,y,s,s*.07)}
+    // Darker further down, where the menu writes the game's name and number.
+    const deep=x.createLinearGradient(0,H*.77,0,H*.84);deep.addColorStop(0,'rgba(30,12,0,0)');deep.addColorStop(1,'rgba(30,12,0,.6)');x.fillStyle=deep;x.fillRect(0,H*.77,W,H*.23);
+    x.restore();
+    x.fillStyle='#157a26';x.beginPath();x.moveTo(0,top(0));along(0,0);for(let px=W+8,i=0;px>=-8;px-=s/4,i++)x.lineTo(px,top(px)+(i%2?H*.05:H*.026));x.fill();
+    x.fillStyle='#3fd046';x.beginPath();x.moveTo(0,top(0)-5);along(0,-5);for(let px=W+8,i=0;px>=-8;px-=s/4,i++)x.lineTo(px,top(px)+(i%2?H*.032:H*.014));x.fill();
+    x.strokeStyle='#a4f26b';x.lineWidth=W/400;x.beginPath();along(0,-5);x.stroke();
+    for(const [q,k] of [[.15,1],[.27,.75],[.46,.95],[.56,.7],[.83,1]]){const px=W*q,y=top(px),h=H*.085*k,r=W*.0085*k;x.strokeStyle='#157a26';x.lineWidth=W/300;x.beginPath();x.moveTo(px,y);x.lineTo(px,y-h);x.stroke();x.fillStyle='#2fb53a';x.beginPath();x.ellipse(px+r*1.3,y-h*.35,r*1.4,r*.55,-.5,0,7);x.ellipse(px-r*1.3,y-h*.22,r*1.4,r*.55,.5,0,7);x.fill();
+      x.fillStyle=l.high;for(let i=0;i<10;i++){const a=i*Math.PI/5;x.beginPath();x.arc(px+Math.cos(a)*r*1.35,y-h+Math.sin(a)*r*1.35,r*.55,0,7);x.fill()}x.fillStyle='#8a3d12';x.beginPath();x.arc(px,y-h,r,0,7);x.fill()}
+  },
+  bolts(x,W,H,l,rnd){
+    const g=x.createRadialGradient(W*.5,H*.45,0,W*.5,H*.45,W*.6);g.addColorStop(0,lookFade(l.high,.3));g.addColorStop(1,lookFade(l.high,0));x.fillStyle=g;x.fillRect(0,0,W,H);x.lineJoin='miter';
+    for(let i=0;i<9;i++){let px=W*(i+.3+rnd()*.4)/9,py=-20;x.beginPath();x.moveTo(px,py);while(py<H){px+=(rnd()-.5)*W*.13;py+=H*(.05+rnd()*.09);x.lineTo(px,py)}
+      x.strokeStyle=lookFade(l.high,.14);x.lineWidth=W*.014;x.stroke();x.strokeStyle=i%3?lookFade(l.high,.55):'rgba(255,255,255,.6)';x.lineWidth=W*.0022;x.stroke()}
+  },
+  burst(x,W,H,l,rnd){
+    const cx=W/2,cy=H*.9;for(let i=0;i<40;i+=2){const a=Math.PI+i*Math.PI/40,b=a+Math.PI/40;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*W*1.3,cy+Math.sin(a)*W*1.3);x.lineTo(cx+Math.cos(b)*W*1.3,cy+Math.sin(b)*W*1.3);x.fillStyle=lookFade(l.high,.13+rnd()*.1);x.fill()}
+    for(let i=0;i<70;i++){const px=rnd()*W,py=rnd()*H,r=W*(.002+rnd()**3*.014);x.fillStyle=rnd()<.5?'#fff':l.high;x.globalAlpha=.3+rnd()*.6;x.beginPath();x.moveTo(px,py-r);x.quadraticCurveTo(px,py,px+r,py);x.quadraticCurveTo(px,py,px,py+r);x.quadraticCurveTo(px,py,px-r,py);x.quadraticCurveTo(px,py,px,py-r);x.fill()}x.globalAlpha=1;
+  },
+  plates(x,W,H,l,rnd){
+    const h=H/6;for(let r=0;r<6;r++){let px=-rnd()*W*.2;while(px<W){const w=W*(.16+rnd()*.2),y=r*h,g=x.createLinearGradient(px,y,px+w*.4,y+h);g.addColorStop(0,`rgba(255,255,255,${.05+rnd()*.12})`);g.addColorStop(1,'rgba(0,0,0,.18)');x.fillStyle=g;x.fillRect(px,y,w,h);
+      x.strokeStyle='rgba(0,0,0,.55)';x.lineWidth=W/320;x.strokeRect(px,y,w,h);x.strokeStyle='rgba(255,255,255,.13)';x.lineWidth=W/900;x.strokeRect(px+4,y+4,w-8,h-8);
+      if(rnd()<.18){x.fillStyle=lookFade(l.high,.75);x.fillRect(px+w*.2,y+h*.47,w*.6,h*.06);x.fillStyle=lookFade(l.high,.12);x.fillRect(px+w*.1,y+h*.35,w*.8,h*.3)}
+      for(const [a,b] of [[16,16],[w-16,16],[16,h-16],[w-16,h-16]]){x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.arc(px+a,y+b,W/250,0,7);x.fill();x.fillStyle='rgba(255,255,255,.3)';x.beginPath();x.arc(px+a-1,y+b-1,W/480,0,7);x.fill()}px+=w}}
+  },
+  peaks(x,W,H,l,rnd){
+    x.fillStyle=lookFade(l.high,.75);x.beginPath();x.arc(W*.74,H*.25,H*.08,0,7);x.fill();
+    for(let i=0;i<5;i++){const base=H*(.42+i*.12);x.beginPath();x.moveTo(0,H);let px=-W*.05,up=true;while(px<W*1.1){x.lineTo(px,base+(up?-1:1)*H*(.03+rnd()*.07));px+=W*(.03+rnd()*.05);up=!up}x.lineTo(W,H);x.fillStyle=lookShade(l.main,-.1-i*.17);x.fill()}
+  },
+  clouds(x,W,H,l,rnd){
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,lookShade(l.main,-.35));g.addColorStop(1,lookShade(l.main,.25));x.fillStyle=g;x.fillRect(0,0,W,H);
+    for(let i=0;i<16;i++){const cy=H*(.08+i/17),cx=rnd()*W,k=W*(.04+i*.0035);x.fillStyle=lookFade(lookShade(l.high,.75),.1+i*.012);x.beginPath();for(let j=-3;j<=3;j++)x.arc(cx+j*k*.85,cy-(3-Math.abs(j))*k*.22,k*(1-Math.abs(j)*.16),0,7);x.fill()}
+  },
+  hearts(x,W,H,l,rnd){
+    for(let r=0;r<9;r++)for(let c=0;c<11;c++){const s=W*(.018+rnd()*.03),px=(c+(r%2?.5:0))*W/10,py=(r+.3)*H/8.5;x.save();x.translate(px,py);x.rotate((rnd()-.5)*.8);x.scale(s,s);x.beginPath();x.moveTo(0,.9);x.bezierCurveTo(-1.5,-.1,-.8,-1.1,0,-.35);x.bezierCurveTo(.8,-1.1,1.5,-.1,0,.9);x.fillStyle=rnd()<.25?'rgba(255,255,255,.3)':lookFade(l.high,.1+rnd()*.28);x.fill();x.restore()}
+  },
+  gems(x,W,H,l,rnd){
+    const colors=['#38e07b','#3fa7ff','#ffd23f','#ff4d5e','#b46bff','#5ff0ff','#e6eef5'];
+    for(let i=0;i<21;i++){const c=colors[i%7],s=W*(.03+rnd()*.035),px=(i%7+.5+(rnd()-.5)*.5)*W/7,py=(Math.floor(i/7)+.5+(rnd()-.5)*.5)*H*.29,p=[[-.6,-.6],[.6,-.6],[1,0],[0,1.1],[-1,0]].map(([a,b])=>[px+a*s,py+b*s]);
+      const g=x.createRadialGradient(px,py,0,px,py,s*2.6);g.addColorStop(0,lookFade(c,.3));g.addColorStop(1,lookFade(c,0));x.fillStyle=g;x.fillRect(px-s*3,py-s*3,s*6,s*6);
+      const face=(pts,k,a)=>{x.beginPath();pts.forEach(([a,b],j)=>j?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fillStyle=lookFade(lookShade(c,k),a);x.fill()},m=[[px-.4*s,py],[px+.4*s,py]];
+      face(p,-.35,.75);face([p[0],p[1],m[1],m[0]],.45,.75);face([p[1],p[2],m[1]],.1,.75);face([m[0],m[1],p[3]],0,.8);face([p[0],m[0],p[4]],-.1,.75)}
+  },
+  city(x,W,H,l,rnd){
+    x.fillStyle=lookFade(l.high,.85);x.beginPath();x.arc(W*.8,H*.2,H*.07,0,7);x.fill();
+    for(let k=0;k<3;k++){let px=-10;while(px<W){const w=W*(.04+rnd()*.05),h=H*(.52-k*.12+rnd()*.2),y=H-h;x.fillStyle=lookShade(l.main,-.35-k*.24);x.fillRect(px,y,w+1,h);
+      if(k){const d=W*.009;for(let a=px+d;a<px+w-d;a+=d*1.7)for(let b=y+d;b<H;b+=d*2.1)if(rnd()<.3){x.fillStyle=lookFade(rnd()<.6?l.high:'#ffe9a8',.25+rnd()*.5);x.fillRect(a,b,d*.8,d)}}px+=w}}
+  },
+  lines(x,W,H,l,rnd){
+    const n=24,h=H/n;for(let i=0;i<n;i++){const t=i/n;x.fillStyle=lookFade(l.high,.05+.4*(1-Math.abs(t-.5)*2)**2);x.fillRect(0,i*h,W,h*(.16+.5*(1-Math.abs(t-.5)*2)))}
+    for(let i=0;i<14;i++){const y=Math.floor(rnd()*n)*h,w=W*(.08+rnd()*.25);x.fillStyle='rgba(255,255,255,.12)';x.fillRect(rnd()*W,y,w,h*.4)}
+  },
+  waves(x,W,H,l,rnd){
+    for(let i=0;i<9;i++){const y=H*(.16+i*.1),a=H*.022,p=rnd()*7;x.beginPath();x.moveTo(0,H);for(let q=0;q<=64;q++)x.lineTo(q*W/64,y+Math.sin(q/64*Math.PI*(3+i%3)+p)*a);x.lineTo(W,H);x.fillStyle=lookFade(i%2?lookShade(l.main,-.45):l.high,i%2?.5:.09);x.fill();x.beginPath();for(let q=0;q<=64;q++)x.lineTo(q*W/64,y+Math.sin(q/64*Math.PI*(3+i%3)+p)*a);x.strokeStyle=lookFade(l.high,.4);x.lineWidth=W/500;x.stroke()}
+  },
+  lava(x,W,H,l,rnd){
+    const g=x.createLinearGradient(0,H*.45,0,H);g.addColorStop(0,lookFade(l.high,0));g.addColorStop(1,lookFade(l.high,.75));x.fillStyle=g;x.fillRect(0,0,W,H);
+    for(let i=0;i<4;i++){x.beginPath();x.moveTo(0,0);let px=0;while(px<=W*1.05){x.lineTo(px,H*(.3-i*.075)+rnd()*H*.11);px+=W*(.03+rnd()*.04)}x.lineTo(W,0);x.fillStyle=lookShade(l.main,-.4-i*.17);x.fill()}
+    for(let i=0;i<130;i++){const t=rnd(),r=W*(.001+rnd()**2*.005);x.globalAlpha=.3+t*.7;x.fillStyle=rnd()<.3?'#fff1c0':l.high;x.beginPath();x.arc(rnd()*W,H*(.25+t*.75),r,0,7);x.fill()}x.globalAlpha=1;
+  },
+  bubbles(x,W,H,l,rnd){for(let i=0;i<60;i++){const r=W*(.012+rnd()**2*.09),px=rnd()*W,py=rnd()*H,c=rnd()<.35?'#ffffff':rnd()<.5?l.high:lookShade(l.bar,.3);x.fillStyle=lookFade(c,.1+rnd()*.14);x.beginPath();x.arc(px,py,r,0,7);x.fill();x.strokeStyle=lookFade(c,.3);x.lineWidth=W/640;x.stroke()}},
+  snow(x,W,H,l,rnd){
+    for(let i=0;i<46;i++){const r=W*(.008+rnd()**2*.04),px=rnd()*W,py=rnd()*H,t=rnd();x.strokeStyle=rnd()<.5?'rgba(255,255,255,.55)':lookFade(l.high,.55);x.lineWidth=Math.max(1,r*.09);x.lineCap='round';x.beginPath();
+      for(let k=0;k<6;k++){const a=t+k*Math.PI/3,ax=Math.cos(a),ay=Math.sin(a);x.moveTo(px,py);x.lineTo(px+ax*r,py+ay*r);for(const s of [-.7,.7]){x.moveTo(px+ax*r*.6,py+ay*r*.6);x.lineTo(px+ax*r*.6+Math.cos(a+s)*r*.32,py+ay*r*.6+Math.sin(a+s)*r*.32)}}x.stroke()}x.lineCap='butt';
+  },
+  carpet(x,W,H,l,rnd){
+    const colors=[l.high,l.bar,'#ffe14d','#4de1ff','#7dff6b'];x.lineCap='round';x.lineJoin='round';
+    for(let i=0;i<150;i++){const px=(i%15+rnd())*W/15,py=(Math.floor(i/15)+rnd())*H/10,s=W*(.008+rnd()*.014),c=colors[i%5];x.save();x.translate(px,py);x.rotate(rnd()*7);x.strokeStyle=x.fillStyle=lookFade(c,.6);x.lineWidth=W/290;x.beginPath();
+      if(i%4===0){x.arc(0,0,s,0,7);x.stroke()}else if(i%4===1){x.moveTo(-s*1.6,0);x.lineTo(-s*.8,-s*.7);x.lineTo(0,0);x.lineTo(s*.8,-s*.7);x.lineTo(s*1.6,0);x.stroke()}else if(i%4===2){x.moveTo(0,-s);x.lineTo(s,s*.7);x.lineTo(-s,s*.7);x.closePath();x.fill()}else{x.arc(-s,0,s,Math.PI,0);x.arc(s,0,s,Math.PI,0,true);x.stroke()}x.restore()}x.lineCap='butt';
+  },
+  checks(x,W,H,l){
+    const y=H*.46,rows=11;let a=y;for(let r=0;r<rows;r++){const b=y+(H-y)*((r+1)/rows)**1.8,k=(q,v)=>W/2+q*W*(.03+.17*(v-y)/(H-y));for(let c=-24;c<24;c++){x.beginPath();x.moveTo(k(c,a),a);x.lineTo(k(c+1,a),a);x.lineTo(k(c+1,b),b);x.lineTo(k(c,b),b);x.fillStyle=(r+c)%2?lookFade(l.high,.12+.38*r/rows):'rgba(0,0,0,.55)';x.fill()}a=b}
+    for(let i=0;i<9;i++){x.fillStyle=lookFade(l.high,.1+.04*i);x.fillRect(0,y-H*(.36-i*.041),W,H*.004*(1+i*.45))}
+  },
+};
+// The backgrounds, drawn here from the look's own colors.
+function drawLookBack(x,W,H,l){
+  let seed=7;const rnd=()=>(seed=seed*48271%2147483647)/2147483647,g=x.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,lookShade(l.main,-.78));g.addColorStop(.7,lookShade(l.main,-.25));g.addColorStop(1,lookShade(l.main,-.6));x.fillStyle=g;x.fillRect(0,0,W,H);
+  if(l.back==='stars'){
+    for(let i=0;i<4;i++){const cx=rnd()*W,cy=rnd()*H*.8,r=W*(.18+rnd()*.2),c=x.createRadialGradient(cx,cy,0,cx,cy,r);c.addColorStop(0,lookFade(l.high,.16));c.addColorStop(1,lookFade(l.high,0));x.fillStyle=c;x.fillRect(0,0,W,H)}
+    for(let i=0;i<260;i++){const r=.6+rnd()**4*3;x.fillStyle=rnd()<.3?l.high:'#ffffff';x.globalAlpha=.25+rnd()*.7;x.beginPath();x.arc(rnd()*W,rnd()*H,r,0,7);x.fill()}x.globalAlpha=1;
+  }else if(l.back==='sun'){
+    const cx=W/2,cy=H*.56,r=H*.36,s=x.createLinearGradient(0,cy-r,0,cy+r);s.addColorStop(0,l.high);s.addColorStop(1,l.bar);
+    x.save();x.beginPath();let y=cy-r;for(let i=0;y<cy+r;i++){const gap=i<4?0:(i-3)*H*.0042,h=H*.05;x.rect(0,y,W,h-gap);y+=h}x.clip();x.fillStyle=s;x.globalAlpha=.8;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.restore();
+    for(let i=0;i<3;i++){x.fillStyle=lookShade(l.main,-.45-i*.17);x.beginPath();x.moveTo(0,H);for(let k=0;k<=8;k++)x.lineTo(k*W/8,H*(.72+i*.07)-rnd()*H*.09);x.lineTo(W,H);x.fill()}
+  }else if(l.back==='diamonds'){
+    const d=W/12;for(let r=-1;r<H/d*2+1;r++)for(let c=-1;c<13;c++){const cx=c*d+(r%2?d/2:0),cy=r*d/2;x.beginPath();x.moveTo(cx,cy-d/2);x.lineTo(cx+d/2,cy);x.lineTo(cx,cy+d/2);x.lineTo(cx-d/2,cy);x.closePath();
+      x.fillStyle=rnd()<.12?lookFade(l.high,.05+rnd()*.14):`rgba(${rnd()<.5?'0,0,0':'255,255,255'},${rnd()*.09})`;x.fill();x.strokeStyle='rgba(255,255,255,.05)';x.stroke()}
+  }else if(l.back==='grid'){
+    const y=H*.5,h=x.createLinearGradient(0,y-H*.2,0,y+H*.02);h.addColorStop(0,lookFade(l.high,0));h.addColorStop(1,lookFade(l.high,.5));x.fillStyle=h;x.fillRect(0,y-H*.2,W,H*.2);
+    x.fillStyle=lookShade(l.main,-.82);x.fillRect(0,y,W,H-y);x.strokeStyle=lookFade(l.high,.55);x.lineWidth=W/640;x.beginPath();
+    for(let i=-24;i<=24;i++){x.moveTo(W/2+i*W*.035,y);x.lineTo(W/2+i*W*.22,H)}for(let i=0;i<13;i++){const p=y+(H-y)*(i/12)**2.2;x.moveTo(0,p);x.lineTo(W,p)}x.stroke();
+  }else LOOK_DRAW[l.back]?.(x,W,H,l,rnd);
+}
+// The user's own picture: fills the screen, a little darker so the logos stand out.
+function drawOwnBack(x,W,H,image){const k=Math.max(W/image.width,H/image.height);x.drawImage(image,(W-image.width*k)/2,(H-image.height*k)/2,image.width*k,image.height*k);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,0,W,H)}
+async function lookBackground(l){
+  const c=document.createElement('canvas');c.width=1280;c.height=1024;const x=c.getContext('2d');
+  if(l.back==='own')drawOwnBack(x,1280,1024,LOOK.fresh);else drawLookBack(x,1280,1024,l);
+  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('The background could not be made.')),'image/jpeg',.9));
+}
+async function themeDir(root){let d=root;for(const n of THEME_DIR)d=d&&await tryDir(d,n);return d||null}
+// What the stick has. A change the user has not written yet stays, as long as it is the same stick.
+async function readLook(root){
+  const keep=LOOK.root===root&&(lookDirty()||sideWaits()),dir=root&&!cabMode()?await themeDir(root):null,h=dir&&await tryFile(dir,'theme.qml');
+  LOOK.root=root||null;LOOK.dir=h?dir:null;LOOK.saved=h?parseLook(await (await h.getFile()).text()):null;
+  const at=h&&await tryDir(dir,'assets'),image=async n=>{const f=at&&await tryFile(at,n);try{return f?await createImageBitmap(await f.getFile()):null}catch{return null}};
+  LOOK.kit=await image(KIT_PICTURE);LOOK.picture=LOOK.saved?.back==='own'?await image(LOOK_PICTURE):null;
+  if(!keep||!LOOK.dir){LOOK.now=LOOK.saved&&{...LOOK.saved};LOOK.fresh=null;LOOK.side=!!LOOK.saved?.side}
+  const texts=LOOK.dir&&await tryFile(LOOK.dir,SIDE_FILE);SIDE.saved=texts?parseSide(await (await texts.getFile()).text()):new Map();if(!keep){SIDE.seq++;SIDE.fresh.clear();SIDE.message=''}
+}
+// The side panel is a choice of its own: another pack or background keeps it, except beside the kit's Sonic, which has its place.
+function setLook(change){if(change){const {side,...rest}=change;change={...rest,...(LOOK.side&&rest.back!=='kit'?{side:true}:{})}}LOOK.now=change;renderArrange();renderSummary()}
+function renderLook(){
+  const box=$('lookBox');box.classList.toggle('hidden',!LOOK.dir);if(!LOOK.dir)return;
+  hideLookCard();const l=LOOK.now,dirty=lookDirty(),pack=l&&LOOK_PACKS.find(([,p])=>lookSame(p,{main:l.main,high:l.high,bar:l.bar,back:l.back}));
+  $('lookState').textContent=`${pack?pack[0]:l?'My own look':'The kit\'s look'}${dirty?' · changed':''}`;
+  for(const b of $('lookBox').querySelectorAll('.look-pack')){b.setAttribute('aria-pressed',String(b.dataset.pack===pack?.[0]));if(b.dataset.back==='kit'){b.disabled=!LOOK.kit;b.title=LOOK.kit?'':'The kit\'s picture is not on this stick'}}
+  for(const k of ['main','high','bar']){const i=$(`look-${k}`);i.disabled=!l;if(l)i.value=l[k]}
+  const s=$('lookBack');s.disabled=!l;s.value=l?.back||'stars';s.querySelector('[value=kit]').disabled=!LOOK.kit;
+  $('lookKit').disabled=!l;$('lookUndo').disabled=!dirty;
+  $('lookPreview').classList.toggle('hidden',!l);$('lookNone').classList.toggle('hidden',!!l);
+  for(const b of $('lookShapes').children)b.setAttribute('aria-pressed',String(b.dataset.shape===LOOK.shape));
+  $('lookOwnBtn').classList.toggle('hidden',l?.back!=='own');
+  showSide();if(l&&box.open)drawLook();
+}
+// The games of the menu that is open above, as the cabinet will show them.
+function lookGames(){
+  const st=openMenu(),list=SYSORDER.list.filter(x=>x.folder!==FAV||FAVS.list.length),name=x=>x?(x.name||orderLabel(x.folder)).toUpperCase():'';
+  const at=Math.max(0,list.findIndex(x=>x.folder===st?.folder)),near=d=>list.length>(d<0?2:1)?name(list[(at+d+list.length)%list.length]):'';
+  const games=(st?.order||[]).map(k=>st.items.get(k)).filter(Boolean).map(it=>({item:it.item||it,home:it.home||st.folder}));
+  return {games,total:games.length+(st?.fixed?.length||0),name:st?name(list.find(x=>x.folder===st.folder)||{folder:st.folder}):'YOUR SYSTEM',before:near(-1),after:near(1)};
+}
+async function lookLogo({item,home}){
+  const url=ARRANGE.custom.get(`${home}/${item.key}`)?.url||(item.onUsb?await orderLogo(home,item,{}):'');if(!url)return null;
+  if(!LOOK.images.has(url)){if(LOOK.images.size>300)LOOK.images.clear();const i=new Image();i.src=url;LOOK.images.set(url,i.decode().then(()=>i,()=>null))}return LOOK.images.get(url);
+}
+// Pictures and texts from Skraper (skraper.net), which gets them from ScreenScraper.fr, for the side panel. Read: pictures named after the
+// game file, Skraper's .dat lists and EmulationStation's gamelist.xml. Skraper's own files are only read. On the stick each game's picture is
+// media/<game>/boxFront.png (Pegasus finds it by that name) and the texts are in one file beside the theme, SIDE_FILE.
+// saved: id -> {about, desc} on the stick. fresh: id -> {folder, file, pic, about, desc}, not written yet.
+const SIDE_FILE='sra-info.qml',SIDE_MARK='// SonicRetroARCH side panel texts:',SIDE_DEPTH=6,SIDE={saved:new Map(),fresh:new Map(),seq:0,busy:false,message:''};
+const sideWaits=()=>!!LOOK.dir&&!!LOOK.now?.side&&SIDE.fresh.size>0;
+const SIDE_NAMES={megadrive:['megadrive','genesis','sega megadrive','sega genesis','mega drive'],sega32x:['sega32x','32x'],snes:['snes','sfc','super nintendo','superfamicom'],gba:['gba','game boy advance','gameboy advance'],nes:['nes','famicom'],
+  gb:['gb','gbc','game boy','gameboy','game boy color'],mastersystem:['mastersystem','master system','sms'],gamegear:['gamegear','game gear'],atari2600:['atari2600','atari 2600'],arcade:['mame','mame2010','mame2003','mame2003plus','fbneo','fba','neogeo','arcade']};
+// How well a picture's or list's folder fits a menu: 3 its own folder, 2 the same system, 1 says nothing, 0 another system.
+function sideFit(folder,path){
+  const own=ARCADE_FOLDERS.has(folder)?'arcade':folder,known=Object.entries(SIDE_NAMES).filter(([,n])=>path.some(p=>n.includes(p))).map(([k])=>k);
+  return path.includes(folder)?3:known.includes(own)?2:known.length?0:1;
+}
+async function sideScan(dir,path,out,depth=0){
+  for await(const [n,h] of dir.entries()){
+    if(n.startsWith('.')||n.startsWith('$'))continue;const low=n.toLowerCase();
+    if(h.kind==='directory'){if(depth<SIDE_DEPTH&&!/^(manuals?|videos?|system volume information|sonicretroarch-manager)$/.test(low))await sideScan(h,[...path,low],out,depth+1);continue}
+    const e=ext(n);
+    if(['.png','.jpg','.jpeg'].includes(e)){
+      // EmulationStation's own names end in -image, -thumb, -marquee.
+      const tail=/-(image|thumb|mix|marquee|wheel|logo)$/.exec(basename(low))?.[1]||'',kind=`${path.at(-1)||''} ${tail}`;
+      out.pics.push({base:basename(low),short:tail?basename(low).slice(0,-tail.length-1):'',path,h,logo:/wheel|logo|marquee/.test(kind),rank:/cart|support|map|fanart|bezel/.test(kind)?1:/image|mix/.test(kind)?3:2});
+    }else if(e==='.dat'||low==='gamelist.xml')out.lists.push({path,h,dat:e==='.dat'});
+  }
+  return out;
+}
+// [{file, desc, about}] from one list; [] for a file that is something else (a FinalBurn Neo DAT has no descriptions to show).
+async function sideList(l){
+  const file=await l.h.getFile();if(file.size>(64<<20))return [];const text=await file.text();if(l.dat&&!/skraper|screenscraper/i.test(text.slice(0,2000)))return [];
+  const doc=new DOMParser().parseFromString(text,'text/xml');if(doc.querySelector('parsererror'))return [];
+  const val=(g,t)=>oneLine([...g.children].find(c=>c.tagName===t)?.textContent||''),out=[];
+  for(const g of doc.getElementsByTagName('game')){
+    const year=(l.dat?val(g,'year'):val(g,'releasedate')).slice(0,4),t={desc:sideCut(val(g,l.dat?'description':'desc')),about:sideAbout(val(g,l.dat?'manufacturer':'developer'),year)};
+    for(const f of l.dat?[...g.getElementsByTagName('rom')].map(r=>r.getAttribute('name')):[val(g,'path')]){const name=String(f||'').split(/[\\/]/).pop().toLowerCase();if(name)out.push({file:name,...t})}
+  }
+  return out;
+}
+// Longer texts do not fit the panel anyway.
+function sideCut(t){return t.length<=600?t:`${t.slice(0,600).replace(/\s+\S*$/,'').replace(/[ ,.;:]*$/,'')}…`}
+const sideAbout=(maker,year)=>[oneLine(maker),/^\d{4}$/.test(year)&&year].filter(Boolean).join(' · ');
+// Finds a picture and a text for every game in the menus. Logos are filled in where a game has none, or only its name as text.
+async function importSide(dir,path){
+  if(SIDE.busy||!dir)return;SIDE.busy=true;SIDE.message='Looking for Skraper pictures and texts…';const seq=++SIDE.seq;showSide();
+  try{
+    const found=await sideScan(dir,path,{pics:[],lists:[]}),texts=new Map(),pics=new Map(),add=(m,k,v)=>{if(!m.has(k))m.set(k,[]);m.get(k).push(v)};
+    for(const l of found.lists)for(const t of await sideList(l))add(texts,t.file,{...t,path:l.path});
+    for(const p of found.pics){add(pics,p.base,p);if(p.short)add(pics,p.short,p)}
+    if(seq!==SIDE.seq)return;
+    syncArrange();const best=(list,folder,rank=()=>0)=>(list||[]).map(x=>({x,fit:sideFit(folder,x.path)})).filter(o=>o.fit).sort((a,b)=>b.fit-a.fit||rank(b.x)-rank(a.x))[0]?.x;
+    let games=0,logos=0,bad=0;
+    const load=async x=>{try{const f=await x.h.getFile();if(f.size>(30<<20))throw new Error('too big');return x.logo?await normalizeLogo(f):await sidePicture(f)}catch{bad++;return null}};
+    for(const st of ARRANGE.folders.values())for(const item of st.items.values()){
+      const id=`${st.folder}/${item.key}`,mine=pics.get(basename(item.key))||[],t=best(texts.get(item.key),st.folder),p=best(mine.filter(x=>!x.logo),st.folder,x=>x.rank),l=best(mine.filter(x=>x.logo),st.folder);
+      const pic=p&&await load(p);if(seq!==SIDE.seq)return;
+      if(pic||t?.desc||t?.about){SIDE.fresh.set(id,{folder:st.folder,file:item.file,pic,desc:t?.desc||'',about:t?.about||''});games++}
+      if(l&&!ARRANGE.custom.has(id)){const has=item.onUsb&&await orderLogo(st.folder,item,{});if(!has||await textLogoKind(has)){const f=await load(l);if(f){ARRANGE.custom.set(id,{blob:f,url:URL.createObjectURL(f),file:item.file,folder:st.folder,source:'Skraper',auto:true});logos++}}}
+    }
+    SIDE.message=games||logos?`Found ${games} game${games===1?'':'s'}${logos?` and ${logos} logo${logos===1?'':'s'}`:''}. Saved when you write to the USB.${bad?` ${bad} picture${bad===1?'':'s'} could not be read.`:''}`:'Nothing found for the games in your menus. The pictures must have the same names as the game files, as Skraper saves them.';
+  }catch(e){if(seq===SIDE.seq)SIDE.message=`Skraper's files could not be read: ${errorText(e)}`}
+  finally{SIDE.busy=false;renderArrange();renderSummary()}
+}
+// At most 480 x 400: the panel is no larger, and thousands of pictures have to fit the stick.
+async function sidePicture(blob){
+  const b=await createImageBitmap(blob),k=Math.min(1,480/b.width,400/b.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.width*k));c.height=Math.max(1,Math.round(b.height*k));
+  const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(b,0,0,c.width,c.height);b.close();return markPng(await canvasBlob(c));
+}
+function showSide(){
+  const l=LOOK.now,on=!!l?.side,b=$('lookSide');b.checked=on;b.disabled=!l||l.back==='kit';$('sideKit').classList.toggle('hidden',l?.back!=='kit');$('sideTools').classList.toggle('hidden',!on);
+  for(const id of ['sideUsbBtn','sideFolderBtn'])$(id).disabled=SIDE.busy;$('sideClearBtn').classList.toggle('hidden',!SIDE.fresh.size||SIDE.busy);
+  $('sideStatus').textContent=SIDE.message||(SIDE.saved.size?`${SIDE.saved.size} game${SIDE.saved.size===1?' has a text':'s have texts'} from Skraper on this stick.`:'Skraper is a free Windows program that saves pictures and descriptions for your games. Run it first, then choose its folder. Its files are only read. Games without it show their logo and what the menu list says.');
+}
+// The texts as a file the theme loads: a list in one line, so a stick without it, or with a damaged one, still shows the menu.
+function sideFile(map){return `${SIDE_MARK} written by the game manager (step 4, Menu look).\nimport QtQuick 2.12\n\nItem {\n    property string list: ${JSON.stringify(JSON.stringify(Object.fromEntries([...map].sort(([a],[b])=>a<b?-1:1).map(([id,t])=>[id,[t.about,t.desc]])))).replace(/[\u2028\u2029]/g,' ')}\n    property var games: JSON.parse(list)\n}\n`}
+function parseSide(text){
+  try{const m=text.startsWith(SIDE_MARK)&&/^ {4}property string list: (".*")\r?$/m.exec(text);return new Map(Object.entries(m?JSON.parse(JSON.parse(m[1])):{}).map(([id,[about,desc]])=>[id,{about:String(about||''),desc:String(desc||'')}]))}catch{return new Map()}
+}
+// Before Favorites, which name the pictures that are on the stick.
+async function writeSide(root){
+  const dir=await themeDir(root),roms=await tryDir(root,'ROMs'),total=SIDE.fresh.size,refused=[];let n=0,kept=0,done=0;if(!dir||!roms)return {text:'',problem:false};
+  for(const [id,c] of [...SIDE.fresh]){
+    writeProgress(done++/total*100,`Side panel: ${basename(c.file)}`);const home=await tryDir(roms,c.folder);if(!home||!await tryFile(home,c.file))continue;
+    if(c.pic){const old=await mediaFind(root,c.folder,basename(c.file),'boxFront');
+      if(old&&!await ourPng(old))kept++;else try{await putMedia(root,c.folder,basename(c.file),'boxFront',c.pic)}catch(e){if(!nameRefused(e))throw e;refused.push(c.file)}}
+    if(c.desc||c.about)SIDE.saved.set(id,{about:c.about,desc:c.desc});SIDE.fresh.delete(id);n++;
+  }
+  const text=sideFile(SIDE.saved);await writeText(dir,SIDE_FILE,text);ARCADE.written.push([dir,SIDE_FILE]);if(await (await (await tryFile(dir,SIDE_FILE)).getFile()).text()!==text)throw new Error('The side panel\'s texts were not saved correctly. Run it again.');
+  SIDE.message='';return {problem:!!refused.length,text:[`Side panel: ${n} game${n===1?'':'s'} from Skraper saved.`,kept&&`${kept} boxFront.png picture${kept===1?'':'s'} you added yourself ${kept===1?'was':'were'} kept.`,refused.length&&`Chrome would not write the picture for: ${shortList(refused)}.`].filter(Boolean).join(' ')};
+}
+// What the panel shows for a game, as the cabinet will after Write: Skraper's picture and text, or the logo and the menu list's own text.
+async function lookSide({item,home},logo){
+  const id=`${home}/${item.key}`,fresh=SIDE.fresh.get(id),saved=SIDE.saved.get(id),own=typeof item.about==='function'?item.about():item.about,old=item.onUsb&&ARRANGE.root?await mediaFind(ARRANGE.root,home,basename(item.file),'boxFront'):null;
+  const mine=!!old&&!await ourPng(old),from=fresh?.pic&&!mine?fresh.pic:old&&await old.getFile(),pic=from?await createImageBitmap(from).catch(()=>null):null,t=fresh&&(fresh.desc||fresh.about)?fresh:saved;
+  return {pic:pic||logo,about:t?.about||sideAbout(own?.maker||'',own?.year||''),text:t?.desc||own?.desc||''};
+}
+// A game's control picture as the stick will have it after Write (see writeConsolePanels and writeCustomControls), or null when it gets none.
+async function lookPanel({item,home}){
+  const id=`${home}/${item.key}`,name=basename(item.file),pending=ARRANGE.controls.has(id),old=item.onUsb&&ARRANGE.root?await mediaFind(ARRANGE.root,home,name,'panel'):null,ours=old&&await ourPng(old);
+  const there=async()=>old?createImageBitmap(await old.getFile()).catch(()=>null):null;
+  if(old&&!pending&&!(ours&&(ARRANGE.custom.has(id)||panelsOn()&&layoutChanged()&&!CONTROLS.saved.has(id))))return there();
+  const g=ARCADE_FOLDERS.has(home)&&arcadeGameAt(home,name),data=controlsFor(id)||(g?arcadePanelData(g):['snes','gba','megadrive'].includes(home)?await consoleControls(home,item.file):null);
+  if(!data)return pending&&ours?null:there();if(!panelsOn()&&!pending&&!old)return null;
+  let logo=ARRANGE.custom.get(id)?.blob||null;if(!logo&&item.onUsb){const url=await orderLogo(home,item,{});if(url)logo=await fetch(url).then(r=>r.blob()).then(readablePicture).catch(()=>null)}
+  const c=document.createElement('canvas');c.width=1280;c.height=1024;await renderSupreme(c,name,data,logo,null,await arcadeTemplate());return c;
+}
+function hideLookCard(){clearTimeout(LOOK.timer);LOOK.cardSeq++;LOOK.card=null;$('lookCardBtn').setAttribute('aria-pressed','false')}
+// As on the cabinet: the picture comes when the highlight has rested on a game for a second, and any move takes it away.
+async function showLookCard(asked){
+  const g=lookGames().games[LOOK.sel],seq=++LOOK.cardSeq;if(!g||!LOOK.now)return;let image=null;try{image=await lookPanel(g)}catch(e){console.warn(e)}if(seq!==LOOK.cardSeq)return;
+  if(!image){if(asked)toast(`${g.item.title} gets no control picture: its controls are not known. The controller button on the game above makes one.`);return}
+  LOOK.card=image;$('lookCardBtn').setAttribute('aria-pressed','true');drawLook();
+}
+// The preview: the same sizes as menu-look.qml.
+async function drawLook(){
+  const l=LOOK.now,seq=++LOOK.seq,show=lookGames(),page=show.games.slice(0,9);LOOK.sel=Math.max(0,Math.min(LOOK.sel,page.length-1));
+  const pics=await Promise.all(page.map(lookLogo)),about=l?.side&&page.length?await lookSide(page[LOOK.sel],pics[LOOK.sel]).catch(()=>null):null;if(seq!==LOOK.seq||!LOOK.now)return;
+  const c=$('lookCanvas'),W=1280,H=LOOK.shape==='5:4'?1024:960;c.width=W;c.height=H;
+  const x=c.getContext('2d'),u=Math.min(1,H/1024),bar=H*.13,left=W*lookLeft(l),wide=W-left-36*u,ink=lookInk(l.main),sans='Roboto, Arial, sans-serif';
+  const own=LOOK.fresh||LOOK.picture;
+  // The background is made for 5:4 and cut to the screen's shape, as the menu does.
+  if(l.back==='kit'&&LOOK.kit){const k=Math.max(W/LOOK.kit.width,H/LOOK.kit.height);x.drawImage(LOOK.kit,0,0,LOOK.kit.width*k,LOOK.kit.height*k)}
+  else{x.save();x.translate(0,(H-1024)/2);if(l.back==='own'&&own){if(LOOK.fresh)drawOwnBack(x,1280,1024,own);else x.drawImage(own,0,0,1280,1024)}else drawLookBack(x,1280,1024,l);x.restore()}
+  const text=(t,px,py,size,color,{align='left',max=Infinity,line=false}={})=>{x.font=`700 ${size}px ${sans}`;x.textAlign=align;x.textBaseline='middle';
+    if(x.measureText(t).width>max){while(t&&x.measureText(`${t}…`).width>max)t=t.slice(0,-1);t+='…'}if(line){x.lineJoin='round';x.lineWidth=3;x.strokeStyle='#000';x.strokeText(t,px,py)}x.fillStyle=color;x.fillText(t,px,py)};
+  const round=(px,py,w,h,r,fill,edge,line,alpha=1)=>{x.beginPath();x.roundRect(px+line/2,py+line/2,w-line,h-line,r);x.globalAlpha=alpha;x.fillStyle=fill;x.fill();x.strokeStyle=edge;x.lineWidth=line;x.stroke();x.globalAlpha=1};
+  x.font=`700 ${26*u}px ${sans}`;const nw=Math.min(wide*.6,x.measureText(show.name).width+56*u),mid=left+wide/2,ny=45*u;
+  round(mid-nw/2,18*u,nw,54*u,12*u,l.main,l.high,3*u);text(show.name,mid,ny,26*u,ink,{align:'center',max:nw-40*u});
+  const side=wide/2-nw/2-18*u;text(show.before,mid-nw/2-18*u,ny,17*u,'#fff',{align:'right',max:side,line:true});text(show.after,mid+nw/2+18*u,ny,17*u,'#fff',{max:side,line:true});
+  const gy=88*u,cw=wide/3,ch=(H-bar-74*u-gy)/3;
+  page.forEach((g,i)=>{
+    const on=i===LOOK.sel,m=(on?4:9)*u,px=left+i%3*cw,py=gy+Math.floor(i/3)*ch,w=cw*(on?.84:.76),h=ch*(on?.76:.68),lx=px+(cw-w)/2,ly=py+(ch-h)/2;
+    round(px+m,py+m,cw-2*m,ch-2*m,16*u,l.main,on?l.high:'rgba(255,255,255,.33)',(on?6:1.5)*u,on?.95:.72);
+    const p=pics[i];if(p){const k=Math.min(w/p.width,h/p.height);x.drawImage(p,lx+(w-p.width*k)/2,ly+(h-p.height*k)/2,p.width*k,p.height*k);return}
+    let size=34*u,lines;for(;;size-=2){x.font=`700 ${size}px ${sans}`;lines=[];let now='';for(const word of g.item.title.split(/\s+/)){const next=now?`${now} ${word}`:word;if(now&&x.measureText(next).width>w){lines.push(now);now=word}else now=next}lines.push(now);
+      if(size<=14*u||lines.length*size*1.17<=h&&lines.every(t=>x.measureText(t).width<=w))break}
+    lines.forEach((t,k)=>text(t,lx+w/2,ly+h/2+(k-(lines.length-1)/2)*size*1.17,size,ink,{align:'center',max:w}));
+  });
+  if(l.side){
+    const px=W*.028,w=W*.335-px-9*u,py=gy+9*u,h=H-bar-74*u-gy-18*u,m=20*u,ix=px+m,iw=w-2*m,ph=about?.pic?h*.36:0,mid=ix+iw/2;round(px,py,w,h,16*u,l.main,l.high,3*u,.86);
+    if(about){
+      const p=about.pic;if(p){const k=Math.min(iw/p.width,ph/p.height);x.drawImage(p,ix+(iw-p.width*k)/2,py+m+(ph-p.height*k)/2,p.width*k,p.height*k)}
+      // max lines; the last one that fits ends in an ellipsis when there is more.
+      const block=(t,top,size,color,max,opt)=>{x.font=`700 ${size}px ${sans}`;const lines=[];let now='';for(const word of t.split(/\s+/)){const next=now?`${now} ${word}`:word;if(now&&x.measureText(next).width>iw){lines.push(now);now=word}else now=next}if(now)lines.push(now);
+        const more=lines.length>max;lines.length=Math.min(lines.length,max);lines.forEach((s,i)=>text(more&&i===max-1?`${s} …`:s,opt.align?mid:ix,top+(i+.5)*size*1.17,size,color,{...opt,max:iw}));return top+lines.length*size*1.17};
+      let y=block(page[LOOK.sel].item.title,py+m+(ph&&ph+14*u),28*u,l.high,2,{align:'center',line:true});
+      if(about.about)y=block(about.about,y+8*u,18*u,ink,1,{align:'center'});
+      if(about.text)block(about.text,y+16*u,19*u,ink,Math.max(0,Math.floor((py+h-m-y-16*u)/(19*u*1.17))),{});
+    }
+  }
+  const ty=H-bar-38*u,pages=Math.ceil(show.total/9),count=show.total?`GAME ${LOOK.sel+1} / ${show.total}${pages>1?`   PAGE 1 / ${pages}`:''}`:'NO GAMES HERE YET';
+  text(count,W-45*u,ty,18*u,'#fff',{align:'right',line:true});const cwid=x.measureText(count).width;if(page.length)text(page[LOOK.sel].item.title,left+9*u,ty,30*u,l.high,{max:wide-cwid-40*u,line:true});
+  x.fillStyle=l.bar;x.fillRect(0,H-bar,W,bar);x.fillStyle=l.high;x.fillRect(0,H-bar,W,5*u);
+  const bi=lookInk(l.bar),by=H-bar/2-14*u,parts=[['#e2231a',''],['','PLAY'],['',''],['#007dc5',''],['#ffffff','1P'],['','CHANGE SYSTEM']];x.font=`700 ${24*u}px ${sans}`;
+  const ws=parts.map(([c,t])=>c?38*u:x.measureText(t).width+10*u);let bx=(W-ws.reduce((a,b)=>a+b,0)-12*u*5)/2;
+  parts.forEach(([col,t],i)=>{if(col)round(bx,by-19*u,38*u,38*u,19*u,col,'#fff',3*u);if(t)text(t,bx+ws[i]/2,by,(col?16:24)*u,col?'#111':bi,{align:'center'});bx+=ws[i]+12*u});
+  text('IN A GAME: HOLD 1P FOR THE MENU',W/2,H-bar/2+30*u,17*u,bi,{align:'center'});
+  // The control card's own lines in the menu: dimmed to 35 percent, the picture inside a 16-pixel edge.
+  if(LOOK.card){const p=LOOK.card,k=Math.min((W-32)/p.width,(H-32)/p.height);x.fillStyle='rgba(0,0,0,.65)';x.fillRect(0,0,W,H);x.drawImage(p,(W-p.width*k)/2,(H-p.height*k)/2,p.width*k,p.height*k)}
+  c.dataset.card=LOOK.card?'1':'';c.dataset.drawn=seq;
+}
+// The look part of Write to USB. The background and the copy of the old menu file come first; theme.qml, which uses them, is last.
+async function writeLook(root){
+  const dir=await themeDir(root),h=dir&&await tryFile(dir,'theme.qml');if(!h)return {text:'The menu look was not changed: this stick has no pegasus-frontend/themes/oneup/theme.qml.',problem:true};
+  const old=await (await h.getFile()).text(),ours=old.includes(LOOK_MARK),read=async(d,n)=>{const f=await tryFile(d,n);return f?(await f.getFile()).text():null},l=LOOK.now;writeProgress(100,'Menu look');
+  const save=async text=>{let ok=false;try{await writeText(dir,'theme.qml',text);ok=await read(dir,'theme.qml')===text}catch(e){await writeText(dir,'theme.qml',old).catch(()=>{});throw e}
+    if(!ok){await writeText(dir,'theme.qml',old);throw new Error('The menu look was not saved correctly, so the old one was put back. Run it again.')}ARCADE.written.push([dir,'theme.qml'])};
+  try{
+    if(!l){
+      if(!ours){LOOK.saved=null;return {text:'The kit\'s menu look is on the stick already.',problem:false}}
+      const before=await read(dir,LOOK_BEFORE)||await read(dir,'theme.qml.original');if(!before)return {text:`The kit's look could not be put back: ${LOOK_BEFORE} is missing. Copy pegasus-frontend from the kit to the stick again.`,problem:true};
+      await save(before);const at=await tryDir(dir,'assets');if(at)await removeIfExists(at,LOOK_PICTURE);await removeIfExists(dir,LOOK_BEFORE);LOOK.saved=null;return {text:'The kit\'s menu look is back.',problem:false};
+    }
+    const r=await fetch('/templates/menu-look.qml',{cache:'no-store'});if(!r.ok)throw new Error('The menu look file of this manager is missing. Download the manager again.');
+    const text=lookTheme(await r.text(),l);
+    if(l.back==='kit'){if(!LOOK.kit)return {text:'The menu look was not saved: the kit\'s picture is not on this stick. Choose another background.',problem:true}}
+    else if(l.back!=='own'||LOOK.fresh){const at=await ensurePath(dir,['assets']),pic=await lookBackground(l);await writeBlob(at,LOOK_PICTURE,pic);ARCADE.written.push([at,LOOK_PICTURE]);
+      if(await fileSize(await tryFile(at,LOOK_PICTURE))!==pic.size)throw new Error('The menu background was not saved correctly. The menu itself was not changed. Run it again.')}
+    if(!ours){await writeText(dir,LOOK_BEFORE,old);ARCADE.written.push([dir,LOOK_BEFORE]);if(await read(dir,LOOK_BEFORE)!==old)throw new Error('The copy of the old menu file was not saved correctly. The menu itself was not changed. Run it again.')}
+    if(text!==old)await save(text);LOOK.saved={...l};LOOK.fresh=null;return {text:'Menu look saved. The old menu file is kept on the stick, and "Put the kit\'s look back" restores it.',problem:false};
+  }catch(e){if(nameRefused(e))return {text:'Chrome would not write the menu look to this stick, so the menu was left as it is.',problem:true};throw e}
+}
+// Each pack's button has a small drawing of its background, highlight and bar. The kit's picture is on the stick, so that one is plain.
+for(const [name,p] of LOOK_PACKS){
+  const b=document.createElement('button'),c=document.createElement('canvas'),x=c.getContext('2d');b.type='button';b.className='look-pack';b.dataset.pack=name;b.dataset.back=p.back;c.width=108;c.height=84;c.setAttribute('aria-hidden','true');
+  x.scale(108/1280,84/1024);drawLookBack(x,1280,1024,p);x.fillStyle=p.high;x.fillRect(0,790,1280,40);x.fillStyle=p.bar;x.fillRect(0,830,1280,194);b.append(c,name);
+  b.addEventListener('click',()=>setLook({...p}));$(LOOK_SONIC.some(([n])=>n===name)?'lookSonic':'lookPacks').appendChild(b);
+}
+for(const [k,t] of LOOK_BACKS){const o=document.createElement('option');o.value=k;o.textContent=t;$('lookBack').appendChild(o)}
+for(const k of ['main','high','bar'])$(`look-${k}`).addEventListener('input',e=>{if(LOOK.now)setLook({...LOOK.now,[k]:e.target.value})});
+$('lookBack').addEventListener('change',e=>{const back=e.target.value;if(back==='own'&&!LOOK.fresh&&!LOOK.picture){e.target.value=LOOK.now.back;$('lookFile').click();return}setLook({...LOOK.now,back})});
+$('lookOwnBtn').addEventListener('click',()=>$('lookFile').click());
+$('lookFile').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f||!LOOK.now)return;try{LOOK.fresh=await createImageBitmap(f);setLook({...LOOK.now,back:'own'})}catch{toast('That file could not be read as a picture. Try a PNG or JPG.')}});
+$('lookKit').addEventListener('click',()=>setLook(null));
+$('lookUndo').addEventListener('click',()=>{LOOK.fresh=null;LOOK.side=!!LOOK.saved?.side;setLook(LOOK.saved&&{...LOOK.saved})});
+$('lookSide').addEventListener('change',e=>{LOOK.side=e.target.checked;if(LOOK.now)setLook({...LOOK.now})});
+$('sideUsbBtn').addEventListener('click',async()=>{const root=arcadeUsb();importSide(root&&await tryDir(root,'ROMs'),[])});
+$('sideFolderBtn').addEventListener('click',async()=>{let dir;try{dir=await window.showDirectoryPicker({id:'sonicretroarch-skraper',mode:'read'})}catch(e){if(e?.name!=='AbortError')toast(errorText(e));return}importSide(dir,[dir.name.toLowerCase()])});
+$('sideClearBtn').addEventListener('click',()=>{SIDE.seq++;SIDE.fresh.clear();SIDE.message='';renderArrange();renderSummary()});
+$('lookBox').addEventListener('toggle',()=>renderLook());
+for(const b of $('lookShapes').children)b.addEventListener('click',()=>{LOOK.shape=b.dataset.shape;renderLook()});
+$('lookCardBtn').addEventListener('click',()=>{if(LOOK.card){hideLookCard();drawLook()}else{clearTimeout(LOOK.timer);showLookCard(true)}});
+$('lookCanvas').addEventListener('click',e=>{const c=e.target,r=c.getBoundingClientRect(),W=c.width,H=c.height,u=Math.min(1,H/1024),left=W*lookLeft(LOOK.now),px=(e.clientX-r.left)*W/r.width-left,py=(e.clientY-r.top)*H/r.height-88*u;
+  hideLookCard();const i=Math.floor(px/((W-left-36*u)/3))+3*Math.floor(py/((H-H*.13-162*u)/3));if(px>=0&&px<W-left-36*u&&py>=0&&i>=0&&i<Math.min(9,lookGames().games.length)){LOOK.sel=i;LOOK.timer=setTimeout(()=>showLookCard(false),1000)}drawLook()});
+
 // Step 5: what will be written, and the one Write button.
 function chosenConsoles(){return offeredFiles().filter(f=>CONSOLE.chosen.has(f.id))}
 const layoutWaits=()=>!!arcadeUsb()&&!!LAYOUT.choice&&layoutChanged()&&panelsOn();
@@ -3401,9 +4000,9 @@ function renderSummary(){
   const rows=[],{games,files}=arcadeFiles(),cons=chosenConsoles();let total=0;$('logosOpt').classList.toggle('hidden',!games.length);
   if(games.length){const size=files.reduce((t,f)=>t+f.size,0),extra=files.length-games.length;total+=size;rows.push([`Arcade: ${games.length} game${games.length===1?'':'s'}${extra?` (+ ${extra} parent, BIOS or disk file${extra===1?'':'s'})`:''}`,formatBytes(size)])}
   for(const [k,l] of TABS.slice(1)){const mine=cons.filter(f=>CONSOLE_SYS[f.sys].tab===k);if(!mine.length)continue;const size=mine.reduce((t,f)=>t+f.size,0),onlineN=mine.filter(f=>f.online).length;total+=size;rows.push([`${l}: ${mine.length} game${mine.length===1?'':'s'}${onlineN?` (${onlineN} online)`:''}`,formatBytes(size)])}
-  const free=USBINFO.free,nl=ARRANGE.custom.size,np=ARRANGE.controls.size,moved=[...(SYSORDER.dirty?['the systems']:[]),...(nl?[`${nl} logo${nl===1?'':'s'}`]:[]),...(np?[`${np} control picture${np===1?'':'s'}`]:[]),...(layoutWaits()?[`${LAYOUT.on}-inch button order`]:[]),...(ARRANGE.fav?.dirty?['Favorites']:[]),...(ARRANGE.team?.dirty?['the games']:[]),...[...ARRANGE.folders.values()].filter(f=>f.dirty).map(f=>orderLabel(f.folder))];
+  const free=USBINFO.free,nl=ARRANGE.custom.size,np=ARRANGE.controls.size,moved=[...(SYSORDER.dirty?['the systems']:[]),...(nl?[`${nl} logo${nl===1?'':'s'}`]:[]),...(np?[`${np} control picture${np===1?'':'s'}`]:[]),...(layoutWaits()?[`${LAYOUT.on}-inch button order`]:[]),...(ARRANGE.fav?.dirty?['Favorites']:[]),...(ARRANGE.team?.dirty?['the games']:[]),...(lookDirty()?['the look']:[]),...(sideWaits()?[`side panel info for ${SIDE.fresh.size} game${SIDE.fresh.size===1?'':'s'}`]:[]),...[...ARRANGE.folders.values()].filter(f=>f.dirty).map(f=>orderLabel(f.folder))];
   const picturesOnly=cabMode()&&!ARRANGE.team?.dirty;
-  if(!rows.length&&moved.length){$('writeSummary').innerHTML=`<tr><td>${picturesOnly?'Pictures':'Menu order'}: ${esc(moved.join(', '))}</td><td>${picturesOnly?'only pictures change':'only the menu lists and pictures change'}</td></tr>`;$('writeBtn').disabled=ARCADE.busy||SCAN.running;return}
+  if(!rows.length&&moved.length){$('writeSummary').innerHTML=`<tr><td>${lookDirty()&&moved.length===1?`Menu look: ${esc($('lookState').textContent.split(' · ')[0])}`:`${picturesOnly?'Pictures':'Menu order'}: ${esc(moved.join(', '))}`}</td><td>${picturesOnly?'only pictures change':lookDirty()&&moved.length===1?'only how the menu looks changes':'only the menu lists and pictures change'}</td></tr>`;$('writeBtn').disabled=ARCADE.busy||SCAN.running;return}
   if(moved.length)rows.push([`${picturesOnly?'Pictures':'Menu order'}: ${moved.join(', ')}`,'']);
   $('writeSummary').innerHTML=rows.length?rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')+`<tr class="total"><td>Total</td><td>${esc(formatBytes(total))}</td></tr><tr><td class="muted">Free on the USB</td><td>${free==null?'unknown':`${esc(formatBytes(free))} now · about ${esc(formatBytes(Math.max(0,free-total)))} after${total>free?' — <span class="bad">not enough space</span>':''}`}</td></tr>`:'<tr><td class="muted">Pick games in step 3. Games already on the USB are skipped.</td><td></td></tr>';
   $('writeBtn').disabled=!rows.length||ARCADE.busy||SCAN.running;
@@ -3423,7 +4022,7 @@ async function consolesNeedKit(root,games){
 }
 async function writeAll(){
   if(ARCADE.busy||SCAN.running)return;
-  syncArrange();const arcadeN=arcadeFiles().games.length,cons=chosenConsoles(),orderN=orderFoldersToWrite().length+(SYSORDER.dirty?1:0)+(ARRANGE.fav.dirty?1:0)+(ARRANGE.team?.dirty?1:0)+ARRANGE.custom.size+ARRANGE.controls.size+(layoutWaits()?1:0);if(!arcadeN&&!cons.length&&!orderN)return;
+  syncArrange();const arcadeN=arcadeFiles().games.length,cons=chosenConsoles(),orderN=orderFoldersToWrite().length+(SYSORDER.dirty?1:0)+(ARRANGE.fav.dirty?1:0)+(ARRANGE.team?.dirty?1:0)+ARRANGE.custom.size+ARRANGE.controls.size+(layoutWaits()?1:0)+(lookDirty()?1:0)+(sideWaits()?1:0),lookOnly=orderN>0&&orderN===(lookDirty()?1:0)+(sideWaits()?1:0);if(!arcadeN&&!cons.length&&!orderN)return;
   clearCheck();$('writeResult').classList.add('hidden');ARCADE.written=[];document.body.dataset.writing='1';
   const root=arcadeUsb()||await chooseArcadeUsb();if(!root){delete document.body.dataset.writing;return}
   const lock=on=>{for(const id of ['step1','step2','step3','step4','shutdownBtn'])$(id).inert=on;$('writeBtn').disabled=on};
@@ -3451,13 +4050,16 @@ async function writeAll(){
     if(ARRANGE.custom.size)parts.push(await writeCustomLogos(root));
     if(panelsOn()){const c=await writeConsolePanels(root);if(c.text)parts.push(c.text);problem||=c.problem}
     if(ARRANGE.controls.size){const c=await writeCustomControls(root);parts.push(c.text);problem||=c.problem}
+    if(sideWaits()){const s=await writeSide(root);if(s.text)parts.push(s.text);problem||=s.problem}
     // Favorites last: they name the pictures that are there now.
     if(!cabMode()){const f=await writeFavorites(root,ARRANGE.fav.order,favAt);parts.push(f.text);problem||=f.problem}
     if(cabMode()&&(isExposed()?!await usbHas(root,['SonicCab','retroarch','RetroArch.apk']):!await usbHas(root,['SonicUpdate.state'])&&!await usbHas(root,['SonicUpdate17.state'])))parts.push('The cabinet software is not on this stick yet: step 1 has the download and the steps.');
+    // The look last: it keeps a copy of the menu file as the steps above left it.
+    if(lookDirty()){const l=await writeLook(root);parts.push(l.text);problem||=l.problem}
     await removeMacTwins();
     const games=arcadeN||cons.length;
-    showResult(games?problem?'Games added, with problems':'Games added':problem?'Menu saved, with problems':cabMode()&&!teamMoved?'Pictures saved':'Menu order saved',parts,removable,problem?'problem':'');
-  }catch(e){showResult('The games could not be written',[errorText(e)],[],'error')}
+    showResult(games?problem?'Games added, with problems':'Games added':problem?'Menu saved, with problems':cabMode()&&!teamMoved?'Pictures saved':lookOnly?'Menu look saved':'Menu order saved',parts,removable,problem?'problem':'');
+  }catch(e){showResult(lookOnly?'The menu look could not be written':'The games could not be written',[errorText(e)],[],'error')}
   finally{
     ARCADE.busy=false;lock(false);$('writeBox').classList.add('hidden');
     await detectStick(root).catch(()=>{});await refreshUsbStatus().catch(()=>{});await readGenesis(root).catch(()=>{});await arrangeUsbChanged().catch(()=>{});renderAll();delete document.body.dataset.writing;

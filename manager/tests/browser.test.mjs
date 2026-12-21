@@ -620,7 +620,7 @@ test('step 1: recognizes what the stick has, warns about the wrong cabinet size,
   r=await go({'SonicUpdate.state':''},'',{'SonicUpdate.state':126732500});assert.equal(r.paths,3);assert.match(r.state,/the RetroArch kit's update\.$/);
   // The kit works on both cabinet sizes: no size is named.
   r=await go({...BASEKIT,'cabinet-kit/kit.txt':'202612161-a0','SonicUpdate.state':''},'',{'SonicUpdate.state':126732500});
-  assert.deepEqual([r.paths,r.help],[0,true]);assert.match(r.state,/Pegasus kit 202612161-a0 Kit 1\.3 is newer\.$/);assert.equal(r.panels,true);assert.ok(r.same);
+  assert.deepEqual([r.paths,r.help],[0,true]);assert.match(r.state,/Pegasus kit 202612161-a0 Out of date: kit 1\.3 is out$/);assert.match(r.steps,/^Your games, saves, BIOS files and button changes stay\. Do not copy the whole kit over this stick\..*From its update folder/);assert.doesNotMatch(r.steps,/Format the stick|top of the stick, not into/,'an update must not start with erasing');assert.equal(r.panels,true);assert.ok(r.same);
   r=await go({...BASEKIT,'cabinet-kit/kit.txt':'202612191-x'});
   assert.match(r.state,/✓ Pegasus kit 202612191-x$/);assert.equal(r.panels,true);assert.deepEqual([r.help,r.paths],[false,0]);assert.equal(r.title,'Arrange the menu');
   // Without Pegasus: sonic.exposed, whole and not, and Team Encoder's own.
@@ -1123,11 +1123,11 @@ test('arrange: Auto logos fills one page: clear background first, then the small
     out.buttons=[...document.querySelectorAll('.page-logos')].map(b=>b.textContent);document.querySelectorAll('.page-logos')[0].click();out.busy=[...document.querySelectorAll('.page-logos'),$('orderLogosBtn')].every(b=>b.disabled);
     await until(()=>/logos? added/.test($('toast').textContent));await wait(100);out.toast=$('toast').textContent;out.mine=mine();out.a=await colour('Game A (USA)');out.old=!slot('Game B (USA)').querySelector('.slot-logo.mine');
     document.querySelectorAll('.page-logos')[1].click();await until(()=>/^3 logos added/.test($('toast').textContent));await wait(100);out.mine2=mine();out.hero=await colour('Hero, The - Part 1 (USA)');
-    document.querySelectorAll('.page-logos')[1].click();await until(()=>/every game has/.test($('toast').textContent));out.none=$('toast').textContent;out.again=[...document.querySelectorAll('.page-logos')].every(b=>!b.disabled&&b.textContent==='Auto logos');return out`);
+    document.querySelectorAll('.page-logos')[1].click();await until(()=>/no new logos/.test($('toast').textContent));out.none=$('toast').textContent;out.again=[...document.querySelectorAll('.page-logos')].every(b=>!b.disabled&&b.textContent==='Auto logos');return out`);
   assert.deepEqual(r.buttons,['Auto logos','Auto logos']);assert.ok(r.busy);assert.match(r.toast,/^8 logos added: 1 found online, 7 made from the title/);
   assert.deepEqual(r.mine,[8,0],'only the page that was clicked');assert.ok(r.old,'a logo on the USB was replaced');
   assert.equal(r.a,'0,0,255,255','not the smallest logo with a clear background');assert.deepEqual(r.mine2,[8,3]);assert.equal(r.hero,'0,255,255,255','"Hero, The" was not found as "The Hero"');
-  assert.equal(r.none,'Page 2: every game has a logo.');assert.ok(r.again);
+  assert.equal(r.none,'Page 2: no new logos. 2 still have the title as text: nothing was found online.');assert.ok(r.again);
 });
 test('arrange: the controls editor shows the picture, changes its labels, and keeps them on the USB as text',async()=>{
   await usb();const r=await run(`${arcadeSetup()}${ARRANGE_HELPERS}const out={};
@@ -1353,6 +1353,126 @@ test('console stacking: stacks versions like arcade with USA retail newest revis
   assert.match(r.countAfterTick,/^1 game selected/);
 });
 
+test('arrange: Find missing logos treats a name drawn as text as no logo; real white logos and the user\'s own pick stay',async()=>{
+  await usb();const r=await run(`${mkfiles}${ARRANGE_HELPERS}
+    const words=(t,ink)=>{const c=document.createElement('canvas');c.width=400;c.height=300;const x=c.getContext('2d');x.font='900 62px Arial Black, Arial';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=10;x.strokeStyle=ink;x.strokeText(t,200,150);x.fillStyle='#fff';x.fillText(t,200,150);return new Promise(r=>c.toBlob(r))};
+    await mk(drive,'ROMs/nes/metadata.pegasus.txt',${JSON.stringify(NES_HEAD)});for(const n of ['Found','Nowhere','White','Mine','Picked','Red'])await mk(drive,'ROMs/nes/'+n+'.nes','rom '+n);
+    for(const n of ['Found','Nowhere'])await mk(drive,'ROMs/nes/media/'+n+'/logo.png',await words('ZIPNAME','#0d1020'));await mk(drive,'ROMs/nes/media/White/logo.png',await words('WHITE','#000000'));await mk(drive,'ROMs/nes/media/Red/logo.png',red);await reread();
+    const text=async n=>{pick(n);slot(n).querySelector('.slot-logo').click();await until(()=>document.querySelector('#logoResults button'));document.querySelector('#logoResults button').click();await wait(100)};
+    // Our own text logo, written to the stick first.
+    await text('Mine');await write();await reread();const out={},blue=await (()=>{const c=document.createElement('canvas');c.width=400;c.height=300;const x=c.getContext('2d');x.fillStyle='#00f';x.fillRect(50,50,300,200);return new Promise(r=>c.toBlob(r))})(),mine=()=>[...document.querySelectorAll('.slot-logo.mine')].map(b=>b.closest('.slot').querySelector('.slot-name').textContent).sort(),toasted=()=>$('toast').textContent;
+    const go=async()=>{$('toast').textContent='';$('orderLogosBtn').click();await until(()=>toasted()&&!$('orderLogosBtn').disabled);return [toasted(),mine()]};
+    await text('Picked');web['/thumbs/']=u=>decodeURIComponent(u).endsWith('/Found.png')?new Response(blue):new Response('',{status:404});
+    out.first=await go();out.again=await go();web['/thumbs/']=()=>new Response(blue);out.online=await go();await write();out.last=await go();return out`);
+  assert.match(r.first[0],/^2 logos added in 1 system: 1 found online, 1 made from the title\. 1 still has the title as text: nothing was found online\. Click/);assert.deepEqual(r.first[1],['Found','Nowhere','Picked']);
+  assert.equal(r.again[0],'All systems: no new logos. 2 still have the title as text: nothing was found online.');assert.deepEqual(r.again[1],r.first[1]);
+  assert.match(r.online[0],/^2 logos added in 1 system: 2 found online, 0 made from the title\. Click/);assert.deepEqual(r.online[1],['Found','Mine','Nowhere','Picked'],'a white logo or the user\'s own pick was replaced');
+  assert.match(r.last[0],/^1 logo added/,'the text the user picked is found once it is on the stick');
+});
+const MK=`${mkfiles.split('\n')[0]}\n`;
+// Menu look (step 4): our own menu theme on the stick, with the kit's kept beside it.
+const LOOK_HELPERS=`const nes=${JSON.stringify(NES_HEAD)},at='${THEME_AT}',pic=async(w,h,c)=>{const e=document.createElement('canvas');e.width=w;e.height=h;const x=e.getContext('2d');x.fillStyle=c;x.fillRect(0,0,w,h);return new Promise(r=>e.toBlob(r))};
+  await mk(drive,'ROMs/nes/metadata.pegasus.txt',nes);for(const n of ['Alpha','Bravo','Charlie'])await mk(drive,'ROMs/nes/'+n+'.nes','rom '+n);await mk(drive,'ROMs/nes/media/Alpha/logo.png',red);
+  const theme=t=>mk(drive,at+'theme.qml',t),pack=n=>document.querySelector('.look-pack[data-pack="'+n+'"]').click(),shown=()=>until(()=>$('lookCanvas').dataset.drawn);
+  const pixel=async f=>{const b=await createImageBitmap(f),c=document.createElement('canvas');c.width=b.width;c.height=b.height;const x=c.getContext('2d');x.drawImage(b,0,0);return [b.width,b.height,...x.getImageData(b.width/2,b.height/2,1,1).data.slice(0,3)]};
+  const file=async p=>{let d=drive;const s=p.split('/'),n=s.pop();for(const x of s)d=await d.getDirectoryHandle(x);return (await d.getFileHandle(n)).getFile()};
+  const own=async b=>{const t=new DataTransfer();t.items.add(new File([b],'mine.png',{type:'image/png'}));$('lookFile').files=t.files;$('lookFile').dispatchEvent(new Event('change'));await until(()=>$('lookBack').value==='own')};
+  const back=v=>{$('lookBack').value=v;$('lookBack').dispatchEvent(new Event('change'))},state=()=>$('lookState').textContent;`;
+test('menu look: a pack, own colors and an own picture are saved as our theme; games and lists stay; the kit\'s look comes back exactly',async()=>{
+  await usb();const r=await run(`${mkfiles}${ARRANGE_HELPERS}${LOOK_HELPERS}const out={};
+    out.none=$('lookBox').classList.contains('hidden');await theme(${JSON.stringify(PATCHED_THEME)});await mk(drive,at+'theme.qml.original','ORIGINAL');await mk(drive,at+'assets/local_sonic_bg.png',await pic(1280,960,'#123456'));await reread();
+    out.first=[state(),$('lookPreview').classList.contains('hidden'),$('lookKit').disabled,$('writeBtn').disabled];$('lookBox').open=true;const start=await snapshot();
+    pack('Sunset');await shown();out.sunset=[state(),$('writeSummary').textContent,$('writeBtn').disabled,$('lookPreview').classList.contains('hidden')];out.size=[$('lookCanvas').width,$('lookCanvas').height];
+    document.querySelector('[data-shape="4:3"]').click();await wait(200);out.size2=$('lookCanvas').height;
+    $('lookUndo').click();out.undone=[state(),$('writeBtn').disabled];pack('Sunset');out.untouched=JSON.stringify(await snapshot())===JSON.stringify(start);
+    out.write=await write();const one=await snapshot();out.changed=Object.keys({...start,...one}).filter(k=>start[k]!==one[k]);out.qml=one[at+'theme.qml'];out.before=one[at+'theme-before-look.txt'];out.picture=(await pixel(await file(at+'assets/sra-background.jpg'))).slice(0,2);
+    out.saved=[state(),$('writeBtn').disabled];await reread();out.reread=[state(),pages(),$('orderPages').style.getPropertyValue('--cols')];
+    type('look-high','#00ff00');out.colors=state();back('own');out.asks=$('lookBack').value;await own(await pic(600,300,'#ff0000'));out.write2=await write();const two=await snapshot();
+    out.qml2=two[at+'theme.qml'];out.before2=two[at+'theme-before-look.txt'];out.mine=await pixel(await file(at+'assets/sra-background.jpg'));await reread();out.reread2=[state(),$('lookBack').value,$('look-high').value];
+    back('kit');await write();out.qml3=(await snapshot())[at+'theme.qml'];
+    $('lookKit').click();out.off=[state(),$('lookNone').classList.contains('hidden')];out.write4=await write();const end=await snapshot();out.back=Object.keys({...start,...end}).filter(k=>start[k]!==end[k]);out.end=state();return out`);
+  assert.ok(r.none,'Menu look was offered without the kit\'s menu on the stick');assert.deepEqual(r.first,['The kit\'s look',true,true,true]);
+  assert.equal(r.sunset[0],'Sunset · changed');assert.match(r.sunset[1],/^Menu look: Sunsetonly how the menu looks changes$/);assert.deepEqual(r.sunset.slice(2),[false,false]);assert.deepEqual(r.size,[1280,1024]);assert.equal(r.size2,960);
+  assert.deepEqual(r.undone,['The kit\'s look',true]);assert.ok(r.untouched,'choosing a look changed the stick before Write');
+  assert.deepEqual(r.write,['Menu look saved','Menu look saved. The old menu file is kept on the stick, and "Put the kit\'s look back" restores it.']);
+  assert.deepEqual(r.changed.sort(),[`${THEME_AT}assets/sra-background.jpg`,`${THEME_AT}theme-before-look.txt`,`${THEME_AT}theme.qml`]);
+  assert.equal(r.before,PATCHED_THEME);assert.deepEqual(r.picture,[1280,1024]);assert.deepEqual(r.saved,['Sunset',true]);assert.deepEqual(r.reread,['Sunset',['9:3'],'3']);
+  assert.match(r.qml,/^\/\/ SonicRetroARCH menu look:/);assert.match(r.qml,/property color lookMain: "#5a1f6e"/);assert.ok(r.qml.includes(CARD.block.join('\n'))&&r.qml.includes(CARD.key),'the control card is missing');assert.doesNotMatch(r.qml,/CONTROL-CARD/);
+  assert.equal(r.colors,'My own look · changed');assert.equal(r.asks,'sun','own picture without a picture');assert.equal(r.write2[0],'Menu look saved');assert.match(r.qml2,/lookHigh: "#00ff00"/);assert.equal(r.before2,PATCHED_THEME,'the kept menu file was replaced by our own');
+  assert.deepEqual(r.mine.slice(0,2),[1280,1024]);assert.ok(r.mine[2]>150&&r.mine[3]<30,'not the user\'s picture');assert.deepEqual(r.reread2,['My own look','own','#00ff00']);
+  assert.match(r.qml3,/lookPicture: "assets\/local_sonic_bg\.png"\n    property real lookLeft: 0\.335\n    property bool lookPictureLeft: true/);
+  assert.deepEqual(r.off,['The kit\'s look · changed',false]);assert.deepEqual(r.write4,['Menu look saved','The kit\'s menu look is back.']);assert.deepEqual(r.back,[],'the stick is not as it was');assert.equal(r.end,'The kit\'s look');
+});
+test('menu look: every theme pack has its own background, shows in the preview and is written; Sonic needs the kit\'s picture',async()=>{
+  await usb();const r=await run(`${mkfiles}${ARRANGE_HELPERS}${LOOK_HELPERS}await theme(${JSON.stringify(KIT_THEME)});await reread();$('lookBox').open=true;const out={sonic:document.querySelector('.look-pack[data-pack="Sonic"]').disabled,seen:[],bad:[]};
+    await mk(drive,at+'assets/local_sonic_bg.png',await pic(1280,960,'#123456'));await reread();const c=$('lookCanvas'),pictures=new Set();
+    for(const b of document.querySelectorAll('.look-pack')){const n=b.dataset.pack,was=c.dataset.drawn;b.click();await until(()=>c.dataset.drawn!==was);out.seen.push(n);if(state()!==n+' · changed')out.bad.push(n+': '+state());
+      const d=c.getContext('2d').getImageData(0,0,1280,890).data;let h=0;const colors=new Set();for(let i=0;i<d.length;i+=2596){h=(h*31+d[i]+d[i+1]*7+d[i+2]*13)|0;colors.add(d[i]+','+d[i+1]+','+d[i+2])}pictures.add(h);if(n!=='Sonic'&&colors.size<20)out.bad.push(n+' is flat')}
+    out.pictures=pictures.size;const packs=['Shadow','Chaos Emerald','Speedway'];out.wrote=[];for(const n of packs){pack(n);await write();await reread();out.wrote.push(state())}return out`);
+  assert.ok(r.sonic,'Sonic was offered without the kit\'s picture');assert.deepEqual(r.bad,[]);assert.equal(r.seen.length,28);assert.equal(r.pictures,28,'two packs look the same');
+  for(const n of ['Sonic','Shadow','Super','Metal','Knuckles','Tails','Amy','Chaos Emerald','Green Hill','Jungle','Factory','City','Casino','Logarithmic','Schwarzschild','Mandelbrot','Neon night','Classic SEGA'])assert.ok(r.seen.includes(n),n);assert.deepEqual(r.wrote,['Shadow','Chaos Emerald','Speedway']);
+});
+test('menu look: the preview shows a game\'s control picture after a second, the one the stick has or will get, and hides it on a click',async()=>{
+  await usb();const r=await run(`${arcadeSetup()}${MK}${ARRANGE_HELPERS}${LOOK_HELPERS}const out={},c=$('lookCanvas');await serveKit(await make({...${JSON.stringify(BASEKIT)}}));await theme(${JSON.stringify(KIT_THEME)});
+    await mk(drive,'ROMs/nes/media/Bravo/panel.png',await pic(1280,1024,'#00ff00'));await reread();choose('goodfb');$('lookBox').open=true;pack('Midnight');$('order-fbneo').click();await wait(200);
+    const click=async(i,ms)=>{const b=c.getBoundingClientRect();c.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:b.left+b.width*(.18+i*.32),clientY:b.top+b.height*.2}));await wait(ms)},card=()=>c.dataset.card,mid=()=>[...c.getContext('2d').getImageData(640,512,1,1).data.slice(0,3)],look=async f=>{await until(f);await wait(50)};
+    await click(0,400);out.early=card();await look(()=>card());out.arcade=[card(),$('lookCardBtn').getAttribute('aria-pressed')];const seen=c.toDataURL();
+    await click(0,200);out.hidden=card();btn('lookCardBtn');await look(()=>card());out.same=c.toDataURL()===seen;btn('lookCardBtn');await look(()=>!card());
+    $('order-nes').click();await wait(200);await click(1,0);await look(()=>card());out.stick=mid();pack('Sunset');await look(()=>!card());out.afterPack=card();
+    await click(2,1500);out.unknown=card();btn('lookCardBtn');await look(()=>/no control picture/.test($('toast').textContent));out.toast=$('toast').textContent;out.dirty=ARRANGE_dirty();return out;function ARRANGE_dirty(){return $('writeSummary').textContent}`);
+  assert.equal(r.early,'','too early');assert.deepEqual(r.arcade,['1','true']);assert.equal(r.hidden,'');assert.ok(r.same,'the button and the wait show another picture');
+  assert.deepEqual(r.stick,[0,255,0],'not the picture on the stick');assert.equal(r.afterPack,'');assert.equal(r.unknown,'');assert.match(r.toast,/^Charlie gets no control picture/);assert.doesNotMatch(r.dirty,/control picture/,'looking changed what is written');
+});
+// Skraper's files: pictures named after the game and a .dat with the descriptions, on the USB or in another folder.
+const DAT=(...g)=>`<?xml version="1.0"?><!DOCTYPE datafile PUBLIC "x" "http://www.logiqx.com/Dats/datafile.dtd"><datafile><header><author>Skraper</author></header>${g.map(([n,f,d])=>`<game name="${n}"><description>${d}</description><year>1991</year><manufacturer>Sega &amp; Co</manufacturer><rom name="${f}" size="1"/></game>`).join('')}</datafile>`;
+test('menu look: the side panel shows the game, and Skraper\'s pictures and texts are found, previewed and written',async()=>{
+  await usb();const r=await run(`${MK}${ARRANGE_HELPERS}${LOOK_HELPERS}const out={},c=$('lookCanvas'),texts=[],fill=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...a){if(this.canvas===c)texts.push(String(t));return fill.call(this,t,...a)};
+    await theme(${JSON.stringify(KIT_THEME)});await mk(drive,at+'assets/local_sonic_bg.png',await pic(1280,960,'#123456'));await mk(drive,'cabinet-kit/kit.txt','202612191-x');
+    await mk(drive,'ROMs/nes/metadata.pegasus.txt',nes+'\\n\\n# SonicRetroARCH console start\\n\\ngame: Bravo\\nfile: Bravo.nes\\ndeveloper: Menu Maker\\nrelease: 1988\\ndescription: From the menu list.\\n\\n# SonicRetroARCH console end\\n');
+    await mk(drive,'ROMs/nes/media/Bravo/boxFront.png',await pic(300,200,'#ff00ff'));await mk(drive,'ROMs/nes/media/images/Alpha.png',await pic(1000,800,'#00ff00'));await mk(drive,'ROMs/nes/media/images/Charlie.png','not a picture');
+    await mk(drive,'ROMs/nes/NES.dat',${JSON.stringify(DAT(['A','Alpha.nes','Fast "hog" ü\\\\. '+'word '.repeat(300)],['C','Charlie.nes','Just text.']))});await reread();$('lookBox').open=true;
+    const drawn=async f=>{const was=c.dataset.drawn;texts.length=0;await f();await until(()=>c.dataset.drawn!==was);await wait(150);return texts.slice()},side=()=>$('lookSide'),px=(x,y)=>[...c.getContext('2d').getImageData(x,y,1,1).data.slice(0,3)],ready=()=>!$('sideUsbBtn').disabled&&!/^Skraper is|^Looking/.test($('sideStatus').textContent);
+    const click=i=>{const b=c.getBoundingClientRect();c.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:b.left+b.width*(.44+i*.21),clientY:b.top+b.height*.2}))};
+    out.start=[side().disabled,$('sideTools').classList.contains('hidden')];await drawn(()=>pack('Midnight'));out.off=state();
+    out.on=await drawn(()=>side().click());out.state=[state(),$('sideTools').classList.contains('hidden')];out.kept=(await drawn(()=>pack('Shadow')),side().checked);
+    await drawn(()=>back('kit'));out.kit=[side().checked,side().disabled,!$('sideKit').classList.contains('hidden')];await drawn(()=>pack('Midnight'));out.again=side().checked;
+    out.bravo=await drawn(()=>click(1));out.bravoPic=px(230,240);
+    await drawn(()=>click(0));$('sideUsbBtn').click();await until(ready);await wait(300);out.found=$('sideStatus').textContent;out.summary=$('writeSummary').textContent;out.alphaPic=px(230,240);texts.length=0;await drawn(()=>pack('Midnight'));out.alpha=texts.slice();
+    $('sideClearBtn').click();out.cleared=!/side panel info/.test($('writeSummary').textContent);$('sideUsbBtn').click();await until(ready);
+    [...document.querySelectorAll('#orderPages .slot')].find(s=>s.textContent.includes('Alpha')).querySelector('.slot-fav').click();const mineBefore=await (await file('ROMs/nes/media/Bravo/boxFront.png')).size;
+    out.result=await write();out.pic=await pixel(await file('ROMs/nes/media/Alpha/boxFront.png'));out.mine=mineBefore===(await file('ROMs/nes/media/Bravo/boxFront.png')).size;out.theme=await (await file(at+'theme.qml')).text();out.info=await (await file(at+'sra-info.qml')).text();
+    const all=await snapshot();out.fav=Object.entries(all).filter(([k])=>k.endsWith('sra-favorites.metadata.pegasus.txt')).map(([,v])=>v)[0];
+    await reread();out.reread=[state(),side().checked,$('sideStatus').textContent];out.after=await drawn(()=>pack('Midnight'));
+    // Another folder: EmulationStation's names, and a logo for a game without one.
+    const other=await (await navigator.storage.getDirectory()).getDirectoryHandle('SKRAPE',{create:true});await mk(other,'nes/media/images/Bravo-image.png',await pic(50,50,'#0000ff'));await mk(other,'nes/media/wheels/Bravo.png',await pic(80,60,'#ffff00'));await mk(other,'snes/media/images/Charlie.png',await pic(9,9,'#000'));
+    await mk(other,'nes/gamelist.xml','<gameList><game><path>./Bravo.nes</path><name>B</name><desc>Eight bits.</desc><developer>Dev</developer><releasedate>19900101T000000</releasedate></game></gameList>');
+    const real=window.showDirectoryPicker;window.showDirectoryPicker=async o=>o.id==='sonicretroarch-skraper'?other:real(o);$('sideFolderBtn').click();await until(()=>/^Found/.test($('sideStatus').textContent));out.other=$('sideStatus').textContent;window.showDirectoryPicker=real;
+    out.second=await write();out.info2=await (await file(at+'sra-info.qml')).text();return out`);
+  const list=t=>JSON.parse(JSON.parse(/property string list: (".*")/.exec(t)[1]));
+  assert.deepEqual(r.start,[true,true]);assert.equal(r.off,'Midnight · changed');assert.deepEqual(r.state,['Midnight · changed',false]);assert.equal(r.on.filter(t=>t==='Alpha').length,2,'the title is not in the panel');assert.ok(r.kept);assert.deepEqual(r.kit,[false,true,true]);assert.ok(r.again);
+  assert.ok(r.bravo.includes('Menu Maker · 1988')&&r.bravo.includes('From the menu list.'),r.bravo.join('|'));assert.deepEqual(r.bravoPic,[255,0,255]);
+  assert.equal(r.found,'Found 2 games. Saved when you write to the USB. 1 picture could not be read.');assert.match(r.summary,/side panel info for 2 games/);assert.deepEqual(r.alphaPic,[0,255,0]);assert.ok(r.alpha.includes('Sega & Co · 1991')&&r.alpha.some(t=>t.startsWith('Fast "hog"'))&&r.alpha.some(t=>t.endsWith(' …')),r.alpha.join('|'));assert.ok(r.cleared);
+  assert.match(r.result[1],/Side panel: 2 games from Skraper saved\./);assert.deepEqual(r.pic,[480,384,0,255,0]);assert.ok(r.mine);assert.match(r.theme,/property bool lookSide: true\n/);assert.match(r.theme,/property real lookLeft: 0\.335\n/);
+  assert.deepEqual(Object.keys(list(r.info)),['nes/alpha.nes','nes/charlie.nes']);assert.ok(list(r.info)['nes/alpha.nes'][1].startsWith('Fast "hog" ü\\\\.')||list(r.info)['nes/alpha.nes'][1].startsWith('Fast "hog" ü\\.'));assert.ok(list(r.info)['nes/alpha.nes'][1].length<=601);
+  assert.match(r.fav,/assets\.boxFront: \.\.\/nes\/media\/Alpha\/boxFront\.png/);assert.deepEqual(r.reread,['Midnight',true,'2 games have texts from Skraper on this stick.']);assert.ok(r.after.includes('Sega & Co · 1991'));
+  assert.equal(r.other,'Found 1 game and 1 logo. Saved when you write to the USB.');assert.match(r.second[1],/1 boxFront\.png picture you added yourself was kept\./);assert.deepEqual(list(r.info2)['nes/bravo.nes'],['Dev · 1990','Eight bits.']);assert.equal(Object.keys(list(r.info2)).length,3);
+});
+test('menu look: with games; a kit copied again; a stick that refuses; and not for Team Encoder\'s menu',async()=>{
+  await usb();const r=await run(`${arcadeSetup()}${MK}${ARRANGE_HELPERS}${LOOK_HELPERS}const out={},stop=answer([]);await serveKit(await make({...${JSON.stringify(BASEKIT)}}));await theme(${JSON.stringify(KIT_THEME)});await reread();
+    choose('goodfb');pack('Emerald');out.both=await write();let s=await snapshot();out.qml=s[at+'theme.qml'];out.before=s[at+'theme-before-look.txt'];out.game='ROMs/fbneo/goodfb.zip' in s;
+    $('clearBtn').click();choose('neogame');out.later=await write();out.same=(await snapshot())[at+'theme.qml']===out.qml;
+    $('clearBtn').click();await theme('// kit 2\\n'+${JSON.stringify(KIT_THEME)});await reread();out.again=state();pack('Midnight');await write();out.before2=(await snapshot())[at+'theme-before-look.txt'];
+    const real=FileSystemFileHandle.prototype.createWritable,was=(await snapshot())[at+'theme.qml'];FileSystemFileHandle.prototype.createWritable=function(...a){return this.name==='theme.qml'?Promise.reject(new TypeError('Name is not allowed.')):real.apply(this,a)};
+    pack('Neon grid');out.refused=await write();out.kept=(await snapshot())[at+'theme.qml']===was;out.waits=state();
+    FileSystemFileHandle.prototype.createWritable=function(...a){return this.name==='sra-background.jpg'?Promise.reject(new Error('disk full')):real.apply(this,a)};out.full=await write();out.kept2=(await snapshot())[at+'theme.qml']===was;
+    FileSystemFileHandle.prototype.createWritable=real;await write();out.last=state();await drive.getDirectoryHandle('pegasus-frontend').then(d=>d.removeEntry('themes',{recursive:true}));await reread();out.gone=$('lookBox').classList.contains('hidden');stop();return out`);
+  assert.equal(r.both[0],'Games added',r.both[1]);assert.match(r.both[1],/Menu look saved\./);assert.ok(r.game);assert.equal(r.before,PATCHED_THEME,'the kept file is the menu as the games part left it');
+  assert.equal(r.later[0],'Games added');assert.doesNotMatch(r.later[1],/menu theme|Menu look/);assert.ok(r.same,'adding games changed the look');
+  assert.equal(r.again,'The kit\'s look');assert.equal(r.before2,`// kit 2\n${KIT_THEME}`,'the newer kit\'s menu file was not kept');
+  assert.deepEqual(r.refused,['Menu saved, with problems','Chrome would not write the menu look to this stick, so the menu was left as it is.']);assert.ok(r.kept);assert.equal(r.waits,'Neon grid · changed','the choice was lost');
+  assert.deepEqual(r.full,['The menu look could not be written','disk full']);assert.ok(r.kept2);assert.equal(r.last,'Neon grid');assert.ok(r.gone);
+  await usb();assert.ok(await run(`${mkfiles}${ARRANGE_HELPERS}await reread();return $('lookBox').classList.contains('hidden')`),'offered for Team Encoder\'s menu');
+});
 test('Shut down stops the server',async()=>{
   await usb();assert.deepEqual(await run(`$('shutdownBtn').click();const asked=$('confirmTitle').textContent;$('confirmCancel').click();await wait(200);const still=(await fetch('/')).ok;
     $('shutdownBtn').click();$('confirmOk').click();await until(done);await wait(1200);const gone=await fetch('/').then(()=>false,()=>true);return [asked,still,$('progressTitle').textContent,$('completeActions').classList.contains('hidden'),gone]`),['Shut down the manager',true,'The manager has stopped',true,true]);

@@ -15,9 +15,14 @@ Please support their work. This project is unofficial: it is not affiliated with
 
 ## Quick Start
 
-You need a Windows, Mac or Linux computer with [Python 3](https://www.python.org/downloads/) and Chrome or Edge, a FAT32 USB stick (more than 4 GB; under 32 GB is preferred), and your own game files.
+You need a Windows, Mac or Linux computer with Chrome or Edge, a FAT32 USB stick (more than 4 GB; under 32 GB is preferred), and your own game files.
 
-**1. Start the manager.** Download this project (green **Code** button, **Download ZIP**) and unzip it. In the `manager` folder start `Start Arcade Manager.bat` (Windows), `Start Arcade Manager.command` (Mac) or `start.sh` (Linux). It opens at `http://localhost:8795`.
+**1. Start the manager.** Download `SonicRetroARCH-….zip` from the newest [release](https://github.com/gmg77/SRA-game-manager/releases) and unzip it.
+
+- **Windows:** start `Start SonicRetroARCH.bat`. Nothing has to be installed.
+- **Mac and Linux:** install [Python 3](https://www.python.org/downloads/), then start `Start Arcade Manager.command` (Mac) or `start.sh` (Linux) in the `manager` folder.
+
+It opens at `http://localhost:8795`. The first start needs internet for the lists of arcade games.
 
 **2. Choose the USB stick.** The page tells you what is on it. If the stick has no cabinet software yet, choose a SoftMod and it shows the steps: Team Encoder's menu for the Supreme (19-inch), RetroArch with Pegasus (craftedbycindydo's kit), or Team Encoder's menu for the Deluxe (17-inch). The manager doesn't install cabinet software for you.
 
@@ -29,7 +34,9 @@ You need a Windows, Mac or Linux computer with [Python 3](https://www.python.org
 
 **4. Pick games.** Only games that fit the cabinet are shown: up to 3 buttons and 2 players. **Top 25** is a good start, because fewer games are easier to choose from.
 
-**5. Arrange the menu.** Drag games into the order you want, and use **Find missing logos** or **Auto logos**. Click the star on a game to add it to **Favorites**, one menu for games of any system (RetroArch with Pegasus only).
+**5. Arrange the menu.** Drag games into the order you want, and use **Find missing logos** or **Auto logos**. Click the star on a game to add it to **Favorites**, one menu for games of any system (RetroArch with Pegasus only). **Menu look** (optional, also Pegasus only) changes the menu's colors and background: choose a theme pack or your own picture and see your games in the preview. **Side panel** adds a panel about the highlighted game, with pictures and descriptions from [Skraper](https://www.skraper.net) if you have run it. **Put the kit's look back** undoes it all.
+
+![Menu look: the Favorites menu with the Logarithmic theme pack and the side panel](docs/images/menu-look.jpg)
 
 ![Step 4: the menu pages with game logos](docs/images/arrange-menu.jpg)
 
@@ -41,7 +48,7 @@ Each arcade game gets a control picture, and so does each console game with know
 
 ![A control picture that shows what each button does](docs/images/control-picture.jpg)
 
-*The screenshots use a simulated USB stick and empty stand-in files, not games. Game names, logos and cabinet artwork belong to their owners.*
+*Except for Menu look, the screenshots use a simulated USB stick and empty stand-in files, not games. Game names, logos and cabinet artwork belong to their owners.*
 
 ## Disclaimer
 

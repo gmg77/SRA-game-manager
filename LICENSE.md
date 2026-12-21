@@ -9,7 +9,7 @@ It does not cover, and gives no rights to:
 - **The Sonic cabinet kit by craftedbycindydo**: https://github.com/craftedbycindydo/sonic-cabinet-kit. The manager works with it, but the kit is not part of this project. On 2026-12-19 it had no license of its own, so ask its author before you share or reuse it.
 - **Team Encoder's work:** the Sonic menu app, the cabinet mod and their design. All rights stay with them. See https://team-encoder.com/
 - **RetroArch, Pegasus and the emulator cores**, which keep their own licenses. Some cores are non-commercial.
-- **Bundled libraries:** zip.js (BSD 3-Clause) and libarchive.js (MIT), which keep their own licenses in `manager/app/vendor`.
+- **Bundled libraries:** zip.js (BSD 3-Clause) and libarchive.js (MIT), which keep their own licenses in `manager/app/vendor`. The ready-to-run zip also has a copy of [Python](https://www.python.org/) for Windows, under the license in `manager/python/LICENSE.txt`.
 - **Data from others** in `manager/data`, which keeps the terms of its sources. The button names from StrategyWiki and Wikipedia are shared under CC BY-SA 4.0, not under this license. The sources are under [Credits and sources](#credits-and-sources).
 - **Games, logos, artwork, characters and trademarks**, which belong to their owners.
 
