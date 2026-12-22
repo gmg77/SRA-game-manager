@@ -31,17 +31,24 @@ FocusScope {
     property bool drift: true
     property string floating: ""
     property string introVideo: ""
+    property int attractAfter: 0
+    property bool recents: false
+    property bool starring: false
+    property var systemLooks: ({})
     // look end
 
     // Step 4 of the manager reads these two lines to show the same pages.
     property int cols: 3
     property int perPage: 9
 
-    property int systemCount: api.collections.count
+    // The menus: those of the stick, and after them the ones the cabinet fills itself (Recently played, Favorites).
+    property int menuVersion: 0
+    property var systems: makeSystems(menuVersion, api.collections.count)
+    property int systemCount: systems.length
     property int systemIndex: 0
     property int gameIndex: 0
     property int collectionIndex: systemIndex
-    property var collection: systemCount > 0 ? api.collections.get(systemIndex) : null
+    property var collection: systems[systemIndex] || null
     property int gameCount: collection ? collection.games.count : 0
     property var game: gameIndex < gameCount ? collection.games.get(gameIndex) : null
     property int page: Math.floor(gameIndex / perPage)
@@ -57,7 +64,9 @@ FocusScope {
     // The side panel's texts, in a file of their own: "folder/file" -> [maker and year, text]. Without it the menu list's own words are shown.
     property var infos: infoFile.item ? infoFile.item.games : ({})
     property var info: infos[infoKey(game)] || ["", ""]
-    Loader { id: infoFile; active: root.lookSide; source: "sra-info.qml" }
+    property bool infoWanted: lookSide
+    onLookSideChanged: if (lookSide) infoWanted = true
+    Loader { id: infoFile; active: root.infoWanted; source: "sra-info.qml" }
 
     // A game in Favorites has a stand-in file: sra-favorites/<folder> - <file>.fav
     function infoKey(which) {
@@ -84,6 +93,190 @@ FocusScope {
         return words.join(" \u00b7 ");
     }
 
+    // Players and rating: what the manager knows, or else the menu list. Pegasus says 1 player when the list says nothing.
+    function facts(which) {
+        if (!which)
+            return "";
+        var known = infoFile.item && infoFile.item.known ? infoFile.item.known[infoKey(which)] : null;
+        var players = known && known[0] ? known[0] : which.players > 1 ? which.players : 0;
+        var rating = known && known[1] ? known[1] : which.rating > 0 ? Math.round(which.rating * 100) : 0;
+        var words = [];
+        if (players > 0)
+            words.push(players === 1 ? "1 PLAYER" : players + " PLAYERS");
+        if (rating > 0)
+            words.push((rating / 10).toFixed(1) + " / 10");
+        return words.join(" \u00b7 ");
+    }
+
+    // What the cabinet remembers itself, as text: the last games played, [game, menu, place], and the stars set here, game: [1 or 0, menu, place].
+    // "game" is infoKey's "folder/file". Pegasus keeps it with its own settings, not on the stick.
+    property var stars: ({})
+    property var listed: ({})
+    property bool menusOld: false
+    // The stars the menus were made with. A change inside it does not make the menus again by itself: remakeMenus does.
+    property var made: ({ stars: {} })
+
+    function recorded(name, empty) {
+        try {
+            return (api.memory.has(name) && JSON.parse(api.memory.get(name))) || empty;
+        } catch (e) {
+            return empty;
+        }
+    }
+
+    function gamesAs(name, shortName, list) {
+        return { name: name, shortName: shortName, games: { count: list.length, get: function(i) { return list[i]; } } };
+    }
+
+    // The game itself: at its old place, or somewhere else in that menu, or in its system's menu. null when it is gone.
+    function findGame(key, menu, place) {
+        var names = [menu, key.split("/")[0], "arcade"];
+        for (var n = 0; n < names.length; n++) {
+            for (var c = 0; c < api.collections.count; c++) {
+                var games = api.collections.get(c).shortName === names[n] ? api.collections.get(c).games : null;
+                if (!games)
+                    continue;
+                if (n === 0 && place < games.count && infoKey(games.get(place)) === key)
+                    return games.get(place);
+                for (var i = 0; i < games.count; i++)
+                    if (infoKey(games.get(i)) === key)
+                        return games.get(i);
+            }
+        }
+        return null;
+    }
+
+    function makeSystems() {
+        var list = [];
+        var favorites = -1;
+        for (var i = 0; i < api.collections.count; i++) {
+            if (api.collections.get(i).shortName === "favorites")
+                favorites = i;
+            list.push(api.collections.get(i));
+        }
+        if (starring) {
+            var stars = made.stars;
+            var mine = favorites < 0 ? null : list[favorites].games;
+            var on = {};
+            var kept = [];
+            for (var m = 0; mine && m < mine.count; m++) {
+                var key = infoKey(mine.get(m));
+                on[key] = true;
+                if (!stars[key] || stars[key][0])
+                    kept.push(mine.get(m));
+            }
+            var changed = mine && kept.length !== mine.count;
+            for (var k in stars) {
+                var found = stars[k][0] && !on[k] ? findGame(k, stars[k][1], stars[k][2]) : null;
+                if (found) {
+                    kept.push(found);
+                    changed = true;
+                }
+            }
+            listed = on;
+            if (changed) {
+                if (favorites >= 0)
+                    list.splice(favorites, 1);
+                if (kept.length > 0)
+                    list.splice(favorites >= 0 ? favorites : list.length, 0, gamesAs("Favorites", "favorites", kept));
+            }
+        }
+        if (recents) {
+            var played = recorded("sraRecent", []);
+            var last = [];
+            for (var r = 0; r < played.length; r++) {
+                var game = findGame(played[r][0], played[r][1], played[r][2]);
+                if (game)
+                    last.push(game);
+            }
+            if (last.length > 0)
+                list.push(gamesAs("Recently played", "sra-recent", last));
+        }
+        return list;
+    }
+
+    // Makes the menus again and stays in the open one. True when that one is gone, so that the next one is in its place.
+    function remakeMenus() {
+        var name = collection ? collection.shortName : "";
+        var was = systemIndex;
+        menusOld = false;
+        made.stars = stars;
+        menuVersion++;
+        var now = findSystem(name);
+        systemIndex = now >= 0 ? now : Math.max(0, Math.min(was, systemCount - 1));
+        gameIndex = now >= 0 ? Math.max(0, Math.min(gameIndex, gameCount - 1)) : 0;
+        return now < 0 && was < systemCount;
+    }
+
+    function recordPlay() {
+        var key = recents ? infoKey(game) : "";
+        if (key === "")
+            return;
+        var old = recorded("sraRecent", []);
+        var list = [[key, collection.shortName, gameIndex]];
+        for (var i = 0; i < old.length && list.length < perPage; i++) {
+            if (old[i][0] !== key)
+                list.push(old[i]);
+            else if (collection.shortName === "sra-recent")
+                list[0] = old[i];
+        }
+        api.memory.set("sraRecent", JSON.stringify(list));
+        menusOld = true;
+    }
+
+    function starred(which) {
+        var key = starring && which ? infoKey(which) : "";
+        return key !== "" && (stars[key] ? stars[key][0] === 1 : listed[key] === true);
+    }
+
+    // In Favorites the game stays where it is until another menu opens, so a second press takes a mistake back.
+    function toggleStar() {
+        var key = infoKey(game);
+        if (key === "")
+            return;
+        var now = {};
+        for (var k in stars)
+            now[k] = stars[k];
+        var old = stars[key];
+        now[key] = [starred(game) ? 0 : 1, old ? old[1] : collection.shortName, old ? old[2] : gameIndex];
+        stars = now;
+        api.memory.set("sraStars", JSON.stringify(now));
+        if (collection.shortName === "favorites")
+            menusOld = true;
+        else
+            remakeMenus();
+    }
+
+    // A system's own look: colors, picture, where the games start, the picture at the left, the side panel. Without one it is the menu's.
+    property var plainLook: []
+    property var worn: []
+    property bool manyLooks: Object.keys(systemLooks).length > 0
+    onCollectionChanged: dress()
+    function dress() {
+        var look = (collection && systemLooks[collection.shortName]) || plainLook;
+        if (plainLook.length < 1 || look === worn)
+            return;
+        worn = look;
+        lookMain = look[0];
+        lookMainInk = look[1];
+        lookHigh = look[2];
+        lookBar = look[3];
+        lookBarInk = look[4];
+        lookLeft = look[6];
+        lookSide = look[8];
+        if (look[5] == lookPicture)
+            return;
+        // The old picture stays below until the new one is there.
+        if (pictureFront.status === Image.Ready && pictureFront.opacity === 1)
+            pictureBelow.source = lookPicture;
+        pictureBelow.atLeft = lookPictureLeft;
+        pictureFront.opacity = 0;
+        lookPictureLeft = look[7];
+        lookPicture = look[5];
+        if (pictureFront.status === Image.Ready)
+            pictureIn.restart();
+    }
+
     function remember() {
         if (!collection)
             return;
@@ -93,7 +286,7 @@ FocusScope {
 
     function findSystem(name) {
         for (var i = 0; i < systemCount; i++)
-            if (api.collections.get(i).shortName === name)
+            if (systems[i].shortName === name)
                 return i;
         return -1;
     }
@@ -151,22 +344,28 @@ FocusScope {
             return;
         sound(soundMove);
         gameIndex = 0;
+        if (menusOld && remakeMenus() && step > 0)
+            step = 0;
         systemIndex = (systemIndex + step + systemCount) % systemCount;
         remember();
         systemRest.restart();
-        arrive(step);
+        arrive(step || 1);
         if (motion)
             namePop.restart();
     }
 
     function systemName(step) {
-        return systemCount > 0 ? api.collections.get((systemIndex + step + systemCount) % systemCount).name.toUpperCase() : "";
+        return systemCount > 0 ? systems[(systemIndex + step + systemCount) % systemCount].name.toUpperCase() : "";
     }
 
     function play() {
         if (!game || startDelay.running)
             return;
         remember();
+        recordPlay();
+        // It is the first game there when the player comes back.
+        if (menusOld && collection.shortName === "sra-recent")
+            api.memory.set("sraGame", 0);
         starting = game;
         away = true;
         if (introVideo !== "")
@@ -189,14 +388,29 @@ FocusScope {
     // so that a menu nobody uses is not drawn again and again.
     property bool idle: false
     property int idleAfter: 120000
-    property bool resting: motion && !away && (cardShown || idle || introShows)
+    property bool resting: motion && !away && (cardShown || idle || introShows || attract)
     Timer { id: idleTimer; interval: root.idleAfter; running: root.motion; onTriggered: root.idle = true }
     function awake() {
         idle = false;
+        attract = false;
         if (motion)
             idleTimer.restart();
+        if (attractAfter > 0)
+            attractTimer.restart();
     }
-    onAwayChanged: if (!away) awake()
+    onAwayChanged: {
+        if (away) {
+            attract = false;
+            return;
+        }
+        awake();
+        if (!menusOld)
+            return;
+        var first = collection && collection.shortName === "sra-recent";
+        remakeMenus();
+        if (first)
+            gameIndex = 0;
+    }
 
     property real bob: 0
     property real zoom: 0
@@ -228,7 +442,13 @@ FocusScope {
     Timer { id: zoomOut; interval: 1800; onTriggered: root.zoom = 0 }
 
     Keys.onPressed: {
+        // Any button ends the attract mode, and does nothing else.
+        var showing = attract;
         awake();
+        if (showing) {
+            event.accepted = true;
+            return;
+        }
         // Any button ends the intro, and does nothing else.
         if (root.introShows) {
             if (!event.isAutoRepeat)
@@ -240,6 +460,12 @@ FocusScope {
         if (api.keys.isAccept(event)) {
             if (!event.isAutoRepeat)
                 play();
+        } else if (starring && game && (api.keys.isCancel(event) || api.keys.isDetails(event) || api.keys.isFilters(event))) {
+            // Which button of the cabinet sends which of these is not known; none of them did anything before.
+            if (!event.isAutoRepeat) {
+                sound(soundBack);
+                toggleStar();
+            }
         } else if (api.keys.isCancel(event)) {
             sound(soundBack);
         } else if (api.keys.isPrevPage(event) || api.keys.isPageUp(event)) {
@@ -275,12 +501,30 @@ FocusScope {
             NumberAnimation { target: backdrop; property: "x"; to: root.width * -0.03; duration: 14000; easing.type: Easing.InOutSine }
         }
         Image {
+            id: pictureBelow
+            property bool atLeft: false
+            anchors.fill: parent
+            visible: source != ""
+            fillMode: Image.PreserveAspectCrop
+            horizontalAlignment: atLeft ? Image.AlignLeft : Image.AlignHCenter
+            verticalAlignment: atLeft ? Image.AlignTop : Image.AlignVCenter
+        }
+        Image {
+            id: pictureFront
             anchors.fill: parent
             source: root.lookPicture
+            asynchronous: root.manyLooks
+            onStatusChanged: if (root.manyLooks && status !== Image.Loading) pictureIn.restart()
             fillMode: Image.PreserveAspectCrop
             horizontalAlignment: root.lookPictureLeft ? Image.AlignLeft : Image.AlignHCenter
             verticalAlignment: root.lookPictureLeft ? Image.AlignTop : Image.AlignVCenter
         }
+    }
+
+    SequentialAnimation {
+        id: pictureIn
+        NumberAnimation { target: pictureFront; property: "opacity"; to: 1; duration: 240 }
+        ScriptAction { script: pictureBelow.source = "" }
     }
 
     // Rings and embers go up, snowflakes come down, stars twinkle where they are.
@@ -458,6 +702,35 @@ FocusScope {
                     verticalAlignment: Text.AlignVCenter
                     fontSizeMode: Text.Fit
                     minimumPixelSize: 14 * root.u
+                }
+                // The star is drawn, as the cabinet's letters may not have one.
+                Loader {
+                    anchors { top: parent.top; right: parent.right; margins: 16 * root.u }
+                    active: root.starred(place.item)
+                    sourceComponent: Component {
+                        Canvas {
+                            property color tone: root.lookHigh
+                            width: 34 * root.u
+                            height: width
+                            onToneChanged: requestPaint()
+                            onPaint: {
+                                var c = getContext("2d");
+                                var r = width / 2;
+                                c.reset();
+                                c.beginPath();
+                                for (var i = 0; i < 10; i++) {
+                                    var far = i % 2 ? r * 0.42 : r * 0.9;
+                                    c.lineTo(r + far * Math.sin(i * Math.PI / 5), r - far * Math.cos(i * Math.PI / 5));
+                                }
+                                c.closePath();
+                                c.lineWidth = r * 0.2;
+                                c.strokeStyle = "#000000";
+                                c.stroke();
+                                c.fillStyle = tone;
+                                c.fill();
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -714,7 +987,18 @@ FocusScope {
                 horizontalAlignment: Text.AlignHCenter
             }
             Text {
-                anchors { top: sideAbout.bottom; topMargin: 16 * root.u; left: parent.left; right: parent.right; bottom: sidePlayed.top }
+                id: sideFacts
+                anchors { top: sideAbout.bottom; topMargin: text === "" ? 0 : 6 * root.u; left: parent.left; right: parent.right }
+                height: text === "" ? 0 : 22 * root.u
+                text: root.facts(root.game)
+                color: root.lookHigh
+                font.pixelSize: 18 * root.u
+                font.bold: true
+                elide: Text.ElideRight
+                horizontalAlignment: Text.AlignHCenter
+            }
+            Text {
+                anchors { top: sideFacts.bottom; topMargin: 16 * root.u; left: parent.left; right: parent.right; bottom: sidePlayed.top }
                 text: root.info[1] || (root.game ? root.game.description : "")
                 textFormat: Text.PlainText
                 color: root.lookMainInk
@@ -801,7 +1085,7 @@ FocusScope {
         }
         Text {
             anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter; verticalCenterOffset: 30 * root.u }
-            text: "IN A GAME: HOLD 1P FOR THE MENU"
+            text: "IN A GAME: HOLD 1P FOR THE MENU" + (root.starring ? "   \u00b7   THIRD BUTTON: " + (root.starred(root.game) ? "OUT OF" : "ADD TO") + " FAVORITES" : "")
             color: root.lookBarInk
             font.pixelSize: 17 * root.u
             font.bold: true
@@ -811,6 +1095,163 @@ FocusScope {
     Rectangle { anchors.fill: parent; color: "#ffffff"; visible: opacity > 0; opacity: Math.max(0, root.zoom - 0.6) * 2.1 }
 
     // CONTROL-CARD
+
+    // Attract mode: when nobody has pressed a button for a while, games of the stick come by one at a time. Between two games only the last
+    // line changes, once a second, and the games are never at the same place twice in a row, which is good for the screen.
+    property bool attract: false
+    property var shown: null
+    property string shownMenu: ""
+    property bool shownRight: false
+    property int shownLast: -1
+
+    function pickShown() {
+        var total = 0;
+        var menus = [];
+        for (var i = 0; i < api.collections.count; i++) {
+            var menu = api.collections.get(i);
+            if (menu.shortName === "favorites" || menu.shortName.indexOf("menu-") === 0)
+                continue;
+            menus.push(menu);
+            total += menu.games.count;
+        }
+        if (total < 1)
+            return false;
+        var n = Math.floor(Math.random() * total);
+        if (n === shownLast)
+            n = (n + 1) % total;
+        shownLast = n;
+        for (var k = 0; n >= menus[k].games.count; k++)
+            n -= menus[k].games.count;
+        shown = menus[k].games.get(n);
+        shownMenu = menus[k].name.toUpperCase();
+        shownRight = !shownRight;
+        return true;
+    }
+
+    Timer {
+        id: attractTimer
+        interval: Math.max(1000, root.attractAfter)
+        running: root.attractAfter > 0
+        onTriggered: if (!root.away && !root.introShows && root.pickShown()) root.attract = true
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: root.attract
+        sourceComponent: Component {
+            Rectangle {
+                id: stage
+                property string picture: root.shown ? root.shown.assets.screenshot || root.shown.assets.boxFront || "" : ""
+                property bool pictured: picture !== ""
+                property real side: stage.width * 0.4
+                color: Qt.darker(root.lookMain, 2.5)
+                opacity: 0
+                NumberAnimation on opacity { to: 1; duration: 500 }
+
+                Image {
+                    anchors.fill: parent
+                    source: root.lookPicture
+                    asynchronous: root.manyLooks
+                    opacity: 0.45
+                    fillMode: Image.PreserveAspectCrop
+                    horizontalAlignment: root.lookPictureLeft ? Image.AlignLeft : Image.AlignHCenter
+                    verticalAlignment: root.lookPictureLeft ? Image.AlignTop : Image.AlignVCenter
+                }
+                Item {
+                    id: show
+                    anchors.fill: parent
+                    // Not kept in memory: there can be thousands.
+                    Image {
+                        x: root.shownRight ? stage.width * 0.54 : stage.width * 0.06
+                        y: stage.height * 0.14
+                        width: stage.side
+                        height: stage.height * 0.58
+                        source: stage.picture
+                        sourceSize.width: 640
+                        fillMode: Image.PreserveAspectFit
+                        asynchronous: true
+                        cache: false
+                    }
+                    Item {
+                        x: stage.pictured ? stage.width * (root.shownRight ? 0.06 : 0.54) : stage.width * (root.shownRight ? 0.18 : 0.12)
+                        width: stage.pictured ? stage.side : stage.width * 0.7
+                        height: stage.height
+                        Image {
+                            id: showLogo
+                            y: stage.height * (stage.pictured ? 0.14 : 0.08)
+                            width: parent.width
+                            height: stage.height * (stage.pictured ? 0.3 : 0.42)
+                            source: root.shown ? root.shown.assets.logo : ""
+                            sourceSize.width: 512
+                            fillMode: Image.PreserveAspectFit
+                            asynchronous: true
+                            cache: false
+                        }
+                        Text {
+                            anchors.fill: showLogo
+                            visible: showLogo.source == "" || showLogo.status === Image.Error
+                            text: root.shown ? root.shown.title : ""
+                            color: "#ffffff"
+                            style: Text.Outline
+                            styleColor: "#000000"
+                            font.pixelSize: 58 * root.u
+                            font.bold: true
+                            wrapMode: Text.WordWrap
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            fontSizeMode: Text.Fit
+                            minimumPixelSize: 20 * root.u
+                        }
+                        Text {
+                            id: showMenu
+                            y: stage.height * (stage.pictured ? 0.47 : 0.54)
+                            width: parent.width
+                            text: root.shownMenu
+                            color: root.lookHigh
+                            style: Text.Outline
+                            styleColor: "#000000"
+                            font.pixelSize: 30 * root.u
+                            font.bold: true
+                            elide: Text.ElideRight
+                            horizontalAlignment: Text.AlignHCenter
+                        }
+                        Text {
+                            y: stage.height * (stage.pictured ? 0.52 : 0.59)
+                            width: parent.width
+                            text: root.shown ? [(root.infos[root.infoKey(root.shown)] || [""])[0] || root.about(root.shown), root.facts(root.shown)].filter(function(t) { return t !== ""; }).join("\n") : ""
+                            color: "#ffffff"
+                            style: Text.Outline
+                            styleColor: "#000000"
+                            font.pixelSize: 25 * root.u
+                            font.bold: true
+                            elide: Text.ElideRight
+                            horizontalAlignment: Text.AlignHCenter
+                        }
+                    }
+                }
+                Text {
+                    id: press
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: stage.height * 0.84
+                    text: "PRESS ANY BUTTON"
+                    color: root.lookHigh
+                    style: Text.Outline
+                    styleColor: "#000000"
+                    font.pixelSize: 40 * root.u
+                    font.bold: true
+                }
+                Timer { interval: 1000; running: true; repeat: true; onTriggered: press.visible = !press.visible }
+                Timer { interval: 8000; running: true; repeat: true; onTriggered: nextShown.restart() }
+                SequentialAnimation {
+                    id: nextShown
+                    NumberAnimation { target: show; property: "opacity"; to: 0; duration: 350 }
+                    ScriptAction { script: root.pickShown() }
+                    PauseAnimation { duration: 350 }
+                    NumberAnimation { target: show; property: "opacity"; to: 1; duration: 350 }
+                }
+            }
+        }
+    }
 
     // Music and sounds, as chosen in the manager; without a choice the kit's own.
     // musicMode: "once" (the first song, as the kit does), "loop", "order", "shuffle", "system" (systemSongs: short name -> song) or "off".
@@ -950,7 +1391,16 @@ FocusScope {
     }
 
     Component.onCompleted: {
+        if (starring) {
+            stars = recorded("sraStars", {});
+            made.stars = stars;
+            menuVersion++;
+        }
         recall();
+        // As text: a color itself would change along with the menu.
+        plainLook = ["" + lookMain, "" + lookMainInk, "" + lookHigh, "" + lookBar, "" + lookBarInk, lookPicture, lookLeft, lookPictureLeft, lookSide];
+        worn = plainLook;
+        dress();
         if (startIntro())
             return;
         // Not over a game, should the menu be loaded again behind one.
