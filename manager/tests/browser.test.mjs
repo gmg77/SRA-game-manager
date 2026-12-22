@@ -154,7 +154,7 @@ test('arcade: MAME 2010 is the last resort, and only offered when a kit has it',
   await usb();const r=await run(`${arcadeSetup()}for(const [n,f] of Object.entries(${JSON.stringify(M10ROMS)}))await put(roms,n+'.zip',await make(f));await rescan('.arcade-row[data-name="m10game"],.tab');
     const out={};tick('fitsOnly',false);out.none=rows().filter(r=>/^m10/.test(r));out.status=$('listsStatus').textContent;
     await serveKit(await make({'SonicUpdate.state':'KIT STATE','cabinet-kit/kit.txt':'202612161-6d6001223d6e',...${JSON.stringify(CORES)},'cabinet-kit/cores/mame2010_libretro_android.so':'core','ROMs/fbneo/metadata.pegasus.txt':${JSON.stringify(FBHEAD)},'ROMs/mame/metadata.pegasus.txt':${JSON.stringify(MAMEHEAD)},'ROMs/mame2010/metadata.pegasus.txt':${JSON.stringify(M10HEAD)}}));
-    $('usbBtn').click();await until(()=>/kit on this USB: FinalBurn Neo, MAME 2003-Plus, MAME 2010/.test($('usbInfo').textContent));out.kit=rows().filter(r=>/^(m10|goodfb)/.test(r));tick('fitsOnly',true);
+    $('usbBtn').click();await until(()=>/Emulators on this USB: FinalBurn Neo, MAME 2003-Plus, MAME 2010\\.$/.test($('usbInfo').textContent));out.kit=rows().filter(r=>/^(m10|goodfb)/.test(r));tick('fitsOnly',true);
     const stop=answer([true,false]);choose('m10game');choose('goodfb');const [,text]=await write();stop();out.titles=titles;out.text=text;
     const after=await snapshot();out.top=Object.keys(after).filter(p=>!p.slice(0,-1).includes('/')).sort();out.m10=Object.keys(after).filter(p=>p.startsWith('ROMs/mame2010/')&&!p.includes('/media/')).sort();out.meta=after['ROMs/mame2010/metadata.pegasus.txt'];return out`);
   assert.match(r.status,/MAME 2003-Plus: 2 sets \(saved 2026-12-17\), the list is incomplete upstream\. MAME 2010: 6 sets \(saved 2026-12-17\)\.$/);
@@ -596,7 +596,7 @@ test('consoles: NES, Game Boy and Genesis games go into the kit\'s folders; Gene
     out.files=['ROMs/nes/Mario Test.nes','ROMs/gb/Tetris Test.gb','ROMs/gb/Color Test.gbc','ROMs/megadrive/Sonic Test.md','ROMs/megadrive/Streets.gen','ROMs/megadrive/Streets.zip'].map(p=>s[p]??null);
     out.meta=[s['ROMs/nes/metadata.pegasus.txt'],s['ROMs/gb/metadata.pegasus.txt'],s['ROMs/megadrive/metadata.pegasus.txt']];
     out.counts=$('usbCounts').textContent;out.onUsb=[...document.querySelectorAll('.genesis-row')].map(r=>r.dataset.file+' | '+r.querySelector('select').value);return out`);
-  assert.deepEqual(r.card,['USB','✓ Pegasus kit','5.0 GB of 8.0 GB','NES 1']);
+  assert.deepEqual(r.card,['USB','✓ Pegasus','5.0 GB of 8.0 GB','NES 1']);
   assert.deepEqual(r.opts,['gpgx','pico','builtin']);
   assert.deepEqual(r.summary,['Genesis: 2 games12 B','NES: 1 game5 B','GB / GBC: 2 games11 B','Total28 B','Free on the USB5.0 GB now · about 5.0 GB after']);
   assert.deepEqual(r.result,['Games added','5 games copied. Genesis: 1 on PicoDrive, 1 on the built-in emulator. Menu order saved for Genesis, NES, Game Boy.']);
@@ -632,16 +632,16 @@ test('step 1: recognizes what the stick has, warns about the wrong cabinet size,
   r=await go({'SonicUpdate.state':''},'',{'SonicUpdate.state':126732500});assert.equal(r.paths,3);assert.match(r.state,/the RetroArch kit's update\.$/);
   // The kit works on both cabinet sizes: no size is named.
   r=await go({...BASEKIT,'cabinet-kit/kit.txt':'202612161-a0','SonicUpdate.state':''},'',{'SonicUpdate.state':126732500});
-  assert.deepEqual([r.paths,r.help],[0,true]);assert.match(r.state,/Pegasus kit 202612161-a0 Out of date: kit 1\.3 is out$/);assert.match(r.steps,/^Your games, saves, BIOS files and button changes stay\. Do not copy the whole kit over this stick\..*From its update folder/);assert.doesNotMatch(r.steps,/Format the stick|top of the stick, not into/,'an update must not start with erasing');assert.equal(r.panels,true);assert.ok(r.same);
+  assert.deepEqual([r.paths,r.help],[0,true]);assert.match(r.state,/Pegasus 202612161-a0 Out of date: version 1\.3 is out$/);assert.match(r.steps,/^Your games, saves, BIOS files and button changes stay\. Do not copy the whole kit over this stick\..*From its update folder/);assert.doesNotMatch(r.steps,/Format the stick|top of the stick, not into/,'an update must not start with erasing');assert.equal(r.panels,true);assert.ok(r.same);
   r=await go({...BASEKIT,'cabinet-kit/kit.txt':'202612191-x'});
-  assert.match(r.state,/✓ Pegasus kit 202612191-x$/);assert.equal(r.panels,true);assert.deepEqual([r.help,r.paths],[false,0]);assert.equal(r.title,'Arrange the menu');
+  assert.match(r.state,/✓ Pegasus 202612191-x$/);assert.equal(r.panels,true);assert.deepEqual([r.help,r.paths],[false,0]);assert.equal(r.title,'Arrange the menu');
   // Without Pegasus: sonic.exposed, whole and not, and Team Encoder's own.
   r=await go({'SonicUpdate.state':'x','SonicCab/retroarch/RetroArch.apk':'a','SonicCab/order.txt':'x'});
   assert.deepEqual([r.paths,r.title,r.help,r.same],[0,'Choose logos',false,true]);assert.match(r.state,/✓ sonic\.exposed is on this stick For a 19-inch \(Supreme\) cabinet\./);
   r=await go({'SonicCab/systems/nes/order.txt':'x'});assert.match(r.state,/not complete: SonicCab\/retroarch\/RetroArch\.apk and SonicUpdate\.state are missing/);assert.ok(r.open);
   r=await go({'SonicUpdate.state':'','SonicCab/order.txt':'x'},'',{'SonicUpdate.state':127093698});assert.deepEqual([r.paths,r.title,r.help,r.panels,r.same],[0,'Arrange the menu',false,true,true]);assert.match(r.state,/✓ Team Encoder's Mystery Meets Sonic is on this stick For a 19-inch \(Supreme\) cabinet\.$/);
   r=await go({'SonicUpdate17.state':'','SonicCab/order.txt':'x'},'',{'SonicUpdate17.state':126724250});assert.match(r.state,/✓ Team Encoder.*For a 17-inch \(Deluxe\) cabinet\.$/);assert.equal(r.panels,false);
-  r=await go({'SonicUpdate.state':'','SonicCab/order.txt':'x'},'',{'SonicUpdate.state':126732500});assert.match(r.state,/RetroArch kit's update, but not its cabinet-kit folder/);assert.ok(r.open);
+  r=await go({'SonicUpdate.state':'','SonicCab/order.txt':'x'},'',{'SonicUpdate.state':126732500});assert.match(r.state,/cabinet update for Pegasus, but not its cabinet-kit folder/);assert.ok(r.open);
   r=await go({'SonicCab/order.txt':'x'});assert.match(r.state,/SonicUpdate\.state is missing/);assert.ok(r.open);
 });
 // RetroArch without Pegasus, as https://sonic.exposed/#games lays it out.
@@ -675,7 +675,7 @@ test('without Pegasus: games, names and pictures go into SonicCab; step 4 only c
 test('control pictures: made with any cabinet update, also for arcade games that were already on the USB',async()=>{
   await usb('');const r=await run(`${arcadeSetup()}await serveKit(await make(${JSON.stringify(BASEKIT)}));${mkfiles.split('const json')[0]}for(const f of ['kit-features.txt'])await (await drive.getDirectoryHandle('cabinet-kit')).removeEntry(f).catch(()=>{});
     await mk(drive,'SonicUpdate.state','another update');await mk(drive,'${THEME_AT}theme.qml',${JSON.stringify(KIT_THEME)});
-    $('usbBtn').click();await until(()=>!$('usbCard').classList.contains('hidden')&&/Pegasus kit/.test($('kitState').textContent));const out={off:$('arcadePanels').disabled||!$('panelsLimited').classList.contains('hidden')};
+    $('usbBtn').click();await until(()=>!$('usbCard').classList.contains('hidden')&&/✓ Pegasus/.test($('kitState').textContent));const out={off:$('arcadePanels').disabled||!$('panelsLimited').classList.contains('hidden')};
     $('arcadePanels').checked=false;choose('goodfb');await write();let s=await snapshot();out.none='ROMs/fbneo/media/goodfb/panel.png' in s;
     $('arcadePanels').checked=true;$('clearBtn').click();choose('neogame');out.result=await write();s=await snapshot();out.both=['goodfb','neogame'].map(n=>'ROMs/fbneo/media/'+n+'/panel.png' in s);out.card=/SonicRetroARCH control card start/.test(s['${THEME_AT}theme.qml']);return out`);
   assert.deepEqual([r.off,r.none,r.both,r.card],[false,false,[true,true],true],JSON.stringify(r));assert.match(r.result[1],/1 control picture made for arcade games that were already on the USB\./);
@@ -683,7 +683,7 @@ test('control pictures: made with any cabinet update, also for arcade games that
 // Blue and orange send each other's button on the 17-inch cabinet. Changing the size draws the manager's own pictures again, and only those.
 test('control pictures: the 17-inch button order swaps blue and orange, and redraws what is on the USB',async()=>{
   await usb('');const r=await run(`${arcadeSetup()}await serveKit(await make(${JSON.stringify(BASEKIT)}));${mkfiles.split('const json')[0]}
-    $('usbBtn').click();await until(()=>!$('usbCard').classList.contains('hidden')&&/Pegasus kit/.test($('kitState').textContent));const on=()=>document.querySelector('input[name=layout]:checked').value,set=v=>document.querySelector('input[name=layout][value="'+v+'"]').click(),out={start:on()};
+    $('usbBtn').click();await until(()=>!$('usbCard').classList.contains('hidden')&&/✓ Pegasus/.test($('kitState').textContent));const on=()=>document.querySelector('input[name=layout]:checked').value,set=v=>document.querySelector('input[name=layout][value="'+v+'"]').click(),out={start:on()};
     choose('goodfb');choose('neogame');out.first=await write();let s=await snapshot();out.file='SonicRetroARCH-manager/button-order.txt' in s;const png=async n=>{const h=await (await (await (await (await drive.getDirectoryHandle('ROMs')).getDirectoryHandle('fbneo')).getDirectoryHandle('media')).getDirectoryHandle(n)).getFileHandle('panel.png');return h},bytes=async n=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await (await (await png(n)).getFile()).arrayBuffer()))].join();
     const own=await (await png('neogame')).createWritable();await own.write('MY OWN');await own.close();const a=await bytes('goodfb'),b=await bytes('neogame');$('clearBtn').click();await wait(100);out.off=$('writeBtn').disabled;
     const texts=[],fill=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,x,y,...z){texts.push([String(t),x]);return fill.call(this,t,x,y,...z)};
@@ -1807,11 +1807,11 @@ test('own menus: made with a name and ticked games of any system, ordered, writt
 });
 test('arcade emulators: under the Arcade tab each game on the USB can get another emulator that plays its zip; saved with Write to USB',async()=>{
   const L=structuredClone(LISTS);L.fbneo.games.both=game('Both Game',[crc('ROM 2')]);L.mame2003plus.games.both=game('Both Game',[crc('ROM 2')],{i:[2,2,'joy8way']});L.fbneo.games.kid=game('Kid',[crc('ROM 3')]);L.mame2003plus.games.kid=game('Kid',[crc('ROM 3'),'*'+crc('PARENT')],{c:'dad',o:'dad',i:[2,2,'joy8way']});L.mame2003plus.games.dad=game('Dad',[crc('PARENT')]);
-  await usb();const r=await run(`${arcadeSetup(L)}${MK}${ARRANGE_HELPERS}${ARC_HELPERS}await serveKit(await make(${JSON.stringify(BASEKIT)}));let stop=answer([]);
+  await usb();const r=await run(`${arcadeSetup(L)}${MK}${ARRANGE_HELPERS}${ARC_HELPERS}await serveKit(await make(${JSON.stringify({...BASEKIT,'cabinet-kit/cores/genesis_plus_gx_libretro_android.so':'c','cabinet-kit/cores/picodrive_libretro_android.so':'c'})}));let stop=answer([]);
     for(const [p,f] of Object.entries({'fbneo/both':{'2.bin':'ROM 2'},'fbneo/kid':{'3.bin':'ROM 3'},'fbneo/goodfb':${JSON.stringify(ROMS.goodfb)},'mame/robotron':${JSON.stringify(ROMS.robotron)}}))await mk(drive,'ROMs/'+p+'.zip',await make(f));await reread();
     const P=$('arcadeEmuPanel'),row=n=>document.querySelector('.arcade-emu-row[data-id$="/'+n+'.zip"]'),opts=n=>[...row(n).querySelector('select').options].map(o=>(o.disabled?'x ':'')+o.textContent),set=(n,v)=>{const s=row(n).querySelector('select');s.value=v;s.dispatchEvent(new Event('change'))},found=()=>$('arcadeEmuFound').textContent,ready=()=>until(()=>row('both')&&!/Checking/.test($('arcadeEmuInfo').textContent)),tag=t=>slot(t).querySelector('.sys')?.textContent,panel=async()=>{const d=await (await (await (await drive.getDirectoryHandle('ROMs')).getDirectoryHandle('fbneo')).getDirectoryHandle('media')).getDirectoryHandle('both');return new Uint8Array(await (await (await d.getFileHandle('panel.png')).getFile()).arrayBuffer()).join()};
     // The first write joins the menus and makes the control pictures.
-    await write();await open('arcade');const out={vis:P.checkVisibility(),closed:!P.open,line:found(),none:row('both')};slot('Both Game').querySelector('.slot-fav').click();await write();const pic1=await panel(),first=await snapshot();
+    await write();await open('arcade');const out={emus:$('usbInfo').textContent,vis:P.checkVisibility(),closed:!P.open,line:found(),none:row('both')};slot('Both Game').querySelector('.slot-fav').click();await write();const pic1=await panel(),first=await snapshot();
     await open('arcade');P.open=true;await ready();out.both=opts('both');out.kid=opts('kid');out.good=opts('goodfb');out.robo=opts('robotron');
     set('both','mame2003plus');out.after=[found(),sum(),tag('Both Game'),tag('Good Game'),$('writeBtn').disabled,!$('orderDirty').classList.contains('hidden')];set('both','fbneo');out.undone=[/saved when/.test(found()),$('writeBtn').disabled];
     set('robotron','fbneo');out.note=row('robotron').querySelector('small').textContent;set('robotron','mame2003plus');
@@ -1823,7 +1823,7 @@ test('arcade emulators: under the Arcade tab each game on the USB can get anothe
     await open('arcade');await ready();set('both','fbneo');out.result2=await write();out.back=await snapshot();
     // A game picked in step 3 is in the list too, with step 3's choice.
     await open('arcade');await ready();choose('neogame');await wait(100);out.picked=[row('neogame').querySelector('small').textContent,opts('neogame')];stop();return out`);
-  assert.ok(r.vis);assert.ok(r.closed);assert.equal(r.line,'3 on FinalBurn Neo · 1 on MAME 2003-Plus');assert.equal(r.none,null,'the zips are read only when the list is opened');
+  assert.equal(r.emus,'Emulators on this USB: FinalBurn Neo, MAME 2003-Plus, Genesis Plus GX, PicoDrive.');assert.ok(r.vis);assert.ok(r.closed);assert.equal(r.line,'3 on FinalBurn Neo · 1 on MAME 2003-Plus');assert.equal(r.none,null,'the zips are read only when the list is opened');
   assert.deepEqual(r.both,['FinalBurn Neo','MAME 2003-Plus','x MAME 2010 (not in the MAME 2010 list)']);assert.equal(r.kid[1],'x MAME 2003-Plus (needs dad.zip for MAME 2003-Plus)');assert.deepEqual(r.good,['FinalBurn Neo','x MAME 2003-Plus (not in the MAME 2003-Plus list)','x MAME 2010 (MAME 2010 is not in the kit)']);assert.deepEqual(r.robo.slice(0,2),['FinalBurn Neo','MAME 2003-Plus']);
   assert.deepEqual(r.after,['2 on FinalBurn Neo · 2 on MAME 2003-Plus · saved when you write','Emulator: 1 arcade game | only the menu lists and pictures change','MAME 2003-Plus','FinalBurn Neo',false,true]);assert.deepEqual(r.undone,[false,true]);assert.match(r.note,/Player 2's stick does not aim in FinalBurn Neo/);
   assert.equal(r.stopped[0],'The games could not be written');assert.match(r.kept,/2 on MAME 2003-Plus · saved when you write/);

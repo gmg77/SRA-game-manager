@@ -791,6 +791,12 @@ async function chooseArcadeUsb(){
 for(const id of ['usbBtn','driveBtn'])$(id).addEventListener('click',()=>{if(!ARCADE.busy&&!document.body.dataset.writing)chooseArcadeUsb()});
 async function usbHas(root,parts){let d=root;for(const p of parts.slice(0,-1)){d=await tryDir(d,p);if(!d)return false}return !!await tryFile(d,parts.at(-1))}
 async function usbHasDir(root,parts){let d=root;for(const p of parts){d=await tryDir(d,p);if(!d)return false}return true}
+// Step 1 names every emulator that is in cabinet-kit/cores on the USB: the arcade ones, then the consoles'.
+const CONSOLE_CORES=[['genesis_plus_gx','Genesis Plus GX'],['picodrive','PicoDrive'],['snes9x','Snes9x'],['mgba','mGBA'],['fceumm','FCEUmm'],['gambatte','Gambatte'],['stella2014','Stella'],['pcsx_rearmed','PCSX ReARMed'],['flycast','Flycast']];
+async function usbEmulators(root,emus){
+  const kit=await tryDir(root,'cabinet-kit'),dir=kit&&await tryDir(kit,'cores'),have=new Set();if(dir)for await(const n of dir.keys())have.add(n.toLowerCase());
+  return [...Object.keys(ARCADE_EMU).filter(k=>emus[k]).map(k=>ARCADE_EMU[k].label),...CONSOLE_CORES.filter(([c])=>have.has(`${c}_libretro_android.so`)).map(x=>x[1])];
+}
 // An emulator can be used when the kit has its core and its menu folder.
 const arcadeEmuFiles=k=>[['cabinet-kit','cores',ARCADE_EMU[k].core],['ROMs',ARCADE_EMU[k].folder,'metadata.pegasus.txt']];
 async function usbKitVersion(root){const d=await tryDir(root,'cabinet-kit'),f=d&&await tryFile(d,'kit.txt');return f?(await (await f.getFile()).text()).trim():null}
@@ -803,7 +809,7 @@ async function refreshArcadeEmus(){
   const root=arcadeUsb(),keys=Object.keys(ARCADE_EMU),mine=root&&!cabMode()?await usbKitVersion(root):null;let emus={...ARCADE_DEFAULT_EMUS};
   if(cabMode())emus=Object.fromEntries(keys.map(k=>[k,isExposed()&&k==='fbneo']));
   else if(mine!==null)for(const k of keys)emus[k]=(await Promise.all(arcadeEmuFiles(k).map(p=>usbHas(root,p)))).every(Boolean);
-  ARCADE.emuNote=cabMode()?isExposed()?'Arcade games run in FinalBurn Neo on this setup.':'Games this menu can play: Genesis, 32X, Master System and Game Gear.':mine!==null?`Emulators in the kit on this USB: ${keys.filter(k=>emus[k]).map(k=>ARCADE_EMU[k].label).join(', ')||'none'}.`:'';
+  ARCADE.emuNote=cabMode()?isExposed()?'Arcade games run in FinalBurn Neo on this setup.':'Games this menu can play: Genesis, 32X, Master System and Game Gear.':mine!==null?`Emulators on this USB: ${(await usbEmulators(root,emus)).join(', ')||'none'}.`:'';
   ARCADE.emuWhere=cabMode()?isExposed()?'sonic.exposed does not have':'Team Encoder\'s menu does not have':mine!==null?'the kit on this USB does not have':'needs a cabinet kit that has it';
   const changed=JSON.stringify(emus)!==JSON.stringify(ARCADE.emus);ARCADE.emus=emus;showArcadeUsb();if(changed)showReadyCount();
   if(changed&&ARCADE.zips.size){evaluateArcade();renderAll()}
@@ -1198,15 +1204,15 @@ async function showSetup(root){
     else if(STICK.found==='team'&&!st.none){
       // The kit's update with Team Encoder's folder, but without the kit's own folder.
       const kit=/RetroArch kit/.test(st.what);ready=!kit;
-      if(kit)bad('This stick has the RetroArch kit\'s update, but not its cabinet-kit folder.');
+      if(kit)bad('This stick has the cabinet update for Pegasus, but not its cabinet-kit folder.');
       else{ok('Team Encoder\'s Mystery Meets Sonic is on this stick');if(!/Team Encoder/.test(st.what))note('Its cabinet update is another version than the ones this manager knows.');if(st.s17)note('For a 17-inch (Deluxe) cabinet.');else if(/19-inch/.test(st.what))note('For a 19-inch (Supreme) cabinet.')}
     }else bad('The SonicCab folder is there, but SonicUpdate.state is missing, so the cabinet will not see this stick as an upgrade.');
   }else{
     const mine=USBINFO.kit;CAB.limited=false;
-    if(mine!==null){ready=!st.none;ok(`Pegasus kit</span> <span class="muted mono">${esc(mine)}`);if(kitIsOld(mine)){help=true;say.push(`<div class="old-kit">Out of date: kit ${KIT_NEWEST.name} is out</div>`)}}
-    else bad('The Pegasus kit is not complete (cabinet-kit/kit.txt is missing).');
+    if(mine!==null){ready=!st.none;ok(`Pegasus</span> <span class="muted mono">${esc(mine)}`);if(kitIsOld(mine)){help=true;say.push(`<div class="old-kit">Out of date: version ${KIT_NEWEST.name} is out</div>`)}}
+    else bad('Pegasus is not complete (cabinet-kit/kit.txt is missing).');
     if(STICK.both)note('sonic.exposed is on this stick too. It removes Pegasus from the cabinet, so use one of the two.');
-    if(st.none)bad('SonicUpdate.state is missing, so the cabinet will not offer the install.');else if(st.team||st.exposed){help=true;bad(`The cabinet update is ${esc(st.what)}, not the kit's.`)}
+    if(st.none)bad('SonicUpdate.state is missing, so the cabinet will not offer the install.');else if(st.team||st.exposed){help=true;bad(`The cabinet update is ${esc(st.what)}, not the one for Pegasus.`)}
   }
   const keeps=CAB.limited;$('arcadePanels').disabled=keeps;$('panelsLimited').classList.toggle('hidden',!keeps);
   const stored=(await usbText(root,LAYOUT_PATH)||'').trim().slice(0,2);LAYOUT.stored=/^1[79]$/.test(stored)?stored:null;
