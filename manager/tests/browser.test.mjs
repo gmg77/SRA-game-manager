@@ -1763,7 +1763,7 @@ test('Genesis games on the USB: only in step 4, with their emulators folded unde
     $('genesisPanel').querySelector('summary').click();await wait(50);out.open=see('genesisList');const s=document.querySelector('.genesis-row[data-file="Hog.md"] select');s.value='pico';s.dispatchEvent(new Event('change'));out.changed=[line(),$('genesisSaveBtn').disabled];
     $('order-nes').click();out.nes=see('genesisPanel');$('order-favorites').click();out.fav=see('genesisPanel');$('order-megadrive').click();out.kept=[line(),see('genesisList')];
     $('genesisSaveBtn').click();await until(()=>/1 game on PicoDrive/.test($('toast').textContent));await wait(200);out.saved=[line(),$('genesisSaveBtn').disabled];return out`);
-  assert.match(r.step3,/^0 \| false \| No games yet\s+Add a folder or an online collection in step 2/);
+  assert.match(r.step3,/^0 \| false \| No games yet\s*Add a folder or an online collection in step 2/);
   assert.deepEqual(r.md,[true,true,false,'All 2 on Genesis Plus GX (default)']);assert.equal(r.open,true);
   assert.deepEqual(r.changed,['1 on PicoDrive · 1 on Genesis Plus GX · saved when you write',false]);assert.deepEqual([r.nes,r.fav],[false,false]);
   assert.deepEqual(r.kept,['1 on PicoDrive · 1 on Genesis Plus GX · saved when you write',true]);assert.deepEqual(r.saved,['1 on PicoDrive · 1 on Genesis Plus GX',true]);
@@ -1900,6 +1900,49 @@ test('arcade emulators: under the Arcade tab each game on the USB can get anothe
   assert.match(block(r.moved),/sort-by: \d+\n(.+\n)*launch: am start\n {2}-e LIBRETRO \S+mame2003_plus/);assert.equal(of(r.moved,'Arcade')['Both Game'],'mame2003_plus');assert.doesNotMatch(r.check,/do(es)? not match|misses a file/);
   assert.match(r.result2[1],/Emulator saved for 1 arcade game/);assert.doesNotMatch(block(r.back),/launch:/);assert.equal(of(r.back,'Arcade')['Both Game'],'fbneo');assert.equal(of(r.back,'Favorites')['Both Game'],'fbneo');
   assert.match(r.picked[0],/new, picked in step 3/);assert.equal(r.picked[1][0],'FinalBurn Neo');
+});
+// The page is short until there is something to do: a step that cannot be used yet is one line.
+test('layout: steps 3 to 6 are one line until they can be used, and the arcade list details are folded',async()=>{
+  await usb();const r=await run(`const w=()=>[3,4,5,6].map(n=>+$('step'+n).classList.contains('waiting')).join(''),seen=e=>e.checkVisibility(),note=n=>$('step'+n).querySelector('.wait-note'),out={};await wait(150);
+    out.start=[w(),seen($('pickEmpty')),seen(note(3)),note(3).textContent,seen($('writeBtn')),note(5).textContent,note(6).textContent];
+    out.offline=[$('listsBox').open,$('listsShort').textContent,seen($('listsStatus'))];
+    ${arcadeSetup()}await wait(150);out.lists=[$('listsBox').open,$('listsShort').textContent,seen($('listsStatus')),seen($('readyCount')),$('readyCount').textContent];
+    out.folder=[w(),seen($('pickArea')),seen(note(3))];
+    out.head=[$('step2').querySelector('.step-head .right'),!!$('addFolderBtn').closest('.step-body'),getComputedStyle($('logoQuery')).borderRadius];
+    await serveKit(await make(${JSON.stringify(BASEKIT)}));$('usbBtn').click();await until(()=>!$('step6').classList.contains('waiting')&&document.querySelector('.old-kit'));await wait(400);
+    out.usb=[w(),note(5).textContent,seen(note(5)),seen($('writeBtn'))];
+    const old=document.querySelector('.old-kit'),guide=$('setupGuide');guide.open=false;out.old=[old.tagName,old.textContent,guide.open];old.click();out.guide=[guide.open,seen($('setupSteps')),$('setupTitle').textContent];return out`);
+  assert.deepEqual(r.start,['1111',false,true,'Add a folder or an online collection in step 2 to see your games here.',false,'Choose the USB stick in step 1 first.','Choose the USB stick in step 1 and pick games in step 3 first.']);
+  assert.deepEqual(r.offline,[true,'need a look',true],'a list that could not be loaded opens the details');
+  assert.deepEqual(r.lists,[false,'3 ready',false,true,'Cabinet Ready: 3 ARCADE Games!'],'the details close again when the lists are there');
+  assert.deepEqual(r.folder,['0111',true,false]);assert.deepEqual(r.head,[null,true,'10px'],'the folder buttons are under the title, and the logo search box looks like the other boxes');
+  assert.deepEqual(r.usb,['0110','This stick has no Pegasus menu whose look can be changed.',true,true]);
+  assert.deepEqual(r.old,['BUTTON','Out of date: version 1.3 is out',false]);assert.deepEqual(r.guide,[true,true,'How to update Pegasus']);
+});
+test('look: its three parts open one at a time beside the preview, and step 6 names the look',async()=>{
+  await usb();const r=await run(`${arcadeSetup()}${MK}${ARRANGE_HELPERS}${LOOK_HELPERS}const out={},seen=id=>+$(id).checkVisibility(),part=n=>$('lookTabs').querySelector('[data-part='+n+']'),open=()=>['lookPacks','look-main','lookSide','lookAttract','soundVol','lookCanvas','lookKit'].map(seen).join(''),lines=()=>[...$('writeSummary').rows].map(r=>r.cells[0].textContent);
+    await serveKit(await make({...${JSON.stringify(BASEKIT)}}));await theme(${JSON.stringify(KIT_THEME)});await reread();out.fold=[$('step5').classList.contains('waiting'),seen('lookBox')];
+    $('lookBox').open=true;pack('Midnight');await shown();await wait(100);out.look=open();part('extras').click();out.extras=open();part('sound').click();out.sound=open();part('look').click();
+    out.back=[open(),part('look').getAttribute('aria-selected'),part('sound').getAttribute('aria-selected'),getComputedStyle(document.querySelector('.look-stay')).position];
+    out.alone=lines();choose('goodfb');await wait(150);out.both=lines();
+    out.options=[getComputedStyle($('layoutOpt')).display,$('arcadePanels').closest('label').children.length,$('arcadePanels').closest('label').textContent.trim()];return out`);
+  assert.deepEqual(r.fold,[false,1]);assert.deepEqual([r.look,r.extras,r.sound],['1100011','0011011','0000111'],'packs and colors | side panel and attract mode | music; the preview and the buttons below stay');
+  assert.deepEqual(r.back,['1100011','true','false','sticky']);
+  assert.deepEqual(r.alone,['Menu look: Midnight']);assert.deepEqual(r.both.slice(0,2),['Arcade: 1 game','Menu look: Midnight'],'not "Menu order: the look"');
+  assert.deepEqual(r.options,['grid',2,'Make a control picture for each arcade game, and each console game with known controls (shown in the menu)']);
+});
+test('steps 4, 5 and 6 turn green when the write went well, and step 6 goes back when the next write starts',async()=>{
+  await usb();const r=await run(`${arcadeSetup()}${MK}${ARRANGE_HELPERS}${LOOK_HELPERS}const out={},green=()=>[1,2,3,4,5,6].map(n=>+$('step'+n).classList.contains('done')).join('');
+    await serveKit(await make({...${JSON.stringify(BASEKIT)}}));await theme(${JSON.stringify(KIT_THEME)});await reread();choose('goodfb');await wait(150);out.before=green();
+    let stop=answer([true,true,true]);await write();stop();await wait(300);out.after=[green(),$('writeTitle').textContent];
+    let during='';const eye=new MutationObserver(()=>{if(document.body.dataset.writing&&!during)during=green()});eye.observe($('step6'),{attributes:true});
+    $('order-arcade').click();await wait(100);$('orderNameBtn').click();await wait(100);stop=answer([true,true,true]);await write();stop();eye.disconnect();await wait(300);out.again=[during[5],green()];return out`);
+  assert.equal(r.before,'111000');assert.deepEqual(r.after,['111111','Games added']);assert.deepEqual(r.again,['0','111111']);
+});
+test('credits: Team Encoder is first, and the picture beside them shows only when its file is there',async()=>{
+  await usb();const r=await run(`const i=$('creditsPic'),seen=()=>i.checkVisibility(),out={src:i.getAttribute('src'),first:[document.querySelector('#credits dt').textContent,document.querySelector('#credits dd').textContent,[...document.querySelectorAll('#credits dd')[0].querySelectorAll('a')].map(a=>a.href)]};i.src='templates/none.png';await wait(500);out.missing=seen();
+    i.src=URL.createObjectURL(red);await wait(500);out.there=[seen(),i.closest('footer').id,i.getBoundingClientRect().width<=280];return out`);
+  assert.equal(r.src,'templates/credits.png');assert.deepEqual(r.first,['Cabinet mod','Mystery Meets Sonic by Team Encoder: the original Sonic cabinet mod that everything here starts from.',['https://team-encoder.com/sonic','https://team-encoder.com/']],'Team Encoder is first in the credits');assert.equal(r.missing,false);assert.deepEqual(r.there,[true,'credits',true]);
 });
 test('Shut down stops the server',async()=>{
   await usb();assert.deepEqual(await run(`$('shutdownBtn').click();const asked=$('confirmTitle').textContent;$('confirmCancel').click();await wait(200);const still=(await fetch('/')).ok;
