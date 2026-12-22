@@ -183,7 +183,7 @@ FocusScope {
     // Time for the sound before the game takes over.
     Timer { id: startDelay; interval: 400; onTriggered: root.starting.launch() }
 
-    // Animations, as chosen in the manager. floating: "rings", "embers", "stars", "snow", "fireworks", "lightning" or none.
+    // Animations, as chosen in the manager. floating: "rings", "embers", "stars", "snow", "fireworks", "lightning", "gem" or none.
     // Everything that keeps moving stops while a game is in front.
     // It pauses while something covers the menu (a control picture, the intro) and when no button was pressed for a while,
     // so that a menu nobody uses is not drawn again and again.
@@ -210,8 +210,9 @@ FocusScope {
     }
 
     SequentialAnimation {
-        running: root.motion && !root.away
-        paused: root.resting
+        // Gem keeps the rest of the menu still, see there.
+        running: root.motion && !root.away && root.floating !== "gem"
+        paused: running && root.resting
         loops: Animation.Infinite
         NumberAnimation { target: root; property: "bob"; to: 1; duration: 1300; easing.type: Easing.InOutSine }
         NumberAnimation { target: root; property: "bob"; to: -1; duration: 1300; easing.type: Easing.InOutSine }
@@ -284,7 +285,7 @@ FocusScope {
 
     // Rings and embers go up, snowflakes come down, stars twinkle where they are.
     Repeater {
-        model: root.motion && root.floating !== "" && root.floating !== "fireworks" && root.floating !== "lightning" ? 14 : 0
+        model: root.motion && root.floating !== "" && root.floating !== "fireworks" && root.floating !== "lightning" && root.floating !== "gem" ? 14 : 0
         Rectangle {
             id: bit
             property bool ring: root.floating === "rings"
@@ -512,6 +513,68 @@ FocusScope {
                 NumberAnimation { target: rocket; property: "run"; from: 0; to: 1; duration: 2800 + index * 300 }
                 ScriptAction { script: rocket.aim() }
             }
+        }
+    }
+
+    // Gem: sparkles in random places, in front of the games. Made to cost as little as possible: no picture, three small stars, and one timer
+    // that moves them in steps, about 14 times a second. With the moving background off nothing else keeps moving,
+    // so the screen is drawn at each step only, not 60 times a second, and not at all while no star is lit.
+    Repeater {
+        id: gems
+        model: root.motion && root.floating === "gem" ? 3 : 0
+        Item {
+            id: gem
+            property color tone: "#ffffff"
+            // The step it is at. Below 0 it waits.
+            property int step: -2 - index * 5
+            visible: step >= 0
+            width: 110 * root.u
+            transformOrigin: Item.TopLeft
+            function next() {
+                step += 1;
+                if (step === 0) {
+                    x = root.width * (0.04 + 0.92 * Math.random());
+                    y = (root.height - root.barHeight) * (0.05 + 0.9 * Math.random());
+                    width = (60 + 90 * Math.random()) * root.u;
+                    rotation = Math.random() * 40 - 30;
+                    tone = Math.random() < 0.6 ? "#ffffff" : root.lookHigh;
+                } else if (step === 11) {
+                    step = -1 - Math.floor(Math.random() * 14);
+                    return;
+                }
+                if (step >= 0) {
+                    scale = [0.12, 0.34, 0.66, 0.96, 1.08, 1, 0.86, 0.68, 0.48, 0.28, 0.12][step];
+                    rotation += 7;
+                }
+            }
+            // Four thin rays that fade to their ends, a longer pair and a shorter one between them, and a bright middle.
+            Repeater {
+                model: 4
+                Rectangle {
+                    property bool small: index > 1
+                    width: gem.width * (small ? 0.045 : 0.06)
+                    height: gem.width * (small ? 0.42 : 1)
+                    x: -width / 2
+                    y: -height / 2
+                    rotation: (index % 2) * 90 + (small ? 45 : 0)
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: Qt.rgba(gem.tone.r, gem.tone.g, gem.tone.b, 0) }
+                        GradientStop { position: 0.5; color: "#ffffff" }
+                        GradientStop { position: 1; color: Qt.rgba(gem.tone.r, gem.tone.g, gem.tone.b, 0) }
+                    }
+                }
+            }
+            Rectangle { width: gem.width * 0.3; height: width; x: -width / 2; y: x; radius: width / 2; color: Qt.rgba(gem.tone.r, gem.tone.g, gem.tone.b, 0.22) }
+            Rectangle { width: gem.width * 0.13; height: width; x: -width / 2; y: x; radius: width / 2; color: "#ffffff" }
+        }
+    }
+    Timer {
+        interval: 70
+        repeat: true
+        running: gems.count > 0 && !root.away && !root.resting
+        onTriggered: {
+            for (var i = 0; i < gems.count; i++)
+                gems.itemAt(i).next();
         }
     }
 
