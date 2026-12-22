@@ -653,12 +653,12 @@ test('without Pegasus: games, names and pictures go into SonicCab; step 4 only c
     $('usbBtn').click();await until(()=>/NES 1/.test($('usbCounts').innerText));const out={tabs:[...document.querySelectorAll('#tabs .tab')].map(t=>t.dataset.tab),unknown:[...document.querySelectorAll('#unknownList li')].map(l=>l.textContent),emus:$('usbInfo').textContent};
     await tab('arcade');for(const n of ['goodfb','clonefb','neogame'])choose(n);for(const t of ['megadrive','sega32x','nes']){await tab(t);document.querySelector('.console-row input').click()}
     const see=e=>!!e&&getComputedStyle(e).display!=='none'&&e.getClientRects().length>0;
-    out.step4={title:$('step4Title').textContent,order:['orderRemoveBtn','orderRatingBtn','sysOrder'].map(i=>see($(i))),find:see($('orderLogosBtn')),genesis:see($('genesisPanel')),drag:!!document.querySelector('.slot[draggable=true]'),tabs:[...document.querySelectorAll('#orderTabs .tab')].map(t=>t.dataset.folder)};
+    out.step4={title:$('step4Title').textContent,order:['orderRemoveBtn','orderRatingBtn','menuNewBtn'].map(i=>see($(i))),find:see($('orderLogosBtn')),genesis:see($('genesisPanel')),drag:!!document.querySelector('.slot[draggable=true],.tab[draggable=true]'),look:see($('step5')),write:document.querySelector('#step6 .num').textContent,count:$('stepCount').textContent,tabs:[...document.querySelectorAll('#orderTabs .tab')].map(t=>t.dataset.folder)};
     document.querySelector('#order-megadrive').click();await wait(50);document.querySelector('#orderPages .slot[data-key]').click();await until(()=>!$('logoOverlay').classList.contains('hidden')&&$('logoResults').querySelector('button'));$('logoResults').querySelector('button').click();await wait(200);
     out.result=await write();const s=await snapshot();out.files=Object.keys(s).filter(k=>!k.endsWith('/')).sort();out.s=Object.fromEntries(Object.entries(s).filter(([k])=>/\\.(txt|md|nes|32x|jpg)$/.test(k)||/neogame\\.png/.test(k)));out.dirs=Object.keys(s).filter(k=>/^[^/]+\\/$/.test(k)).sort();
     out.again=await write();out.order2=(await snapshot())['SonicCab/systems/arcade/order.txt'];out.summary=$('usbCounts').innerText.replace(/\\s+/g,' ');return out`);
   assert.deepEqual(r.tabs,['arcade','megadrive','sega32x','nes']);assert.ok(r.unknown.some(x=>/Master System: sonic\.exposed does not have this system/.test(x)),r.unknown.join());assert.match(r.emus,/FinalBurn Neo/);
-  assert.deepEqual(r.step4,{title:'Choose logos',order:[false,false,false],find:true,genesis:false,drag:false,tabs:['fbneo','megadrive','sega32x','nes']});
+  assert.deepEqual(r.step4,{title:'Choose logos',order:[false,false,false],find:true,genesis:false,drag:false,look:false,write:'5',count:'Five',tabs:['fbneo','megadrive','sega32x','nes']});
   assert.equal(r.result[0],'Games added',r.result[1]);assert.deepEqual(r.dirs,['SonicCab/']);const A='SonicCab/systems/arcade/';
   for(const f of ['roms/goodfb.zip','roms/clonefb.zip','roms/neogame.zip','roms/neogeo.zip','controls/goodfb.png'])assert.ok(r.files.includes(A+f),f+' in '+r.files.join(' '));
   assert.equal(r.s['SonicCab/roms/Hog (USA).md'],'HOG ROM');assert.equal(r.s['SonicCab/roms/Kart.32x'],'32X');assert.equal(r.s['SonicCab/systems/nes/roms/Plumber.nes'],'NES ROM');assert.equal(r.s['SonicCab/systems/nes/roms/Old.nes'],'OLD');
@@ -789,13 +789,13 @@ test('logos: a Game Boy Color game is looked up in the Game Boy Color list first
   assert.ok(r.some(u=>u.includes('Game_Boy/Grey Test')));assert.ok(!r.some(u=>u.includes('Color/Grey Test')));
 });
 
-test('logos: step 5 offers the logo search only for picked arcade games, and a logo already on the USB is never replaced',async()=>{
+test('logos: step 6 offers the logo search only for picked arcade games, and a logo already on the USB is never replaced',async()=>{
   await usb();const r=await run(`${arcadeSetup()}const out={},shown=()=>!$('logosOpt').classList.contains('hidden');out.before=shown();
     const colour=async c=>{const e=document.createElement('canvas');e.width=400;e.height=300;const x=e.getContext('2d');x.fillStyle=c;x.fillRect(40,40,300,200);return new Promise(r=>e.toBlob(r))};
     const asked=[],serve=async c=>{const b=await colour(c);web['/thumbs/']=u=>{asked.push(u);return new Response(b,{headers:{'content-type':'image/png'}})}};
     const logo=async n=>{let d=drive;for(const p of ['ROMs','fbneo','media',n])d=await d.getDirectoryHandle(p);const b=await createImageBitmap(await (await d.getFileHandle('logo.png')).getFile()),c=document.createElement('canvas');c.width=b.width;c.height=b.height;const x=c.getContext('2d');x.drawImage(b,0,0);return [...x.getImageData(b.width>>1,b.height>>1,1,1).data].slice(0,3).join()};
     await serveKit(await make(${JSON.stringify(BASEKIT)}));choose('goodfb');out.picked=shown();
-    // A logo from step 4 for one game, and one that step 5 finds for another.
+    // A logo from step 4 for one game, and one that step 6 finds for another.
     await serve('#00f');$('orderLogosBtn').click();await until(()=>document.querySelector('.slot-logo.mine img')&&!$('orderLogosBtn').disabled);choose('neogame');await serve('#0f0');
     const stop=answer([true,false]);await write();out.first=[await logo('goodfb'),await logo('neogame')];
     await serve('#f00');asked.length=0;out.text=(await write())[1];stop();out.second=[await logo('goodfb'),await logo('neogame')];out.asked=asked.length;
@@ -895,9 +895,13 @@ test('saves: back up to a zip and restore, per game, old ones kept',async()=>{
 // Arrange the menu (step 4): pages as the theme shows them, moves, and the order written as sort-by inside this manager's parts.
 const ARRANGE_HELPERS=`window.slots=()=>[...document.querySelectorAll('#orderPages .slot[data-key]')].map(s=>s.querySelector('.slot-name').textContent+(s.querySelector('.new')?' *':''));
   window.slot=t=>[...document.querySelectorAll('#orderPages .slot[data-key]')].find(s=>s.querySelector('.slot-name').textContent===t);
-  window.otabs=()=>[...document.querySelectorAll('#orderTabs .tab:not(#order-favorites)')].map(t=>t.textContent);
+  window.otabs=()=>[...document.querySelectorAll('#orderTabs .tab:not(#order-favorites):not(#order-sonic)')].map(t=>t.textContent);
+  // The systems that have a place on the cabinet's menu: the tabs that can be dragged.
+  window.sys=()=>[...document.querySelectorAll('#orderTabs .tab[draggable=true]')].map(t=>t.firstChild.textContent.replace('★ ',''));
   window.pick=t=>{slot(t).click()};window.btn=id=>{$(id).click()};
   window.drag=(a,b)=>{const dt=new DataTransfer(),A=slot(a),B=slot(b);A.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));B.dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:dt}));B.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));A.dispatchEvent(new DragEvent('dragend',{bubbles:true,dataTransfer:dt}))};
+  // A system dragged to the place of another one; to: a folder, or 0 and -1 for the first and the last.
+  window.sysDrag=(from,to)=>{const dt=new DataTransfer(),all=[...document.querySelectorAll('#orderTabs .tab[draggable=true]')],li=f=>all.find(l=>l.dataset.folder===f),A=li(from),B=typeof to==='number'?all.at(to):li(to);A.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));B.dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:dt}));B.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));A.dispatchEvent(new DragEvent('dragend',{bubbles:true,dataTransfer:dt}))};
   window.pages=()=>[...document.querySelectorAll('#orderPages .order-page')].map(p=>p.querySelectorAll('.slot').length+':'+p.querySelectorAll('.slot[data-key]').length);
   if(!window.answer){window.snapshot=async()=>{const out={},walk=async(d,p)=>{for await(const [n,h] of d.entries())if(h.kind==='directory'){out[p+n+'/']='';await walk(h,p+n+'/')}else out[p+n]=await (await h.getFile()).text()};await walk(drive,'');return out};
     window.answer=list=>{window.titles=[];window.texts=[];const t=setInterval(()=>{if(!$('confirmOverlay').classList.contains('hidden')){titles.push($('confirmTitle').textContent);texts.push($('confirmText').textContent);(list.shift()?$('confirmOk'):$('confirmCancel')).click()}},30);return ()=>clearInterval(t)};
@@ -1015,20 +1019,22 @@ if(process.env.SONICRETROARCH_SHOTS)test('screenshots of the five steps',async()
 // Last, because it stops the test server.
 test('arrange: the order of the systems can be changed; it is saved in each menu header, line ends kept',async()=>{
   await usb('SonicUpdate.state',RATED);const r=await run(`${mkfiles}${ARRANGE_HELPERS}
-    window.sys=()=>[...document.querySelectorAll('#sysList li')].map(l=>l.children[1].textContent);
     await mk(drive,'ROMs/sonic/metadata.pegasus.txt','collection: Sonic Arcade\\nshortname: sonic\\nsort-by: 00\\nextensions: 1up\\n\\ngame: Sonic Arcade\\nfile: Sonic Arcade.1up\\n');await mk(drive,'ROMs/sonic/Sonic Arcade.1up','');
     await mk(drive,'ROMs/psx/metadata.pegasus.txt','collection: PlayStation\\nshortname: psx\\nsort-by: 04\\nextensions: cue\\n');
     await mk(drive,'ROMs/nes/metadata.pegasus.txt','collection: NES\\r\\nshortname: nes\\r\\nsort-by: 07\\r\\nextensions: nes\\r\\n');await mk(drive,'ROMs/nes/Mario Test (USA).nes','M');
     await mk(drive,'ROMs/gba/metadata.pegasus.txt','collection: Game Boy Advance\\nshortname: gba\\nextensions: gba\\n');await mk(drive,'ROMs/gba/Some.gba','G');
-    $('usbBtn').click();await until(()=>document.querySelector('#sysList li'));await wait(200);
+    $('usbBtn').click();await until(()=>document.querySelector('#order-gba'));await wait(200);
     const out={sys:sys(),tabs:otabs()};
-    document.querySelector('#sysList li[data-folder="gba"] button[data-d="-1"]').click();out.moved=sys();out.tabsMoved=otabs();out.dirty=!$('orderDirty').classList.contains('hidden');
+    $('order-sonic').click();out.sonic=[$('orderArea').classList.contains('hidden'),$('orderEmpty').textContent,$('order-sonic').getAttribute('aria-selected'),$('order-sonic').textContent];$('order-nes').click();sysDrag('sonic',-1);out.last=sys();sysDrag('sonic',0);out.first=sys();
+    // Dragging a game over the systems moves nothing.
+    {const dt=new DataTransfer();document.querySelector('.slot[data-key]').dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));document.querySelector('#orderTabs .tab:last-child').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));document.querySelector('.slot[data-key]').dispatchEvent(new DragEvent('dragend',{bubbles:true,dataTransfer:dt}))}out.game=sys();
+    sysDrag('gba','nes');out.moved=sys();out.tabsMoved=otabs();out.dirty=!$('orderDirty').classList.contains('hidden');
     out.summary=$('writeSummary').textContent;const before=await snapshot();const stop=answer([]);out.result=await write();stop();const after=await snapshot();
     out.changed=Object.keys({...before,...after}).filter(k=>before[k]!==after[k]);out.nes=after['ROMs/nes/metadata.pegasus.txt'];out.gba=after['ROMs/gba/metadata.pegasus.txt'];out.psx=after['ROMs/psx/metadata.pegasus.txt'];
     await reread();out.back=sys();out.backDirty=!$('orderDirty').classList.contains('hidden');return out`);
   assert.deepEqual(r.sys,['Sonic Arcade (built-in)','NES','GBA'],'empty menus hidden; a menu without sort-by goes last (Pegasus: by name)');
   assert.deepEqual(r.tabs,['NES1','GBA1']);
-  assert.deepEqual(r.moved,['Sonic Arcade (built-in)','GBA','NES']);assert.deepEqual(r.tabsMoved,['GBA1','NES1'],'the menu tabs follow the systems order');assert.ok(r.dirty);
+  assert.equal(r.sonic[0],true);assert.match(r.sonic[1],/own Sonic menu.*nothing to arrange/);assert.deepEqual(r.sonic.slice(2),['true','Sonic Arcade (built-in)']);assert.deepEqual(r.last,['NES','GBA','Sonic Arcade (built-in)']);assert.deepEqual(r.first,r.sys);assert.deepEqual(r.game,r.sys,'a dragged game moved a system');assert.deepEqual(r.moved,['Sonic Arcade (built-in)','GBA','NES']);assert.deepEqual(r.tabsMoved,['GBA1','NES1'],'the menu tabs follow the systems order');assert.ok(r.dirty);
   assert.match(r.summary,/Menu order: the systems/);
   assert.deepEqual(r.result,['Menu order saved','Order of the systems saved: Sonic Arcade (built-in), GBA, NES.']);
   assert.deepEqual(r.changed.sort(),['ROMs/gba/metadata.pegasus.txt','ROMs/nes/metadata.pegasus.txt','ROMs/psx/metadata.pegasus.txt']);
@@ -1044,7 +1050,7 @@ test('favorites: games of several systems in one menu, with its own order; stand
     for(const [p,b] of Object.entries({...${JSON.stringify(BASEKIT)},'ROMs/sonic/metadata.pegasus.txt':${JSON.stringify(SONIC)},'ROMs/sonic/Sonic Arcade.1up':'','ROMs/nes/metadata.pegasus.txt':${JSON.stringify(NES_HEAD)},'ROMs/megadrive/metadata.pegasus.txt':${JSON.stringify(MD_HEAD+PICO)},
       'ROMs/nes/Mario Test (USA).nes':'M','ROMs/nes/Kid Test (USA).nes':'K','ROMs/nes/media/Mario Test (USA)/logo.png':'LOGO','ROMs/megadrive/Hog.md':'H',"ROMs/megadrive/Pico's Game.md":'P'}))await mk(drive,p,b);
     $('usbBtn').click();await until(()=>document.querySelector('#order-nes'));await wait(200);
-    const sys=()=>[...document.querySelectorAll('#sysList li')].map(l=>l.children[1].textContent),tabs=()=>[...document.querySelectorAll('#orderTabs .tab')].map(t=>t.textContent),open=async f=>{$('order-'+f).click();await wait(50)},star=t=>slot(t).querySelector('.slot-fav').click(),FILE='ROMs/sonic/sra-favorites.metadata.pegasus.txt';
+    const tabs=()=>[...document.querySelectorAll('#orderTabs .tab')].map(t=>t.textContent),open=async f=>{$('order-'+f).click();await wait(50)},star=t=>slot(t).querySelector('.slot-fav').click(),FILE='ROMs/sonic/sra-favorites.metadata.pegasus.txt';
     const out={tabs0:tabs(),sys0:sys(),off:$('writeBtn').disabled};await open('favorites');out.empty=[slots().length,$('orderHelp').textContent];
     await open('nes');star('Mario Test (USA)');star('Kid Test (USA)');star('Kid Test (USA)');out.pressed=slot('Mario Test (USA)').querySelector('.slot-fav').getAttribute('aria-pressed');
     await open('megadrive');star('Hog');const fixed=$('orderFixed').textContent;out.fixed=/Pico Game/.test(fixed);
@@ -1052,7 +1058,7 @@ test('favorites: games of several systems in one menu, with its own order; stand
     const before=await snapshot();let stop=answer([]);out.result=await write();stop();const after=await snapshot();out.changed=Object.keys({...before,...after}).filter(k=>before[k]!==after[k]).sort();out.file=after[FILE];
     await reread();await open('favorites');out.back=slots();out.clean=[$('writeBtn').disabled,$('orderDirty').classList.contains('hidden')];
     // Last place in the systems order, one game less, and a logo chosen in the Favorites menu goes to the game's own folder.
-    for(let i=0;i<4;i++)document.querySelector('#sysList li[data-folder="favorites"] button[data-d="1"]')?.click();star('Mario Test (USA)');out.sys2=sys();
+    sysDrag('favorites',-1);star('Mario Test (USA)');out.sys2=sys();
     slot('Hog').querySelector('.slot-logo').click();await until(()=>document.querySelector('#logoResults button'));document.querySelector('#logoResults button').click();await wait(200);
     stop=answer([]);out.result2=await write();stop();const s2=await snapshot();out.file2=s2[FILE];out.stands=Object.keys(s2).filter(k=>/sra-fav/.test(k)).sort();out.logo='ROMs/megadrive/media/Hog/logo.png' in s2;out.headers=['sonic','nes','megadrive'].map(f=>/sort-by: (\\S+)/.exec(s2['ROMs/'+f+'/metadata.pegasus.txt'])[1]);
     await reread();out.sys3=sys();await open('favorites');star('Hog');out.gone=sys();stop=answer([]);out.result3=await write();stop();const s3=await snapshot();out.left=Object.keys(s3).filter(k=>/sra-fav/.test(k));out.games=['ROMs/nes/Mario Test (USA).nes','ROMs/megadrive/Hog.md'].every(k=>k in s3);return out`);
@@ -1382,7 +1388,7 @@ test('arrange: Find missing logos treats a name drawn as text as no logo; real w
   assert.match(r.last[0],/^1 logo added/,'the text the user picked is found once it is on the stick');
 });
 const MK=`${mkfiles.split('\n')[0]}\n`;
-// Menu look (step 4): our own menu theme on the stick, with the kit's kept beside it.
+// Menu look (step 5): our own menu theme on the stick, with the kit's kept beside it.
 const LOOK_HELPERS=`const nes=${JSON.stringify(NES_HEAD)},at='${THEME_AT}',pic=async(w,h,c)=>{const e=document.createElement('canvas');e.width=w;e.height=h;const x=e.getContext('2d');x.fillStyle=c;x.fillRect(0,0,w,h);return new Promise(r=>e.toBlob(r))};
   await mk(drive,'ROMs/nes/metadata.pegasus.txt',nes);for(const n of ['Alpha','Bravo','Charlie'])await mk(drive,'ROMs/nes/'+n+'.nes','rom '+n);await mk(drive,'ROMs/nes/media/Alpha/logo.png',red);
   const theme=t=>mk(drive,at+'theme.qml',t),pack=n=>document.querySelector('.look-pack[data-pack="'+n+'"]').click(),shown=()=>until(()=>$('lookCanvas').dataset.drawn);
@@ -1546,7 +1552,7 @@ test('Genesis: saving the emulator choices keeps what is not written yet in step
   await usb('SonicUpdate.state',RATED);const r=await run(`${mkfiles}${ARRANGE_HELPERS}for(const [p,b] of Object.entries({...${JSON.stringify(BASEKIT)},'cabinet-kit/cores/picodrive_libretro_android.so':'core','ROMs/nes/metadata.pegasus.txt':${JSON.stringify(NES_HEAD)},'ROMs/megadrive/metadata.pegasus.txt':${JSON.stringify(MD_HEAD)},
       'ROMs/nes/A.nes':'A','ROMs/nes/B.nes':'B','ROMs/megadrive/Hog.md':'H','ROMs/megadrive/Fox.md':'F'}))await mk(drive,p,b);
     $('usbBtn').click();await until(()=>document.querySelector('#order-nes'));await wait(200);const open=async f=>{$('order-'+f).click();await wait(50)},star=t=>slot(t).querySelector('.slot-fav').click(),sys=()=>[...document.querySelectorAll('#sysList li')].map(l=>l.dataset.folder),out={};
-    await open('nes');star('A');let stop=answer([]);await write();await open('nes');star('B');drag('B','A');out.nes=slots();await open('megadrive');star('Hog');drag(slots()[1],slots()[0]);out.md=slots();document.querySelector('#sysList li[data-folder="megadrive"] button[data-d="-1"]').click();out.sys=sys();const fav=async()=>Object.entries(await snapshot()).find(([k])=>k.endsWith('sra-favorites.metadata.pegasus.txt'))[1];out.fav=await fav();
+    await open('nes');star('A');let stop=answer([]);await write();await open('nes');star('B');drag('B','A');out.nes=slots();await open('megadrive');star('Hog');drag(slots()[1],slots()[0]);out.md=slots();{const l=[...document.querySelectorAll('#orderTabs .tab[draggable=true]')],i=l.findIndex(x=>x.dataset.folder==='megadrive');sysDrag('megadrive',l[i-1].dataset.folder)}out.sys=sys();const fav=async()=>Object.entries(await snapshot()).find(([k])=>k.endsWith('sra-favorites.metadata.pegasus.txt'))[1];out.fav=await fav();
     const s=document.querySelector('.genesis-row[data-file="Hog.md"] select');s.value='pico';s.dispatchEvent(new Event('change'));$('genesisSaveBtn').click();await until(()=>/Genesis choices saved/.test($('toast').textContent));await wait(100);
     await open('nes');out.nes2=slots();await open('megadrive');out.md2=slots();out.sys2=sys();out.fav2=await fav();await open('favorites');out.list=slots();out.result=await write();stop();out.fav3=await fav();await reread();await open('nes');out.nes3=slots();await open('megadrive');out.md3=slots();return out`);
   assert.deepEqual(r.nes2,r.nes);assert.deepEqual(r.md2,r.md);assert.deepEqual(r.sys2,r.sys);assert.deepEqual(r.list,['A','B','Hog']);assert.equal(r.fav2,r.fav,'favorites that were not written yet are not saved here');
@@ -1725,7 +1731,7 @@ const ARC_FB=kitHead('Arcade (FinalBurn Neo)','fbneo','06','zip, 7z','fbneo'),AR
 const arcPart=(name,...games)=>`\n# SonicRetroARCH arcade start: x\ncollection: ${name}\n${games.map(([t,f,n,m])=>`\ngame: ${t}\nfile: ${f}\nsort-by: ${n}\ndeveloper: ${m}\nrelease: 1982\n`).join('')}\n# SonicRetroARCH arcade end\n`;
 const ARC_FILES={'ROMs/sonic/metadata.pegasus.txt':SONIC_HEAD,'ROMs/sonic/Sonic Arcade.1up':'','ROMs/fbneo/metadata.pegasus.txt':ARC_FB+arcPart('Arcade (FinalBurn Neo)',['Alpha','alpha.zip','0001','Capcom'],['Defender','defender.zip','0002','Williams']),'ROMs/fbneo/alpha.zip':'a','ROMs/fbneo/defender.zip':'d',
   'ROMs/mame/metadata.pegasus.txt':ARC_MAME+arcPart('Arcade (MAME 2003-Plus)',['Joust','joust.zip','0001','Williams']),'ROMs/mame/joust.zip':'j','ROMs/nes/metadata.pegasus.txt':kitHead('NES','nes','07','nes','fceumm'),'ROMs/nes/Bravo.nes':'B','ROMs/megadrive/metadata.pegasus.txt':MD_HEAD,'ROMs/megadrive/Hog.md':'H','cabinet-kit/cores/picodrive_libretro_android.so':'c'};
-const ARC_HELPERS=`const sys=()=>[...document.querySelectorAll('#sysList li')].map(l=>l.children[1].textContent),open=async f=>{$('order-'+f).click();await wait(50)},labels=()=>[...document.querySelectorAll('#orderPages .sys')].map(x=>x.textContent),meta=async f=>(await snapshot())['ROMs/'+f+'/metadata.pegasus.txt'],sum=()=>[...$('writeSummary').querySelectorAll('td')].map(t=>t.textContent).join(' | ');`;
+const ARC_HELPERS=`const open=async f=>{$('order-'+f).click();await wait(50)},labels=()=>[...document.querySelectorAll('#orderPages .sys')].map(x=>x.textContent),meta=async f=>(await snapshot())['ROMs/'+f+'/metadata.pegasus.txt'],sum=()=>[...$('writeSummary').querySelectorAll('td')].map(t=>t.textContent).join(' | ');`;
 // What Pegasus makes of the menu lists: a small copy of its rules (PegasusMetadata.cpp, PegasusFilter.cpp and SearchContext.cpp of the kit's version c3462e68).
 function pegasus(files,order){
   const colls=new Map(),games=new Map(),filters=[];
@@ -1751,7 +1757,7 @@ test('arcade: the games of every arcade emulator are one Arcade menu with one or
     const out={before:await snapshot(),tabs:otabs(),sys:sys(),off:$('writeBtn').disabled,sum:sum()};await open('arcade');out.slots=slots();out.labels=labels();
     drag('Joust','Alpha');out.moved=[slots(),otabs()[0],sum()];out.result=await write();out.after=await snapshot();await open('arcade');out.read=[slots(),$('writeBtn').disabled,$('orderDirty').classList.contains('hidden')];
     // Another place in the systems order goes to every arcade folder.
-    document.querySelector('#sysList li[data-folder="arcade"] button[data-d="1"]').click();out.sys2=sys();out.result2=await write();out.after2=await snapshot();
+    {const l=$('order-arcade');l.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',shiftKey:true,bubbles:true}));out.focus=document.activeElement.dataset.folder}out.sys2=sys();out.result2=await write();out.after2=await snapshot();
     // A zip copied by hand is not on the cabinet until the next write.
     await mk(drive,'ROMs/fbneo/zookeeper.zip','z');out.hand=await snapshot();await reread();await open('arcade');out.found=[slots(),$('writeBtn').disabled,sum()];out.result3=await write();out.after3=await snapshot();
     // Without a second arcade emulator there is nothing to join, so nothing waits. A write for something else joins it all the same.
@@ -1767,7 +1773,7 @@ test('arcade: the games of every arcade emulator are one Arcade menu with one or
   assert.deepEqual(pegasus(r.before,lists(r.before)).map(c=>c.name),['Sonic Arcade','Sega Mega Drive','Arcade (MAME 2003-Plus)','Arcade (FinalBurn Neo)','NES'],'before, the arcade games are two systems');
   for(const order of [lists(r.after),lists(r.after).reverse()]){const p=pegasus(r.after,order),a=p.find(c=>c.name==='Arcade');
     assert.deepEqual(p.map(c=>c.name),['Sonic Arcade','Sega Mega Drive','Arcade','NES']);assert.equal(a.short,'arcade');assert.deepEqual(a.games.map(g=>`${g.title} ${core(g)}`),['Joust mame2003_plus','Alpha fbneo','Defender fbneo'])}
-  assert.deepEqual(r.sys2,['Sonic Arcade (built-in)','Genesis','NES','Arcade']);assert.match(r.result2[1],/Order of the systems saved: Sonic Arcade \(built-in\), Genesis, NES, Arcade\./);for(const f of ['fbneo','mame'])assert.match(r.after2[`ROMs/${f}/metadata.pegasus.txt`],/\nsort-by: 03\n/);
+  assert.deepEqual(r.sys2,['Sonic Arcade (built-in)','Genesis','NES','Arcade']);assert.equal(r.focus,'arcade');assert.match(r.result2[1],/Order of the systems saved: Sonic Arcade \(built-in\), Genesis, NES, Arcade\./);for(const f of ['fbneo','mame'])assert.match(r.after2[`ROMs/${f}/metadata.pegasus.txt`],/\nsort-by: 03\n/);
   assert.equal(pegasus(r.hand,lists(r.hand)).find(c=>c.name==='Arcade').games.length,3,'a zip without an entry could start in the wrong emulator');
   assert.deepEqual(r.found[0],['Joust','Alpha','Defender','zookeeper']);assert.equal(r.found[1],false);assert.match(r.found[2],/1 arcade game found on the USB/);
   for(const order of [lists(r.after3),lists(r.after3).reverse()])assert.deepEqual(pegasus(r.after3,order).find(c=>c.name==='Arcade').games.map(g=>`${g.title} ${core(g)}`),['Joust mame2003_plus','Alpha fbneo','Defender fbneo','zookeeper fbneo']);
@@ -1786,7 +1792,7 @@ test('own menus: made with a name and ticked games of any system, ordered, writt
     const s=document.querySelector('.genesis-row[data-file="Hog.md"] select');s.value='pico';s.dispatchEvent(new Event('change'));$('genesisSaveBtn').click();await until(()=>/Genesis choices saved/.test($('toast').textContent));await wait(200);out.pico=await snapshot();
     // Another name, one game less, first in the systems order.
     await open('menu-williams-games');btn('menuEditBtn');out.edit=[$('menuTitle').textContent,$('menuName').value];type('menuName','Classics');btn('menuSaveBtn');pick('Joust');out.takeBtn=[$('orderRemoveBtn').textContent,$('orderRemoveBtn').disabled];btn('orderRemoveBtn');out.less=slots();
-    for(let i=0;i<9;i++)document.querySelector('#sysList li[data-folder="menu-williams-games"] button[data-d="-1"]')?.click();out.result2=await write();out.after2=await snapshot();
+    sysDrag('menu-williams-games',0);out.result2=await write();out.after2=await snapshot();
     // A game deleted from the USB leaves the menu. Then the menu goes, and its games stay.
     await open('arcade');pick('Defender');btn('orderRemoveBtn');await wait(100);let stop=answer([true]);out.result3=await write();stop();out.after3=await snapshot();
     await open('menu-williams-games');stop=answer([true]);btn('menuDropBtn');await wait(200);stop();out.drop=[titles.at(-1),otabs().some(t=>/Classics/.test(t)),sum()];out.result4=await write();out.after4=await snapshot();return out`);

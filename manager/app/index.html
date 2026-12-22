@@ -70,6 +70,8 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 /* step 3 */
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
 .tab{border:1px solid var(--line);background:var(--field);border-radius:10px;padding:7px 14px;cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
+.tabs-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px}.tabs-row .tabs{margin:0}
+.tab[draggable=true]::before{content:'⋮⋮';letter-spacing:-2px;margin-right:9px;color:var(--muted2);cursor:grab}.tab.dragging{opacity:.35}.tab.drop{outline:2px dashed var(--cyan);outline-offset:2px}
 .tab span{font-weight:500;margin-left:6px;color:var(--muted2)}
 .tab[aria-selected=true]{background:var(--cyan-soft);border-color:#2a6f91;color:var(--text)}.tab[aria-selected=true] span{color:#9fd9f5}
 .tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
@@ -97,12 +99,7 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 .emu-note{color:var(--yellow)}
 .rating{white-space:nowrap;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;background:#1d2a10;color:#c9ea7a;border:1px solid #3b5420}
 .rating.none{background:transparent;color:var(--muted2);border-color:var(--line);font-weight:500}
-.sys-order{margin:0 0 16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .order-sub{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.sys-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.sys-list li{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 10px;font-size:13px}
-.sys-list li .n{color:var(--muted);font-size:12px;margin-right:2px}
-.sys-list li button{padding:2px 7px;font-size:12px}
 .game-row.version{padding-left:44px;background:#0b141b}
 .versions-btn{margin-top:4px;padding:2px 8px;font-size:12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
 .versions-btn:hover{color:inherit;border-color:#3b5568}
@@ -114,7 +111,7 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 .archive-id-row input{flex:1;min-width:0}
 .list-foot{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 .empty{padding:34px 20px;text-align:center;color:var(--muted)}.empty b{display:block;color:var(--text);margin-bottom:4px}
-#arcadeEmuList{max-height:420px;overflow:auto}.emu-panel{margin:0 0 12px;border:1px solid var(--line2);border-radius:10px;padding:9px 12px}.emu-panel summary b{color:var(--text);font-size:14px;margin:0 6px 0 2px}
+#arcadeEmuList{max-height:420px;overflow:auto}.emu-panel{margin:14px 0 0;border:1px solid var(--line2);border-radius:10px;padding:9px 12px}.emu-panel summary b{color:var(--text);font-size:14px;margin:0 6px 0 2px}
 .genesis-row{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .genesis-row small{display:block;color:var(--muted);font-size:12.5px}
 .genesis-row select{background:var(--field);border:1px solid var(--line2);border-radius:7px;font-size:13px;padding:4px}
@@ -176,7 +173,7 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 .ctl-grid textarea{resize:vertical;min-height:84px;display:block}
 .slot-meta .new{color:#9fd9f5;font-weight:700;margin-left:auto}
 .order-foot{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:13px;color:var(--muted)}
-.look{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:14px}.look>summary b{color:var(--text);font-size:15px}
+.look{font-size:14px}.look>summary b{color:var(--text);font-size:15px}
 .look-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}@media(max-width:760px){.look-grid{grid-template-columns:minmax(0,1fr)}}
 .look-grid #lookCanvas{width:100%;height:auto;display:block;border:1px solid var(--line2);border-radius:10px;background:#091015;cursor:pointer}
 .look-none{display:grid;place-items:center;min-height:240px;padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:10px}
@@ -197,7 +194,7 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 .look [aria-pressed=true]{border-color:var(--cyan);background:var(--cyan-soft)}
 .look-colors{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:18px;font-size:13px}.look-colors label{display:flex;align-items:center;gap:8px}
 .look-colors input{width:38px;height:28px;padding:2px;border:1px solid var(--line2);border-radius:7px;background:var(--field);cursor:pointer}.look-colors input:disabled{opacity:.35}
-/* step 5 */
+/* step 6 */
 .summary{width:100%;border-collapse:collapse;font-size:14px}
 .summary td{padding:7px 0;border-bottom:1px solid var(--line)}.summary td:last-child{text-align:right;color:var(--muted)}
 .summary tr.total td{font-weight:700;color:var(--text);border-bottom:0}
@@ -240,7 +237,7 @@ footer a{color:#7fb9d6}footer h2{font-size:13px;margin:0 0 8px;color:var(--muted
 </div></header>
 
 <main class="shell">
-  <div class="intro"><h1>Put games on your cabinet's USB stick</h1><p>Five steps. Your game folders are only read. Games and saves on the USB are never deleted.</p></div>
+  <div class="intro"><h1>Put games on your cabinet's USB stick</h1><p><span id="stepCount">Six</span> steps. Your game folders are only read. Games and saves on the USB are never deleted.</p></div>
   <div id="browserError" class="note warn hidden" style="margin-bottom:18px">This page needs Chrome or Microsoft Edge on a desktop computer: other browsers cannot read folders or write to a USB stick.</div>
 
   <!-- Step 1: the USB stick -->
@@ -312,21 +309,24 @@ footer a{color:#7fb9d6}footer h2{font-size:13px;margin:0 0 8px;color:var(--muted
 
   <!-- Step 4: the order of each menu -->
   <section id="step4" class="step" aria-labelledby="step4Title">
-    <div class="step-head"><div class="num" aria-hidden="true">4</div><div><h2 id="step4Title">Arrange the menu</h2><p id="step4Hint">The order the games appear in on the cabinet. Best rated first, unless you move them.</p></div>
+    <div class="step-head"><div class="num" aria-hidden="true">4</div><div><h2 id="step4Title">Arrange the menu</h2><p id="step4Hint">Drag a system to another place. Click it to see its games.</p></div>
       <div class="right"><span id="orderDirty" class="chip hidden">Changed · saved when you write</span></div></div>
     <div class="step-body">
-      <div id="sysOrder" class="sys-order hidden"><h3 class="order-sub">Systems</h3><div class="muted small">The order of the systems on the cabinet's menu, first on the left. Use ◀ ▶ to move one. <b>Sonic Arcade</b> is the cabinet's own Sonic menu with its built-in games, opened from Pegasus.</div><ol id="sysList" class="sys-list" aria-label="Order of the systems"></ol></div>
-      <h3 id="orderSub" class="order-sub hidden">Games in each system</h3>
-      <div id="orderLogosRow" class="row-line hidden" style="margin:0 0 12px"><button id="orderLogosBtn" class="btn small primary" type="button" title="Look up a logo online for each game that has none or only its name as text, in every system; the title as text when none is found">Find missing logos</button><span class="muted small">For every system at once.</span></div>
-      <div id="orderTabs" class="tabs" role="tablist" aria-label="Menus"></div>
-      <div id="menuRow" class="row-line hidden" style="margin:0 0 12px"><button id="menuNewBtn" class="btn small" type="button">New menu…</button><button id="menuEditBtn" class="btn small primary hidden" type="button">Choose games…</button><button id="menuDropBtn" class="btn small ghost hidden" type="button">Delete this menu</button><span id="menuRowText" class="muted small">Make your own menu, such as Shooters or Williams. The games stay in their own menus too.</span></div>
+      <div class="tabs-row"><div id="orderTabs" class="tabs" role="tablist" aria-label="Menus"></div><button id="menuNewBtn" class="btn small ghost hidden" type="button" title="Make your own menu, such as Shooters or Williams. The games stay in their own menus too.">+ New menu</button></div>
+      <div id="menuRow" class="row-line hidden" style="margin:0 0 12px"><button id="menuEditBtn" class="btn small primary" type="button">Choose games…</button><button id="menuDropBtn" class="btn small ghost" type="button">Delete this menu</button></div>
       <div id="orderArea" class="hidden">
         <div class="order-tools">
           <span class="order-only"><button id="orderRemoveBtn" class="btn small ghost" type="button">Remove from USB</button>
           <span class="sep" aria-hidden="true"></span>
           <button id="orderRatingBtn" class="btn small ghost" type="button" title="Put the whole menu in rating order, best first">Sort by rating</button><button id="orderNameBtn" class="btn small ghost" type="button" title="Put the whole menu in A to Z order">Sort by name</button></span>
+          <button id="orderLogosBtn" class="btn small ghost" type="button" title="Look up a logo online for each game that has none or only its name as text, in every system; the title as text when none is found">Find missing logos (all systems)</button>
           <span id="orderCount" class="muted small" style="margin-left:auto"></span>
         </div>
+        <p id="orderHelp" class="muted small" style="margin:0 0 12px"></p>
+        <div id="orderPages" class="order-pages"></div>
+        <p id="orderHidden" class="muted small hidden" style="margin:12px 0 0"></p>
+        <div id="orderFoot" class="order-foot hidden"></div>
+        <div id="orderFixed" class="note hidden" style="margin-top:12px"></div>
         <details id="genesisPanel" class="emu-panel hidden"><summary><b>Emulators</b> <span id="genesisFound">USB not read</span></summary>
           <p id="genesisInfo" class="muted small" style="margin:6px 0 8px"></p>
           <div id="genesisList"></div>
@@ -336,21 +336,25 @@ footer a{color:#7fb9d6}footer h2{font-size:13px;margin:0 0 8px;color:var(--muted
           <p id="arcadeEmuInfo" class="muted small" style="margin:6px 0 8px" aria-live="polite"></p>
           <div id="arcadeEmuList"></div>
         </details>
-        <p id="orderHelp" class="muted small" style="margin:0 0 12px"></p>
-        <div id="orderPages" class="order-pages"></div>
-        <p id="orderHidden" class="muted small hidden" style="margin:12px 0 0"></p>
-        <div id="orderFoot" class="order-foot hidden"></div>
-        <div id="orderFixed" class="note hidden" style="margin-top:12px"></div>
       </div>
       <div id="orderEmpty" class="empty"><b>No games here yet</b>Choose the USB stick in step 1, or pick games in step 3.</div>
+    </div>
+  </section>
+
+  <!-- Step 5: how the menu looks. Only for Pegasus; without it, writing is step 5 (setKind). -->
+  <section id="step5" class="step" aria-labelledby="step5Title">
+    <div class="step-head"><div class="num" aria-hidden="true">5</div><div><h2 id="step5Title">Choose the menu look</h2><p>Optional. Skip this to keep the look that is on the stick.</p></div>
+      <div class="right"><span id="lookState" class="chip hidden"></span></div></div>
+    <div class="step-body">
+      <p id="lookEmpty" class="muted small" style="margin:0"></p>
       <details id="lookBox" class="look hidden">
-        <summary><b>Menu look</b> <span class="muted">(optional)</span> <span id="lookState" class="chip"></span></summary>
-        <p class="muted small">How the Pegasus menu looks on the cabinet. Your games, logos, order and Favorites stay as they are. Nothing goes on the stick until you click Write to USB in step 5.</p>
+        <summary><b>Change the look</b> <span class="muted">Theme packs, colors, background, side panel, animations, intro video, music and sounds</span></summary>
+        <p class="muted small">How the Pegasus menu looks on the cabinet. Your games, logos, order and Favorites stay as they are. Nothing goes on the stick until you click Write to USB in step 6.</p>
         <div class="look-grid">
           <div>
             <div id="lookNone" class="look-none">The default look is chosen. Click a theme pack to see your games in it.</div>
             <div id="lookPreview"><canvas id="lookCanvas" width="1280" height="1024" role="img" aria-label="Preview of the cabinet's menu"></canvas>
-              <div class="row-line" style="margin-top:8px"><span id="lookShapes" class="row-line"><button class="btn small" type="button" data-shape="5:4">5:4 screen (19-inch)</button><button class="btn small" type="button" data-shape="4:3">4:3 screen</button></span><button id="lookCardBtn" class="btn small" type="button" aria-pressed="false">Control picture</button><span class="muted tiny">Shows the menu that is open above. Click a game to highlight it; its control picture comes after a second, as on the cabinet, and the next click takes it away. Letters can look a little different on the cabinet.</span></div></div>
+              <div class="row-line" style="margin-top:8px"><span id="lookShapes" class="row-line"><button class="btn small" type="button" data-shape="5:4">5:4 screen (19-inch)</button><button class="btn small" type="button" data-shape="4:3">4:3 screen</button></span><button id="lookCardBtn" class="btn small" type="button" aria-pressed="false">Control picture</button><span class="muted tiny">Shows the menu that is open in step 4. Click a game to highlight it; its control picture comes after a second, as on the cabinet, and the next click takes it away. Letters can look a little different on the cabinet.</span></div></div>
             <h3 class="order-sub" style="margin-top:18px">Colors</h3>
             <div class="look-colors"><label>Main <input id="look-main" type="color"></label><label>Highlight <input id="look-high" type="color"></label><label>Bottom bar <input id="look-bar" type="color"></label></div>
             <h3 class="order-sub">Background</h3>
@@ -391,9 +395,9 @@ footer a{color:#7fb9d6}footer h2{font-size:13px;margin:0 0 8px;color:var(--muted
     </div>
   </section>
 
-  <!-- Step 5: write -->
-  <section id="step5" class="step" aria-labelledby="step5Title">
-    <div class="step-head"><div class="num" aria-hidden="true">5</div><div><h2 id="step5Title">Write to the USB stick</h2><p>Copies the picked games and saves the menu and its order.</p></div></div>
+  <!-- Step 6: write -->
+  <section id="step6" class="step" aria-labelledby="step6Title">
+    <div class="step-head"><div class="num" aria-hidden="true">6</div><div><h2 id="step6Title">Write to the USB stick</h2><p>Copies the picked games and saves the menu and its order.</p></div></div>
     <div class="step-body">
       <table class="summary"><tbody id="writeSummary"></tbody></table>
       <div class="options">
@@ -710,9 +714,10 @@ async function detectStick(root){
 function setKind(){
   STICK.kind=STICK.found?STICK.found==='pegasus'?'pegasus':'cab':STICK.path?STICK.path==='pegasus'?'pegasus':'cab':null;
   for(const r of document.querySelectorAll('input[name=setup]'))r.checked=r.value===STICK.path;
+  $('step5').classList.toggle('hidden',cabMode());$('step6').querySelector('.num').textContent=cabMode()?5:6;$('stepCount').textContent=cabMode()?'Five':'Six';
   $('step4').classList.toggle('logos-only',logosOnly());
   $('step4Title').textContent=logosOnly()?'Choose logos':'Arrange the menu';
-  $('step4Hint').textContent=logosOnly()?'Optional. Find or choose a logo for each game.':teamMode()?'The order the games appear in on the cabinet, four to a page.':'The order the games appear in on the cabinet. Best rated first, unless you move them.';
+  $('step4Hint').textContent=logosOnly()?'Optional. Find or choose a logo for each game.':teamMode()?'The order the games appear in on the cabinet, four to a page.':'Drag a system to another place. Click it to see its games.';
   $('panelsWhere').textContent=cabMode()?'shown before the game starts':'shown in the menu';
   $('setupChoice').classList.toggle('hidden',!!STICK.found);$('usbCard').classList.toggle('no-kit',!STICK.found);
   showGuide();
@@ -1237,7 +1242,7 @@ function showGuide(){
     <li>From its <b>update</b> folder, copy to the stick (answer Replace):<ul>
       <li><code>SonicUpdate.state</code> to the top of the stick</li><li>the 2 files in <code>cores</code> into <code>cabinet-kit/cores</code></li><li><code>kit.txt</code>, <code>arcade.version</code> and <code>retroarch.cfg</code> into <code>cabinet-kit</code></li>
       <li>the 3 folders in <code>ROMs</code> into <code>ROMs</code></li><li><code>theme.qml</code> into <code>pegasus-frontend/themes/oneup</code></li></ul></li>
-    <li>Choose the stick here again. If you had picked a menu look in step 4, pick it again and write.</li>
+    <li>Choose the stick here again. If you had picked a menu look in step 5, pick it again and write.</li>
     <li>Turn the cabinet off, plug in the stick and turn it on. A short setup runs by itself.</li></ol>`;
   const pack=k=>`${a(TEAM_PACKS[k].at,TEAM_PACKS[k].tool)}`;
   const size=STICK.path==='cab19'?19:STICK.path==='cab17'?17:CAB.state?.s17||CAB.state?.is17?17:/19-inch/.test(CAB.state?.what||'')?19:null,sizes=size?[size]:[19,17],inch={19:'19-inch, Supreme',17:'17-inch, Deluxe'};
@@ -1359,7 +1364,7 @@ async function applyArcadeTheme(root){
 // A Mac adds a hidden "._name" file next to files it writes on a FAT32 drive, and Pegasus could list those as games.
 // Only the "._" twins of files this run wrote are removed; nothing else.
 async function removeMacTwins(){for(const [dir,name] of ARCADE.written)await removeIfExists(dir,`._${name}`).catch(()=>{})}
-// The arcade part of Write to USB (step 5). Returns {text, problem, removable}.
+// The arcade part of Write to USB (step 6). Returns {text, problem, removable}.
 async function writeArcadePart(root){
   const setProgress=(pct,status)=>writeProgress(pct,status);
   {
@@ -1908,7 +1913,7 @@ function consoleMetadata(text,games,present){
 }
 // The file types a folder's metadata.pegasus.txt lists ("extensions: md, bin"), as ".md". "x-extensions" is ours (see joinArcade).
 function folderExts(text){return (/^(?:x-)?extensions?:[ \t]*(.+?)\r?$/m.exec(text)?.[1]||'').split(',').map(x=>`.${x.trim().toLowerCase()}`).filter(x=>x.length>1)}
-// The console part of Write to USB (step 5). Each game goes into the kit's folder for its system. A zip is unpacked unless the
+// The console part of Write to USB (step 6). Each game goes into the kit's folder for its system. A zip is unpacked unless the
 // folder lists .zip. Online entries are downloaded and extracted on demand. SNES / GBA games are named in the menu between
 // this manager's markers; the other systems are picked up by the folder's extensions. Genesis games set to another emulator get the Genesis part (see GENESIS). Returns {text, problem}.
 async function writeConsolePart(root,games){
@@ -2969,7 +2974,7 @@ function syncArcade(){
 }
 // A game that was deleted from the USB leaves every menu.
 function dropFromMenus(id){for(const m of [FAVS,...MENUS.list])m.list=m.list.filter(x=>x!==id);if(ARCORDER.order)ARCORDER.order=ARCORDER.order.filter(x=>x!==id);for(const l of [ARRANGE.arcade,...listMenus()])if(l){l.items.delete(id);l.order=l.order.filter(x=>x!==id)}}
-// What is new in the menus, in words for step 5.
+// What is new in the menus, in words for step 6.
 function changedMenus(){
   const a=ARRANGE.arcade;return [...(ARRANGE.fav?.dirty?['Favorites']:[]),...[...ARRANGE.lists.values()].filter(l=>l.dirty).map(l=>l.menu.name),...MENUS.gone.map(m=>`${m.name} (deleted)`),
     ...(a?.dirty||a?.join?[a.dirty?ARC_NAME:a.split?'all arcade games in one Arcade menu':`${a.loose} arcade game${a.loose===1?'':'s'} found on the USB`]:[])];
@@ -3063,7 +3068,7 @@ async function findMissingLogos(page=0){
 }
 function showFinding(){
   const set=(b,on,text)=>{b.disabled=FINDING.on;b.textContent=on?FINDING.text:text};
-  set($('orderLogosBtn'),FINDING.on&&!FINDING.page,'Find missing logos');
+  set($('orderLogosBtn'),FINDING.on&&!FINDING.page,'Find missing logos (all systems)');
   for(const b of document.querySelectorAll('.page-logos'))set(b,FINDING.on&&+b.dataset.page===FINDING.page,'Auto logos');
 }
 function logoSet(blob,source){
@@ -3482,16 +3487,20 @@ function setCollectionSortBy(text,value){
   lines.splice(after+1,0,`sort-by: ${value}${cr}`);return lines.join('\n');
 }
 function sysShown(folder){return folder===FAV?!!ARRANGE.fav?.order.length:folder===ARC?!!ARRANGE.arcade:isList(folder)?!!ARRANGE.lists.get(folder)?.order.length:folder==='sonic'||ARRANGE.folders.has(folder)}
-function sysMove(folder,d){
-  const shown=SYSORDER.list.filter(x=>sysShown(x.folder)),i=shown.findIndex(x=>x.folder===folder),j=i+d;if(i<0||j<0||j>=shown.length)return;
-  const a=SYSORDER.list.indexOf(shown[i]),b=SYSORDER.list.indexOf(shown[j]);[SYSORDER.list[a],SYSORDER.list[b]]=[SYSORDER.list[b],SYSORDER.list[a]];
-  SYSORDER.dirty=true;renderArrange();renderSummary();document.querySelector(`#sysList [data-folder="${folder}"] button[data-d="${d}"]`)?.focus();
+// A system goes to the place of another one, as the games do. The first place is also before the menus without games, which are not shown.
+function sysMove(folder,target){
+  const list=SYSORDER.list,from=list.findIndex(x=>x.folder===folder),to=list.find(x=>sysShown(x.folder))?.folder===target?0:list.findIndex(x=>x.folder===target);if(from<0||to<0||from===to)return;
+  list.splice(to,0,...list.splice(from,1));SYSORDER.dirty=true;renderArrange();renderSummary();$(`order-${folder}`)?.focus();
 }
-function renderSysOrder(){
-  const shown=SYSORDER.list.filter(x=>sysShown(x.folder)),ol=$('sysList');$('sysOrder').classList.toggle('hidden',shown.length<2);$('orderSub').classList.toggle('hidden',shown.length<2);ol.innerHTML='';
-  shown.forEach((x,i)=>{const li=document.createElement('li');li.dataset.folder=x.folder;
-    li.innerHTML=`<span class="n">${i+1}</span><span>${esc(x.label)}</span><button class="btn small ghost" type="button" data-d="-1" aria-label="Move ${esc(x.label)} earlier" ${i?'':'disabled'}>◀</button><button class="btn small ghost" type="button" data-d="1" aria-label="Move ${esc(x.label)} later" ${i<shown.length-1?'':'disabled'}>▶</button>`;
-    for(const b of li.querySelectorAll('button'))b.addEventListener('click',()=>sysMove(x.folder,+b.dataset.d));ol.appendChild(li)});
+// The systems are the tabs of step 4, in the order of the cabinet's menu: dragging one moves it. One without games is not on the cabinet, so it has no place yet.
+function sysDraggable(tab,folder,shown){
+  const i=shown.findIndex(x=>x.folder===folder);if(i<0||shown.length<2)return;
+  tab.draggable=true;tab.title='Drag to move it. On the keyboard: Shift and an arrow key.';
+  tab.addEventListener('dragstart',e=>{SYSORDER.drag=folder;tab.classList.add('dragging');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',shown[i].label)}catch{}});
+  tab.addEventListener('dragend',()=>{SYSORDER.drag=null;for(const t of $('orderTabs').children)t.classList.remove('dragging','drop')});
+  tab.addEventListener('dragover',e=>{if(SYSORDER.drag&&SYSORDER.drag!==folder){e.preventDefault();tab.classList.add('drop')}});tab.addEventListener('dragleave',()=>tab.classList.remove('drop'));
+  tab.addEventListener('drop',e=>{e.preventDefault();const from=SYSORDER.drag;SYSORDER.drag=null;if(from)sysMove(from,folder)});
+  tab.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d||!e.shiftKey)return;e.preventDefault();e.stopPropagation();const to=shown[i+d];if(to)sysMove(folder,to.folder)});
 }
 // The menus that get a number: Favorites and the user's own only when they have games. Those write their own number (listKey, see writeFavorites).
 function sysNumbered(){return SYSORDER.list.filter(x=>!isList(x.folder)||sysShown(x.folder))}
@@ -3685,7 +3694,7 @@ function syncArrange(){
   for(const [id,x] of REMOVE){const i=ARRANGE.folders.get(x.folder)?.items.get(x.key);if(!i?.onUsb||i.picked||i.fixed)REMOVE.delete(id)}
   syncArcade();syncFavorites();syncTeam();
   if(ARRANGE.team){if(ARRANGE.tab!==TEAM){ARRANGE.tab=TEAM;ARRANGE.sel=null;ARRANGE.pages=ORDER_PAGES}}
-  else if(!(ARRANGE.tab===FAV||ARRANGE.lists.has(ARRANGE.tab)?!cabMode()&&ARRANGE.folders.size:[...ARRANGE.folders.keys()].some(f=>menuOf(f)===ARRANGE.tab))){const f=[...ARRANGE.folders.keys()][0];ARRANGE.tab=f?menuOf(f):null;ARRANGE.sel=null;ARRANGE.pages=ORDER_PAGES}
+  else if(!(ARRANGE.tab===FAV||ARRANGE.lists.has(ARRANGE.tab)||ARRANGE.tab==='sonic'&&SYSORDER.list.some(x=>x.folder==='sonic')?!cabMode()&&ARRANGE.folders.size:[...ARRANGE.folders.keys()].some(f=>menuOf(f)===ARRANGE.tab))){const f=[...ARRANGE.folders.keys()][0];ARRANGE.tab=f?menuOf(f):null;ARRANGE.sel=null;ARRANGE.pages=ORDER_PAGES}
 }
 function orderLabel(folder){return folder===TEAM?'All games':folder===FAV?'Favorites':folder===ARC?ARC_NAME:isList(folder)?MENUS.list.find(m=>m.id===folder)?.name||folder:cabMode()&&folder==='fbneo'?'Arcade':FOLDER_LABEL[folder]||folder}
 // Menus whose order is written: the ones the user changed, and the ones that get new games. The arcade folders go together: they share one order.
@@ -3695,16 +3704,18 @@ function renderArrange(){
   syncArrange();
   // Tabs in the systems order (a move there reorders them).
   if(SYSORDER.list.length){const pos=f=>{const i=SYSORDER.list.findIndex(x=>x.folder===menuOf(f));return i<0?99:i};const sorted=[...ARRANGE.folders.entries()].sort((a,b)=>pos(a[0])-pos(b[0]));ARRANGE.folders=new Map(sorted)}
-  renderSysOrder();
   const tabs=$('orderTabs'),st=openMenu(),menus=ARRANGE.team?[ARRANGE.team]:[...new Set([...ARRANGE.folders.values()].map(f=>menuOf(f.folder)===ARC?ARRANGE.arcade:f))];tabs.innerHTML='';
   // The Favorites tab is always there, at its place in the systems order (first when it has none). So are the user's own menus (last).
   if(!cabMode()&&menus.length){const pos=f=>{const i=SYSORDER.list.findIndex(x=>x.folder===f);return i>=0?i:f===FAV?-1:99};menus.push(...listMenus());menus.sort((a,b)=>pos(a.folder)-pos(b.folder))}
-  $('menuRow').classList.toggle('hidden',cabMode()||!menus.length);for(const id of ['menuEditBtn','menuDropBtn'])$(id).classList.toggle('hidden',!st?.menu);$('menuRowText').classList.toggle('hidden',!!st?.menu);
+  $('menuNewBtn').classList.toggle('hidden',cabMode()||!menus.length);$('menuRow').classList.toggle('hidden',!st?.menu);
+  // The cabinet's own Sonic menu has a place too, but no games to arrange.
+  const placed=cabMode()?[]:SYSORDER.list.filter(x=>sysShown(x.folder)),own=menus.length&&placed.find(x=>x.folder==='sonic');
+  if(own){const at=menus.findIndex(m=>SYSORDER.list.findIndex(x=>x.folder===m.folder)>SYSORDER.list.indexOf(own));menus.splice(at<0?menus.findLastIndex(m=>SYSORDER.list.some(x=>x.folder===m.folder))+1:at,0,{folder:'sonic',label:own.label})}
   for(const f of menus){const b=document.createElement('button');b.type='button';b.className='tab';b.role='tab';b.dataset.folder=f.folder;b.id=`order-${f.folder}`;
-    b.setAttribute('aria-selected',String(f.folder===ARRANGE.tab));b.tabIndex=f.folder===ARRANGE.tab?0:-1;b.innerHTML=`${f.folder===FAV?'★ ':''}${esc(orderLabel(f.folder))}<span>${f.items.size.toLocaleString('en-US')}${f.dirty?isList(f.folder)?' · changed':' · moved':''}</span>`;
+    b.setAttribute('aria-selected',String(f.folder===ARRANGE.tab));b.tabIndex=f.folder===ARRANGE.tab?0:-1;b.innerHTML=`${f.folder===FAV?'★ ':''}${esc(f.label||orderLabel(f.folder))}${f.items?`<span>${f.items.size.toLocaleString('en-US')}${f.dirty?isList(f.folder)?' · changed':' · moved':''}</span>`:''}`;sysDraggable(b,f.folder,placed);
     b.addEventListener('click',()=>{ARRANGE.tab=f.folder;ARRANGE.sel=null;ARRANGE.pages=ORDER_PAGES;renderArrange();$(`order-${f.folder}`)?.focus()});tabs.appendChild(b)}
-  $('orderArea').classList.toggle('hidden',!st);$('orderLogosRow').classList.toggle('hidden',!st);$('orderEmpty').classList.toggle('hidden',!!st);
-  renderLook();const any=REMOVE.size>0||lookDirty()||sideWaits()||SYSORDER.dirty||ARRANGE.custom.size>0||ARRANGE.controls.size>0||changedMenus().length>0||genesisChanged().size>0||arcadeEmuChanged().size>0||!!ARRANGE.team?.dirty||[...ARRANGE.folders.values()].some(f=>f.dirty);$('orderDirty').classList.toggle('hidden',!any);$('step4').classList.toggle('done',any);
+  $('orderArea').classList.toggle('hidden',!st);$('orderEmpty').classList.toggle('hidden',!!st);$('orderEmpty').innerHTML=ARRANGE.tab==='sonic'?'<b>The cabinet\'s own Sonic menu</b>It opens from Pegasus with its built-in games. There is nothing to arrange in it, but you can drag it to another place.':'<b>No games here yet</b>Choose the USB stick in step 1, or pick games in step 3.';
+  renderLook();const any=REMOVE.size>0||SYSORDER.dirty||ARRANGE.custom.size>0||ARRANGE.controls.size>0||changedMenus().length>0||genesisChanged().size>0||arcadeEmuChanged().size>0||!!ARRANGE.team?.dirty||[...ARRANGE.folders.values()].some(f=>f.dirty);$('orderDirty').classList.toggle('hidden',!any);$('step4').classList.toggle('done',any);
   // The emulator per Genesis game on the USB. Without the kit's Genesis folder it says so.
   $('genesisPanel').classList.toggle('hidden',st?.folder!=='megadrive'||!GENESIS.read||!GENESIS.games.length&&!!GENESIS.dir);renderArcadeEmus();
   if(!st)return;
@@ -3852,7 +3863,7 @@ async function writeOrderPart(root,folders){
   return done.length?`Menu order saved for ${done.join(', ')}.`:'';
 }
 
-// Menu look (step 4, optional): our own theme for the kit's Pegasus menu, app/templates/menu-look.qml, with the user's colors and
+// Menu look (step 5, optional): our own theme for the kit's Pegasus menu, app/templates/menu-look.qml, with the user's colors and
 // background filled in. It replaces the kit's theme.qml, as the kit chooses its theme only during setup. The file that was there is kept as
 // theme-before-look.txt and put back by "Put the default look back". The look itself is a line in theme.qml, so there is one thing to read.
 const LOOK_MARK='// SonicRetroARCH menu look:',LOOK_BEFORE='theme-before-look.txt',LOOK_PICTURE='sra-background.jpg',KIT_PICTURE='local_sonic_bg.png';
@@ -4311,7 +4322,8 @@ async function readLook(root){
 // The side panel, sounds, animations and intro are choices of their own: another pack or background keeps them. The panel is not shown beside the kit's Sonic, which has its place.
 function setLook(change){if(change){const {side,sound,anim,intro,...rest}=change;change={...rest,...(LOOK.side&&rest.back!=='kit'?{side:true}:{}),...(LOOK.sound?{sound:LOOK.sound}:{}),...(LOOK.anim?{anim:LOOK.anim}:{}),...(LOOK.intro!=null?{intro:LOOK.intro}:{})}}LOOK.now=change;renderArrange();renderSummary()}
 function renderLook(){
-  const box=$('lookBox');box.classList.toggle('hidden',!LOOK.dir);if(!LOOK.dir)return;
+  const box=$('lookBox');for(const id of ['lookBox','lookState'])$(id).classList.toggle('hidden',!LOOK.dir);$('lookEmpty').classList.toggle('hidden',!!LOOK.dir);$('step5').classList.toggle('done',!!LOOK.dir&&(lookDirty()||sideWaits()));
+  $('lookEmpty').textContent=LOOK.root?'This stick has no Pegasus menu whose look can be changed.':'Choose the USB stick in step 1 first.';if(!LOOK.dir)return;
   hideLookCard();const l=LOOK.now,dirty=lookDirty(),pack=l&&LOOK_PACKS.find(([,p])=>lookSame(p,{main:l.main,high:l.high,bar:l.bar,back:l.back}));
   $('lookState').textContent=`${pack?pack[0]:l?'My own look':'Default look'}${dirty?' · changed':''}`;
   for(const b of $('lookBox').querySelectorAll('.look-pack')){b.setAttribute('aria-pressed',String(b.dataset.pack===pack?.[0]));if(b.dataset.back==='kit'){b.disabled=!LOOK.kit;b.title=LOOK.kit?'':'The default picture is not on this stick'}}
@@ -4323,12 +4335,12 @@ function renderLook(){
   $('lookOwnBtn').classList.toggle('hidden',l?.back!=='own');
   showSide();showSound();showMotion();if(l&&box.open)drawLook();
 }
-// The games of the menu that is open above, as the cabinet will show them.
+// The games of the menu that is open in step 4, as the cabinet will show them.
 function lookGames(){
   const st=openMenu(),list=SYSORDER.list.filter(x=>!isList(x.folder)||sysShown(x.folder)),name=x=>x?(x.name||orderLabel(x.folder)).toUpperCase():'';
-  const at=Math.max(0,list.findIndex(x=>x.folder===st?.folder)),near=d=>list.length>(d<0?2:1)?name(list[(at+d+list.length)%list.length]):'';
+  const at=Math.max(0,list.findIndex(x=>x.folder===(st?.folder||ARRANGE.tab))),near=d=>list.length>(d<0?2:1)?name(list[(at+d+list.length)%list.length]):'';
   const games=(st?.order||[]).map(k=>st.items.get(k)).filter(Boolean).map(it=>({item:it.item||it,home:it.home||st.folder}));
-  return {games,total:games.length+(st?.fixed?.length||0),name:st?name(list.find(x=>x.folder===st.folder)||{folder:st.folder}):'YOUR SYSTEM',before:near(-1),after:near(1)};
+  return {games,total:games.length+(st?.fixed?.length||0),name:st?name(list.find(x=>x.folder===st.folder)||{folder:st.folder}):ARRANGE.tab==='sonic'?name(list[at]):'YOUR SYSTEM',before:near(-1),after:near(1)};
 }
 async function lookLogo({item,home}){
   const url=ARRANGE.custom.get(`${home}/${item.key}`)?.url||(item.onUsb?await orderLogo(home,item,{}):'');if(!url)return null;
@@ -4406,7 +4418,7 @@ function showSide(){
   $('sideStatus').textContent=SIDE.message||(SIDE.saved.size?`${SIDE.saved.size} game${SIDE.saved.size===1?' has a text':'s have texts'} from Skraper on this stick.`:'Skraper is a free Windows program that saves pictures and descriptions for your games. Run it first, then choose its folder. Its files are only read. Games without it show their logo and what the menu list says.');
 }
 // The texts as a file the theme loads: a list in one line, so a stick without it, or with a damaged one, still shows the menu.
-function sideFile(map){return `${SIDE_MARK} written by the game manager (step 4, Menu look).\nimport QtQuick 2.12\n\nItem {\n    property string list: ${JSON.stringify(JSON.stringify(Object.fromEntries([...map].sort(([a],[b])=>a<b?-1:1).map(([id,t])=>[id,[t.about,t.desc]])))).replace(/[\u2028\u2029]/g,' ')}\n    property var games: JSON.parse(list)\n}\n`}
+function sideFile(map){return `${SIDE_MARK} written by the game manager (Menu look).\nimport QtQuick 2.12\n\nItem {\n    property string list: ${JSON.stringify(JSON.stringify(Object.fromEntries([...map].sort(([a],[b])=>a<b?-1:1).map(([id,t])=>[id,[t.about,t.desc]])))).replace(/[\u2028\u2029]/g,' ')}\n    property var games: JSON.parse(list)\n}\n`}
 function parseSide(text){
   try{const m=text.startsWith(SIDE_MARK)&&/^ {4}property string list: (".*")\r?$/m.exec(text);return new Map(Object.entries(m?JSON.parse(JSON.parse(m[1])):{}).map(([id,[about,desc]])=>[id,{about:String(about||''),desc:String(desc||'')}]))}catch{return new Map()}
 }
@@ -4767,7 +4779,7 @@ $('lookCardBtn').addEventListener('click',()=>{if(LOOK.card){hideLookCard();draw
 $('lookCanvas').addEventListener('click',e=>{const c=e.target,r=c.getBoundingClientRect(),W=c.width,H=c.height,u=Math.min(1,H/1024),left=W*lookLeft(LOOK.now),px=(e.clientX-r.left)*W/r.width-left,py=(e.clientY-r.top)*H/r.height-88*u;
   hideLookCard();const i=Math.floor(px/((W-left-36*u)/3))+3*Math.floor(py/((H-H*.13-162*u)/3));if(px>=0&&px<W-left-36*u&&py>=0&&i>=0&&i<Math.min(9,lookGames().games.length)){LOOK.sel=i;LOOK.timer=setTimeout(()=>showLookCard(false),1000)}drawLook()});
 
-// Step 5: what will be written, and the one Write button.
+// Step 6: what will be written, and the one Write button.
 function chosenConsoles(){return offeredFiles().filter(f=>CONSOLE.chosen.has(f.id))}
 const layoutWaits=()=>!!arcadeUsb()&&!!LAYOUT.choice&&layoutChanged()&&panelsOn();
 function renderSummary(){
@@ -4799,7 +4811,7 @@ async function writeAll(){
   let emus=genesisChanged(),arcEmus=arcadeEmuChanged();const emuN=(emus.size?1:0)+(arcEmus.size?1:0);syncArrange();const arcadeN=arcadeFiles().games.length,cons=chosenConsoles(),orderN=REMOVE.size+orderFoldersToWrite().length+(SYSORDER.dirty?1:0)+listMenus().filter(l=>l.dirty).length+MENUS.gone.length+(ARRANGE.team?.dirty?1:0)+ARRANGE.custom.size+ARRANGE.controls.size+(layoutWaits()?1:0)+(lookDirty()?1:0)+(sideWaits()?1:0)+emuN,lookOnly=orderN>0&&orderN===(lookDirty()?1:0)+(sideWaits()?1:0);if(!arcadeN&&!cons.length&&!orderN)return;
   clearCheck();$('writeResult').classList.add('hidden');ARCADE.written=[];document.body.dataset.writing='1';
   const root=arcadeUsb()||await chooseArcadeUsb();if(!root){delete document.body.dataset.writing;return}
-  const lock=on=>{for(const id of ['step1','step2','step3','step4','shutdownBtn','driveBtn'])$(id).inert=on;$('writeBtn').disabled=on};let started=false;
+  const lock=on=>{for(const id of ['step1','step2','step3','step4','step5','shutdownBtn','driveBtn'])$(id).inert=on;$('writeBtn').disabled=on};let started=false;
   try{
     // A USB chosen just now: its menus are read first, so the order of games already on it is known.
     if(ARRANGE.root!==root){await arrangeUsbChanged();syncArrange()}

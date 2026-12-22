@@ -35,17 +35,19 @@ It opens at `http://localhost:8795`. The first start needs internet for the list
 
 **4. Pick games.** Only games that fit the cabinet are shown: up to 3 buttons and 2 players. **Top 25** is a good start, because fewer games are easier to choose from.
 
-**5. Arrange the menu.** Drag games into the order you want, and use **Find missing logos** or **Auto logos**. Click the star on a game to add it to **Favorites**, one menu for games of any system (RetroArch with Pegasus only). **New menu** makes a menu of your own, such as Shooters or Williams: type a name, find games by title, maker, system or year, and tick them (Pegasus only). All arcade games are in one **Arcade** menu, whichever emulator plays them. Open **Emulators** under the Arcade or Genesis tab to choose another emulator for a game on the stick. **Remove from USB** marks a game to delete with the next Write (Pegasus only): the game, its pictures and its menu entry go, saves stay. **Menu look** (optional, also Pegasus only) changes the menu's colors and background: choose a theme pack or your own picture and see your games in the preview. **Music and sounds** gives the menu your own songs or built-in tunes, on repeat, in order, shuffled or one for each system, and other button sounds. **Side panel** adds a panel about the highlighted game, with pictures and descriptions from [Skraper](https://www.skraper.net) if you have run it. **Animations** make the menu move, with floating rings, embers, stars, snowflakes, fireworks or lightning if you like, and **Intro video** plays a short MP4 of yours when the menu starts. **Put the default look back** undoes it all.
-
-![Menu look: the Favorites menu with the Logarithmic theme pack and the side panel](docs/images/menu-look.jpg)
+**5. Arrange the menu.** Drag systems and games into the order you want, and use **Find missing logos** or **Auto logos**. Click the star on a game to add it to **Favorites**, one menu for games of any system (RetroArch with Pegasus only). **+ New menu** makes a menu of your own, such as Shooters or Williams: type a name, find games by title, maker, system or year, and tick them (Pegasus only). All arcade games are in one **Arcade** menu, whichever emulator plays them. Open **Emulators** below the Arcade or Genesis games to choose another emulator for a game on the stick. **Remove from USB** marks a game to delete with the next Write (Pegasus only): the game, its pictures and its menu entry go, saves stay.
 
 ![Step 4: the menu pages with game logos](docs/images/arrange-menu.jpg)
 
-**6. Write to USB.** Then click **Check this stick** in step 1, eject the stick and plug it into the cabinet.
+**6. Choose the menu look.** This is optional, and for Pegasus only. It changes the menu's colors and background: choose a theme pack or your own picture and see your games in the preview. **Music and sounds** gives the menu your own songs or built-in tunes, on repeat, in order, shuffled or one for each system, and other button sounds. **Side panel** adds a panel about the highlighted game, with pictures and descriptions from [Skraper](https://www.skraper.net) if you have run it. **Animations** make the menu move, with floating rings, embers, stars, snowflakes, fireworks or lightning if you like, and **Intro video** plays a short MP4 of yours when the menu starts. **Put the default look back** undoes it all.
 
-![Step 5: what will be written](docs/images/write-usb.jpg)
+![Menu look: the Favorites menu with the Logarithmic theme pack and the side panel](docs/images/menu-look.jpg)
 
-Each arcade game gets a control picture, and so does each console game with known buttons. Choose your cabinet's size in step 5, because blue and orange are swapped between the 19-inch and the 17-inch:
+**7. Write to USB.** Then click **Check this stick** in step 1, eject the stick and plug it into the cabinet.
+
+![Step 6: what will be written](docs/images/write-usb.jpg)
+
+Each arcade game gets a control picture, and so does each console game with known buttons. Choose your cabinet's size in step 6, because blue and orange are swapped between the 19-inch and the 17-inch:
 
 ![A control picture that shows what each button does](docs/images/control-picture.jpg)
 
