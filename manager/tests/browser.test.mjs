@@ -121,6 +121,41 @@ test('arcade: matches zips by checksum, and shows only games that fit the cabine
   assert.match(r.count,/^4 games selected · .* \(with 1 parent or BIOS zip\)$/);assert.equal(r.write,false);assert.match(r.summary,/Arcade: 4 games \(\+ 1 parent, BIOS or disk file\)/);assert.equal(r.tab,'Arcade3 · 4 picked');
   assert.deepEqual(r.none,['0 games selected',true]);
 });
+// A BIOS file is not a game's own file: the game fits the cabinet, it only waits for it.
+const BIOS_LISTS={...LISTS,fbneo:{...LISTS.fbneo,games:{...LISTS.fbneo.games,bigneo:game('Big Neo',[crc('ROM Z'),'*'+crc('BIOS 1')],{o:'neogeo'}),neotwo:game('Neo Two',[crc('ROM Y'),'*'+crc('BIOS 1')],{o:'neogeo'})}}};
+const BIOS_EXTRA={games:[...EXTRA.games,...[['bigneo',4],['neotwo',1],['needsparent',1]].map(([name,buttons])=>({name,players:2,buttons,joystick:'8way',dual:false,special:[]}))]};
+const biosSetup=()=>`${arcadeSetup(BIOS_LISTS,BIOS_EXTRA)}${mkfiles.split('const json')[0]}await put(roms,'bigneo.zip',await make({'z.bin':'ROM Z'}));await put(roms,'neotwo.zip',await make({'y.bin':'ROM Y'}));for(let i=0;;i++)try{await roms.removeEntry('neogeo.zip');break}catch(e){if(i>40)throw e;await wait(50)}await rescan('.arcade-row');
+  $('fitsOnly').checked=false;$('fitsOnly').dispatchEvent(new Event('change'));await serveKit(await make(${JSON.stringify(BASEKIT)}));const show=()=>rows().filter(x=>/^(bigneo|neo|needsparent)/.test(x)),head=()=>[...document.querySelectorAll('.list-group')].map(x=>x.textContent),biosZip=await make(${JSON.stringify(ROMS.neogeo)}),meta=async()=>(await snapshot())['ROMs/fbneo/metadata.pegasus.txt'],put2=(n,b)=>mk(drive,'ROMs/fbneo/'+n,b);
+  const give=async files=>{const dt=new DataTransfer();for(const [n,b] of files)dt.items.add(new File([b],n));$('toast').textContent='';$('biosFile').files=dt.files;$('biosFile').dispatchEvent(new Event('change'));await until(()=>$('toast').textContent);return $('toast').textContent};`;
+test('arcade: a BIOS or parent zip that is already on the USB counts, and is not copied again',async()=>{
+  await usb();const r=await run(`${biosSetup()}const out={before:show()};
+    await put2('NEOGEO.zip',biosZip);await put2('missingparent.zip',await make({'x.bin':'X'}));$('usbBtn').click();await until(()=>/is on the USB/.test($('gameList').textContent));out.rows=show();out.heads=head();
+    for(const n of ['neogame','needsparent'])choose(n);out.count=$('tabCount').textContent;const stop=answer([]);out.result=await write();stop();out.titles=titles;const s=await snapshot();out.files=Object.keys(s).filter(k=>/^ROMs\\/fbneo\\/[^/]+\\.zip$/i.test(k)).sort();out.meta=await meta();
+    // Without a stick to look at, it is missing again. A stick without it too.
+    await drive.getDirectoryHandle('ROMs').then(d=>d.getDirectoryHandle('fbneo')).then(d=>d.removeEntry('NEOGEO.zip'));$('usbBtn').click();await until(()=>document.querySelector('.add-bios'));out.gone=show();return out`);
+  assert.deepEqual(r.before,['neogame | will not start without neogeo.zip','neotwo | will not start without neogeo.zip','bigneo | needs neogeo.zip | needs neogeo.zip; uses 4 buttons','needsparent | needs missingparent.zip | needs missingparent.zip']);
+  assert.deepEqual(r.rows,['neogame | FinalBurn Neo ✓ · neogeo.zip is on the USB','neotwo | FinalBurn Neo ✓ · neogeo.zip is on the USB','needsparent | FinalBurn Neo ✓ · missingparent.zip is on the USB','bigneo | FinalBurn Neo ✓ · neogeo.zip is on the USB | uses 4 buttons'].sort((a,b)=>r.rows.indexOf(a)-r.rows.indexOf(b)));
+  assert.ok(!r.heads.some(h=>/BIOS file/.test(h)),r.heads.join());assert.match(r.count,/^2 games selected · [^(]*$/);assert.deepEqual(r.titles,[]);assert.equal(r.result[0],'Games added',r.result[1]);assert.doesNotMatch(r.result[1],/Will not start/);
+  assert.deepEqual(r.files,['ROMs/fbneo/NEOGEO.zip','ROMs/fbneo/missingparent.zip','ROMs/fbneo/needsparent.zip','ROMs/fbneo/neogame.zip']);assert.match(r.meta,/\nignore-files:\n {2}missingparent\.zip\n {2}neogeo\.zip\n\ngame: /);
+  assert.ok(r.gone.includes('neogame | will not start without neogeo.zip'),r.gone.join());
+});
+test('arcade: games that only miss a BIOS file have their own group, can be ticked, and one file makes them ready',async()=>{
+  await usb();const r=await run(`${biosSetup()}$('usbBtn').click();await until(()=>/FinalBurn/.test($('usbInfo').textContent));await wait(200);const out={heads:head(),buttons:[...document.querySelectorAll('.add-bios')].map(b=>b.textContent),info:$('tabInfo').textContent};
+    $('fitsOnly').checked=true;$('fitsOnly').dispatchEvent(new Event('change'));out.fitsOnly=show();$('fitsOnly').checked=false;$('fitsOnly').dispatchEvent(new Event('change'));
+    document.querySelector('.top-btn[data-n="100"]').click();out.top=[...ARC()].sort();$('selectAllBtn').click();out.all=[...ARC()].sort();$('clearBtn').click();function ARC(){openAll();return [...document.querySelectorAll('.arcade-row input:checked')].map(i=>i.closest('.arcade-row').dataset.name)}
+    choose('neogame');const before=await snapshot();let stop=answer([false]);$('writeBtn').click();await until(()=>titles.length&&!document.body.dataset.writing);stop();out.ask=[titles[0],texts[0]];const same=await snapshot();out.nothing=JSON.stringify(before)===JSON.stringify(same);
+    stop=answer([true]);out.result=await write();stop();out.meta=await meta();out.zips=Object.keys(await snapshot()).filter(k=>/fbneo\\/[^/]+\\.zip$/.test(k));
+    // Wrong files are refused by name; the right one makes the games ready, stays after a rescan, and goes along with the game.
+    await until(()=>document.querySelector('.add-bios'));out.bad=[await give([['other.zip',biosZip]]),await give([['neogeo.zip',new Blob(['no'])]]),await give([['neogeo.zip',await make({'q.bin':'something else'})]])];out.still=show()[0];
+    choose('neotwo');out.good=await give([['NeoGeo.zip',biosZip]]);out.rows=show();out.kept=ARC();await rescan('.arcade-row');out.rescan=show();$('clearBtn').click();choose('neogame');stop=answer([]);out.result2=await write();stop();out.titles2=titles;out.meta2=await meta();out.zips2=Object.keys(await snapshot()).filter(k=>/fbneo\\/[^/]+\\.zip$/.test(k)).sort();return out`);
+  assert.match(r.heads[0],/^Fits the cabinet, needs a BIOS file \(2\)Add neogeo\.zip…$/);assert.deepEqual(r.buttons,['Add neogeo.zip…']);assert.match(r.info,/2 more would, but need a BIOS file\. The Top buttons and All shown leave them out\./);
+  assert.deepEqual(r.fitsOnly,['neogame | will not start without neogeo.zip','neotwo | will not start without neogeo.zip']);assert.ok(r.top.length&&!r.top.some(n=>/neo/.test(n)),r.top.join());assert.ok(!r.all.some(n=>/neo/.test(n)),r.all.join());
+  assert.equal(r.ask[0],'1 game will not start yet');assert.match(r.ask[1],/Neo Game \(needs neogeo\.zip\).*Not in your folders and not on the stick: neogeo\.zip\./);assert.ok(r.nothing,'Cancel wrote something');
+  assert.equal(r.result[0],'Games added',r.result[1]);assert.match(r.result[1],/Will not start until you put neogeo\.zip in ROMs\/fbneo: Neo Game\./);assert.deepEqual(r.zips,['ROMs/fbneo/neogame.zip']);assert.match(r.meta,/\nignore-files:\n {2}neogeo\.zip\n\ngame: Neo Game\n/);
+  assert.match(r.bad[0],/^other\.zip is not one of the files these games need: neogeo\.zip\.$/);assert.match(r.bad[1],/not a zip file, or it is damaged/);assert.match(r.bad[2],/does not hold the right files/);assert.match(r.still,/will not start/);
+  assert.equal(r.good,'neogeo.zip added: 2 more games are ready.');assert.deepEqual(r.kept.sort(),['neogame','neotwo'],'a tick was lost');for(const x of [r.rows,r.rescan])assert.ok(x.includes('neogame | FinalBurn Neo ✓')&&x.includes('neotwo | FinalBurn Neo ✓'),x.join());
+  assert.deepEqual(r.titles2,[]);assert.equal(r.result2[0],'Games added',r.result2[1]);assert.doesNotMatch(r.result2[1],/Will not start/);assert.deepEqual(r.zips2,['ROMs/fbneo/neogame.zip','ROMs/fbneo/neogeo.zip']);assert.equal(r.meta2,r.meta);
+});
 test('arcade: copies games and menu list into the kit, and keeps everything else, cabinet update included',async()=>{
   await usb();const r=await run(`${arcadeSetup()}const kit=await make({'SonicUpdate.state':'KIT STATE','README.txt':'kit','cabinet-kit/kit.txt':'202612161',...${JSON.stringify(CORES)},'ROMs/fbneo/metadata.pegasus.txt':${JSON.stringify(FBHEAD)},'ROMs/mame/metadata.pegasus.txt':${JSON.stringify(MAMEHEAD)}});await serveKit(kit);
     const usbRoms=await drive.getDirectoryHandle('ROMs',{create:true}),fb=await usbRoms.getDirectoryHandle('fbneo',{create:true});await put(fb,'mine.zip','my own zip');await put(await (await fb.getDirectoryHandle('media',{create:true})).getDirectoryHandle('goodfb',{create:true}),'logo.png',red);
@@ -158,8 +193,8 @@ test('arcade: MAME 2010 is the last resort, and only offered when a kit has it',
     const stop=answer([true,false]);choose('m10game');choose('goodfb');const [,text]=await write();stop();out.titles=titles;out.text=text;
     const after=await snapshot();out.top=Object.keys(after).filter(p=>!p.slice(0,-1).includes('/')).sort();out.m10=Object.keys(after).filter(p=>p.startsWith('ROMs/mame2010/')&&!p.includes('/media/')).sort();out.meta=after['ROMs/mame2010/metadata.pegasus.txt'];return out`);
   assert.match(r.status,/MAME 2003-Plus: 2 sets \(saved 2026-12-17\), the list is incomplete upstream\. MAME 2010: 6 sets \(saved 2026-12-17\)\.$/);
-  assert.deepEqual(r.none,['m10clone | needs m10parent.zip (for MAME 2010) | needs m10parent.zip (for MAME 2010)','m10game | MAME 2010 only: not in the kit | fits only MAME 2010, which needs a cabinet kit that has it',
-    'm10dual | MAME 2010 only: not in the kit | fits only MAME 2010, which needs a cabinet kit that has it','m10wrong | wrong romset version (MAME 2010 needs MAME 0.139 sets) | wrong romset version (MAME 2010 needs MAME 0.139 sets)']);
+  assert.deepEqual(r.none,['m10clone | needs m10parent.zip (for MAME 2010) | needs m10parent.zip (for MAME 2010)','m10game | MAME 2010 only: not on this USB | fits only MAME 2010, which needs a stick that has it',
+    'm10dual | MAME 2010 only: not on this USB | fits only MAME 2010, which needs a stick that has it','m10wrong | wrong romset version (MAME 2010 needs MAME 0.139 sets) | wrong romset version (MAME 2010 needs MAME 0.139 sets)']);
   assert.deepEqual(r.kit,['goodfb | FinalBurn Neo ✓','m10game | MAME 2010 ✓ · loads slower','m10clone | needs m10parent.zip (for MAME 2010) | needs m10parent.zip (for MAME 2010)',
     "m10dual | MAME 2010 ✓ · loads slower | two sticks: MAME 2010 has not been checked with Player 2's stick, so two-stick games use MAME 2003-Plus only",'m10wrong | wrong romset version (MAME 2010 needs MAME 0.139 sets) | wrong romset version (MAME 2010 needs MAME 0.139 sets)']);
   assert.deepEqual(r.titles,[]);assert.match(r.text,/^2 games added to the Pegasus menu \(2 arcade games listed in all\)\. 2 zips copied\./);
@@ -179,7 +214,7 @@ test('emulator choice: only emulators whose checks pass, moving a game between f
     out.mame1=s['ROMs/mame/metadata.pegasus.txt'];out.in1=Object.keys(s).filter(p=>/both\\.zip$/.test(p));
     emu('both','');out.back=rows().find(r=>r.startsWith('both'));out.second=(await write())[1];stop();s=await snapshot();
     out.mame2=s['ROMs/mame/metadata.pegasus.txt'];out.fb2=s['ROMs/fbneo/metadata.pegasus.txt'];out.in2=Object.keys(s).filter(p=>/both\\.zip$/.test(p));return out`);
-  assert.deepEqual(r.good,['Automatic (FinalBurn Neo)','FinalBurn Neo','x MAME 2003-Plus (wrong romset version for MAME 2003-Plus)','x MAME 2010 (MAME 2010 is not in the kit)']);
+  assert.deepEqual(r.good,['Automatic (FinalBurn Neo)','FinalBurn Neo','x MAME 2003-Plus (wrong romset version for MAME 2003-Plus)','x MAME 2010 (MAME 2010 is not on this USB)']);
   assert.deepEqual(r.both,['Automatic (FinalBurn Neo)','FinalBurn Neo','MAME 2003-Plus','x MAME 2010 (not in the MAME 2010 list)']);
   assert.equal(r.forced,'goodfb | FinalBurn Neo ✓','a disabled choice was used');
   assert.equal(r.dual[0],'robotron | FinalBurn Neo ✓ · your choice');assert.match(r.dual[1],/Player 2's stick does not aim until it is remapped/);
@@ -356,7 +391,7 @@ for(const [label,head] of [['CRLF',MD_HEAD.replace(/\r?\n/g,'\r\n')],['LF',MD_HE
     assert.deepEqual(r.rows2,['Packed.zip | * gpgx,pico,x builtin','Pocket.sms | gpgx,pico,* builtin','Sonic.md | gpgx,pico,* builtin','Space Game (USA).gen | gpgx,* pico,builtin']);
     assert.equal(r.found,'1 on PicoDrive · 2 on the built-in emulator · 1 on Genesis Plus GX');
     assert.deepEqual(r.gone[0],['Packed.zip | * gpgx,pico','Pocket.sms | gpgx,pico,x * builtin','Sonic.md | gpgx,pico,x * builtin','Space Game (USA).gen | gpgx,* pico']);
-    assert.match(r.gone[1],/the kit on this stick does not have it; goes back to Genesis Plus GX when saved/);assert.equal(r.gone[2],true);
+    assert.match(r.gone[1],/this stick does not have it; goes back to Genesis Plus GX when saved/);assert.equal(r.gone[2],true);
     assert.equal(r.back,ORIGINAL,'switching every game back did not give the original file');
   });
 }
@@ -629,10 +664,10 @@ test('step 1: recognizes what the stick has, warns about the wrong cabinet size,
   assert.ok(![r.peg,r.c19,r.c17].some(x=>/sonic\.exposed/.test(x.steps+x.links.join())),'not released, so not offered');
   assert.deepEqual(r.buttons,['Change']);
   // Only an update file: still no menu software.
-  r=await go({'SonicUpdate.state':''},'',{'SonicUpdate.state':126732500});assert.equal(r.paths,3);assert.match(r.state,/the RetroArch kit's update\.$/);
+  r=await go({'SonicUpdate.state':''},'',{'SonicUpdate.state':126732500});assert.equal(r.paths,3);assert.match(r.state,/the update for Pegasus\.$/);
   // The kit works on both cabinet sizes: no size is named.
   r=await go({...BASEKIT,'cabinet-kit/kit.txt':'202612161-a0','SonicUpdate.state':''},'',{'SonicUpdate.state':126732500});
-  assert.deepEqual([r.paths,r.help],[0,true]);assert.match(r.state,/Pegasus 202612161-a0 Out of date: version 1\.3 is out$/);assert.match(r.steps,/^Your games, saves, BIOS files and button changes stay\. Do not copy the whole kit over this stick\..*From its update folder/);assert.doesNotMatch(r.steps,/Format the stick|top of the stick, not into/,'an update must not start with erasing');assert.equal(r.panels,true);assert.ok(r.same);
+  assert.deepEqual([r.paths,r.help],[0,true]);assert.match(r.state,/Pegasus 202612161-a0 Out of date: version 1\.3 is out$/);assert.match(r.steps,/^Your games, saves, BIOS files and button changes stay\. Do not copy the whole download over this stick\..*From its update folder/);assert.doesNotMatch(r.steps,/Format the stick|top of the stick, not into/,'an update must not start with erasing');assert.equal(r.panels,true);assert.ok(r.same);
   r=await go({...BASEKIT,'cabinet-kit/kit.txt':'202612191-x'});
   assert.match(r.state,/✓ Pegasus 202612191-x$/);assert.equal(r.panels,true);assert.deepEqual([r.help,r.paths],[false,0]);assert.equal(r.title,'Arrange the menu');
   // Without Pegasus: sonic.exposed, whole and not, and Team Encoder's own.
@@ -755,7 +790,7 @@ test('Atari 2600 and Game Gear: offered until a stick\'s kit has no folder for t
     for(const f of ['cabinet-kit/kit.txt','ROMs/atari2600/metadata.pegasus.txt'])await mk(drive,f,f.startsWith('ROMs')?'collection: Atari 2600\\nextensions: a26, bin\\n':'202612191-x');
     $('usbBtn').click();await until(()=>document.querySelector('#tab-atari2600'));out.tabs=tabs();await tab('atari2600');out.files=files();$('selectAllBtn').click();$('writeBtn').click();await wait(50);await until(written);out.after=Object.keys(await snapshot()).filter(k=>k.startsWith('ROMs/atari2600/')).sort();return out`);
   assert.deepEqual(r.none,['Genesis2','Game Gear1','Atari 26003']);assert.equal(r.unknown.length,3,r.unknown.join());
-  assert.deepEqual(r.old,['Genesis2']);assert.equal(r.why.filter(x=>/no ROMs\/atari2600 folder \(a newer kit has it\)/.test(x)).length,3,r.why.join());assert.ok(r.why.some(x=>/Gear Test\.gg — Game Gear: RetroArch with Pegasus has no folder/.test(x)),r.why.join());
+  assert.deepEqual(r.old,['Genesis2']);assert.equal(r.why.filter(x=>/no ROMs\/atari2600 folder \(a newer version of Pegasus has it\)/.test(x)).length,3,r.why.join());assert.ok(r.why.some(x=>/Gear Test\.gg — Game Gear: RetroArch with Pegasus has no folder/.test(x)),r.why.join());
   assert.deepEqual(r.unknown.filter(x=>/looks like an arcade set/.test(x)).map(x=>/strange\d/.exec(x)?.[0]).sort(),['strange1','strange2','strange3'],r.unknown.join());
   assert.deepEqual(r.tabs,['Genesis2','Atari 26003']);assert.deepEqual(r.files.sort(),['Combat Test.bin | Atari 2600','Pitfall Test.a26 | Atari 2600','Zipped.zip | Atari 2600']);
   assert.deepEqual(r.after,['ROMs/atari2600/','ROMs/atari2600/Combat Test.bin','ROMs/atari2600/Pitfall Test.a26','ROMs/atari2600/Zipped.bin','ROMs/atari2600/metadata.pegasus.txt']);
@@ -820,15 +855,15 @@ test('check this stick: finds missing files, says nothing about a good stick, ch
   const good={...FULL,'ROMs/fbneo/metadata.pegasus.txt':FBHEAD+'ignore-files:\n  neogeo.zip\n\ngame: Neo\nfile: neogame.zip\n','ROMs/fbneo/media/neogame/logo.png':'p','ROMs/nes/metadata.pegasus.txt':NES,'ROMs/nes/Good.nes':'n','ROMs/nes/media/Good/logo.png':'p'};
   let r=await go(good,[['ROMs/fbneo/neogame.zip','neogame'],['ROMs/fbneo/neogeo.zip','neogeo']]);
   assert.equal(r.head,'No problems found',JSON.stringify(r.lines));assert.equal(r.format,'');assert.deepEqual([at(r,'bad'),at(r,'warn'),at(r,'info')],[[],[],[]]);assert.ok(r.same);
-  assert.deepEqual(at(r,'ok').map(l=>l[1]),['Formatted as FAT32','The main cabinet kit files are there','The cabinet update is there','2 games: no missing files found']);
+  assert.deepEqual(at(r,'ok').map(l=>l[1]),['Formatted as FAT32','The main Pegasus files are there','The cabinet update is there','2 games: no missing files found']);
   // Everything wrong.
   const bad={...FULL,'ROMs/fbneo/metadata.pegasus.txt':FBHEAD+'\ngame: Neo\nfile: neogame.zip\n\ngame: Gone\nfiles:\n  Gone 1.zip\n  Gone 2.zip\n','ROMs/fbneo/broken.zip':'no zip','ROMs/fbneo/zero.zip':'',
     'ROMs/nes/metadata.pegasus.txt':NES,'ROMs/nes/Disk.fds':'n','ROMs/snes/Lost.sfc':'x','ROMs/megadrive/metadata.pegasus.txt':'collection: MD\nextensions: md\nlaunch: am start -e LIBRETRO /data/data/com.retroarch/cores/genesis_plus_gx_libretro_android.so\n\ngame: A\nfile: A.md\nlaunch: am start -n com.arcade/com.cabinet.kit.BuiltinLaunchActivity -e ROM "{file.path}"\n','ROMs/megadrive/A.md':'m'};
   delete bad['cabinet-kit/kit-features.txt'];delete bad['SonicUpdate.state'];delete bad['cabinet-kit/apps/2-Pegasus.apk'];
   r=await go(bad,[['ROMs/fbneo/neogame.zip','neogame'],['ROMs/fbneo/needsparent.zip','needsparent'],['ROMs/fbneo/wrongfb.zip','wrongfb'],['ROMs/fbneo/readme.zip','readme']],"'exFAT'");
   const find=re=>{const l=r.lines.find(x=>re.test(x[1]));assert.ok(l,`${re} in ${JSON.stringify(r.lines)}`);return [l[0],l[2]]};
-  assert.ok(r.same);assert.match(r.cls,/error/);assert.equal(r.format,'This stick is exFAT. The cabinet needs FAT32.');
-  assert.equal(find(/Formatted as exFAT\. The cabinet needs FAT32/)[0],'bad');assert.deepEqual(find(/1 kit file is missing/),['bad',['cabinet-kit/apps/2-Pegasus.apk']]);assert.equal(find(/No cabinet update/)[0],'bad');
+  assert.ok(r.same);assert.match(r.cls,/error/);assert.equal(r.format,'This stick is exFAT. FAT32 recommended.');
+  assert.equal(find(/Formatted as exFAT\. FAT32 recommended/)[0],'warn');assert.deepEqual(find(/1 Pegasus file is missing/),['bad',['cabinet-kit/apps/2-Pegasus.apk']]);assert.equal(find(/No cabinet update/)[0],'bad');
   assert.deepEqual(find(/the menu file is missing/),['bad',['ROMs/snes/metadata.pegasus.txt']]);assert.deepEqual(find(/1 emulator is missing/),['bad',['Genesis: genesis_plus_gx_libretro_android.so']]);assert.equal(find(/built-in emulator/)[0],'bad');
   assert.deepEqual(find(/zip is damaged/),['bad',['Arcade (FinalBurn Neo): broken.zip']]);assert.deepEqual(find(/file is empty/),['bad',['Arcade (FinalBurn Neo): zero.zip']]);
   assert.deepEqual(find(/miss a file they need/),['bad',['Arcade (FinalBurn Neo): needsparent.zip needs missingparent.zip','Arcade (FinalBurn Neo): neogame.zip needs neogeo.zip']]);
@@ -839,10 +874,10 @@ test('check this stick: finds missing files, says nothing about a good stick, ch
   for(const [cfg,level] of [['113639','ok'],['null','bad'],['','info']]){
     r=await go(good,[['ROMs/fbneo/neogame.zip','neogame'],['ROMs/fbneo/neogeo.zip','neogeo']],"'FAT32'",`const P=FileSystemDirectoryHandle.prototype,g=P.getFileHandle,en=P.entries;P.getFileHandle=function(n,o){return /\\.cfg$/i.test(n)?Promise.reject(new TypeError('Name is not allowed.')):g.call(this,n,o)};P.entries=async function*(){for await(const e of en.call(this))if(!/\\.cfg$/i.test(e[0]))yield e};
       web['/usb/match']=()=>new Response(JSON.stringify({ok:${cfg!==''},root:'E:',free:5e9,total:8e9,fs:'FAT32'${cfg&&`,kitCfg:${cfg}`}}));`);
-    if(level==='bad')assert.deepEqual(find(/1 kit file is missing/),['bad',['cabinet-kit/retroarch.cfg']]);else assert.deepEqual([at(r,'bad'),at(r,'info').filter(l=>/Chrome does not show cabinet-kit\/retroarch\.cfg/.test(l[1])).length],[[],level==='info'?1:0]);
+    if(level==='bad')assert.deepEqual(find(/1 Pegasus file is missing/),['bad',['cabinet-kit/retroarch.cfg']]);else assert.deepEqual([at(r,'bad'),at(r,'info').filter(l=>/Chrome does not show cabinet-kit\/retroarch\.cfg/.test(l[1])).length],[[],level==='info'?1:0]);
   }
   // A stick without the kit, and a format nobody can read.
-  r=await go({},[],"''","await drive.removeEntry('SonicCab',{recursive:true});");assert.equal(find(/format of the stick could not be checked/)[0],'info');assert.equal(find(/kit is not on this stick/)[0],'bad');assert.equal(find(/No games on this stick yet/)[0],'info');
+  r=await go({},[],"''","await drive.removeEntry('SonicCab',{recursive:true});");assert.equal(find(/format of the stick could not be checked/)[0],'info');assert.equal(find(/Pegasus is not on this stick/)[0],'bad');assert.equal(find(/No games on this stick yet/)[0],'info');
 });
 
 // Saves: the zip goes where the person says; nothing on the stick is replaced without a yes, and then the old saves are kept first.
@@ -1830,7 +1865,7 @@ test('arcade emulators: under the Arcade tab each game on the USB can get anothe
     // A game picked in step 3 is in the list too, with step 3's choice.
     await open('arcade');await ready();choose('neogame');await wait(100);out.picked=[row('neogame').querySelector('small').textContent,opts('neogame')];stop();return out`);
   assert.equal(r.emus,'Emulators on this USB: FinalBurn Neo, MAME 2003-Plus, Genesis Plus GX, PicoDrive.');assert.ok(r.vis);assert.ok(r.closed);assert.equal(r.line,'3 on FinalBurn Neo · 1 on MAME 2003-Plus');assert.equal(r.none,null,'the zips are read only when the list is opened');
-  assert.deepEqual(r.both,['FinalBurn Neo','MAME 2003-Plus','x MAME 2010 (not in the MAME 2010 list)']);assert.equal(r.kid[1],'x MAME 2003-Plus (needs dad.zip for MAME 2003-Plus)');assert.deepEqual(r.good,['FinalBurn Neo','x MAME 2003-Plus (not in the MAME 2003-Plus list)','x MAME 2010 (MAME 2010 is not in the kit)']);assert.deepEqual(r.robo.slice(0,2),['FinalBurn Neo','MAME 2003-Plus']);
+  assert.deepEqual(r.both,['FinalBurn Neo','MAME 2003-Plus','x MAME 2010 (not in the MAME 2010 list)']);assert.equal(r.kid[1],'x MAME 2003-Plus (needs dad.zip for MAME 2003-Plus)');assert.deepEqual(r.good,['FinalBurn Neo','x MAME 2003-Plus (not in the MAME 2003-Plus list)','x MAME 2010 (MAME 2010 is not on this USB)']);assert.deepEqual(r.robo.slice(0,2),['FinalBurn Neo','MAME 2003-Plus']);
   assert.deepEqual(r.after,['2 on FinalBurn Neo · 2 on MAME 2003-Plus · saved when you write','Emulator: 1 arcade game | only the menu lists and pictures change','MAME 2003-Plus','FinalBurn Neo',false,true]);assert.deepEqual(r.undone,[false,true]);assert.match(r.note,/Player 2's stick does not aim in FinalBurn Neo/);
   assert.equal(r.stopped[0],'The games could not be written');assert.match(r.kept,/2 on MAME 2003-Plus · saved when you write/);
   assert.equal(r.result[0],'Emulators saved',r.result[1]);assert.match(r.result[1],/Emulator saved for 1 arcade game\./);assert.ok(r.pic,'the control picture still names the old emulator');

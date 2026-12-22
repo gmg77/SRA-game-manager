@@ -83,7 +83,7 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 .quick{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:10px}
 .list{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--field)}
 .list-group{padding:8px 14px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:#0e171e;border-top:1px solid var(--line)}
-.list-group:first-child{border-top:0}
+.list-group:first-child{border-top:0}.list-group .btn{margin:0 0 0 10px;text-transform:none;letter-spacing:0;min-height:30px;padding:4px 12px}
 .game-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}
 .game-row:first-child{border-top:0}
 .game-row:hover{background:#0f1a22}
@@ -278,7 +278,7 @@ footer a{color:#7fb9d6}footer h2{font-size:13px;margin:0 0 8px;color:var(--muted
       <div id="scanSummary" class="chips"></div>
       <div id="scanNotes" class="muted small" style="margin-top:8px"></div>
       <details id="unknownBox" class="hidden" style="margin-top:8px"><summary id="unknownSummary"></summary><ul id="unknownList"></ul></details>
-      <p class="muted tiny" style="margin:12px 0 0"><span id="listsStatus">Loading the arcade game lists…</span> <button id="refreshListsBtn" class="btn ghost small" type="button" title="Download the lists again: the newest FinalBurn Neo and MAME 2010 lists, and the complete MAME 2003-Plus list of 2026-12-13">Refresh lists</button> <b id="readyCount" style="color:var(--green)" title="Games in these lists that the cabinet can play: 1 or 2 players, up to 3 buttons, a normal joystick, and working in an emulator of the kit. It counts the lists, not the games in your folders."></b></p>
+      <p class="muted tiny" style="margin:12px 0 0"><span id="listsStatus">Loading the arcade game lists…</span> <button id="refreshListsBtn" class="btn ghost small" type="button" title="Download the lists again: the newest FinalBurn Neo and MAME 2010 lists, and the complete MAME 2003-Plus list of 2026-12-13">Refresh lists</button> <b id="readyCount" style="color:var(--green)" title="Games in these lists that the cabinet can play: 1 or 2 players, up to 3 buttons, a normal joystick, and working in one of the emulators. It counts the lists, not the games in your folders."></b></p>
     </div>
   </section>
 
@@ -300,7 +300,7 @@ footer a{color:#7fb9d6}footer h2{font-size:13px;margin:0 0 8px;color:var(--muted
           <button id="selectAllBtn" class="btn small" type="button">All shown</button><button id="clearBtn" class="btn small ghost" type="button">Clear</button>
           <span id="tabCount" style="margin-left:auto"></span></div>
         <p id="tabInfo" class="muted small" style="margin:0 0 10px"></p>
-        <div id="gameList" class="list"></div>
+        <div id="gameList" class="list"></div><input id="biosFile" type="file" accept=".zip" multiple class="hidden" aria-label="BIOS files">
         <div id="marksInfo" class="muted tiny hidden" style="margin-top:8px"></div>
       </div>
       <div id="pickEmpty" class="empty"><b>No games yet</b>Add a folder in step 2 to see your games here.</div>
@@ -422,7 +422,7 @@ footer a{color:#7fb9d6}footer h2{font-size:13px;margin:0 0 8px;color:var(--muted
     <dt>Ratings</dt><dd id="ratingCredit"></dd>
     <dt>SNES / GBA buttons</dt><dd id="consoleCredit"><a href="https://strategywiki.org" target="_blank" rel="noopener">StrategyWiki</a> and <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a> contributors, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. The button names shown and written to the menu keep that licence (ShareAlike).<br>Some facts come from the games' manuals. Titles are matched with <a href="https://github.com/libretro/libretro-database" target="_blank" rel="noopener">libretro-database</a>.</dd>
     <dt>Arcade lists</dt><dd>FinalBurn Neo, MAME 2003-Plus and MAME 2010 (libretro)</dd>
-    <dt>Cabinet kit</dt><dd><a href="https://github.com/craftedbycindydo/sonic-cabinet-kit" target="_blank" rel="noopener">craftedbycindydo/sonic-cabinet-kit</a></dd>
+    <dt>Pegasus setup</dt><dd><a href="https://github.com/craftedbycindydo/sonic-cabinet-kit" target="_blank" rel="noopener">craftedbycindydo/sonic-cabinet-kit</a></dd>
     <dt>Unpacking</dt><dd>zip.js (BSD-3-Clause) and libarchive.js (MIT)</dd>
   </dl>
 </footer>
@@ -671,7 +671,7 @@ function shortList(names){return names.slice(0,10).join(', ')+(names.length>10?`
 
 // Arcade games for the Pegasus menu of the Sonic cabinet kit (github.com/craftedbycindydo/sonic-cabinet-kit).
 // The ROM folder is only read. On the USB only the games' own folders are written to, and nothing is deleted.
-const ARCADE={lists:null,extra:new Map(),overrides:{},labels:{},zips:new Map(),subdirs:new Map(),chds:new Map(),sevenZip:0,unreadable:[],games:[],chosen:new Set(),pick:new Map(),usb:null,busy:false,emus:{fbneo:true,mame2003plus:true,mame2010:false},written:[],emuNote:'',emuWhere:'needs a cabinet kit that has it'};
+const ARCADE={helpers:{},added:new Map(),lists:null,extra:new Map(),overrides:{},labels:{},zips:new Map(),subdirs:new Map(),chds:new Map(),sevenZip:0,unreadable:[],games:[],chosen:new Set(),pick:new Map(),usb:null,busy:false,emus:{fbneo:true,mame2003plus:true,mame2010:false},written:[],emuNote:'',emuWhere:'needs a stick that has it'};
 const ARCADE_START='# SonicRetroARCH arcade start: the arcade manager writes this part and replaces it each time',ARCADE_END='# SonicRetroARCH arcade end';
 // Lists written by the SonicEncoder beta that this manager came from use these names; they are read the same way.
 const ARCADE_START_RE=/^# (?:SonicRetroARCH|SonicEncoder) arcade start/,ARCADE_END_RE=/^# (?:SonicRetroARCH|SonicEncoder) arcade end/;
@@ -777,7 +777,7 @@ async function scButtonsChanged(root,folder,name){
 async function scCoins(root,games){
   const at=SC_FOLDERS.fbneo.at,all=await usbText(root,[...at,'buttons.txt'])||'',got=[];if(/^[^#\n]*=[^#\n]*\bCOIN\b/im.test(all))return got;
   for(const g of games){
-    if(g.parents.includes('neogeo')||await usbHas(root,[...at,'buttons',`${g.name}.txt`])||await usbHas(root,[...at,'settings',`${g.name}.txt`]))continue;
+    if([...g.parents,...g.there,...g.missing].includes('neogeo')||await usbHas(root,[...at,'buttons',`${g.name}.txt`])||await usbHas(root,[...at,'settings',`${g.name}.txt`]))continue;
     const dir=await ensurePath(root,[...at,'buttons']);
     await writeText(dir,`${g.name}.txt`,`# ${oneLine(g.title).replace(/#/g,'')}: Start also inserts a coin (written by SonicRetroARCH; change or delete it as you like).\r\nstart = START + COIN\r\n`);ARCADE.written.push([dir,`${g.name}.txt`]);got.push(g.title);
   }
@@ -815,7 +815,7 @@ async function refreshArcadeEmus(){
   if(cabMode())emus=Object.fromEntries(keys.map(k=>[k,isExposed()&&k==='fbneo']));
   else if(mine!==null)for(const k of keys)emus[k]=(await Promise.all(arcadeEmuFiles(k).map(p=>usbHas(root,p)))).every(Boolean);
   ARCADE.emuNote=cabMode()?isExposed()?'Arcade games run in FinalBurn Neo on this setup.':'Games this menu can play: Genesis, 32X, Master System and Game Gear.':mine!==null?`Emulators on this USB: ${(await usbEmulators(root,emus)).join(', ')||'none'}.`:'';
-  ARCADE.emuWhere=cabMode()?isExposed()?'sonic.exposed does not have':'Team Encoder\'s menu does not have':mine!==null?'the kit on this USB does not have':'needs a cabinet kit that has it';
+  ARCADE.emuWhere=cabMode()?isExposed()?'sonic.exposed does not have':'Team Encoder\'s menu does not have':mine!==null?'this USB does not have':'needs a stick that has it';
   const changed=JSON.stringify(emus)!==JSON.stringify(ARCADE.emus);ARCADE.emus=emus;showArcadeUsb();if(changed)showReadyCount();
   if(changed&&ARCADE.zips.size){evaluateArcade();renderAll()}
 }
@@ -833,7 +833,7 @@ async function loadArcadeLists(refresh=false){
   }catch(e){ARCADE.lists=null;$('listsStatus').textContent=`The arcade game lists could not be loaded. ${errorText(e)}`}
   finally{$('refreshListsBtn').disabled=false}
   showReadyCount();
-  if(SCAN.zips.length&&!SCAN.running){await classifyZips();await readArcadeDisks();evaluateArcade();renderAll()}
+  if(SCAN.zips.length&&!SCAN.running){await classifyZips();await readArcadeDisks();await readUsbHelpers();evaluateArcade();renderAll()}
 }
 $('refreshListsBtn').addEventListener('click',()=>loadArcadeLists(true));
 // Reads only the list of files at the end of a zip: names, sizes and CRC32 checksums. Nothing is unpacked.
@@ -932,14 +932,14 @@ function arcadeMatch(key,name,from=ARCADE){
     const merged=r[0]==='*',crc=merged?r.slice(1):r;if(own.has(crc))continue;if(!merged){wrong++;continue}
     let found=false,need=null;
     for(const a of chain){
-      const z=from.zips.get(a);if(z?.crcs.has(crc)){found=true;break}
+      const z=from.zips.get(a)||from.helpers?.[key]?.get(a);if(z?.crcs.has(crc)){found=true;break}
       // A BIOS zip has many versions of the same chips. Having the zip is enough.
       if(games[a].b){if(z&&!need)found=true;else need??=a;break}
       if(!z)need??=a;if(owns(a).has(crc))break;
     }
     if(found)continue;if(need)needs.add(need);else wrong++;
   }
-  if(wrong)return {code:'wrong'};if(needs.size)return {code:'needs',needs:[...needs]};
+  if(wrong)return {code:'wrong'};
   // Disk images: the first <name>.chd found counts, as in the emulators. Missing dumps and optional disks are not needed.
   const disks=[],missing=[],other=[],big=[];
   for(const [disk,sha1,needed] of g.d||[]){
@@ -947,8 +947,42 @@ function arcadeMatch(key,name,from=ARCADE){
     for(const f of diskFolders(key,name)){hit=from.chds.get(f.toLowerCase())?.get(`${disk}.chd`.toLowerCase());if(hit)break}
     if(!hit)missing.push(disk);else if(hit.sha1!==sha1)other.push(disk);else if(hit.size>FAT32_MAX)big.push(disk);else if(!disks.includes(hit))disks.push(hit);
   }
+  const parents=chain.filter(a=>from.zips.has(a)),there=chain.filter(a=>!from.zips.has(a)&&from.helpers?.[key]?.has(a));
+  // onlyBios: with the BIOS file it would work; everything else is there.
+  if(needs.size)return {code:'needs',needs:[...needs],onlyBios:[...needs].every(n=>games[n]?.b)&&!missing.length&&!other.length&&!big.length,parents,there,disks};
   if(missing.length)return {code:'disk',disks:missing};if(other.length)return {code:'diskwrong',disks:other};if(big.length)return {code:'big',disks:big};
-  return {code:'ok',parents:chain.filter(a=>from.zips.has(a)),disks};
+  return {code:'ok',parents,there,disks};
+}
+// BIOS and parent zips that are not in the user's folders, but already in the emulator's folder on the USB. Only the names the user's zips
+// need are looked for. Not the ones step 4 is about to delete.
+async function readUsbHelpers(){
+  const root=arcadeUsb(),out={},sc=cabMode()?scFolders().fbneo:null;ARCADE.helpers=out;if(!root||cabMode()&&!sc)return;
+  for(const key of Object.keys(ARCADE_EMU)){
+    const games=ARCADE.lists?.[key]?.games,want=new Set();if(!games||!ARCADE.emus[key])continue;
+    for(const name of ARCADE.zips.keys()){const seen=new Set([name]);for(let p=games[name]?.o;p&&games[p]&&!seen.has(p);p=games[p].o){seen.add(p);if(!ARCADE.zips.has(p))want.add(p)}}
+    if(!want.size)continue;const found=out[key]=new Map();
+    try{
+      const dir=await dirAt(root,sc?[...sc.at,'roms']:['ROMs',ARCADE_EMU[key].folder]);if(!dir)continue;
+      for await(const [n,h] of dir.entries()){
+        const k=n.toLowerCase(),name=basename(k);if(h.kind!=='file'||ext(k)!=='.zip'||!want.has(name)||REMOVE.has(`${ARCADE_EMU[key].folder}/${k}`))continue;
+        try{found.set(name,{crcs:new Set((await zipCatalog(await h.getFile())).map(e=>e.crc))})}catch{}
+      }
+    }catch(e){console.warn('Zips on the USB',e)}
+  }
+}
+async function arcadeAgain(){if(ARCADE.zips.size){await readUsbHelpers();evaluateArcade()}}
+// BIOS files the user chose with the Add button, for games in the list. They stay when the folders are read again.
+async function addBios(files,wanted){
+  const lists=Object.values(ARCADE.lists||{}).map(l=>l?.games).filter(Boolean),got=[],bad=[];
+  for(const file of files){
+    const name=basename(file.name).toLowerCase(),known=lists.map(g=>g[name]).filter(g=>g?.b);
+    if(!wanted.includes(name)){bad.push(`${file.name} is not one of the files these games need: ${wanted.map(n=>`${n}.zip`).join(', ')}.`);continue}
+    let roms;try{if(ext(file.name).toLowerCase()!=='.zip')throw 0;roms=await zipCatalog(file)}catch{bad.push(`${file.name} is not a zip file, or it is damaged.`);continue}
+    const crcs=new Set(roms.map(x=>x.crc));if(!known.some(g=>g.r.some(x=>crcs.has(x.replace('*',''))))){bad.push(`${file.name} does not hold the right files.`);continue}
+    ARCADE.added.set(name,{file,size:file.size,roms,crcs,rel:file.name});got.push(name);
+  }
+  const before=ARCADE.games.filter(g=>g.group==='need').length;if(got.length){await arcadeAgain();renderAll()}
+  const n=before-ARCADE.games.filter(g=>g.group==='need').length;toast([got.length&&`${got.map(x=>`${x}.zip`).join(', ')} added: ${n} more game${n===1?' is':'s are'} ready.`,...bad].filter(Boolean).join(' '));
 }
 // CHD disk images go in a folder named after the set, next to the zip; a clone may use its parent's folder.
 // MAME 2003-Plus: src/common.c process_disk_entries opens <content folder>/<set>/<disk>.chd, then the same for each parent (src/fileio.c: FILETYPE_IMAGE uses the content path).
@@ -1010,10 +1044,11 @@ function showReadyCount(){
   const n=families.size;$('readyCount').textContent=n?`Cabinet Ready: ${n.toLocaleString('en-US')} ARCADE Game${n===1?'':'s'}!`:'';
 }
 function evaluateArcade(){
+  if(ARCADE.zips.size)for(const [n,z] of ARCADE.added)if(!ARCADE.zips.has(n))ARCADE.zips.set(n,z);
   ARCADE.games=[];const keys=Object.keys(ARCADE_EMU),label=k=>ARCADE_EMU[k].label;
   for(const [name,zip] of [...ARCADE.zips].sort(([a],[b])=>a.localeCompare(b))){
     const lg=Object.fromEntries(keys.map(k=>[k,ARCADE.lists?.[k]?.games?.[name]])),any=keys.map(k=>lg[k]).find(Boolean)||{};
-    const g={name,zip,size:zip.size,title:any.t||name,year:any.y||'',maker:any.m||'',reasons:[],parents:[],rating:arcadeRating(name)};
+    const g={name,zip,size:zip.size,title:any.t||name,year:any.y||'',maker:any.m||'',reasons:[],parents:[],there:[],missing:[],rating:arcadeRating(name)};
     const res=Object.fromEntries(keys.map(k=>[k,arcadeMatch(k,name)]));g.res=res;g.fb=res.fbneo;g.mm=res.mame2003plus;
     if(keys.some(k=>lg[k]?.b)){g.group='bios';g.status='BIOS: copied when a game needs it';ARCADE.games.push(g);continue}
     const parentsOf=keys.map(k=>lg[k]?.c).filter(Boolean);g.ctl=arcadeControls(name,parentsOf);
@@ -1024,16 +1059,26 @@ function evaluateArcade(){
     g.options=keys.map(k=>({key:k,why:arcadeEmuProblem(k,res[k],lg[k],g.ctl)}));
     const picked=ARCADE.pick.get(name);g.emu=g.auto&&picked&&g.options.some(o=>o.key===picked&&!o.why)?picked:g.auto;g.picked=!!g.emu&&g.emu!==g.auto;
     if(g.emu&&ARCADE_EMU[g.emu].last)g.ctl=arcadeControls(name,parentsOf,g.emu);
+    // Everything fits but the BIOS file: it can be picked, and says that it does not start yet.
+    const bare=!g.emu&&keys.find(k=>res[k].onlyBios&&ARCADE.emus[k]&&lg[k].w&&(!g.ctl?.dual||k==='mame2003plus'));
+    if(bare){
+      const own=lg[bare],c=ARCADE_EMU[bare].last?arcadeControls(name,parentsOf,bare):g.ctl;
+      if(c&&!controlProblems(c).length){
+        Object.assign(g,{ctl:c,emu:bare,auto:bare,missing:res[bare].needs,parents:res[bare].parents,there:res[bare].there,disks:res[bare].disks,title:own.t||g.title,year:own.y||g.year,maker:own.m||g.maker,group:'need',status:`will not start without ${res[bare].needs.map(n=>`${n}.zip`).join(', ')}`});
+        ARCADE.games.push(g);continue;
+      }
+    }
     if(g.emu){
-      const own=lg[g.emu];g.parents=res[g.emu].parents;g.disks=res[g.emu].disks;
+      const own=lg[g.emu];g.parents=res[g.emu].parents;g.there=res[g.emu].there;g.disks=res[g.emu].disks;
       // The name and details from the list of the emulator that runs it.
       Object.assign(g,{title:own.t||g.title,year:own.y||g.year,maker:own.m||g.maker});
       const others=keys.filter(k=>k!==g.emu&&!ARCADE_EMU[k].last&&res[k].code==='ok');
       g.status=g.picked?`${label(g.emu)} ✓ · your choice${ARCADE_EMU[g.emu].last?' · loads slower':''}`:[`${label(g.emu)} ✓${ARCADE_EMU[g.emu].last?' · loads slower':''}`,...others.map(k=>`${label(k)} ✓`)].join(' · ');
+      if(g.there.length)g.status+=` · ${g.there.map(n=>`${n}.zip`).join(', ')} is on the USB`;
       if(!own.w)g.reasons.push(`does not run well in ${label(g.emu)}`);
     }else{
       const fit=keys.filter(k=>res[k].code==='ok'),need=keys.find(k=>res[k].code==='needs'),wrong=keys.filter(k=>res[k].code==='wrong'),disk=c=>keys.find(k=>res[k].code===c),chd=k=>res[k].disks.map(n=>`${n}.chd`).join(', ');
-      if(fit.length){g.status=`${fit.map(label).join(' / ')} only: not in the kit`;g.reasons.push(`fits only ${fit.map(label).join(' or ')}, which ${ARCADE.emuWhere}`)}
+      if(fit.length){g.status=`${fit.map(label).join(' / ')} only: not on this USB`;g.reasons.push(`fits only ${fit.map(label).join(' or ')}, which ${ARCADE.emuWhere}`)}
       else{
         if(need)g.status=`needs ${res[need].needs.map(n=>`${n}.zip`).join(', ')}${ARCADE_EMU[need].last?` (for ${label(need)})`:''}`;
         else if(disk('disk'))g.status=`needs disk ${chd(disk('disk'))}`;
@@ -1055,13 +1100,13 @@ function evaluateArcade(){
     g.group=g.reasons.length?'out':c?.dual?'dual':'ready';
     ARCADE.games.push(g);
   }
-  for(const n of [...ARCADE.chosen])if(!ARCADE.games.some(g=>g.name===n&&(g.group==='ready'||g.group==='dual')))ARCADE.chosen.delete(n);
+  for(const n of [...ARCADE.chosen])if(!ARCADE.games.some(g=>g.name===n&&arcadePick(g)))ARCADE.chosen.delete(n);
 }
 // Why an emulator cannot be chosen for a game, or '' when it can.
 function arcadeEmuProblem(k,r,own,ctl){
   const l=ARCADE_EMU[k].label;
   if(r.code==='ok'){
-    if(!ARCADE.emus[k])return `${l} is not in the kit`;
+    if(!ARCADE.emus[k])return `${l} is not on this USB`;
     if(own&&!own.w)return `does not run well in ${l}`;
     if(ctl?.dual&&ARCADE_EMU[k].last)return 'two-stick games use MAME 2003-Plus';
     return '';
@@ -1153,7 +1198,9 @@ function arcadeMetadata(text,games,parents,present,{remove=[],emu}={}){
   const has=f=>present.has(f.toLowerCase()),moved=[];
   for(const n of remove){const f=`${n}.zip`;if(entries.delete(f)&&has(f)&&!outside.has(f.toLowerCase())){ignore.add(f);moved.push(n)}}
   for(const f of [...entries.keys()])if(!has(f)||outside.has(f.toLowerCase()))entries.delete(f);
-  for(const f of [...ignore])if(!has(f)||entries.has(f))ignore.delete(f);
+  // A BIOS file that is not there yet stays hidden, for when the user adds it by hand.
+  const bios=f=>Object.values(ARCADE.lists||{}).some(l=>l?.games?.[f.replace(/\.zip$/i,'').toLowerCase()]?.b);
+  for(const f of [...ignore])if(!has(f)&&!bios(f)||entries.has(f))ignore.delete(f);
   const collection=/^collection:[ \t]*(.+)$/m.exec(before)?.[1]?.trim()||ARCADE_EMU[emu||games[0]?.emu||'fbneo'].collection;
   const part=[ARCADE_START,`collection: ${collection}`];if(ignore.size)part.push('ignore-files:',...[...ignore].sort().map(f=>`  ${f}`));
   for(const e of [...entries.values()].sort())part.push('',e);part.push('',ARCADE_END);
@@ -1187,7 +1234,7 @@ async function cabinetState(root){
   const version=(await usbText(root,KIT_APP_VERSION.split('/'))||'').trim(),features=await usbText(root,['cabinet-kit',KIT_FEATURES])||'',kit=KIT_SIZES.has(s);
   // Only a kit with the built-in emulator launcher is made per cabinet size: an odd version number is 17-inch, an even one 19-inch.
   const made=/^\d{9}$/.test(version)&&features.includes(BUILTIN_FEATURE)&&!kit?Number(version)%2?'17':'19':null;
-  const is17=s===TEAM17_SIZE,team=is17||s===TEAM19_SIZE||s17===TEAM17_SIZE,what=kit?'the RetroArch kit\'s update':s===TEAM19_SIZE?'Team Encoder\'s 19-inch update':s===EXPOSED1_SIZE?'sonic.exposed\'s update, made for a 19-inch cabinet':team?'Team Encoder\'s 17-inch update':s!=null||s17!=null?'a cabinet update this manager does not know':'no cabinet update';
+  const is17=s===TEAM17_SIZE,team=is17||s===TEAM19_SIZE||s17===TEAM17_SIZE,what=kit?'the update for Pegasus':s===TEAM19_SIZE?'Team Encoder\'s 19-inch update':s===EXPOSED1_SIZE?'sonic.exposed\'s update, made for a 19-inch cabinet':team?'Team Encoder\'s 17-inch update':s!=null||s17!=null?'a cabinet update this manager does not know':'no cabinet update';
   return {size:made,none:s==null&&s17==null,what,team,exposed:s===EXPOSED1_SIZE,is17,s17:s17!=null};
 }
 function pickFile(accept){
@@ -1208,7 +1255,7 @@ async function showSetup(root){
     else if(STICK.found==='exposed')bad(`sonic.exposed is not complete: ${[!app&&'SonicCab/retroarch/RetroArch.apk',st.none&&'SonicUpdate.state'].filter(Boolean).join(' and ')} ${!app&&st.none?'are':'is'} missing.`);
     else if(STICK.found==='team'&&!st.none){
       // The kit's update with Team Encoder's folder, but without the kit's own folder.
-      const kit=/RetroArch kit/.test(st.what);ready=!kit;
+      const kit=/for Pegasus/.test(st.what);ready=!kit;
       if(kit)bad('This stick has the cabinet update for Pegasus, but not its cabinet-kit folder.');
       else{ok('Team Encoder\'s Mystery Meets Sonic is on this stick');if(!/Team Encoder/.test(st.what))note('Its cabinet update is another version than the ones this manager knows.');if(st.s17)note('For a 17-inch (Deluxe) cabinet.');else if(/19-inch/.test(st.what))note('For a 19-inch (Supreme) cabinet.')}
     }else bad('The SonicCab folder is there, but SonicUpdate.state is missing, so the cabinet will not see this stick as an upgrade.');
@@ -1236,8 +1283,8 @@ function showGuide(){
     <li>Choose the stick here again and add your games.</li>
     <li>${go} It takes about 10 minutes, and the screen may go black.</li></ol>`;
   // The kit's own way to update a stick (its README): only what is in the zip's update folder, never the whole kit over an older one.
-  const old=!!STICK.kind&&!cabMode()&&kitIsOld(USBINFO.kit),wrong=USBINFO.fs&&!/^FAT/i.test(USBINFO.fs);$('setupTitle').textContent=old?'How to update the kit':'How to set it up';
-  const update=`${wrong?`<p class="bad">This stick is ${esc(USBINFO.fs)} and the cabinet needs FAT32. Formatting erases it, so copy your games and saves off it first. Then put the whole new kit on the empty stick, not the steps below.</p>`:''}<p>Your games, saves, BIOS files and button changes stay. Do not copy the whole kit over this stick.</p><ol>
+  const old=!!STICK.kind&&!cabMode()&&kitIsOld(USBINFO.kit),wrong=USBINFO.fs&&!/^FAT/i.test(USBINFO.fs);$('setupTitle').textContent=old?'How to update Pegasus':'How to set it up';
+  const update=`${wrong?`<p class="bad">This stick is ${esc(USBINFO.fs)}. FAT32 is recommended. Formatting erases the stick, so copy your games and saves off it first. If you format it, put everything from the new download on the empty stick instead of the steps below.</p>`:''}<p>Your games, saves, BIOS files and button changes stay. Do not copy the whole download over this stick.</p><ol>
     <li>Download <b>sonic-cabinet-kit.zip</b> (latest release) from ${a(KIT_SITE,'craftedbycindydo\'s page on GitHub')} and unzip it on your computer.</li>
     <li>From its <b>update</b> folder, copy to the stick (answer Replace):<ul>
       <li><code>SonicUpdate.state</code> to the top of the stick</li><li>the 2 files in <code>cores</code> into <code>cabinet-kit/cores</code></li><li><code>kit.txt</code>, <code>arcade.version</code> and <code>retroarch.cfg</code> into <code>cabinet-kit</code></li>
@@ -1261,7 +1308,7 @@ function showGuide(){
   const state=sizes.map(k=>[k===17?'SonicUpdate17.state':'SonicUpdate.state',`starts the install${size?'':` (${inch[k]})`}`]);
   const layout=`<div id="setupLayout" class="layout"><b>What you should see when you open the stick</b><ul>${rows(cabMode()
     ?[...state,['SonicCab','everything for the menu, with these inside:','dir'],['roms','games','dir in'],['icons','logos','dir in'],['controls','control pictures','dir in'],['order.txt','the order of the games','in']]
-    :[['SonicUpdate.state','starts the install'],['cabinet-kit','RetroArch, Pegasus and the emulators','dir'],['pegasus-frontend','the look of the menu','dir'],['ROMs','games, one folder per system','dir'],['RetroArch','button settings for some games','dir'],['bios','BIOS files, if you have any','dir'],['update','only for updating an older kit','dir'],['README.txt','the kit\'s own notes']])}</ul>
+    :[['SonicUpdate.state','starts the install'],['cabinet-kit','RetroArch, Pegasus and the emulators','dir'],['pegasus-frontend','the look of the menu','dir'],['ROMs','games, one folder per system','dir'],['RetroArch','button settings for some games','dir'],['bios','BIOS files, if you have any','dir'],['update','only for updating an older stick','dir'],['README.txt','notes from its maker']])}</ul>
     <p class="muted">Only one folder there? Move what is inside it to the top of the stick, or the cabinet will not find it.</p></div>`;
   $('setupSteps').innerHTML=!STICK.kind?'':old?update:(cabMode()?cab:pegasus).replace('</ol>','</ol>'+layout);
 }
@@ -1364,12 +1411,13 @@ async function applyArcadeTheme(root){
 // A Mac adds a hidden "._name" file next to files it writes on a FAT32 drive, and Pegasus could list those as games.
 // Only the "._" twins of files this run wrote are removed; nothing else.
 async function removeMacTwins(){for(const [dir,name] of ARCADE.written)await removeIfExists(dir,`._${name}`).catch(()=>{})}
+const biosNames=games=>[...new Set(games.flatMap(g=>g.missing))].map(n=>`${n}.zip`).join(', ');
 // The arcade part of Write to USB (step 6). Returns {text, problem, removable}.
 async function writeArcadePart(root){
-  const setProgress=(pct,status)=>writeProgress(pct,status);
+  const setProgress=(pct,status)=>writeProgress(pct,status),bareText=(games,at)=>{const b=games.filter(g=>g.missing.length);return b.length&&`Will not start until you put ${biosNames(b)} in ${at(b[0])}: ${shortList(b.map(g=>g.title))}.`};
   {
     // Check again what the kit on the USB can run now: games for an emulator it does not have are left out.
-    const wanted=[...ARCADE.chosen];await refreshArcadeEmus();evaluateArcade();const sc=cabMode()?SC_FOLDERS.fbneo:null,can=sc?'this setup cannot run':'the kit on this USB cannot run';
+    const wanted=[...ARCADE.chosen];await refreshArcadeEmus();await readUsbHelpers();evaluateArcade();const sc=cabMode()?SC_FOLDERS.fbneo:null,can=sc?'this setup cannot run':'the emulators on this USB cannot run';
     const {games,files}=arcadeFiles(),dropped=wanted.filter(n=>!ARCADE.chosen.has(n)).map(n=>ARCADE.games.find(g=>g.name===n)?.title||n);
     if(!games.length)return {text:`No arcade game was written: ${can} the chosen game${dropped.length===1?'':'s'}: ${shortList(dropped)}. Untick "Fits the cabinet" in step 3 to see why.`,problem:true,removable:[]};
     const out={copied:0,disks:0,same:0,kept:[],refused:[],logos:0,noLogo:0,panels:0,keptPictures:0,problems:[]},steps=files.length+games.length+2;let done=0;
@@ -1401,7 +1449,7 @@ async function writeArcadePart(root){
     if(sc){
       setProgress(99,'Names of the arcade games');
       // Parent and BIOS zips would show up as games of their own, so order.txt hides them. names.txt has the titles for games without a logo.
-      const own=new Set(games.map(g=>g.name)),extra=files.filter(f=>!f.disk&&!own.has(f.name)).map(f=>f.name);
+      const own=new Set(games.map(g=>g.name)),extra=[...new Set([...files.filter(f=>!f.disk&&!own.has(f.name)).map(f=>f.name),...games.flatMap(g=>[...g.there,...g.missing])])];
       await scLines(root,sc.at,'order.txt',new Map(extra.map(n=>[n,`-${n}`])),[...own]);
       await scLines(root,sc.at,'names.txt',new Map(games.map(g=>[g.name,`${g.name} = ${oneLine(g.title).replace(/#/g,'')}`])));
       const coins=await scCoins(root,games);
@@ -1411,7 +1459,7 @@ async function writeArcadePart(root){
         out.kept.length&&`A different file with the same name was already there, so it was kept: ${shortList(out.kept)}.`,
         $('arcadeLogos').checked&&(out.logos||out.noLogo)&&`${out.logos} logo${out.logos===1?'':'s'} found${out.noLogo?`; ${out.noLogo} without a logo show their title instead`:''}.`,
         out.panels&&`${out.panels} control picture${out.panels===1?'':'s'} made.`,out.keptPictures&&`${out.keptPictures} picture${out.keptPictures===1?'':'s'} that ${out.keptPictures===1?'was':'were'} already there ${out.keptPictures===1?'was':'were'} kept.`,
-        coins.length&&`Start also inserts a coin in: ${shortList(coins)}.`,dropped.length&&`Not written, because ${can} ${dropped.length===1?'it':'them'}: ${shortList(dropped)}.`,...out.problems].filter(Boolean).join(' ')};
+        bareText(games,()=>`${sc.at.join('/')}/roms`),coins.length&&`Start also inserts a coin in: ${shortList(coins)}.`,dropped.length&&`Not written, because ${can} ${dropped.length===1?'it':'them'}: ${shortList(dropped)}.`,...out.problems].filter(Boolean).join(' ')};
     }
     // A game this manager listed under another emulator before, and now chosen for this one: its old entry goes (see arcadeMetadata).
     const roms=await ensurePath(root,['ROMs']),away={},folders={...dirs};
@@ -1425,9 +1473,9 @@ async function writeArcadePart(root){
     let listed=0;const movedOut=[],removable=[];
     for(const emu of Object.keys(folders)){
       setProgress(done++/steps*100,`Writing the ${ARCADE_EMU[emu].label} menu list`);
-      const meta=await tryFile(folders[emu],'metadata.pegasus.txt');if(!meta){out.problems.push(`ROMs/${ARCADE_EMU[emu].folder}/metadata.pegasus.txt is missing, so these games have no names in the menu. Copy the kit again.`);continue}
+      const meta=await tryFile(folders[emu],'metadata.pegasus.txt');if(!meta){out.problems.push(`ROMs/${ARCADE_EMU[emu].folder}/metadata.pegasus.txt is missing, so these games have no names in the menu. Copy the folder from sonic-cabinet-kit.zip again.`);continue}
       const present=new Set();for await(const [n,h] of folders[emu].entries())if(h.kind==='file')present.add(n.toLowerCase());
-      const mine=games.filter(g=>g.emu===emu),parents=new Set(files.filter(f=>f.emu===emu&&!mine.some(g=>g.name===f.name)).map(f=>f.name));
+      const mine=games.filter(g=>g.emu===emu),parents=new Set([...files.filter(f=>f.emu===emu).map(f=>f.name),...mine.flatMap(g=>[...g.there,...g.missing])].filter(n=>!mine.some(g=>g.name===n)));
       const built=arcadeMetadata(await (await meta.getFile()).text(),mine,parents,present,{remove:away[emu]||[],emu});await writeText(folders[emu],'metadata.pegasus.txt',built.text);ARCADE.written.push([folders[emu],'metadata.pegasus.txt']);
       if(await (await (await folders[emu].getFileHandle('metadata.pegasus.txt')).getFile()).text()!==built.text)throw new Error('The menu list was not saved correctly. Run it again.');listed+=built.count;
       // The old zip is never deleted. It can be removed by hand unless a game still listed there takes ROMs from it.
@@ -1441,7 +1489,7 @@ async function writeArcadePart(root){
     if(theme==='unknown')out.problems.push('The menu theme on this USB (pegasus-frontend/themes/oneup/theme.qml) is not the one this manager knows, so it was left as it is. The control pictures are on the USB but the menu does not show them.');
     setProgress(100,'Done');
     const text=[`${games.length} game${games.length===1?'':'s'} added to the Pegasus menu (${listed} arcade games listed in all). ${out.copied} zip${out.copied===1?'':'s'}${out.disks?` and ${out.disks} disk image${out.disks===1?'':'s'}`:''} copied${out.same?`, ${out.same} already there`:''}.`,
-      out.kept.length&&`A different file with the same name was already there, so it was kept: ${shortList(out.kept)}.`,
+      bareText(games,g=>`ROMs/${ARCADE_EMU[g.emu].folder}`),out.kept.length&&`A different file with the same name was already there, so it was kept: ${shortList(out.kept)}.`,
       $('arcadeLogos').checked&&(out.logos||out.noLogo)&&`${out.logos} logo${out.logos===1?'':'s'} found${out.noLogo?`; ${out.noLogo} without a logo show their title instead`:''}.`,
       out.panels&&`${out.panels} control picture${out.panels===1?'':'s'} made (panel.png).`,theme==='added'&&'The menu now shows a game\'s control picture when it stays highlighted for 1 second (the old theme is kept as theme.qml.original).',out.keptPictures&&`${out.keptPictures} picture${out.keptPictures===1?'':'s'} you added yourself ${out.keptPictures===1?'was':'were'} kept.`,
       movedOut.length&&`Moved to another emulator: ${shortList(movedOut)}. The old copy is hidden from the menu and was not deleted${removable.length?`; it can be removed: ${shortList(removable)}`:''}.`,
@@ -1480,7 +1528,7 @@ function builtinWhy(file,kitHasIt){
   const e=ext(file);
   if(e==='.zip')return 'zip files cannot use the built-in emulator';
   if(!BUILTIN_EXTS.includes(e))return `the built-in emulator does not open ${e||'these'} files`;
-  return kitHasIt?'':'the kit on this stick does not have it';
+  return kitHasIt?'':'this stick does not have it';
 }
 // The file split around the marked part: before, section lines, after. Line ends are kept as they are.
 function splitMarked(text,startRe,endRe){
@@ -1502,8 +1550,8 @@ async function readGenesis(given){
   const roms=await tryDir(root,'ROMs'),dir=roms&&await tryDir(roms,'megadrive'),meta=dir&&await tryFile(dir,'metadata.pegasus.txt');
   GENESIS.games=[];GENESIS.changed=false;GENESIS.dir=dir;$('genesisSaveBtn').disabled=true;const seq=GENESIS.seq=(GENESIS.seq||0)+1,games=[];
   const kitDir=await tryDir(root,'cabinet-kit'),kitStamp=kitDir&&await tryFile(kitDir,'kit.txt');
-  const partKit=kitStamp?'':' This USB does not have the whole Sonic cabinet kit (cabinet-kit/kit.txt is missing), perhaps because an earlier copy stopped. Copy the kit again: step 1 has the steps.';
-  if(!meta){GENESIS.dir=null;$('genesisFound').textContent='no Genesis folder';$('genesisInfo').textContent='This USB has no ROMs/megadrive/metadata.pegasus.txt. It comes with the Sonic cabinet kit.'+partKit;$('genesisList').innerHTML='';GENESIS.picoCore=false;GENESIS.builtin=false;GENESIS.read=root;return}
+  const partKit=kitStamp?'':' Pegasus is not complete on this USB (cabinet-kit/kit.txt is missing), perhaps because an earlier copy stopped. Copy it again: step 1 has the steps.';
+  if(!meta){GENESIS.dir=null;$('genesisFound').textContent='no Genesis folder';$('genesisInfo').textContent='This USB has no ROMs/megadrive/metadata.pegasus.txt. It comes with the Pegasus setup.'+partKit;$('genesisList').innerHTML='';GENESIS.picoCore=false;GENESIS.builtin=false;GENESIS.read=root;return}
   const text=await (await meta.getFile()).text(),parts=splitMarked(text,GENESIS_START_RE,GENESIS_END_RE);
   GENESIS.text=text;GENESIS.launch=headerLaunch(parts.before);
   const exts=(/^extensions?:[ \t]*(.+)$/m.exec(parts.before)?.[1]||'md, bin, gen, smd').split(',').map(x=>`.${x.trim().toLowerCase()}`).filter(x=>x.length>1);
@@ -1515,16 +1563,16 @@ async function readGenesis(given){
   const feat=cores&&await tryFile(cores,KIT_FEATURES);GENESIS.builtin=!!feat&&(await (await feat.getFile()).text()).split(/\s+/).includes(BUILTIN_FEATURE);
   const known=!!GENESIS.launch&&GENESIS.launch.some(l=>l.includes(GPGX_CORE));GENESIS.known=known;GENESIS.outside=outside;GENESIS.read=root;
   for await(const [n,h] of dir.entries()){if(h.kind!=='file'||n.startsWith('._')||!exts.includes(ext(n)))continue;
-    const why=outside.has(n.toLowerCase())?'has its own entry in metadata.pegasus.txt, outside this manager\'s part':!known?'the folder\'s launch command is not the kit\'s':'';
+    const why=outside.has(n.toLowerCase())?'has its own entry in metadata.pegasus.txt, outside this manager\'s part':!known?'the folder\'s launch command is not the usual one':'';
     const choice=saved.get(n)||'gpgx';
     games.push({file:n,title:basename(n),choice,was:choice,why,picoWhy:GENESIS.picoCore?'':'PicoDrive is not in cabinet-kit/cores',builtinWhy:builtinWhy(n,GENESIS.builtin)})}
   // Two reads at once (a click while the USB is still being read): only the last one fills the list.
   if(seq!==GENESIS.seq)return;
   GENESIS.games=games.sort((a,b)=>a.file.localeCompare(b.file));
   $('genesisInfo').textContent=[`ROMs/megadrive: ${GENESIS.games.length} game${GENESIS.games.length===1?'':'s'}. Genesis Plus GX is the default for this folder; PicoDrive is faster on weak hardware but less exact.${GENESIS.builtin?' The built-in emulator (the Sonic menu\'s own) starts fastest but keeps no saves.':''}`,
-    !GENESIS.picoCore&&`Warning: cabinet-kit/cores/picodrive_libretro_android.so is not on this USB, so PicoDrive cannot be chosen.${kitStamp?' A newer kit has it (see step 1).':''}`,
+    !GENESIS.picoCore&&`Warning: cabinet-kit/cores/picodrive_libretro_android.so is not on this USB, so PicoDrive cannot be chosen.${kitStamp?' A newer version of Pegasus has it (see step 1).':''}`,
     partKit.trim(),
-    !known&&'The folder\'s launch command does not use Genesis Plus GX as in the kit, so it is left alone.'].filter(Boolean).join(' ');
+    !known&&'The folder\'s launch command does not use Genesis Plus GX as usual, so it is left alone.'].filter(Boolean).join(' ');
   renderGenesis();
 }
 // A choice that is saved: allowed for that game now.
@@ -1589,7 +1637,7 @@ async function saveGenesis(){
 }
 // Write to USB: the list is read again first (games may just have been added or removed).
 async function writeGenesis(root,wanted){
-  await readGenesis(root);if(!GENESIS.dir)return {text:'The Genesis emulator choices were not saved: this USB has no Genesis folder of the kit.',problem:true};
+  await readGenesis(root);if(!GENESIS.dir)return {text:'The Genesis emulator choices were not saved: this USB has no Genesis folder.',problem:true};
   const mine=GENESIS.games.filter(g=>wanted.has(g.file));if(!mine.length)return {text:'',problem:false};
   for(const g of mine)g.choice=wanted.get(g.file);
   const back=mine.filter(g=>g.choice!=='gpgx'&&!genesisUsable(g)),{text}=await putGenesis();ARCADE.written.push([GENESIS.dir,'metadata.pegasus.txt']);
@@ -1921,7 +1969,7 @@ async function writeConsolePart(root,games){
   for(const folder of [...new Set(games.map(f=>CONSOLE_SYS[f.sys].folder))]){
     const mine=games.filter(f=>CONSOLE_SYS[f.sys].folder===folder),label=[...new Set(mine.map(f=>CONSOLE_SYS[f.sys].label))].join(' / '),sc=cabMode()?scFolders()[folder]:null,where=sc?[...sc.at,'roms'].join('/'):`ROMs/${folder}`;
     const dir=sc?await ensurePath(root,[...sc.at,'roms']):roms&&await tryDir(roms,folder),meta=!sc&&dir&&await tryFile(dir,'metadata.pegasus.txt');
-    if(!sc&&!meta){out.problems.push(`${where}/metadata.pegasus.txt is missing, so ${mine.length} ${label} game${mine.length===1?' was':'s were'} not written. Put the Pegasus kit on the USB first (step 1).`);done+=mine.length;continue}
+    if(!sc&&!meta){out.problems.push(`${where}/metadata.pegasus.txt is missing, so ${mine.length} ${label} game${mine.length===1?' was':'s were'} not written. Put Pegasus on the USB first (step 1).`);done+=mine.length;continue}
     const exts=sc?sc.exts:folderExts(await (await meta.getFile()).text()),listed=[],names=new Set();
     for(const f of mine){
       const at=done++;
@@ -2055,7 +2103,7 @@ const USBINFO={folders:new Map(),free:null,kit:null};
 const FOLDER_LABEL=Object.fromEntries([...Object.values(ARCADE_EMU).map(e=>[e.folder,`Arcade (${e.label})`]),['megadrive','Genesis'],['sega32x','32X'],['snes','SNES'],['gba','GBA'],['nes','NES'],['gb','Game Boy'],['mastersystem','Master System'],['gamegear','Game Gear'],['atari2600','Atari 2600'],['pce','TurboGrafx-16'],['psx','PlayStation'],['dreamcast','Dreamcast']]);
 async function usbChanged(){
   const root=arcadeUsb();if(!root)return;clearCheck();await detectStick(root);
-  await refreshArcadeEmus();await consoleUsbChanged().catch(e=>console.warn('SNES/GBA marks',e));
+  await refreshArcadeEmus();await arcadeAgain();await consoleUsbChanged().catch(e=>console.warn('SNES/GBA marks',e));
   await refreshUsbStatus();await readGenesis(root).catch(e=>console.warn('Genesis',e));await arrangeUsbChanged().catch(e=>console.warn('Menu order',e));renderAll();
 }
 // The drive whose top folder has the same names and file sizes as this one, from server.py (read only), or null.
@@ -2093,7 +2141,7 @@ async function refreshUsbStatus(){
       const m=await matchUsb(root);if(m){hit=m;USBINFO.drive={root:m.root}}
     }
     if(hit){USBINFO.free=hit.free;USBINFO.fs=hit.fs||'';$('usbFree').textContent=`${formatBytes(hit.free)} of ${formatBytes(hit.total)}`;
-      if(USBINFO.fs&&!/^FAT/i.test(USBINFO.fs))$('usbFree').insertAdjacentHTML('beforeend',` <span id="usbFormat" class="bad small">This stick is ${esc(USBINFO.fs)}. The cabinet needs FAT32.</span>`);showGuide()}
+      if(USBINFO.fs&&!/^FAT/i.test(USBINFO.fs))$('usbFree').insertAdjacentHTML('beforeend',` <span id="usbFormat" class="bad small">This stick is ${esc(USBINFO.fs)}. FAT32 recommended.</span>`);showGuide()}
   }catch(e){console.warn('Free space',e)}
   $('usbName').textContent=usbLabel(root);showArcadeUsb();await showSaves();
   renderSummary();
@@ -2148,24 +2196,24 @@ async function checkStick(root,progress=()=>{}){
   const out=[],add=(level,title,text='',names=[])=>out.push({level,title,text,names});
   const size=async p=>{let d=root;const parts=p.split('/');for(const x of parts.slice(0,-1)){d=await tryDir(d,x);if(!d)return null}const h=await tryFile(d,parts.at(-1));return h?fileSize(h):null};
   progress(2,'The stick');
-  if(!USBINFO.fs)add('info','The format of the stick could not be checked.','It must be FAT32: look at its Properties on your computer.');
+  if(!USBINFO.fs)add('info','The format of the stick could not be checked.','FAT32 is recommended: look at its Properties on your computer.');
   else if(/^FAT/i.test(USBINFO.fs))add('ok',`Formatted as ${USBINFO.fs}`);
-  else add('bad',`Formatted as ${USBINFO.fs}. The cabinet needs FAT32.`,'Formatting erases the stick, so copy everything off it first. Smaller than 32 GB is preferred. For a larger drive use something like FAT32format GUI, but it is not guaranteed to work.');
+  else add('warn',`Formatted as ${USBINFO.fs}. FAT32 recommended.`,'Formatting erases the stick, so copy everything off it first. Smaller than 32 GB is preferred. For a larger drive use something like FAT32format GUI, but it is not guaranteed to work.');
   if(USBINFO.free!=null&&USBINFO.free<100*2**20)add('warn','Almost full.',`Only ${Math.floor(USBINFO.free/2**20)} MB is free. Games could fail to save.`);
   if(cabMode()){await checkCab(root,add,size,progress);return out}
-  if(await usbKitVersion(root)===null)add('bad','The cabinet kit is not on this stick, or its copy was stopped.','Choose the stick again in step 1: it has the steps.');
+  if(await usbKitVersion(root)===null)add('bad','Pegasus is not on this stick, or its copy was stopped.','Choose the stick again in step 1: it has the steps.');
   else{
     const lost=[];for(const p of KIT_FILES)if(!(await size(p)>0)){
       // Chrome hides .cfg files from web pages: server.py looks, or the user does.
       if(p===KIT_CFG&&await size(p)===null){const m=await matchUsb(root).catch(()=>null);if(m?.kitCfg>0)continue;
         if(m?.kitCfg===undefined){add('info',`Chrome does not show ${KIT_CFG} to this page, so it was not checked.`,'Look in the cabinet-kit folder on the stick: the file should be there.');continue}}
       lost.push(p)}
-    if(lost.length)add('bad',`${lost.length} kit file${lost.length===1?' is':'s are'} missing or empty.`,'Copy them from the kit zip again.',lost);else add('ok','The main cabinet kit files are there');
+    if(lost.length)add('bad',`${lost.length} Pegasus file${lost.length===1?' is':'s are'} missing or empty.`,'Copy them from sonic-cabinet-kit.zip again.',lost);else add('ok','The main Pegasus files are there');
   }
   {
     const st=await cabinetState(root);
-    if(st.none)add('bad','No cabinet update on this stick.','A cabinet without the kit will not offer to install it.');
-    else if(st.team||st.exposed)add('bad',`The cabinet update is ${st.what}, not the kit's.`,'Copy SonicUpdate.state from the kit zip again.');
+    if(st.none)add('bad','No cabinet update on this stick.','A cabinet without Pegasus will not offer to install it.');
+    else if(st.team||st.exposed)add('bad',`The cabinet update is ${st.what}, not the one for Pegasus.`,'Copy SonicUpdate.state from sonic-cabinet-kit.zip again.');
     else add('ok','The cabinet update is there');
   }
   const builtin=(await usbText(root,['cabinet-kit',KIT_FEATURES])||'').includes(BUILTIN_FEATURE),roms=await tryDir(root,'ROMs'),dirs=[];
@@ -2176,7 +2224,7 @@ async function checkStick(root,progress=()=>{}){
     const label=FOLDER_LABEL[folder]||folder,files=new Map(),subs=[];
     for await(const [n,h] of dir.entries())if(h.kind==='directory')subs.push([n,h]);else if(!n.startsWith('._'))files.set(n.toLowerCase(),[n,h]);
     const meta=await tryFile(dir,'metadata.pegasus.txt');
-    if(!meta){if([...files.values()].some(([n])=>consoleSys(n)||ext(n)==='.zip'))add('bad',`${label}: the menu file is missing, so its games are not shown.`,'Copy it from the kit zip.',[`ROMs/${folder}/metadata.pegasus.txt`]);continue}
+    if(!meta){if([...files.values()].some(([n])=>consoleSys(n)||ext(n)==='.zip'))add('bad',`${label}: the menu file is missing, so its games are not shown.`,'Copy it from sonic-cabinet-kit.zip.',[`ROMs/${folder}/metadata.pegasus.txt`]);continue}
     const text=await (await meta.getFile()).text(),exts=folderExts(text),hidden=ignoredFiles(text),shown=new Map();
     for(const [k,v] of files)if(exts.includes(ext(k))&&!hidden.has(k))shown.set(k,v);
     for(const raw of entryFiles(text)){
@@ -2207,7 +2255,7 @@ async function checkStick(root,progress=()=>{}){
     }
   }
   const n=(a,one,many)=>`${a.length} ${a.length===1?one:many}`,it=a=>a.length===1?'it':'them';
-  if(cores.size)add('bad',`${cores.size} emulator${cores.size===1?' is':'s are'} missing, so some games cannot start.`,'Copy the files from the kit zip to cabinet-kit/cores.',[...cores].map(([c,l])=>`${l}: ${c}`));
+  if(cores.size)add('bad',`${cores.size} emulator${cores.size===1?' is':'s are'} missing, so some games cannot start.`,'Copy the files from sonic-cabinet-kit.zip to cabinet-kit/cores.',[...cores].map(([c,l])=>`${l}: ${c}`));
   if(plays)add('bad','Some Genesis games use the built-in emulator, but this stick\'s cabinet update does not have that.','Choose another emulator for them.');
   if(damaged.length)add('bad',`${n(damaged,'arcade zip is','arcade zips are')} damaged.`,`Copy ${it(damaged)} again.`,damaged);
   if(empty.length)add('bad',`${n(empty,'game file is','game files are')} empty.`,`Copy ${it(empty)} again.`,empty);
@@ -2398,7 +2446,7 @@ async function scanAll(){
       }
       SCAN.cache=cache;
       scanProgress(96,'Matching games…');await classifyZips(true);
-      scanProgress(98,'Checking disk images (CHD)');await readArcadeDisks();evaluateArcade();
+      scanProgress(98,'Checking disk images (CHD)');await readArcadeDisks();await readUsbHelpers();evaluateArcade();
     }while(SCAN.again);
     $('scanBox').classList.add('hidden');
   }catch(e){scanProgress(0,`Your folders could not be read: ${errorText(e)}`)}
@@ -2515,7 +2563,7 @@ function sysOffered(sys){const c=CONSOLE_SYS[sys];return cabMode()?!!scFolders()
 function offeredFiles(){return CONSOLE.files.filter(f=>sysOffered(f.sys))}
 function notRecognised(){
   return [...SCAN.unknown,...(SCAN.zipUnknown||[]),...ARCADE.unreadable.map(rel=>({rel,why:`not readable as a ${ext(rel).slice(1)}`})),...CONSOLE.skipped.map(s=>({rel:s,why:''})),
-    ...CONSOLE.files.filter(f=>!sysOffered(f.sys)).map(f=>({rel:f.shown,why:`${CONSOLE_SYS[f.sys].label}: ${cabMode()?`${isExposed()?'sonic.exposed':'Team Encoder\'s menu'} does not have this system`:CONSOLE_SYS[f.sys].newKit?`the kit on this stick has no ROMs/${CONSOLE_SYS[f.sys].folder} folder (a newer kit has it)`:'RetroArch with Pegasus has no folder for this system; Team Encoder\'s menu plays it'}`}))];
+    ...CONSOLE.files.filter(f=>!sysOffered(f.sys)).map(f=>({rel:f.shown,why:`${CONSOLE_SYS[f.sys].label}: ${cabMode()?`${isExposed()?'sonic.exposed':'Team Encoder\'s menu'} does not have this system`:CONSOLE_SYS[f.sys].newKit?`this stick has no ROMs/${CONSOLE_SYS[f.sys].folder} folder (a newer version of Pegasus has it)`:'RetroArch with Pegasus has no folder for this system; Team Encoder\'s menu plays it'}`}))];
 }
 function renderScanSummary(){
   const tabs=tabCounts(),chips=TABS.filter(([k])=>tabs[k]?.all).map(([k,l])=>`<span class="chip">${esc(l)} <b>${tabs[k].all.toLocaleString('en-US')}</b></span>`);
@@ -2535,6 +2583,7 @@ function renderScanSummary(){
 // Step 3: one tab per system. Each list is sorted (rating by default), filtered ("Fits the cabinet", and "USA retail only" for consoles), searched, and shown 100 rows at a time.
 const VIEW={tab:null,limit:100,search:'',usaTouched:false},PAGE=100,OPEN_FAMILIES=new Set();
 function arcadeFits(g){return g.group==='ready'||g.group==='dual'}
+function arcadePick(g){return arcadeFits(g)||g.group==='need'}
 function tabCounts(){
   const out={};const add=(k,fit,sel)=>{const t=out[k]??={all:0,fit:0,sel:0};t.all++;if(fit)t.fit++;if(sel)t.sel++};
   // Arcade: games, not sets (the versions of one game count once, as the list shows them).
@@ -2559,10 +2608,10 @@ function sortRows(rows){
 }
 // Rows of the current tab as {key, title, rating, year, fit, compatible, section, render}.
 function tabRows(tab){
-  if(tab==='arcade')return ARCADE.games.map(g=>({key:g.name,title:g.title,rating:g.rating,year:g.year,fit:arcadeFits(g),compatible:arcadeFits(g),section:arcadeFits(g)?'':g.group,g}));
+  if(tab==='arcade')return ARCADE.games.map(g=>({key:g.name,title:g.title,rating:g.rating,year:g.year,fit:arcadePick(g),compatible:arcadeFits(g),section:arcadeFits(g)?'':g.group,g}));
   return offeredFiles().filter(f=>CONSOLE_SYS[f.sys].tab===tab).map(f=>({key:f.id,title:f.title,rating:f.rating,year:'',fit:f.group!=='big',compatible:f.group==='fits',section:f.group==='big'?'big':'',f}));
 }
-const SECTIONS={out:'Left out: does not fit the cabinet',bios:'BIOS and parent files',big:'Needs 4 or more buttons'};
+const SECTIONS={need:'Fits the cabinet, needs a BIOS file',out:'Left out: does not fit the cabinet',bios:'BIOS and parent files',big:'Needs 4 or more buttons'};
 function visibleRows(){
   const q=normalizeTitle(VIEW.search),all=!$('fitsOnly').checked,usa=VIEW.tab!=='arcade'&&$('usaOnly').checked;
   const rows=tabRows(VIEW.tab).filter(r=>(all||r.fit)&&(!usa||consoleUsaRetail(r.f))&&(!q||normalizeTitle(`${r.title} ${r.key} ${r.f?.rel||''}`).includes(q)));
@@ -2678,7 +2727,7 @@ function renderList(){
   const list=$('gameList');list.innerHTML='';if(!VIEW.tab)return;
   const groups=visibleGroups(),shown=groups.slice(0,VIEW.limit),rows=groups;let section=null;
   for(const grp of shown){const r=grp.head;
-    if(r.section!==section){section=r.section;if(section)list.appendChild(Object.assign(document.createElement('div'),{className:'list-group',textContent:`${SECTIONS[section]} (${groups.filter(x=>x.head.section===section).length})`}))}
+    if(r.section!==section){section=r.section;if(section)list.appendChild(Object.assign(document.createElement('div'),{className:'list-group',textContent:`${SECTIONS[section]} (${groups.filter(x=>x.head.section===section).length})`}));if(section==='need')list.lastChild.append(...biosButtons())}
     const row=r.g?arcadeRow(r.g):consoleRow(r.f);list.appendChild(row);
     if(!grp.others.length)continue;
     const open=OPEN_FAMILIES.has(grp.family),picked=grp.others.filter(o=>o.g?ARCADE.chosen.has(o.key):CONSOLE.chosen.has(o.key)).length,n=grp.others.length;
@@ -2696,13 +2745,23 @@ function renderList(){
     foot.querySelector('button').addEventListener('click',()=>{VIEW.limit+=PAGE;renderList();$('moreBtn')?.focus()});list.appendChild(foot)}
   renderTabInfo();
 }
+// The BIOS files that are missing, the one that most games need first; and a button for each.
+function missingBios(){
+  const need=new Map();for(const g of ARCADE.games)if(g.group==='need')for(const n of g.missing)need.set(n,(need.get(n)||0)+1);
+  return [...need].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(x=>x[0]);
+}
+function biosButtons(){
+  return missingBios().slice(0,4).map(n=>{const b=document.createElement('button');b.type='button';b.className='btn small add-bios';b.dataset.bios=n;b.textContent=`Add ${n}.zip…`;b.title='Choose your own copy on this computer. It goes on the stick with the games you pick.';
+    b.addEventListener('click',()=>$('biosFile').click());return b});
+}
+$('biosFile').addEventListener('change',async e=>{const files=[...e.target.files];e.target.value='';if(files.length)await addBios(files,missingBios())});
 function arcadeRow(g){
-  const pick=arcadeFits(g),row=document.createElement('div');row.className=`game-row arcade-row${pick?'':' out'}`;row.dataset.name=g.name;row.dataset.sys='arcade';row.dataset.group=g.group;
+  const pick=arcadePick(g),row=document.createElement('div');row.className=`game-row arcade-row${pick?'':' out'}`;row.dataset.name=g.name;row.dataset.sys='arcade';row.dataset.group=g.group;
   const detail=g.group==='bios'?formatBytes(g.size):`${esc(g.name)}.zip · ${formatBytes(g.size)}${g.disks?.length?` + ${esc(g.disks.map(d=>`${d.dir}/${d.name}`).join(', '))} · ${formatBytes(g.disks.reduce((t,d)=>t+d.size,0))}`:''} · ${esc(arcadeCtlText(g.ctl))}${g.ctl?.override?' (Neo Geo button list)':''}${g.year?` · ${esc(g.year)}`:''}${g.maker?` · ${esc(g.maker)}`:''}`;
-  const choice=pick?`<select class="emu-pick" aria-label="Emulator for ${esc(g.title)}" title="Emulator for this game"><option value="">Automatic (${esc(ARCADE_EMU[g.auto].label)})</option>${g.options.map(o=>`<option value="${o.key}" ${o.why?'disabled':''} ${g.picked&&g.emu===o.key?'selected':''}>${esc(ARCADE_EMU[o.key].label)}${o.why?` (${esc(o.why)})`:''}</option>`).join('')}</select>`:'';
-  row.innerHTML=`<label><input type="checkbox" class="pick" ${pick?'':'disabled'} ${ARCADE.chosen.has(g.name)?'checked':''} aria-label="${esc(g.title)}"><div><div class="game-title">${esc(g.title)}${ratingBadge(g.rating)}${g.group==='dual'?'<span class="tagx">two sticks · 1 player</span>':''}</div><small>${detail}${g.group==='out'?`<br>Left out: ${esc(g.reasons.join('; '))}`:''}${g.note?`<br><span class="emu-note">${esc(g.note)}</span>`:''}</small></div></label><div class="st ${g.emu?'ok':'bad'}">${esc(g.status)}${choice}</div>`;
+  const choice=arcadeFits(g)?`<select class="emu-pick" aria-label="Emulator for ${esc(g.title)}" title="Emulator for this game"><option value="">Automatic (${esc(ARCADE_EMU[g.auto].label)})</option>${g.options.map(o=>`<option value="${o.key}" ${o.why?'disabled':''} ${g.picked&&g.emu===o.key?'selected':''}>${esc(ARCADE_EMU[o.key].label)}${o.why?` (${esc(o.why)})`:''}</option>`).join('')}</select>`:'';
+  row.innerHTML=`<label><input type="checkbox" class="pick" ${pick?'':'disabled'} ${ARCADE.chosen.has(g.name)?'checked':''} aria-label="${esc(g.title)}"><div><div class="game-title">${esc(g.title)}${ratingBadge(g.rating)}${g.group==='dual'?'<span class="tagx">two sticks · 1 player</span>':''}</div><small>${detail}${g.group==='out'?`<br>Left out: ${esc(g.reasons.join('; '))}`:''}${g.note?`<br><span class="emu-note">${esc(g.note)}</span>`:''}</small></div></label><div class="st ${g.emu&&g.group!=='need'?'ok':'bad'}">${esc(g.status)}${choice}</div>`;
   if(pick){row.querySelector('input').addEventListener('change',e=>{if(e.target.checked)ARCADE.chosen.add(g.name);else ARCADE.chosen.delete(g.name);selectionChanged()});
-    row.querySelector('select').addEventListener('change',e=>{pickArcadeEmu(g.name,e.target.value)})}
+    row.querySelector('select')?.addEventListener('change',e=>{pickArcadeEmu(g.name,e.target.value)})}
   return row;
 }
 function consoleRow(f){
@@ -2723,17 +2782,18 @@ function consoleRow(f){
 // The Genesis emulator for a game from the folder. The checks are the USB's (read in step 1); without a USB only Genesis Plus GX.
 function genesisPick(f){
   if(cabMode())return '';
-  const usb=!!GENESIS.read,why=v=>v==='gpgx'?'':!usb?'choose the USB first':!GENESIS.known?'the folder\'s launch command is not the kit\'s':v==='pico'?(GENESIS.picoCore?'':'PicoDrive is not in cabinet-kit/cores'):builtinWhy(zipped(f)&&GENESIS.zips?f.name:f.target,GENESIS.builtin); // a folder that lists zips keeps the zip
+  const usb=!!GENESIS.read,why=v=>v==='gpgx'?'':!usb?'choose the USB first':!GENESIS.known?'the folder\'s launch command is not the usual one':v==='pico'?(GENESIS.picoCore?'':'PicoDrive is not in cabinet-kit/cores'):builtinWhy(zipped(f)&&GENESIS.zips?f.name:f.target,GENESIS.builtin); // a folder that lists zips keeps the zip
   const now=CONSOLE.mdPick.get(f.id)||'gpgx';
   return `<select class="md-pick" aria-label="Genesis emulator for ${esc(f.title)}" title="Emulator for this game">${genesisChoices(now).map(([v,l])=>`<option value="${v}" ${now===v?'selected':''} ${why(v)?'disabled':''}>${esc(l)}${why(v)?` (${esc(why(v))})`:''}</option>`).join('')}</select>`;
 }
 function renderTabInfo(){
   const tab=VIEW.tab,info=[];
   if(tab==='arcade'){
-    const good=ARCADE.games.filter(arcadeFits).length,games=ARCADE.games.filter(g=>g.group!=='bios').length;
+    const good=ARCADE.games.filter(arcadeFits).length,need=ARCADE.games.filter(g=>g.group==='need').length,games=ARCADE.games.filter(g=>g.group!=='bios').length;
     info.push(`${ARCADE.zips.size.toLocaleString('en-US')} arcade zip${ARCADE.zips.size===1?'':'s'} read, ${good} fit the cabinet (1 or 2 players, up to 3 buttons, a normal joystick, working in the emulator).`);
-    if(!$('fitsOnly').checked)info.push('FinalBurn Neo is used when it fits, then MAME 2003-Plus, then MAME 2010 (loads slower) when the kit has it.');
-    else if(games>good)info.push(`${games-good} more do not fit: untick "Fits the cabinet" to see why.`);
+    if(need)info.push(`${need} more would, but ${need===1?'needs':'need'} a BIOS file. The Top buttons and All shown leave ${need===1?'it':'them'} out.`);
+    if(!$('fitsOnly').checked){const use=Object.keys(ARCADE_EMU).filter(k=>ARCADE.emus[k]).map(k=>ARCADE_EMU[k].label+(ARCADE_EMU[k].last?' (loads slower)':''));if(use.length>1)info.push(`${use[0]} is used when it fits, then ${use.slice(1).join(', then ')}.`)}
+    else if(games>good+need)info.push(`${games-good-need} ${need?'':'more '}do not fit: untick "Fits the cabinet" to see why.`);
   }else if(tab){
     const files=offeredFiles().filter(f=>CONSOLE_SYS[f.sys].tab===tab),usa=$('usaOnly').checked;
     const shownFiles=usa?files.filter(consoleUsaRetail):files,hiddenNonUsa=files.length-shownFiles.length;
@@ -3171,7 +3231,7 @@ async function checkArcadeEmus(){
 // What each emulator says about a game on the USB: '' when it can be chosen. The one it has now and the folder's own can always be chosen.
 function arcadeEmuOptions(folder,item){
   const name=basename(item.key),from=ARCEMU.checks?.get(folder),keys=Object.keys(ARCADE_EMU),lists=k=>ARCADE.lists?.[k]?.games,ctl=arcadeGameAt(folder,name)?.ctl;
-  return keys.map(k=>({key:k,why:k===arcadeKeyOf(folder)||k===usbEmu(folder,item.key)?'':!ARRANGE.usb.get(folder)?.ownLaunch?'the start command of this folder is not the kit\'s':!Object.keys(lists(k)||{}).length?'its game list is not loaded':!from?.zips.has(name)?'the zip could not be checked':arcadeEmuProblem(k,arcadeMatch(k,name,from),lists(k)[name],ctl)}));
+  return keys.map(k=>({key:k,why:k===arcadeKeyOf(folder)||k===usbEmu(folder,item.key)?'':!ARRANGE.usb.get(folder)?.ownLaunch?'the start command of this folder is not the usual one':!Object.keys(lists(k)||{}).length?'its game list is not loaded':!from?.zips.has(name)?'the zip could not be checked':arcadeEmuProblem(k,arcadeMatch(k,name,from),lists(k)[name],ctl)}));
 }
 function arcadeEmuNote(folder,item){
   if(item.fixed)return 'has its own entry in metadata.pegasus.txt, outside this manager\'s part';
@@ -4736,7 +4796,7 @@ async function writeLook(root){
   try{
     if(!l){
       if(!ours){LOOK.saved=null;return {text:'The default menu look is on the stick already.',problem:false}}
-      const before=await read(dir,LOOK_BEFORE)||await read(dir,'theme.qml.original');if(!before)return {text:`The default look could not be put back: ${LOOK_BEFORE} is missing. Copy pegasus-frontend from the kit to the stick again.`,problem:true};
+      const before=await read(dir,LOOK_BEFORE)||await read(dir,'theme.qml.original');if(!before)return {text:`The default look could not be put back: ${LOOK_BEFORE} is missing. Copy pegasus-frontend from sonic-cabinet-kit.zip to the stick again.`,problem:true};
       await save(before);const at=await tryDir(dir,'assets');if(at){await removeIfExists(at,LOOK_PICTURE);await removeIfExists(at,LOOK_INTRO);await dropSounds(at,[])}await removeIfExists(dir,LOOK_BEFORE);LOOK.saved=null;
       // That file can be older than the stick's control pictures, and then does not show them.
       const card=patchKitTheme(before).state==='added'&&await hasOurPanels(root)?await applyArcadeTheme(root):'';
@@ -4818,7 +4878,7 @@ async function writeAll(){
     const sysWanted=SYSORDER.dirty?SYSORDER.list.map(x=>x.folder):null;
     if(arcadeN||cons.length){
       const stop=!STICK.kind?['No cabinet software on this stick yet','So the manager cannot tell where the games go. Choose what you want on it in step 1, then write again.']
-        :!cabMode()&&((arcadeN&&await usbKitVersion(root)===null)||await consolesNeedKit(root,cons))?['Put RetroArch on the stick first','The games go into the kit\'s folders, and they are not (all) on this stick. Step 1 has the download and the steps. Nothing was written.']:null;
+        :!cabMode()&&((arcadeN&&await usbKitVersion(root)===null)||await consolesNeedKit(root,cons))?['Put RetroArch on the stick first','The games go into the Pegasus folders, and they are not (all) on this stick. Step 1 has the download and the steps. Nothing was written.']:null;
       if(stop){await askConfirm(...stop,'OK',{cancel:false});$('setupGuide').classList.toggle('hidden',!STICK.kind);$('setupGuide').open=true;$('step1').scrollIntoView?.({block:'start'});return}
       // The stick is read again: the kit may have been copied by hand in between (a menu the user arranged keeps its order).
       const favs=FAVS.list,menus={...MENUS};await readArrangeUsb(root);FAVS.list=favs;keepMenus(menus);syncArrange();
@@ -4832,6 +4892,10 @@ async function writeAll(){
     // Games that are on the USB already count too, so this can be wrong: the user decides.
     const need=[...arcadeFiles().files,...cons].reduce((t,f)=>t+f.size,0);
     if(USBINFO.free!=null&&need>USBINFO.free+freed&&!await askConfirm('Not enough space on the USB',`The games you picked need about ${esc(formatBytes(need))}, and ${esc(formatBytes(USBINFO.free+freed))} is free${freed?' after that':''}. If they do not all fit, writing stops partway and some games will be missing.`,'Write anyway',{danger:true}))return;
+    if(arcadeN){
+      await arcadeAgain();const bare=arcadeFiles().games.filter(g=>g.missing.length),one=bare.length===1;
+      if(bare.length&&!await askConfirm(`${bare.length} game${one?'':'s'} will not start yet`,`<ul>${bare.slice(0,8).map(g=>`<li>${esc(g.title)} <span class="muted">(needs ${esc(biosNames([g]))})</span></li>`).join('')}${bare.length>8?`<li>and ${bare.length-8} more</li>`:''}</ul>Not in your folders and not on the stick: <b>${esc(biosNames(bare))}</b>. Add it in step 3 first, or write now and add it later.`,'Write anyway'))return;
+    }
     started=true;ARCADE.busy=true;lock(true);writeProgress(0,'Starting');
     const parts=[],removable=[];let problem=false;
     // First, so the new games have the space.

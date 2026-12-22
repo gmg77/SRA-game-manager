@@ -33,7 +33,7 @@ It opens at `http://localhost:8795`. The first start needs internet for the list
 
 ![Step 2: a folder with arcade and console games](docs/images/add-folders.jpg)
 
-**4. Pick games.** Only games that fit the cabinet are shown: up to 3 buttons and 2 players. **Top 25** is a good start, because fewer games are easier to choose from.
+**4. Pick games.** Only games that fit the cabinet are shown: up to 3 buttons and 2 players. **Top 25** is a good start, because fewer games are easier to choose from. Some arcade games, such as Neo Geo ones, also need a BIOS file (`neogeo.zip`). One that is already on the stick is used; if it is missing, the list says so and you can add your own copy.
 
 **5. Arrange the menu.** Drag systems and games into the order you want, and use **Find missing logos** or **Auto logos**. Click the star on a game to add it to **Favorites**, one menu for games of any system (RetroArch with Pegasus only). **+ New menu** makes a menu of your own, such as Shooters or Williams: type a name, find games by title, maker, system or year, and tick them (Pegasus only). All arcade games are in one **Arcade** menu, whichever emulator plays them. Open **Emulators** below the Arcade or Genesis games to choose another emulator for a game on the stick. **Remove from USB** marks a game to delete with the next Write (Pegasus only): the game, its pictures and its menu entry go, saves stay.
 
