@@ -26,7 +26,7 @@ a{color:var(--info)}img{max-width:100%}
 .topbar{position:sticky;top:0;z-index:40;background:rgba(16,15,14,.92);backdrop-filter:blur(10px)}
 .topbar::after{content:"";display:block;height:3px;background:linear-gradient(90deg,var(--accent) 0 64%,#fff 64% 80%,#e5282d 80% 92%,#1f92d1 92%)}
 .topbar-in{max-width:980px;margin:0 auto;height:60px;display:flex;align-items:center;gap:14px;padding:0 20px}
-/* A small orange wrench sits in the white tail of the badge; the floppy disk on Write to USB is drawn the same way. Both are our own drawings. */
+/* A small orange wrench sits in the white tail of the badge; the floppy disk on Write to USB, with three lines on its label, is drawn the same way. Both are our own drawings. */
 .logo svg{position:absolute;right:2px;bottom:2px;width:11px;height:11px;color:var(--accent2)}
 .logo{position:relative;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-style:italic;font-size:15px;letter-spacing:-.02em;color:#2a1500;background:linear-gradient(135deg,#ffd23f,#f58a12 74%,#fff 74.5%)}
 .brand-title{font-weight:800;letter-spacing:.06em;font-size:14px}.brand-title b{font-weight:900;color:var(--accent)}.brand-sub{font-size:12px;color:var(--muted)}
@@ -42,7 +42,7 @@ a{color:var(--info)}img{max-width:100%}
 .btn.danger{background:#2b1719;border-color:#7a3a3d;color:#ffa3a6}
 .btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}.btn.ghost:hover:not(:disabled){color:var(--text);background:var(--card2)}
 .btn.small{padding:5px 11px;min-height:32px;font-size:13px;border-radius:8px}
-.btn.big{min-height:52px;padding:12px 28px;font-size:17px;border-radius:12px;display:inline-flex;align-items:center;gap:10px}.btn.big svg{flex:none;width:22px;height:22px}
+.btn.big{min-height:52px;padding:12px 28px;font-size:17px;border-radius:12px;display:inline-flex;align-items:center;gap:10px}.btn.big svg{flex:none;width:30px;height:30px}
 /* steps */
 .shell{max-width:980px;margin:0 auto;padding:28px 20px 60px}
 .intro{margin:0 0 22px}.intro h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}.intro p{margin:0;color:var(--muted)}
@@ -129,7 +129,7 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 .genesis-row small{display:block;color:var(--muted);font-size:12.5px}
 .genesis-row select{background:var(--field);border:1px solid var(--line2);border-radius:7px;font-size:13px;padding:4px}
 /* step 4: arrange the menu */
-.order-only{display:contents}.logos-only .order-only{display:none}.logos-only .slot{cursor:pointer}
+.order-only{display:contents}
 .no-kit .has-kit{display:none}.paths{display:flex;flex-direction:column;gap:8px;margin-top:16px}
 .path{display:flex;gap:12px;align-items:flex-start;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer}.path:hover{border-color:#94734f}.path:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
 .path input{flex:none;accent-color:var(--accent);width:16px;height:16px;margin:4px 0 0}.path span>span{display:block;color:var(--muted);font-size:13px}
@@ -218,9 +218,10 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 .result h3{margin:0 0 6px;font-size:17px}.result p{margin:6px 0;font-size:14px;color:#efe2d2}
 .result ul{margin:6px 0;padding-left:18px;font-size:13px;color:var(--muted)}
 footer{max-width:980px;margin:0 auto;padding:0 20px 40px;font-size:12px;color:var(--muted2);line-height:1.6}
-footer a{color:var(--info)}footer h2{font-size:13px;margin:0 0 8px;color:var(--muted)}footer dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0}footer dt{color:var(--muted)}footer dd{margin:0}
+footer a{color:var(--info)}footer dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0}footer dt{color:var(--muted)}footer dd{margin:0}
 @media(max-width:600px){footer dl{grid-template-columns:1fr;gap:2px}footer dd{margin-bottom:8px}}
-/* A picture beside the credits: templates/credits.png, shown only when the file is there. */
+/* The credits fold out. A picture beside them: templates/credits.png, shown only when the file is there. */
+footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}footer details[open]>summary{margin-bottom:8px}
 .credits-in{display:flex;gap:28px;align-items:center}.credits-in>div{flex:1;min-width:0}#creditsPic{flex:none;max-width:280px;max-height:230px;border-radius:10px}@media(max-width:700px){.credits-in{flex-direction:column;align-items:flex-start}}
 /* dialogs */
 .overlay{position:fixed;inset:0;background:rgba(9,6,3,.82);backdrop-filter:blur(6px);z-index:100;display:grid;place-items:center;padding:22px}
@@ -265,6 +266,11 @@ footer a{color:var(--info)}footer h2{font-size:13px;margin:0 0 8px;color:var(--m
         <dl id="usbFacts" class="facts">
           <dt>Stick</dt><dd id="usbName"></dd>
           <dt>Cabinet setup</dt><dd id="kitState" role="status"></dd>
+          <dt class="setup-row">Version</dt><dd id="setupVersion" class="setup-row"></dd>
+          <dt class="setup-row">Made for</dt><dd id="setupFor" class="setup-row"></dd>
+          <dt class="setup-row">Update file</dt><dd id="setupFile" class="setup-row"></dd>
+          <dt class="setup-row">Software on it</dt><dd id="setupParts" class="setup-row"></dd>
+          <dt class="setup-row">Emulators</dt><dd id="usbInfo" class="setup-row"></dd>
           <dt>Free space</dt><dd id="usbFree">checking…</dd>
           <dt class="has-kit">Games on it</dt><dd class="has-kit"><div id="usbCounts" class="chips"></div></dd>
           <dt class="has-kit">Saves</dt><dd class="has-kit"><span id="savesState">checking…</span> <button id="backupBtn" class="btn small ghost hidden" type="button">Back up</button> <button id="restoreSavesBtn" class="btn small ghost" type="button">Restore from a backup</button></dd>
@@ -272,7 +278,6 @@ footer a{color:var(--info)}footer h2{font-size:13px;margin:0 0 8px;color:var(--m
         <div class="has-kit" style="margin-top:12px"><button id="checkBtn" class="btn small" type="button">Check this stick</button> <span class="muted small">Looks for missing files before you walk to the cabinet. Changes nothing.</span></div>
         <div id="checkResult" class="hidden" role="status"></div>
       </div>
-      <p id="usbInfo" class="muted small" style="margin:10px 0 0"></p>
       <div id="setupChoice" class="paths hidden" role="radiogroup" aria-labelledby="setupChoiceTitle">
         <b id="setupChoiceTitle">Select Cabinet SoftMod</b>
         <label class="path"><input type="radio" name="setup" value="cab19"><span><b>Team Encoder's menu for Supreme (19-inch)</b><span>Mystery Meets Sonic. Plays Sega games only: Genesis, 32X, Master System and Game Gear.</span></span></label>
@@ -437,7 +442,7 @@ footer a{color:var(--info)}footer h2{font-size:13px;margin:0 0 8px;color:var(--m
           <p class="muted small">Choose your cabinet's size. Pictures this manager made before are drawn again when you change it; labels you typed stay.</p></div>
         <p id="panelsLimited" class="muted small hidden" style="margin:0">Control pictures are off: the 17-inch cabinet needs other ones. SonicEncoder or Team Encoder's Deluxe game manager can make them. Games and logos are still written.</p>
       </div>
-      <button id="writeBtn" class="btn go big" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4.500 3H17l4 4v12.500A1.500 1.500 0 0 1 19.500 21h-15A1.500 1.500 0 0 1 3 19.500v-15A1.500 1.500 0 0 1 4.500 3zM7.500 3v5.500h8V3zM12.500 4.200h2v3.100h-2zM6.500 13v8h11v-8z"/></svg>Write to USB</button>
+      <button id="writeBtn" class="btn go big" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4.500 3H17l4 4v12.500A1.500 1.500 0 0 1 19.500 21h-15A1.500 1.500 0 0 1 3 19.500v-15A1.500 1.500 0 0 1 4.500 3zM7.500 3v5.500h8V3zM12.500 4.200h2v3.100h-2zM6.500 13v8h11v-8zM8.500 14.600h7v.900h-7zM8.500 16.600h7v.900h-7zM8.500 18.600h7v.900h-7z"/></svg>Write to USB</button>
       <div id="writeBox" class="hidden" aria-live="polite"><div class="bar"><div id="writeBar"></div></div><div id="writeStatus" class="muted small"></div></div>
       <div id="writeResult" class="result hidden" role="status"><h3 id="writeTitle"></h3><div id="writeText"></div><ul id="writeRemovable" class="hidden"></ul></div>
     </div>
@@ -445,8 +450,8 @@ footer a{color:var(--info)}footer h2{font-size:13px;margin:0 0 8px;color:var(--m
 </main>
 
 <footer id="credits">
+  <details id="creditsBox"><summary>Credits</summary>
   <div class="credits-in"><div>
-  <h2>Credits</h2>
   <dl>
     <dt>Cabinet mod</dt><dd><a href="https://team-encoder.com/sonic" target="_blank" rel="noopener">Mystery Meets Sonic</a> by <a href="https://team-encoder.com/" target="_blank" rel="noopener">Team Encoder</a>: the original Sonic cabinet mod that everything here starts from.</dd>
     <dt>Ratings</dt><dd id="ratingCredit"></dd>
@@ -456,6 +461,7 @@ footer a{color:var(--info)}footer h2{font-size:13px;margin:0 0 8px;color:var(--m
     <dt>Unpacking</dt><dd>zip.js (BSD-3-Clause) and libarchive.js (MIT)</dd>
   </dl>
   </div><img id="creditsPic" class="hidden" alt=""></div>
+  </details>
 </footer>
 
 <!-- questions -->
@@ -737,7 +743,10 @@ const SC_FOLDERS={megadrive:{at:['SonicCab'],exts:['.md','.gen','.smd','.bin'],d
   pce:scSystem('pce',['.pce','.zip'],['.cue','.chd','.ccd','.m3u']),psx:scSystem('psx',['.pbp'],['.cue','.chd','.m3u']),dreamcast:scSystem('dc',['.cdi'],['.chd','.gdi','.m3u'])};
 // Team Encoder's own menu: Sega games only, in the cabinet's built-in emulator.
 const TEAM_FOLDERS={megadrive:SC_FOLDERS.megadrive,sega32x:SC_FOLDERS.sega32x,mastersystem:{at:['SonicCab'],exts:['.sms']},gamegear:{at:['SonicCab'],exts:['.gg']}};
-const isExposed=()=>STICK.found==='exposed',teamMode=()=>cabMode()&&!isExposed(),scFolders=()=>isExposed()?SC_FOLDERS:TEAM_FOLDERS,logosOnly=()=>cabMode()&&!teamMode();
+const isExposed=()=>STICK.found==='exposed',teamMode=()=>cabMode()&&!isExposed(),scFolders=()=>isExposed()?SC_FOLDERS:TEAM_FOLDERS;
+// sonic.exposed: the Sega games are one menu with one SonicCab/order.txt, as on Team Encoder's menu. Every other system is a menu of its
+// own, with its own order.txt and nine games to a page.
+const scOwnList=folder=>isExposed()&&scFolders()[folder]?.at.length>1,SC_PAGE=9;
 async function dirAt(root,parts){let d=root;for(const p of parts){d=d&&await tryDir(d,p);if(!d)return null}return d}
 async function hasPegasusMenus(root){const roms=await tryDir(root,'ROMs');if(roms)for await(const h of roms.values())if(h.kind==='directory'&&await tryFile(h,'metadata.pegasus.txt'))return true;return false}
 // True when the stick is another one, or has other software on it than before.
@@ -751,9 +760,7 @@ function setKind(){
   STICK.kind=STICK.found?STICK.found==='pegasus'?'pegasus':'cab':STICK.path?STICK.path==='pegasus'?'pegasus':'cab':null;
   for(const r of document.querySelectorAll('input[name=setup]'))r.checked=r.value===STICK.path;
   $('step5').classList.toggle('hidden',cabMode());$('step6').querySelector('.num').textContent=cabMode()?5:6;$('stepCount').textContent=cabMode()?'Five':'Six';
-  $('step4').classList.toggle('logos-only',logosOnly());
-  $('step4Title').textContent=logosOnly()?'Choose logos':'Arrange the menu';
-  $('step4Hint').textContent=logosOnly()?'Optional. Find or choose a logo for each game.':teamMode()?'The order the games appear in on the cabinet, four to a page.':'Drag a system to another place: 1st is the first menu on the cabinet. Click it to see its games.';
+  $('step4Hint').textContent=isExposed()?'The order the games appear in on the cabinet. Each system has its own list.':cabMode()?'The order the games appear in on the cabinet, four to a page.':'Drag a system to another place: 1st is the first menu on the cabinet. Click it to see its games.';
   $('panelsWhere').textContent=cabMode()?'shown before the game starts':'shown in the menu';
   $('setupChoice').classList.toggle('hidden',!!STICK.found);$('usbCard').classList.toggle('no-kit',!STICK.found);
   showGuide();
@@ -821,7 +828,7 @@ async function scCoins(root,games){
 }
 // Chrome names a drive root "\\" (no letter, no label): then the drive letter the server matched (refreshUsbStatus), or "USB drive".
 function usbLabel(r){const n=String(r?.name||'').replace(/[\\/]+$/,'');let d='';try{d=USBINFO.drive?.root||''}catch{}return n||d.replace(/[\\/]+$/,'')||'USB drive'}
-function showArcadeUsb(){const r=arcadeUsb();$('driveLabel').textContent=r?usbLabel(r):'No USB chosen';$('driveDot').classList.toggle('on',!!r);$('driveBtn').title=r?'Choose another USB stick':'Choose USB stick';$('usbInfo').textContent=STICK.found&&ARCADE.emuNote||'';$('usbBtn').textContent=r?'Change':'Choose USB stick';$('usbBtn').className=r?'btn':'btn primary'}
+function showArcadeUsb(){const r=arcadeUsb();$('driveLabel').textContent=r?usbLabel(r):'No USB chosen';$('driveDot').classList.toggle('on',!!r);$('driveBtn').title=r?'Choose another USB stick':'Choose USB stick';$('usbInfo').textContent=STICK.found&&ARCADE.emuNote||'not known';$('usbBtn').textContent=r?'Change':'Choose USB stick';$('usbBtn').className=r?'btn':'btn primary'}
 async function chooseArcadeUsb(){
   try{if(!window.showDirectoryPicker)throw new Error('Direct USB access is unavailable. Use Chrome or Edge on a desktop computer.');ARCADE.usb=await window.showDirectoryPicker({id:'sonicretroarch-usb',mode:'readwrite'})}
   catch(e){if(e?.name!=='AbortError')toast(errorText(e));return null}
@@ -850,7 +857,7 @@ async function refreshArcadeEmus(){
   const root=arcadeUsb(),keys=Object.keys(ARCADE_EMU),mine=root&&!cabMode()?await usbKitVersion(root):null;let emus={...ARCADE_DEFAULT_EMUS};
   if(cabMode())emus=Object.fromEntries(keys.map(k=>[k,isExposed()&&k==='fbneo']));
   else if(mine!==null)for(const k of keys)emus[k]=(await Promise.all(arcadeEmuFiles(k).map(p=>usbHas(root,p)))).every(Boolean);
-  ARCADE.emuNote=cabMode()?isExposed()?'Arcade games run in FinalBurn Neo on this setup.':'Games this menu can play: Genesis, 32X, Master System and Game Gear.':mine!==null?`Emulators on this USB: ${(await usbEmulators(root,emus)).join(', ')||'none'}.`:'';
+  ARCADE.emuNote=cabMode()?isExposed()?'Inside the RetroArch app. Arcade games run in FinalBurn Neo.':'The cabinet\'s own Sega emulator: Genesis, 32X, Master System and Game Gear.':mine!==null?`${(await usbEmulators(root,emus)).join(', ')||'none'}.`:'';
   ARCADE.emuWhere=cabMode()?isExposed()?'sonic.exposed does not have':'Team Encoder\'s menu does not have':mine!==null?'this USB does not have':'needs a stick that has it';
   const changed=JSON.stringify(emus)!==JSON.stringify(ARCADE.emus);ARCADE.emus=emus;showArcadeUsb();if(changed)showReadyCount();
   if(changed&&ARCADE.zips.size){evaluateArcade();renderAll()}
@@ -1268,18 +1275,109 @@ const layoutChanged=()=>!cabMode()&&LAYOUT.on!==(LAYOUT.stored||'19');
 function showLayout(){for(const r of document.querySelectorAll('input[name=layout]'))r.checked=r.value===LAYOUT.on;$('layoutOpt').classList.toggle('hidden',cabMode())}
 for(const r of document.querySelectorAll('input[name=layout]'))r.addEventListener('change',()=>{if(ARCADE.busy)return showLayout();LAYOUT.choice=LAYOUT.on=r.value;renderSummary()});
 $('arcadePanels').addEventListener('change',()=>renderSummary());
-// {size: the cabinet the update says it is for ('19' | '17' | null), none, what, team, is17, s17}
+// {size: the cabinet the update says it is for ('19' | '17' | null), none, what, team, is17, s17, kit, t19, files: [[name, size]]}
 async function cabinetState(root){
   const size=async n=>{const h=await tryFile(root,n);return h?fileSize(h):null},s=await size('SonicUpdate.state'),s17=await size('SonicUpdate17.state');
   const version=(await usbText(root,KIT_APP_VERSION.split('/'))||'').trim(),features=await usbText(root,['cabinet-kit',KIT_FEATURES])||'',kit=KIT_SIZES.has(s);
   // Only a kit with the built-in emulator launcher is made per cabinet size: an odd version number is 17-inch, an even one 19-inch.
   const made=/^\d{9}$/.test(version)&&features.includes(BUILTIN_FEATURE)&&!kit?Number(version)%2?'17':'19':null;
   const is17=s===TEAM17_SIZE,team=is17||s===TEAM19_SIZE||s17===TEAM17_SIZE,what=kit?'the update for Pegasus':s===TEAM19_SIZE?'Team Encoder\'s 19-inch update':s===EXPOSED1_SIZE?'sonic.exposed\'s update, made for a 19-inch cabinet':team?'Team Encoder\'s 17-inch update':s!=null||s17!=null?'a cabinet update this manager does not know':'no cabinet update';
-  return {size:made,none:s==null&&s17==null,what,team,exposed:s===EXPOSED1_SIZE,is17,s17:s17!=null};
+  return {size:made,none:s==null&&s17==null,what,team,exposed:s===EXPOSED1_SIZE,is17,s17:s17!=null,kit,t19:s===TEAM19_SIZE,files:[['SonicUpdate.state',s],['SonicUpdate17.state',s17]].filter(f=>f[1]!=null)};
 }
 function pickFile(accept){
   return new Promise(r=>{const i=document.createElement('input');i.type='file';i.accept=accept;i.id='basePicker';i.className='hidden';document.body.appendChild(i);
     const end=f=>{i.remove();r(f)};i.addEventListener('change',()=>end(i.files[0]||null));i.addEventListener('cancel',()=>end(null));i.click()});
+}
+// The rows under "Cabinet setup" are the same for every setup: its version, the cabinet it is made for, the update file with its size
+// and checksum, and the software the setup has on the stick. All of it is read from the stick; nothing is written.
+const CABINET_NAME={17:'17-inch (Deluxe)',19:'19-inch (Supreme)'};
+// From the update file. sonic.exposed is only made for the 19-inch cabinet; the update that comes with Pegasus works on both.
+function madeFor(st){
+  if(cabMode()&&isExposed())return CABINET_NAME[19];
+  return st.size?CABINET_NAME[st.size]:st.kit?`${CABINET_NAME[17]} and ${CABINET_NAME[19]}`:st.is17||st.s17?CABINET_NAME[17]:st.exposed||st.t19?CABINET_NAME[19]:'';
+}
+// Pegasus names its version in cabinet-kit/kit.txt. The other two are known by the size of their update file; Team Encoder's has no number here.
+function setupVersion(st,mine){
+  const other='not one this manager knows';
+  if(cabMode())return st.none?'not known':isExposed()?st.exposed?'release 1':other:st.team?'no version number':st.kit?'the update for Pegasus':other;
+  if(mine===null)return 'not known';
+  const name=+/^\d+/.exec(mine)?.[0]===KIT_NEWEST.number?`${KIT_NEWEST.name} `:'';
+  return `<span>${name}<span class="muted mono">${esc(mine)}</span></span>${kitIsOld(mine)?`<button type="button" class="old-kit" title="Show how to update Pegasus">Out of date: version ${KIT_NEWEST.name} is out</button>`:''}`;
+}
+// A file's SHA-256, to compare a copy with the download. The file is read once: the answer is kept by name, size and date, also for the next visit.
+const SUMS={key:'sonicretroarch-update-sums',max:2**30,known:null,busy:new Map()};
+function fileSum(file){
+  const id=`${file.name}:${file.size}:${file.lastModified}`;
+  if(!SUMS.known){SUMS.known=new Map();try{for(const [k,v] of Object.entries(JSON.parse(localStorage.getItem(SUMS.key)||'{}')))if(/^[0-9a-f]{64}$/.test(v))SUMS.known.set(k,v)}catch{}}
+  if(SUMS.known.has(id))return Promise.resolve(SUMS.known.get(id));
+  if(!SUMS.busy.has(id))SUMS.busy.set(id,(async()=>{
+    const sum=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');
+    SUMS.known.set(id,sum);try{localStorage.setItem(SUMS.key,JSON.stringify(Object.fromEntries([...SUMS.known].slice(-12))))}catch{}
+    return sum;
+  })().finally(()=>SUMS.busy.delete(id)));
+  return SUMS.busy.get(id);
+}
+// An Android app's version name, from the AndroidManifest.xml inside its .apk. That file is binary XML: a list of texts, then the tags;
+// the first tag is <manifest>, and its versionName attribute points into the list. '' when it cannot be read.
+function manifestVersion(d){
+  const v=new DataView(d.buffer,d.byteOffset,d.byteLength);if(d.length<36||v.getUint16(0,true)!==3||v.getUint16(8,true)!==1)return '';
+  const head=v.getUint16(10,true),count=v.getUint32(16,true),utf8=!!(v.getUint32(24,true)&256),base=8+v.getUint32(28,true);
+  const text=k=>{
+    if(k>=count)return '';let o=base+v.getUint32(8+head+4*k,true);
+    if(utf8){if(d[o++]&128)o++;let n=d[o++];if(n&128)n=(n&127)<<8|d[o++];return new TextDecoder().decode(d.subarray(o,o+n))}
+    let n=v.getUint16(o,true);o+=2;if(n&0x8000){n=(n&0x7fff)<<16|v.getUint16(o,true);o+=2}return new TextDecoder('utf-16le').decode(d.subarray(o,o+2*n));
+  };
+  for(let p=8+v.getUint32(12,true);p+36<=d.length;){
+    const size=v.getUint32(p+4,true);if(size<8)break;
+    if(v.getUint16(p,true)===0x102){
+      const start=v.getUint16(p+24,true),each=v.getUint16(p+26,true),n=v.getUint16(p+28,true);
+      for(let a=0;a<n;a++){const o=p+16+start+a*each;if(text(v.getUint32(o+4,true))==='versionName'){const raw=v.getUint32(o+8,true);return raw===0xffffffff?'':text(raw)}}
+      return '';
+    }
+    p+=size;
+  }
+  return '';
+}
+const APK_VERSION=new Map();
+async function apkVersion(h){
+  try{
+    const f=await h.getFile(),id=`${f.name}:${f.size}:${f.lastModified}`;
+    if(!APK_VERSION.has(id))APK_VERSION.set(id,manifestVersion(new Uint8Array(await (await zipRomBlob(f,'AndroidManifest.xml')).arrayBuffer())).replace(/_GIT$/i,'').slice(0,40));
+    return APK_VERSION.get(id);
+  }catch{return ''}
+}
+// The parts a setup has on the stick, the apps with their version. need: the setup does not work without it, so it is named when it is missing; other parts only when they are there.
+async function setupParts(root,st){
+  const out=[],has=p=>usbHas(root,p.split('/')),dir=p=>usbHasDir(root,p.split('/'));
+  const part=(name,on,path,need=true)=>{if(on)out.push(`<span title="${esc(path)}"><span class="ok">✓</span> ${esc(name)}</span>`);else if(need)out.push(`<span class="bad" title="${esc(path)}">✗ ${esc(name)} missing</span>`)};
+  part('Cabinet update',!st.none,st.files[0]?.[0]||'SonicUpdate.state');
+  if(!cabMode()){
+    const apps=[],cores=[];
+    for(const [list,at,end] of [[apps,'apps','.apk'],[cores,'cores','_libretro_android.so']]){const d=await dirAt(root,['cabinet-kit',at]);if(d)for await(const [n,h] of d.entries())if(h.kind==='file'&&n.toLowerCase().endsWith(end))list.push([n,h])}
+    for(const [n,h] of apps.sort((a,b)=>a[0].localeCompare(b[0])))part(`${n.replace(/^\d+-/,'').replace(/\.apk$/i,'')} ${await apkVersion(h)}`.trim(),true,`cabinet-kit/apps/${n}`);
+    part('Menu theme',await has(KIT_THEME),KIT_THEME);part('RetroArch settings',await has(KIT_CFG),KIT_CFG);
+    part(cores.length?`${cores.length} emulator${cores.length===1?'':'s'}`:'Emulators',cores.length>0,'cabinet-kit/cores');
+    part('BIOS folder',await dir('bios'),'bios',false);part('Game folders',await dir('ROMs'),'ROMs',false);
+  }else if(isExposed()){
+    const app=await dirAt(root,['SonicCab','retroarch']),h=app&&await tryFile(app,'RetroArch.apk');part(`RetroArch ${h?await apkVersion(h):''}`.trim(),!!h,'SonicCab/retroarch/RetroArch.apk');
+    part('BIOS folder',await dir(SC_SYSTEM),SC_SYSTEM,false);part('Game folders',await dir('SonicCab/systems'),'SonicCab/systems',false);
+  }else part('Game folder',await dir('SonicCab/roms'),'SonicCab/roms',false);
+  return out.join('');
+}
+// Reading the stick does not wait for these rows: the software row opens the app files, and the checksum reads the whole update file.
+const META={run:0};
+async function showMeta(root,st){
+  const run=++META.run,on=!!STICK.found;for(const e of document.querySelectorAll('#usbFacts .setup-row'))e.classList.toggle('hidden',!on);if(!on)return;
+  $('setupVersion').innerHTML=setupVersion(st,USBINFO.kit);$('setupFor').textContent=madeFor(st)||'not known';$('setupParts').textContent='checking…';
+  $('setupFile').innerHTML=st.files.map(([n,size])=>`<span><span class="mono">${n}</span> · <span title="${size.toLocaleString('en-US')} bytes">${size?formatBytes(size):'empty'}</span> · checksum <span class="mono sum" data-file="${n}">reading…</span></span>`).join('')||'<span class="bad">missing</span>';
+  // The checksum comes later: the whole file is read for it. A line that was drawn again meanwhile gets its own answer.
+  for(const el of $('setupFile').querySelectorAll('.sum'))(async()=>{
+    try{
+      const h=await tryFile(root,el.dataset.file),f=h&&await h.getFile();if(!f||f.size>SUMS.max||!globalThis.crypto?.subtle){el.textContent='not read';return}
+      const sum=await fileSum(f);el.textContent=sum.slice(0,12);el.title=`SHA-256: ${sum}`;
+    }catch{el.textContent='not read'}
+  })();
+  const parts=await setupParts(root,st);if(run===META.run)$('setupParts').innerHTML=parts;
 }
 // Step 1's "Cabinet setup" line: what is on the stick, and what to watch out for. ready: the cabinet can be set up from this stick.
 async function showSetup(root){
@@ -1291,17 +1389,17 @@ async function showSetup(root){
     // The 17-inch cabinet has other button wiring and a picture of another size.
     CAB.limited=teamMode()&&(st.is17||st.s17||st.none&&STICK.path==='cab17');if(CAB.limited)ARRANGE.controls.clear();
     const app=!!await usbHas(root,['SonicCab','retroarch','RetroArch.apk']),exposed=STICK.found==='exposed'&&app&&!st.none;
-    if(exposed){ready=true;ok(`sonic.exposed is on this stick${await fileSize(await tryFile(root,'SonicUpdate.state'))===EXPOSED1_SIZE?' (release 1)':''}`);note('For a 19-inch (Supreme) cabinet.')}
+    if(exposed){ready=true;ok('sonic.exposed')}
     else if(STICK.found==='exposed')bad(`sonic.exposed is not complete: ${[!app&&'SonicCab/retroarch/RetroArch.apk',st.none&&'SonicUpdate.state'].filter(Boolean).join(' and ')} ${!app&&st.none?'are':'is'} missing.`);
     else if(STICK.found==='team'&&!st.none){
       // The kit's update with Team Encoder's folder, but without the kit's own folder.
       const kit=/for Pegasus/.test(st.what);ready=!kit;
       if(kit)bad('This stick has the cabinet update for Pegasus, but not its cabinet-kit folder.');
-      else{ok('Team Encoder\'s Mystery Meets Sonic is on this stick');if(!/Team Encoder/.test(st.what))note('Its cabinet update is another version than the ones this manager knows.');if(st.s17)note('For a 17-inch (Deluxe) cabinet.');else if(/19-inch/.test(st.what))note('For a 19-inch (Supreme) cabinet.')}
+      else ok('Team Encoder\'s Mystery Meets Sonic');
     }else bad('The SonicCab folder is there, but SonicUpdate.state is missing, so the cabinet will not see this stick as an upgrade.');
   }else{
     const mine=USBINFO.kit;CAB.limited=false;
-    if(mine!==null){ready=!st.none;ok(`Pegasus</span> <span class="muted mono">${esc(mine)}`);if(kitIsOld(mine)){help=true;say.push(`<button type="button" class="old-kit" title="Show how to update Pegasus">Out of date: version ${KIT_NEWEST.name} is out</button>`)}}
+    if(mine!==null){ready=!st.none;ok('Pegasus');if(kitIsOld(mine))help=true}
     else bad('Pegasus is not complete (cabinet-kit/kit.txt is missing).');
     if(STICK.both)note('sonic.exposed is on this stick too. It removes Pegasus from the cabinet, so use one of the two.');
     if(st.none)bad('SonicUpdate.state is missing, so the cabinet will not offer the install.');else if(st.team||st.exposed){help=true;bad(`The cabinet update is ${esc(st.what)}, not the one for Pegasus.`)}
@@ -1309,7 +1407,7 @@ async function showSetup(root){
   const keeps=CAB.limited;$('arcadePanels').disabled=keeps;$('panelsLimited').classList.toggle('hidden',!keeps);
   const stored=(await usbText(root,LAYOUT_PATH)||'').trim().slice(0,2);LAYOUT.stored=/^1[79]$/.test(stored)?stored:null;
   LAYOUT.on=LAYOUT.choice||st.size||LAYOUT.stored||'19';showLayout();
-  $('kitState').innerHTML=say.join('');STICK.ready=ready;showGuide();
+  $('kitState').innerHTML=say.join('');showMeta(root,st).catch(e=>console.warn('Setup rows',e));STICK.ready=ready;showGuide();
   // The steps are only there when something has to be done, and open when the stick cannot be used yet.
   $('setupGuide').classList.toggle('hidden',!STICK.kind||ready&&!help);$('setupGuide').open=!ready;
 }
@@ -2198,19 +2296,31 @@ function entryFiles(text){
   for(const r of text.split('\n')){const l=r.replace(/\r$/,''),m=/^files?:[ \t]*(.*)$/.exec(l);if(m){on=true;if(m[1].trim())out.push(m[1].trim());continue}if(on&&/^[ \t]+\S/.test(l))out.push(l.trim());else on=false}
   return out;
 }
-// The same for RetroArch without Pegasus (SonicCab).
-const SC_BIOS=[{folder:'psx',what:'PlayStation games',file:'scph5501.bin'},{folder:'nes',exts:['.fds'],what:'Famicom Disk System games (.fds)',file:'disksys.rom'},{folder:'pce',exts:['.cue','.chd','.ccd','.m3u'],what:'TurboGrafx-16 CD games',file:'syscard3.pce'}];
+// The same for RetroArch without Pegasus (SonicCab), as the stick's own SonicCab/retroarch/system/README.txt lists them. need: 'needed' (the
+// games do not start without it), 'recommended' or 'optional'. files: the ones a game file uses. Sega CD games use the BIOS in the cabinet.
+const SC_SYSTEM='SonicCab/retroarch/system',PSX_BIOS=['scph5500.bin','scph5501.bin','scph5502.bin'];
+// The PlayStation BIOS of a game's region (Japan, US, Europe), from the region in its file name; US when it names none.
+function psxBios(name){const r=/\(([^)]*\b(?:USA|World|Japan|Asia|Europe|Australia|Germany|France|Spain|Italy|UK)\b[^)]*)\)/i.exec(name)?.[1]||'';return PSX_BIOS[!r||/\b(USA|World)\b/i.test(r)?1:/\b(Japan|Asia)\b/i.test(r)?0:2]}
+const SC_BIOS=[{folder:'nes',exts:['.fds'],what:'Famicom Disk System games (.fds)',need:'needed',files:()=>['disksys.rom']},{folder:'pce',exts:['.cue','.chd','.ccd','.m3u'],what:'TurboGrafx-16 CD games',need:'needed',files:()=>['syscard3.pce']},
+  {folder:'psx',what:'PlayStation games',need:'recommended',files:n=>[psxBios(n)]},{folder:'gba',what:'Game Boy Advance games',need:'optional',files:()=>['gba_bios.bin']},
+  {folder:'gb',what:'Game Boy games',need:'optional',files:n=>ext(n)==='.gbc'?['gbc_bios.bin']:['.zip','.7z'].includes(ext(n))?['gb_bios.bin','gbc_bios.bin']:['gb_bios.bin']},{folder:'dreamcast',what:'Dreamcast games',need:'optional',files:()=>['dc/dc_boot.bin','dc/dc_flash.bin']}];
 async function checkCab(root,add,size,progress){
   const lost=[];for(const p of isExposed()?['SonicUpdate.state','SonicCab/retroarch/RetroArch.apk']:await size('SonicUpdate17.state')>0?[]:['SonicUpdate.state'])if(!(await size(p)>0))lost.push(p);
   if(lost.length)add('bad','The cabinet software is not complete on this stick.','Unzip the download to the top of the stick again (see step 1).',lost);else add('ok','The main cabinet files are there');
-  const list=ARCADE.lists?.fbneo?.games,empty=[],damaged=[],needs=[],wrong=[],zippedSega=[],bios=[],nologo=new Map(),keys=Object.keys(scFolders());let total=0,step=0,arcade=0;
+  const list=ARCADE.lists?.fbneo?.games,empty=[],damaged=[],needs=[],wrong=[],zippedSega=[],bios={needed:[],recommended:[],optional:[],found:[]},nologo=new Map(),keys=Object.keys(scFolders());let total=0,step=0,arcade=0;
   const crcs=async h=>({crcs:new Set((await zipCatalog(await h.getFile())).map(e=>e.crc))});
   for(const folder of keys){
     progress(5+90*step++/keys.length,scFolders()[folder].at.join('/'));
     const label=folder==='fbneo'?'Arcade':FOLDER_LABEL[folder],games=await scGames(root,folder),bare=[];total+=games.length;
     for(const g of games){if(await fileSize(g.h)===0)empty.push(`${label}: ${g.file}`);if(!await mediaFind(root,folder,basename(g.file),'logo'))bare.push(g.file)}
     if(bare.length)nologo.set(label,bare);
-    for(const b of SC_BIOS)if(b.folder===folder&&games.some(g=>!b.exts||b.exts.includes(ext(g.file)))&&!(await size(`SonicCab/retroarch/system/${b.file}`)>0))bios.push(`${b.what}: SonicCab/retroarch/system/${b.file}`);
+    for(const b of SC_BIOS){
+      const mine=b.folder===folder?games.filter(g=>!b.exts||b.exts.includes(ext(g.file))):[],gone=[];if(!mine.length)continue;
+      for(const f of [...new Set(mine.flatMap(g=>b.files(g.file)))].sort())if(await size(`${SC_SYSTEM}/${f}`)>0)bios.found.push(`${b.what}: ${f}`);else gone.push(f);
+      // A PlayStation game also starts with the BIOS of another region.
+      let other=false;if(folder==='psx'&&gone.length)for(const f of PSX_BIOS)other||=await size(`${SC_SYSTEM}/${f}`)>0;
+      for(const f of gone)bios[other?'optional':b.need].push(`${b.what}: ${SC_SYSTEM}/${f}${other?' (another PlayStation BIOS is there)':''}`);
+    }
     if(folder==='megadrive'){const d=await dirAt(root,['SonicCab','roms']);if(d)for await(const [n,h] of d.entries())if(h.kind==='file'&&['.zip','.7z'].includes(ext(n)))zippedSega.push(n)}
     if(folder!=='fbneo'||!games.length)continue;arcade=games.length;
     const dir=await dirAt(root,[...scFolders().fbneo.at,'roms']),from={zips:new Map(),chds:new Map()};
@@ -2218,19 +2328,30 @@ async function checkCab(root,add,size,progress){
     // The Neo Geo BIOS may be in RetroArch's own folder instead.
     const neo=await dirAt(root,['SonicCab','retroarch','system','fbneo']);
     if(neo)for await(const [n,h] of neo.entries())if(h.kind==='file'&&ext(n)==='.zip'&&!from.zips.has(basename(n).toLowerCase()))try{from.zips.set(basename(n).toLowerCase(),await crcs(h))}catch{}
-    if(list)for(const g of games){const k=basename(g.file).toLowerCase();if(!from.zips.has(k))continue;const r=arcadeMatch('fbneo',k,from);
-      if(r.code==='needs')needs.push(`${g.file} needs ${r.needs.map(x=>`${x}.zip`).join(', ')}`);else if(r.code==='wrong'||r.code==='diskwrong')wrong.push(g.file)}
+    // A BIOS zip (Neo Geo and the like) is told apart from a parent zip: it goes with the other BIOS files.
+    // A game in a .7z is not opened here: only the BIOS zip its list entry names is looked for.
+    const lacks=new Map(),used=new Map(),sevens=new Set(games.filter(g=>ext(g.file)==='.7z').map(g=>basename(g.file).toLowerCase())),lack=(x,g)=>lacks.set(x,[...(lacks.get(x)||[]),g.file]);
+    if(list)for(const g of games){const k=basename(g.file).toLowerCase();
+      if(ext(g.file)==='.7z'){const seen=new Set([k]);for(let p=list[k]?.o;p&&list[p]&&!seen.has(p);p=list[p].o){seen.add(p);if(!list[p].b)continue;if(from.zips.has(p))used.set(p,`${p}.zip`);else if(sevens.has(p))used.set(p,`${p}.7z`);else lack(p,g);break}continue}
+      if(!from.zips.has(k))continue;const r=arcadeMatch('fbneo',k,from);
+      for(const p of r.parents||[])if(list[p]?.b)used.set(p,`${p}.zip`);
+      if(r.code==='needs'){const rest=r.needs.filter(x=>!list[x]?.b);for(const x of r.needs)if(list[x]?.b)lack(x,g);if(rest.length)needs.push(`${g.file} needs ${rest.map(x=>`${x}.zip`).join(', ')}`)}
+      else if(r.code==='wrong'||r.code==='diskwrong')wrong.push(g.file)}
+    for(const [x,a] of lacks)bios.needed.push(`Arcade games (${shortList(a)}): SonicCab/systems/arcade/roms/${x}.zip`);for(const [x,f] of used)if(!lacks.has(x))bios.found.push(`Arcade games: ${f}`);
   }
   const n=(a,one,many)=>`${a.length} ${a.length===1?one:many}`;
   if(zippedSega.length)add('bad',`${n(zippedSega,'Sega game is','Sega games are')} zipped, so the cabinet does not show ${zippedSega.length===1?'it':'them'}.`,'Unpack them in SonicCab/roms.',zippedSega);
   if(damaged.length)add('bad',`${n(damaged,'arcade zip is','arcade zips are')} damaged.`,'Copy them again.',damaged);
   if(empty.length)add('bad',`${n(empty,'game file is','game files are')} empty.`,'Copy them again.',empty);
   if(needs.length)add('bad',`${n(needs,'arcade game misses a file it needs','arcade games miss a file they need')}.`,'Put the named file in SonicCab/systems/arcade/roms.',needs);
-  if(bios.length)add('bad','A BIOS file is missing.','Put it there with exactly this name.',bios);
+  if(bios.needed.length)add('bad',bios.needed.length===1?'A BIOS file is missing.':`${bios.needed.length} BIOS files are missing.`,'The games named do not start without. Put each file at the place shown, with exactly this name.',bios.needed);
+  if(bios.recommended.length)add('warn',`${n(bios.recommended,'recommended BIOS file is','recommended BIOS files are')} not on the stick.`,'Most games start without, but some do not run right. Put each file at the place shown, with exactly this name.',bios.recommended);
+  if(bios.optional.length)add('info',`${n(bios.optional,'optional BIOS file is','optional BIOS files are')} not on the stick.`,'The games start without.',bios.optional);
+  if(bios.found.length)add('ok',`${n(bios.found,'BIOS file your games use is','BIOS files your games use are')} on the stick`,'',bios.found);
   if(wrong.length)add('warn',`${n(wrong,'arcade game does','arcade games do')} not match FinalBurn Neo's version and may not start.`,'Look for a set made for FinalBurn Neo.',wrong);
   if(arcade&&!list)add('info','Arcade games could not be compared with the game lists.','Connect to the internet, click Refresh lists in step 2 and check again.');
   if(!total)add('info','No games on this stick yet');
-  else if(![zippedSega,damaged,empty,needs,bios,wrong].some(a=>a.length))add('ok',`${total} game${total===1?'':'s'}: no missing files found`);
+  else if(![zippedSega,damaged,empty,needs,bios.needed,bios.recommended,wrong].some(a=>a.length))add('ok',`${total} game${total===1?'':'s'}: no missing files found`);
   for(const [l,a] of nologo)add('info',`${l}: ${n(a,'game has','games have')} no logo.`,'Step 4 has a Find missing logos button for each system.',a);
 }
 // Returns [{level: 'bad' | 'warn' | 'info' | 'ok', title, text, names}].
@@ -2260,7 +2381,7 @@ async function checkStick(root,progress=()=>{}){
   }
   const builtin=(await usbText(root,['cabinet-kit',KIT_FEATURES])||'').includes(BUILTIN_FEATURE),roms=await tryDir(root,'ROMs'),dirs=[];
   if(roms)for await(const [n,d] of roms.entries())if(d.kind==='directory'&&n!=='sonic')dirs.push([n,d]);
-  const gone=[],empty=[],damaged=[],needs=[],wrong=[],unlisted=[],nologo=new Map(),cores=new Map(),bios=[];let total=0,noList=false,plays=false,step=0;
+  const gone=[],empty=[],damaged=[],needs=[],wrong=[],unlisted=[],nologo=new Map(),cores=new Map(),bios=[],biosFound=[];let total=0,noList=false,plays=false,step=0;
   for(const [folder,dir] of dirs){
     progress(5+90*step++/dirs.length,`ROMs/${folder}`);
     const label=FOLDER_LABEL[folder]||folder,files=new Map(),subs=[];
@@ -2277,7 +2398,7 @@ async function checkStick(root,progress=()=>{}){
     if(!shown.size)continue;total+=shown.size;
     for(const m of text.matchAll(/\/cores\/([A-Za-z0-9_.+-]+\.so)/g))if(!cores.has(m[1])&&!(await size(`cabinet-kit/cores/${m[1]}`)>0))cores.set(m[1],label);
     if(text.includes(BUILTIN_ACTIVITY)&&!builtin)plays=true;
-    for(const b of BIOS_NEEDS)if(b.folder===folder&&(!b.exts||[...shown.keys()].some(k=>b.exts.includes(ext(k))))&&!(await size(`bios/${b.file}`)>0)&&!(await size(`${SAVES_DIR.join('/')}/system/${b.file}`)>0))bios.push(`${b.what}: bios/${b.file}`);
+    for(const b of BIOS_NEEDS)if(b.folder===folder&&(!b.exts||[...shown.keys()].some(k=>b.exts.includes(ext(k)))))(await size(`bios/${b.file}`)>0||await size(`${SAVES_DIR.join('/')}/system/${b.file}`)>0?biosFound:bios).push(`${b.what}: bios/${b.file}`);
     const media=await tryDir(dir,'media'),bare=[];
     for(const [n,h] of shown.values()){
       if(await fileSize(h)===0)empty.push(`${label}: ${n}`);
@@ -2302,7 +2423,8 @@ async function checkStick(root,progress=()=>{}){
   if(damaged.length)add('bad',`${n(damaged,'arcade zip is','arcade zips are')} damaged.`,`Copy ${it(damaged)} again.`,damaged);
   if(empty.length)add('bad',`${n(empty,'game file is','game files are')} empty.`,`Copy ${it(empty)} again.`,empty);
   if(needs.length)add('bad',`${n(needs,'arcade game misses a file it needs','arcade games miss a file they need')}.`,'Put the named file in the same ROMs folder.',needs);
-  if(bios.length)add('bad','A BIOS file is missing.','Put it in the bios folder with exactly this name.',bios);
+  if(bios.length)add('bad',bios.length===1?'A BIOS file is missing.':`${bios.length} BIOS files are missing.`,'The games named do not start without. Put each file in the bios folder with exactly this name.',bios);
+  if(biosFound.length)add('ok',`${n(biosFound,'BIOS file your games use is','BIOS files your games use are')} on the stick`,'',biosFound);
   if(wrong.length)add('warn',`${n(wrong,'arcade game does','arcade games do')} not match the emulator's version and may not start.`,'Look for a set made for that emulator.',wrong);
   if(gone.length)add('warn',`${n(gone,'menu entry has','menu entries have')} no game file.`,'Copy the game back to that folder.',gone);
   if(unlisted.length)add('info',`${n(unlisted,'arcade zip is','arcade zips are')} not in the emulator's list and could not be checked.`,'',unlisted);
@@ -2993,30 +3115,34 @@ async function autoLogo(folder,title,item=null){
 // Team Encoder's menu: every game of the stick and the four built-in ones in one list, SonicCab/order.txt. One name per line, four to a page;
 // "-" hides a game, "#" is a comment, and games that are not named come after the others: the built-in ones first, then A to Z. SonicEncoder
 // writes the same file. saved / hidden: the file's names. order: the menu as the user arranged it (item keys), null when not touched.
+// sonic.exposed has the same file for its Sega games.
 const TEAM='sonicmenu',TEAM_PAGE=4,TEAM_BUILT_IN=['Sonic The Hedgehog (USA, Europe)','Sonic The Hedgehog 2 (World)','Sonic 3D Blast (USA, Europe, Korea) (En)',"Dr. Robotnik's Mean Bean Machine (USA)"];
 const TEAMORDER={saved:[],hidden:[],order:null};
+// How many games a page of this menu has, and how many across.
+function menuGrid(st){return st&&scOwnList(st.folder)?{cols:3,perPage:SC_PAGE}:ARRANGE.grid}
 function parseTeamOrder(text){
   const saved=[],hidden=[],seen=new Set();
   for(const raw of text.split(/\r?\n/)){const l=raw.trim();if(!l||l.startsWith('#'))continue;const off=l.startsWith('-'),name=(off?l.slice(1):l).trim(),id=`${off}/${name.toLowerCase()}`;if(!name||seen.has(id))continue;seen.add(id);(off?hidden:saved).push(name)}
   return {saved,hidden};
 }
 // The comments above the first page stay; the pages are written again, the hidden games after them.
-function teamOrderText(old,names,hidden){
+function teamOrderText(old,names,hidden,per=TEAM_PAGE){
   const nl=old.includes('\n')&&!old.includes('\r\n')?'\n':'\r\n',lines=old.split(/\r?\n/),first=lines.findIndex(l=>/^\s*#\s*page\b/i.test(l)||/^\s*#.*\bhidden\b\W*$/i.test(l)||l.trim()&&!l.trim().startsWith('#')),head=(first<0?lines:lines.slice(0,first)).join('\n').trimEnd(),out=head?[...head.split('\n'),'']:[];
-  for(let i=0;i<names.length;i+=TEAM_PAGE)out.push(`# page ${i/TEAM_PAGE+1}`,...names.slice(i,i+TEAM_PAGE),'');
+  for(let i=0;i<names.length;i+=per)out.push(`# page ${i/per+1}`,...names.slice(i,i+per),'');
   if(hidden.length)out.push(lines.find(l=>/^\s*#.*\bhidden\b\W*$/i.test(l))||'# hidden',...hidden.map(n=>`-${n}`),'');
   return out.join(nl);
 }
 function syncTeam(){
-  ARRANGE.team=null;if(!teamMode()||!ARRANGE.folders.size&&STICK.found!=='team')return;
+  const sega=[...ARRANGE.folders.values()].filter(st=>!scOwnList(st.folder));ARRANGE.team=null;if(!cabMode()||!sega.length&&!STICK.found)return;
   const items=new Map(),off=new Set(TEAMORDER.hidden.map(n=>n.toLowerCase())),add=(name,o)=>{const key=name.toLowerCase();if(!items.has(key))items.set(key,{key,file:`${name}.md`,title:name,name,...o})};
-  for(const st of ARRANGE.folders.values())for(const item of st.items.values())add(basename(item.file),{...item,key:basename(item.file).toLowerCase(),title:basename(item.file),item,home:st.folder});
-  for(const name of TEAM_BUILT_IN)if(!off.has(name.toLowerCase()))add(name,{label:'Built in',rating:arrangeRating('megadrive',`${name}.md`,name)});
+  for(const st of sega)for(const item of st.items.values())add(basename(item.file),{...item,key:basename(item.file).toLowerCase(),title:basename(item.file),item,home:st.folder});
+  // A built-in game can get a logo of its own, in SonicCab/icons as for the other Sega games: Team Encoder's Sonic Game Manager saves one there too.
+  for(const name of TEAM_BUILT_IN)if(!off.has(name.toLowerCase()))add(name,{label:'Built in',builtIn:true,home:'megadrive',onUsb:true,rating:arrangeRating('megadrive',`${name}.md`,name)});
   // A name without a game on the stick keeps its place and its line.
   for(const name of TEAMORDER.saved)add(name,{label:off.has(name.toLowerCase())?'Hidden':'No game file',rating:null});
   const was=TEAMORDER.saved.map(n=>n.toLowerCase()),rest=have=>{const r=[...items.values()].filter(i=>!have.has(i.key)),own=i=>i.label==='Built in'?TEAM_BUILT_IN.indexOf(i.name):99;return r.sort((a,b)=>own(a)-own(b)||a.title.localeCompare(b.title,'en',{sensitivity:'base'})).map(i=>i.key)};
   const natural=[...was,...rest(new Set(was))],mine=TEAMORDER.order?.filter(k=>items.has(k)),order=mine?[...mine,...rest(new Set(mine))]:natural;
-  ARRANGE.team={folder:TEAM,items,order,fixed:[],planned:[...ARRANGE.folders.values()].reduce((n,f)=>n+f.planned,0),dirty:order.join('\n')!==natural.join('\n')};
+  ARRANGE.team={folder:TEAM,items,order,fixed:[],homes:sega.length,planned:sega.reduce((n,f)=>n+f.planned,0),dirty:order.join('\n')!==natural.join('\n')};
 }
 async function writeTeamOrder(root){
   const st=ARRANGE.team,old=await usbText(root,['SonicCab','order.txt'])||'',text=teamOrderText(old,st.order.map(k=>st.items.get(k).name),TEAMORDER.hidden);
@@ -3025,6 +3151,17 @@ async function writeTeamOrder(root){
     if(await usbText(root,['SonicCab','order.txt'])!==text){if(had)await writeText(dir,'order.txt',old);else await removeIfExists(dir,'order.txt');throw new Error('The menu order was not saved correctly, so it was put back. Run it again.')}
   }
   TEAMORDER.order=null;return 'Menu order saved.';
+}
+// sonic.exposed: the systems the user arranged, and the order.txt of one of them. Names without a game keep a line, after the others. The
+// manager's own part (the hidden parent zips of the arcade games, scLines) stays as it is, at the end.
+function scOrders(){return [...ARRANGE.folders.values()].filter(st=>st.dirty&&scOwnList(st.folder))}
+async function writeScOrder(root,st){
+  const at=scFolders()[st.folder].at,old=await usbText(root,[...at,'order.txt'])||'',parts=splitMarked(old,/^# SonicRetroARCH start/,/^# SonicRetroARCH end/),rest=parts.before+parts.after,was=parseTeamOrder(rest);
+  const names=st.order.map(k=>basename(st.items.get(k).file)),have=new Set(names.map(n=>n.toLowerCase())),nl=old.includes('\n')&&!old.includes('\r\n')?'\n':'\r\n',mine=parts.section.map(l=>l.replace(/\r$/,'')).filter(l=>l.trim()&&!/^\s*#/.test(l));
+  const text=teamOrderText(rest,[...names,...was.saved.filter(n=>!have.has(n.toLowerCase()))],was.hidden,SC_PAGE)+(mine.length?[SC_START,...mine,SC_END,''].join(nl):'');
+  if(text===old)return;
+  const dir=await ensurePath(root,at),had=!!await tryFile(dir,'order.txt');writeProgress(100,'Menu order');await writeText(dir,'order.txt',text);ARCADE.written.push([dir,'order.txt']);
+  if(await usbText(root,[...at,'order.txt'])!==text){if(had)await writeText(dir,'order.txt',old);else await removeIfExists(dir,'order.txt');throw new Error('The menu order was not saved correctly, so it was put back. Run it again.')}
 }
 // The user's new order of the menus that are not one folder's.
 function keepOrder(st){if(st===ARRANGE.fav)FAVS.list=[...st.order];if(st.menu)st.menu.list=[...st.order];if(st===ARRANGE.arcade)ARCORDER.order=[...st.order];if(st===ARRANGE.team)TEAMORDER.order=[...st.order]}
@@ -3148,7 +3285,7 @@ async function textLogoKind(url){
 const FINDING={on:false,page:0,text:''};
 async function findMissingLogos(page=0){
   const tab=openMenu();if(!tab||FINDING.on)return;
-  Object.assign(FINDING,{on:true,page,text:'Finding logos…'});const per=ARRANGE.grid.perPage,where=page?(logosOnly()?'This box':`Page ${page}`):'All systems',todo=[],systems=new Set();let done=0,online=0,made=0,kept=0;
+  Object.assign(FINDING,{on:true,page,text:'Finding logos…'});const per=menuGrid(tab).perPage,where=page?`Page ${page}`:'All systems',todo=[],systems=new Set();let done=0,online=0,made=0,kept=0;
   showFinding();
   try{
     for(const st of page?[tab]:[...ARRANGE.folders.values()])for(const k of page?st.order.slice((page-1)*per,page*per):[...st.order]){
@@ -3718,10 +3855,15 @@ async function readArrangeUsb(root){
   try{let d=root;for(const n of THEME_DIR)d=await d.getDirectoryHandle(n);const t=await (await (await tryFile(d,'theme.qml')).getFile()).text();
     const c=+/^\s*property int cols:\s*(\d+)/m.exec(t)?.[1],p=+/^\s*property int perPage:\s*(\d+)/m.exec(t)?.[1];if(c>0&&p>0&&p%c===0&&p<=60)ARRANGE.grid={cols:c,perPage:p}}catch{}
   Object.assign(TEAMORDER,{saved:[],hidden:[]});
-  if(teamMode()){ARRANGE.grid={cols:2,perPage:TEAM_PAGE};Object.assign(TEAMORDER,parseTeamOrder(await usbText(root,['SonicCab','order.txt'])||''))}
   if(cabMode()){
+    ARRANGE.grid={cols:2,perPage:TEAM_PAGE};Object.assign(TEAMORDER,parseTeamOrder(await usbText(root,['SonicCab','order.txt'])||''));
     const names=new Map((isExposed()&&await usbText(root,[...SC_FOLDERS.fbneo.at,'names.txt'])||'').split(/\r?\n/).filter(l=>l.trim()&&!/^\s*#/.test(l)&&l.includes('=')).map(l=>[`${l.slice(0,l.indexOf('=')).trim().toLowerCase()}.zip`,l.slice(l.indexOf('=')+1).replace(/#.*/,'').trim()]));
-    for(const folder of Object.keys(scFolders()))ARRANGE.usb.set(folder,{exts:scFolders()[folder].exts,files:(await scGames(root,folder)).map(g=>g.file),titles:folder==='fbneo'?names:new Map(),outside:new Set(),saved:[]});
+    for(const folder of Object.keys(scFolders())){
+      const sc=scFolders()[folder],files=(await scGames(root,folder)).map(g=>g.file),by=new Map(files.map(f=>[basename(f).toLowerCase(),f.toLowerCase()]));
+      // A system with its own order.txt: the games it names, in its order, and the ones it hides (not the zips this manager hides itself).
+      const cut=splitMarked(scOwnList(folder)&&await usbText(root,[...sc.at,'order.txt'])||'',/^# SonicRetroARCH start/,/^# SonicRetroARCH end/),own=parseTeamOrder(cut.before+cut.after);
+      ARRANGE.usb.set(folder,{exts:sc.exts,files,titles:folder==='fbneo'?names:new Map(),outside:new Set(),saved:[...new Set(own.saved.map(n=>by.get(n.toLowerCase())).filter(Boolean))],hidden:own.hidden});
+    }
     return;
   }
   const roms=await tryDir(root,'ROMs');if(!roms)return;
@@ -3796,10 +3938,10 @@ function syncArrange(){
   // A game picked in step 3 stays, and so does one that is not in its menu any more.
   for(const [id,x] of REMOVE){const i=ARRANGE.folders.get(x.folder)?.items.get(x.key);if(!i?.onUsb||i.picked||i.fixed)REMOVE.delete(id)}
   syncArcade();syncFavorites();syncTeam();
-  if(ARRANGE.team){if(ARRANGE.tab!==TEAM){ARRANGE.tab=TEAM;ARRANGE.sel=null;ARRANGE.pages=ORDER_PAGES}}
+  if(ARRANGE.team){if(ARRANGE.tab!==TEAM&&!(scOwnList(ARRANGE.tab)&&ARRANGE.folders.has(ARRANGE.tab))){ARRANGE.tab=TEAM;ARRANGE.sel=null;ARRANGE.pages=ORDER_PAGES}}
   else if(!(ARRANGE.tab===FAV||ARRANGE.lists.has(ARRANGE.tab)||ARRANGE.tab==='sonic'&&SYSORDER.list.some(x=>x.folder==='sonic')?!cabMode()&&ARRANGE.folders.size:[...ARRANGE.folders.keys()].some(f=>menuOf(f)===ARRANGE.tab))){const f=[...ARRANGE.folders.keys()][0];ARRANGE.tab=f?menuOf(f):null;ARRANGE.sel=null;ARRANGE.pages=ORDER_PAGES}
 }
-function orderLabel(folder){return folder===TEAM?'All games':folder===FAV?'Favorites':folder===ARC?ARC_NAME:isList(folder)?MENUS.list.find(m=>m.id===folder)?.name||folder:cabMode()&&folder==='fbneo'?'Arcade':FOLDER_LABEL[folder]||folder}
+function orderLabel(folder){return folder===TEAM?isExposed()?'Sega':'All games':folder===FAV?'Favorites':folder===ARC?ARC_NAME:isList(folder)?MENUS.list.find(m=>m.id===folder)?.name||folder:cabMode()&&folder==='fbneo'?'Arcade':FOLDER_LABEL[folder]||folder}
 // Menus whose order is written: the ones the user changed, and the ones that get new games. The arcade folders go together: they share one order.
 function orderFoldersToWrite(all=false){const a=ARRANGE.arcade,arc=a&&(a.dirty||a.planned||a.join||all&&(a.split||arcadeEmuChanged().size>0));return cabMode()?[]:[...ARRANGE.folders.values()].filter(st=>ARCADE_FOLDERS.has(st.folder)?arc:st.dirty||st.planned).map(st=>st.folder)}
 function orderInitials(t){const w=String(t).replace(/[^A-Za-z0-9 ]+/g,' ').trim().split(/\s+/).filter(Boolean);return (w.length>1?w[0][0]+w[1][0]:(w[0]||'?').slice(0,2)).toUpperCase()}
@@ -3807,7 +3949,7 @@ function renderArrange(){
   syncArrange();
   // Tabs in the systems order (a move there reorders them).
   if(SYSORDER.list.length){const pos=f=>{const i=SYSORDER.list.findIndex(x=>x.folder===menuOf(f));return i<0?99:i};const sorted=[...ARRANGE.folders.entries()].sort((a,b)=>pos(a[0])-pos(b[0]));ARRANGE.folders=new Map(sorted)}
-  const tabs=$('orderTabs'),st=openMenu(),menus=ARRANGE.team?[ARRANGE.team]:[...new Set([...ARRANGE.folders.values()].map(f=>menuOf(f.folder)===ARC?ARRANGE.arcade:f))];tabs.innerHTML='';
+  const tabs=$('orderTabs'),st=openMenu(),menus=ARRANGE.team?[ARRANGE.team,...[...ARRANGE.folders.values()].filter(f=>scOwnList(f.folder))]:[...new Set([...ARRANGE.folders.values()].map(f=>menuOf(f.folder)===ARC?ARRANGE.arcade:f))];tabs.innerHTML='';
   // The Favorites tab is always there, at its place in the systems order (first when it has none). So are the user's own menus (last).
   if(!cabMode()&&menus.length){const pos=f=>{const i=SYSORDER.list.findIndex(x=>x.folder===f);return i>=0?i:f===FAV?-1:99};menus.push(...listMenus());menus.sort((a,b)=>pos(a.folder)-pos(b.folder))}
   $('menuNewBtn').classList.toggle('hidden',cabMode()||!menus.length);$('menuRow').classList.toggle('hidden',!st?.menu);
@@ -3822,32 +3964,32 @@ function renderArrange(){
   // The emulator per Genesis game on the USB. Without the kit's Genesis folder it says so.
   $('genesisPanel').classList.toggle('hidden',st?.folder!=='megadrive'||!GENESIS.read||!GENESIS.games.length&&!!GENESIS.dir);renderArcadeEmus();
   if(!st)return;
-  const {cols,perPage}=ARRANGE.grid,n=st.order.length,pages=Math.ceil(n/perPage),shown=Math.min(pages,ARRANGE.pages);
-  $('orderHelp').textContent=logosOnly()?`Click a game to choose its logo.${st.planned?' New games from step 3 are marked New.':''}`:`Drag a game to another place. Click a game's logo square to choose its logo. Each box is one page of the cabinet's menu: ${perPage} games${teamMode()?'':`, ${cols} across`}.${st.planned?' New games from step 3 are marked New.':''}`;
+  const {cols,perPage}=menuGrid(st),n=st.order.length,pages=Math.ceil(n/perPage),shown=Math.min(pages,ARRANGE.pages);
+  $('orderHelp').textContent=`Drag a game to another place. Click a game's logo square to choose its logo. Each box is one page of the cabinet's menu: ${perPage} games${cabMode()?'':`, ${cols} across`}.${st.planned?' New games from step 3 are marked New.':''}`;
   if(st===ARRANGE.fav)$('orderHelp').textContent=n?'Games of any system in one menu. They stay in their own menus too. Click the star to take one out; drag to change the order.':'Nothing here yet. Open another system and click the star on a game to add it. The game stays in its own menu too.';
   if(st.menu)$('orderHelp').textContent=n?'Your own menu, with games of any system. They stay in their own menus too. Drag to change the order, or click a game and take it out of this menu.':'No games in this menu yet. Click "Choose games" to add some. A menu without games is not shown on the cabinet.';
-  const off=st===ARRANGE.team?TEAMORDER.hidden:[];$('orderHidden').classList.toggle('hidden',!off.length);$('orderHidden').textContent=off.length?`Hidden on the cabinet: ${off.join(', ')}.`:'';
-  $('orderCount').textContent=`${n.toLocaleString('en-US')} game${n===1?'':'s'}${logosOnly()?'':` · ${pages} page${pages===1?'':'s'}`}`;
+  const off=st===ARRANGE.team?TEAMORDER.hidden:scOwnList(st.folder)&&ARRANGE.usb.get(st.folder)?.hidden||[];$('orderHidden').classList.toggle('hidden',!off.length);$('orderHidden').textContent=off.length?`Hidden on the cabinet: ${off.join(', ')}.`:'';
+  $('orderCount').textContent=`${n.toLocaleString('en-US')} game${n===1?'':'s'} · ${pages} page${pages===1?'':'s'}`;
   const box=$('orderPages');box.innerHTML='';box.style.setProperty('--cols',cols);
   for(let p=0;p<shown;p++){
     const page=document.createElement('div');page.className='order-page';page.dataset.page=p+1;
-    page.innerHTML=`<div class="order-page-head">${logosOnly()?'Games':`Page ${p+1}`}<button type="button" class="btn small ghost page-logos" data-page="${p+1}" title="Find a logo online for every game ${logosOnly()?'in this box':'on this page'} that has none" aria-label="Auto logos for ${logosOnly()?'box':'page'} ${p+1}">Auto logos</button><span>${p*perPage+1}–${Math.min(n,(p+1)*perPage)}</span></div><div class="slots"></div>`;
+    page.innerHTML=`<div class="order-page-head">Page ${p+1}<button type="button" class="btn small ghost page-logos" data-page="${p+1}" title="Find a logo online for every game on this page that has none" aria-label="Auto logos for page ${p+1}">Auto logos</button><span>${p*perPage+1}–${Math.min(n,(p+1)*perPage)}</span></div><div class="slots"></div>`;
     page.querySelector('.page-logos').addEventListener('click',()=>findMissingLogos(p+1));const slots=page.querySelector('.slots');
     for(let i=p*perPage;i<(p+1)*perPage;i++){
       const key=st.order[i],it=key&&st.items.get(key),item=it?.item||it,home=it?.home||st.folder,slot=document.createElement('div');
       if(!item){slot.className='slot blank';slot.setAttribute('aria-hidden','true');slot.addEventListener('dragover',e=>{if(ARRANGE.drag){e.preventDefault();slot.classList.add('drop')}});slot.addEventListener('dragleave',()=>slot.classList.remove('drop'));
         slot.addEventListener('drop',e=>{e.preventDefault();if(ARRANGE.drag)orderMove(ARRANGE.drag,st.order.length-1)});slots.appendChild(slot);continue}
-      slot.className='slot';slot.draggable=!logosOnly();slot.tabIndex=0;slot.role='button';slot.dataset.key=key;slot.dataset.pos=i+1;if(!logosOnly())slot.setAttribute('aria-pressed',String(key===ARRANGE.sel));
-      slot.setAttribute('aria-label',logosOnly()?`Choose a logo for ${item.title}`:`${item.title}, place ${i+1}`);slot.title=it.label?item.title:`${item.title}\n${item.file}`;
+      slot.className='slot';slot.draggable=true;slot.tabIndex=0;slot.role='button';slot.dataset.key=key;slot.dataset.pos=i+1;slot.setAttribute('aria-pressed',String(key===ARRANGE.sel));
+      slot.setAttribute('aria-label',`${item.title}, place ${i+1}`);slot.title=it.label?item.title:`${item.title}\n${item.file}`;
       const id=`${home}/${item.key}`,mine=ARRANGE.custom.get(id),fav=FAVS.list.includes(id),leaving=REMOVE.has(id);slot.classList.toggle('leaving',leaving);if(leaving)slot.setAttribute('aria-label',`${item.title}, will be removed from the USB`);
-      slot.innerHTML=`<button type="button" class="slot-logo${mine?' mine':''}" title="Choose a logo: from this computer or online" aria-label="Choose a logo for ${esc(item.title)}">${mine?`<img alt="" src="${mine.url}">`:`<b>${esc(orderInitials(item.title))}</b>`}</button>${isList(st.folder)||st===ARRANGE.arcade&&st.many||st===ARRANGE.team&&(it.label||ARRANGE.folders.size>1)?`<div class="sys">${esc(it.label||(st===ARRANGE.arcade?ARCADE_EMU[emuAt(home,item.key)].label:ARCADE_FOLDERS.has(home)?'Arcade':orderLabel(home)))}</div>`:''}<div class="slot-name">${esc(item.title)}</div><div class="slot-meta">${leaving?'<span class="slot-out">Remove</span>':logosOnly()?'':`<span>${i+1}</span>`}${leaving?'':ratingBadge(item.rating)}${CAB.limited||it.label?'':`<button type="button" class="slot-ctl${controlsFor(id)?' mine':''}" title="Controls: see the control picture and change its labels" aria-label="Controls for ${esc(item.title)}"><svg viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 4.9 4l1 6.2a3 3 0 0 1-5.3 2.3L15.5 12h-7l-2.1 2.5a3 3 0 0 1-5.3-2.3l1-6.2A5 5 0 0 1 7 2zM6 7h4M8 5v4"/><circle cx="15" cy="8.4" r=".9" fill="currentColor"/><circle cx="18" cy="5.8" r=".9" fill="currentColor"/></svg></button>`}${item.isNew?'<span class="new">New</span>':''}</div>${cabMode()?'':`<button type="button" class="slot-fav${fav?' mine':''}" aria-pressed="${fav}" title="${fav?'Take out of Favorites':'Add to Favorites'}" aria-label="${fav?'Take':'Add'} ${esc(item.title)} ${fav?'out of':'to'} Favorites">${fav?'★':'☆'}</button>`}`;
-      const pick=()=>logosOnly()?openLogo(home,item):orderSelect(key);slot.addEventListener('click',pick);slot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}else if(e.key==='Delete'&&e.target===slot){e.preventDefault();removeToggle(key)}});
+      slot.innerHTML=`<button type="button" class="slot-logo${mine?' mine':''}" title="Choose a logo: from this computer or online" aria-label="Choose a logo for ${esc(item.title)}">${mine?`<img alt="" src="${mine.url}">`:`<b>${esc(orderInitials(item.title))}</b>`}</button>${isList(st.folder)||st===ARRANGE.arcade&&st.many||st===ARRANGE.team&&(it.label||st.homes>1)?`<div class="sys">${esc(it.label||(st===ARRANGE.arcade?ARCADE_EMU[emuAt(home,item.key)].label:ARCADE_FOLDERS.has(home)?'Arcade':orderLabel(home)))}</div>`:''}<div class="slot-name">${esc(item.title)}</div><div class="slot-meta">${leaving?'<span class="slot-out">Remove</span>':`<span>${i+1}</span>`}${leaving?'':ratingBadge(item.rating)}${CAB.limited||it.label?'':`<button type="button" class="slot-ctl${controlsFor(id)?' mine':''}" title="Controls: see the control picture and change its labels" aria-label="Controls for ${esc(item.title)}"><svg viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 4.9 4l1 6.2a3 3 0 0 1-5.3 2.3L15.5 12h-7l-2.1 2.5a3 3 0 0 1-5.3-2.3l1-6.2A5 5 0 0 1 7 2zM6 7h4M8 5v4"/><circle cx="15" cy="8.4" r=".9" fill="currentColor"/><circle cx="18" cy="5.8" r=".9" fill="currentColor"/></svg></button>`}${item.isNew?'<span class="new">New</span>':''}</div>${cabMode()?'':`<button type="button" class="slot-fav${fav?' mine':''}" aria-pressed="${fav}" title="${fav?'Take out of Favorites':'Add to Favorites'}" aria-label="${fav?'Take':'Add'} ${esc(item.title)} ${fav?'out of':'to'} Favorites">${fav?'★':'☆'}</button>`}`;
+      const pick=()=>orderSelect(key);slot.addEventListener('click',pick);slot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}else if(e.key==='Delete'&&e.target===slot){e.preventDefault();removeToggle(key)}});
       slot.addEventListener('dragstart',e=>{ARRANGE.drag=key;slot.classList.add('dragging');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',item.title)}catch{}});
       slot.addEventListener('dragend',()=>{ARRANGE.drag=null;for(const s of box.querySelectorAll('.slot'))s.classList.remove('dragging','drop')});
       slot.addEventListener('dragover',e=>{if(ARRANGE.drag&&ARRANGE.drag!==key){e.preventDefault();slot.classList.add('drop')}});slot.addEventListener('dragleave',()=>slot.classList.remove('drop'));
       slot.addEventListener('drop',e=>{e.preventDefault();const from=ARRANGE.drag;ARRANGE.drag=null;if(from&&from!==key){ARRANGE.sel=from;orderMove(from,st.order.indexOf(key))}});
-      // The built-in games' logos are in the cabinet.
-      const lb=slot.querySelector('.slot-logo');if(it.label){lb.disabled=true;lb.title='';slots.appendChild(slot);continue}
+      // A name without a game file has no logo to choose.
+      const lb=slot.querySelector('.slot-logo');if(it.label&&!it.builtIn){lb.disabled=true;lb.title='';slots.appendChild(slot);continue}
       lb.addEventListener('click',e=>{e.stopPropagation();openLogo(home,item)});lb.addEventListener('keydown',e=>e.stopPropagation());lb.addEventListener('dragstart',e=>e.preventDefault());
       const cb=slot.querySelector('.slot-ctl');cb?.addEventListener('click',e=>{e.stopPropagation();openControls(home,item)});cb?.addEventListener('keydown',e=>e.stopPropagation());
       const fb=slot.querySelector('.slot-fav');fb?.addEventListener('click',e=>{e.stopPropagation();favToggle(id);document.querySelector(`#orderPages .slot[data-key="${CSS.escape(key)}"] .slot-fav`)?.focus()});fb?.addEventListener('keydown',e=>e.stopPropagation());
@@ -3889,7 +4031,7 @@ async function removeToggle(key){
 $('orderRemoveBtn').addEventListener('click',()=>{if(ARRANGE.sel)removeToggle(ARRANGE.sel)});
 function orderMove(key,to){
   const st=openMenu();if(!st)return;const from=st.order.indexOf(key);if(from<0)return;to=Math.max(0,Math.min(to,st.order.length-1));if(from===to)return;
-  st.order.splice(from,1);st.order.splice(to,0,key);st.dirty=true;keepOrder(st);ARRANGE.pages=Math.max(ARRANGE.pages,Math.ceil((to+1)/ARRANGE.grid.perPage));
+  st.order.splice(from,1);st.order.splice(to,0,key);st.dirty=true;keepOrder(st);ARRANGE.pages=Math.max(ARRANGE.pages,Math.ceil((to+1)/menuGrid(st).perPage));
   renderArrange();renderSummary();document.querySelector(`#orderPages .slot[data-key="${CSS.escape(key)}"]`)?.focus();
 }
 $('orderLogosBtn').addEventListener('click',()=>findMissingLogos());
@@ -5006,7 +5148,7 @@ function renderSummary(){
   if(games.length){const size=files.reduce((t,f)=>t+f.size,0),extra=files.length-games.length;total+=size;rows.push([`Arcade: ${games.length} game${games.length===1?'':'s'}${extra?` (+ ${extra} parent, BIOS or disk file${extra===1?'':'s'})`:''}`,formatBytes(size)])}
   for(const [k,l] of TABS.slice(1)){const mine=cons.filter(f=>CONSOLE_SYS[f.sys].tab===k);if(!mine.length)continue;const size=mine.reduce((t,f)=>t+f.size,0),onlineN=mine.filter(f=>f.online).length;total+=size;rows.push([`${l}: ${mine.length} game${mine.length===1?'':'s'}${onlineN?` (${onlineN} online)`:''}`,formatBytes(size)])}
   const free=USBINFO.free,nl=ARRANGE.custom.size,np=ARRANGE.controls.size,ng=genesisChanged().size,na=arcadeEmuChanged().size,ne=ng+na,emus=[ng&&`${ng} Genesis game${ng===1?'':'s'}`,na&&`${na} arcade game${na===1?'':'s'}`].filter(Boolean).join(' and '),moved=[...(SYSORDER.dirty?['the systems']:[]),...(ne?[`the emulator of ${emus}`]:[]),...(nl?[`${nl} logo${nl===1?'':'s'}`]:[]),...(np?[`${np} control picture${np===1?'':'s'}`]:[]),...(layoutWaits()?[`${LAYOUT.on}-inch button order`]:[]),...changedMenus(),...(ARRANGE.team?.dirty?['the games']:[]),...(lookDirty()?['the look']:[]),...(sideWaits()?[`side panel info for ${SIDE.fresh.size} game${SIDE.fresh.size===1?'':'s'}`]:[]),...[...ARRANGE.folders.values()].filter(f=>f.dirty).map(f=>orderLabel(f.folder))];
-  const picturesOnly=cabMode()&&!ARRANGE.team?.dirty,freed=[...REMOVE.values()].reduce((t,x)=>t+x.size,0),out=REMOVE.size?`<tr class="out"><td>Remove: ${REMOVE.size} game${REMOVE.size===1?'':'s'} from the USB</td><td>frees ${esc(formatBytes(freed))}</td></tr>`:'';
+  const picturesOnly=cabMode()&&!ARRANGE.team?.dirty&&!scOrders().length,freed=[...REMOVE.values()].reduce((t,x)=>t+x.size,0),out=REMOVE.size?`<tr class="out"><td>Remove: ${REMOVE.size} game${REMOVE.size===1?'':'s'} from the USB</td><td>frees ${esc(formatBytes(freed))}</td></tr>`:'';
   if(!rows.length&&(moved.length||out)){$('writeSummary').innerHTML=out+(moved.length?`<tr><td>${ne&&moved.length===1?`Emulator: ${emus}`:lookDirty()&&moved.length===1?`Menu look: ${esc($('lookState').textContent.split(' · ')[0])}`:`${picturesOnly?'Pictures':'Menu order'}: ${esc(moved.join(', '))}`}</td><td>${picturesOnly?'only pictures change':lookDirty()&&moved.length===1?LOOK.now&&(SOUND_KEYS.some(k=>SOUND.own[k])||!lookSame(LOOK.saved?.sound,LOOK.now.sound))?'only how the menu looks and sounds changes':'only how the menu looks changes':'only the menu lists and pictures change'}</td></tr>`:'');$('writeBtn').disabled=ARCADE.busy||SCAN.running;return}
   if(moved.length)rows.push([lookDirty()&&moved.length===1?`Menu look: ${$('lookState').textContent.split(' · ')[0]}`:`${picturesOnly?'Pictures':'Menu order'}: ${moved.join(', ')}`,'']);
   $('writeSummary').innerHTML=rows.length?out+rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')+`<tr class="total"><td>Total</td><td>${esc(formatBytes(total))}</td></tr><tr><td class="muted">Free on the USB</td><td>${free==null?'unknown':`${esc(formatBytes(free))} now · about ${esc(formatBytes(Math.max(0,free+freed-total)))} after${total>free+freed?' — <span class="bad">not enough space</span>':''}`}</td></tr>`:'<tr><td class="muted">Pick games in step 3. Games already on the USB are skipped.</td><td></td></tr>';
@@ -5030,7 +5172,7 @@ async function consolesNeedKit(root,games){
 }
 async function writeAll(){
   if(ARCADE.busy||SCAN.running)return;
-  let emus=genesisChanged(),arcEmus=arcadeEmuChanged();const emuN=(emus.size?1:0)+(arcEmus.size?1:0);syncArrange();const arcadeN=arcadeFiles().games.length,cons=chosenConsoles(),orderN=REMOVE.size+orderFoldersToWrite().length+(SYSORDER.dirty?1:0)+listMenus().filter(l=>l.dirty).length+MENUS.gone.length+(ARRANGE.team?.dirty?1:0)+ARRANGE.custom.size+ARRANGE.controls.size+(layoutWaits()?1:0)+(lookDirty()?1:0)+(sideWaits()?1:0)+emuN,lookOnly=orderN>0&&orderN===(lookDirty()?1:0)+(sideWaits()?1:0);if(!arcadeN&&!cons.length&&!orderN)return;
+  let emus=genesisChanged(),arcEmus=arcadeEmuChanged();const emuN=(emus.size?1:0)+(arcEmus.size?1:0);syncArrange();const arcadeN=arcadeFiles().games.length,cons=chosenConsoles(),orderN=REMOVE.size+orderFoldersToWrite().length+scOrders().length+(SYSORDER.dirty?1:0)+listMenus().filter(l=>l.dirty).length+MENUS.gone.length+(ARRANGE.team?.dirty?1:0)+ARRANGE.custom.size+ARRANGE.controls.size+(layoutWaits()?1:0)+(lookDirty()?1:0)+(sideWaits()?1:0)+emuN,lookOnly=orderN>0&&orderN===(lookDirty()?1:0)+(sideWaits()?1:0);if(!arcadeN&&!cons.length&&!orderN)return;
   clearCheck();$('writeResult').classList.add('hidden');$('step6').classList.remove('done');ARCADE.written=[];document.body.dataset.writing='1';
   const root=arcadeUsb()||await chooseArcadeUsb();if(!root){delete document.body.dataset.writing;return}
   const lock=on=>{for(const id of ['step1','step2','step3','step4','step5','shutdownBtn','driveBtn'])$(id).inert=on;$('writeBtn').disabled=on};let started=false;
@@ -5069,7 +5211,8 @@ async function writeAll(){
     // The menu order last, when every game is on the USB.
     const folders=orderFoldersToWrite(true);if(folders.length)parts.push(await writeOrderPart(root,folders));
     if(arcEmus.size){writeProgress(100,'Arcade emulators');const a=await writeArcadeEmus(root,arcEmus);if(a.text)parts.push(a.text);problem||=a.problem;arcEmus=new Map()}
-    const teamMoved=!!ARRANGE.team?.dirty;if(teamMoved)parts.push(await writeTeamOrder(root));
+    const own=scOrders(),sega=!!ARRANGE.team?.dirty,teamMoved=sega||own.length>0;if(sega)parts.push(await writeTeamOrder(root));
+    if(own.length){for(const st of own)await writeScOrder(root,st);if(!sega)parts.push('Menu order saved.')}
     const keys=new Map([FAVS,...MENUS.list].map(m=>[m.id,listKey(m)]));if(SYSORDER.dirty)parts.push(await writeSysOrder(root));
     if(ARRANGE.custom.size)parts.push(await writeCustomLogos(root));
     if(panelsOn()){const c=await writeConsolePanels(root);if(c.text)parts.push(c.text);problem||=c.problem}
@@ -5102,7 +5245,7 @@ async function writeAll(){
 }
 $('writeBtn').addEventListener('click',writeAll);
 // The out-of-date notice opens the steps that say how to update.
-$('kitState').addEventListener('click',e=>{if(!e.target.closest('.old-kit'))return;const g=$('setupGuide');g.classList.remove('hidden');g.open=true;g.scrollIntoView?.({block:'nearest'})});
+$('usbFacts').addEventListener('click',e=>{if(!e.target.closest('.old-kit'))return;const g=$('setupGuide');g.classList.remove('hidden');g.open=true;g.scrollIntoView?.({block:'nearest'})});
 
 // A step that cannot be used yet shows only its title and what to do first, so a new page is short.
 function foldSteps(){
