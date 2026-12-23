@@ -1355,7 +1355,10 @@ async function setupParts(root,st){
     const apps=[],cores=[];
     for(const [list,at,end] of [[apps,'apps','.apk'],[cores,'cores','_libretro_android.so']]){const d=await dirAt(root,['cabinet-kit',at]);if(d)for await(const [n,h] of d.entries())if(h.kind==='file'&&n.toLowerCase().endsWith(end))list.push([n,h])}
     for(const [n,h] of apps.sort((a,b)=>a[0].localeCompare(b[0])))part(`${n.replace(/^\d+-/,'').replace(/\.apk$/i,'')} ${await apkVersion(h)}`.trim(),true,`cabinet-kit/apps/${n}`);
-    part('Menu theme',await has(KIT_THEME),KIT_THEME);part('RetroArch settings',await has(KIT_CFG),KIT_CFG);
+    part('Menu theme',await has(KIT_THEME),KIT_THEME);
+    // Chrome hides .cfg files from web pages on a real disk: server.py looks instead. Without its answer the file is not called missing.
+    let cfg=await has(KIT_CFG);if(!cfg){const m=await matchUsb(root).catch(()=>null);cfg=m?.kitCfg>0?true:m?.kitCfg===undefined?null:false}
+    if(cfg===null)out.push(`<span class="muted" title="Chrome does not show ${KIT_CFG} to this page, so it was not checked.">RetroArch settings not checked</span>`);else part('RetroArch settings',cfg,KIT_CFG);
     part(cores.length?`${cores.length} emulator${cores.length===1?'':'s'}`:'Emulators',cores.length>0,'cabinet-kit/cores');
     part('BIOS folder',await dir('bios'),'bios',false);part('Game folders',await dir('ROMs'),'ROMs',false);
   }else if(isExposed()){
