@@ -13,6 +13,7 @@ import subprocess
 import sys
 import threading
 import time
+import unicodedata
 import urllib.error
 import urllib.request
 import webbrowser
@@ -48,6 +49,18 @@ THUMBS_REPOS = {"MAME", "Sega_-_Mega_Drive_-_Genesis", "Sega_-_32X", "Sega_-_Mas
                 "Nintendo_-_Super_Nintendo_Entertainment_System", "Nintendo_-_Game_Boy_Advance",
                 "Nintendo_-_Nintendo_Entertainment_System", "Nintendo_-_Game_Boy", "Nintendo_-_Game_Boy_Color"}
 THUMBS_PATH = re.compile(r"/thumbs/([\w-]+)/([\w%.!~*'()-]{1,600}\.png)")
+# The names of a repository's logos, so a game whose region or version differs still finds one. Kept in the downloads folder for a month.
+THUMBS_NAMES = re.compile(r"/logo-names/([\w-]+)")
+THUMBS_TREE = "https://api.github.com/repos/libretro-thumbnails"
+THUMBS_NAMES_AGE = 30 * 24 * 3600
+# Third logo source, and game info: a list made from the LaunchBox Games Database by tools/make_launchbox.py. It comes with the manager;
+# only the logos themselves are fetched, one at a time.
+LAUNCHBOX_IMAGES = "https://images.launchbox-app.com"
+LAUNCHBOX_LOGO = re.compile(r"/launchbox/logo/([\w-]{8,100}\.(?:png|jpg))")
+LAUNCHBOX_FILE = os.path.join(DATA, "launchbox.json.xz")
+LAUNCHBOX_VERSION = 2
+# Ratings by fewer people do not count (LB_VOTES in the page).
+LAUNCHBOX_VOTES = 5
 # Arcade game lists, downloaded once and kept in the downloads folder.
 ARCADE_LISTS = {
     "fbneo": ("fbneo-arcade.dat", "https://raw.githubusercontent.com/libretro/FBNeo/master/dats/"
@@ -123,6 +136,16 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_error(400)
             found = match_usb(entries)
             return self.send_json({"ok": True, **found} if found else {"ok": False})
+        if self.path == "/launchbox/find":
+            data = self.read_json()
+            if data is None:
+                return
+            games = data.get("games")
+            if not isinstance(games, list) or len(games) > 2000 or not all(
+                    isinstance(g, dict) and isinstance(g.get("titles"), list) and len(g["titles"]) <= 12
+                    and all(isinstance(t, str) for t in g["titles"]) for g in games):
+                return self.send_error(400)
+            return self.send_json(launchbox_find(games))
         self.drain_body()
         if not self.own_page():
             return self.send_error(403)
@@ -174,6 +197,13 @@ class Handler(SimpleHTTPRequestHandler):
             self.artwork(ARTWORK_SITE + m[1])
         elif (m := THUMBS_PATH.fullmatch(self.path)) and m[1] in THUMBS_REPOS and "%2F" not in m[2].upper() and "%5C" not in m[2].upper():
             self.artwork(f"{THUMBS_SITE}/{m[1]}/master/Named_Logos/{m[2]}")
+        elif (m := THUMBS_NAMES.fullmatch(self.path)) and m[1] in THUMBS_REPOS:
+            names = logo_names(m[1])
+            self.send_json(names) if names else self.send_error(502, "The list of logos could not be read")
+        elif m := LAUNCHBOX_LOGO.fullmatch(self.path):
+            self.artwork(f"{LAUNCHBOX_IMAGES}/{m[1]}")
+        elif path == "/launchbox":
+            self.send_json(launchbox_status())
         elif path == "/arcade/lists":
             self.send_json(arcade_lists())
         elif folder == "/data":
@@ -362,6 +392,132 @@ def arcade_lists(refresh=False):
             data = arcade_list(key, refresh)
             out[key] = {**data, "name": ARCADE_NAMES[key]}
         return out
+
+
+_names_lock = threading.Lock()
+
+
+def logo_names(repo):
+    """The .png names in a libretro-thumbnails repository's Named_Logos, or None. An old saved copy is used when a new one cannot be had."""
+    path = os.path.join(DOWNLOADS, f"logo-names-{repo}.json")
+    with _names_lock:
+        try:
+            with open(path, encoding="utf-8") as f:
+                saved = json.load(f)
+            if time.time() - os.path.getmtime(path) < THUMBS_NAMES_AGE:
+                return saved
+        except (OSError, ValueError):
+            saved = None
+        try:
+            top = github_tree(repo, "master")
+            sha = next(t["sha"] for t in top if t["path"] == "Named_Logos")
+            names = [t["path"][:-4] for t in github_tree(repo, sha) if t["path"].lower().endswith(".png")]
+            if not names:
+                raise ValueError("no logos")
+            os.makedirs(DOWNLOADS, exist_ok=True)
+            save_json(path, names)
+            return names
+        except (OSError, ValueError, KeyError, StopIteration, TypeError):
+            return saved
+
+
+def github_tree(repo, sha):
+    request = urllib.request.Request(f"{THUMBS_TREE}/{repo}/git/trees/{sha}", headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(request, timeout=20) as r:
+        return json.loads(r.read())["tree"]
+
+
+def save_json(path, data):
+    """Written beside the old file first, so a copy cut short never takes its place."""
+    try:
+        with open(path + ".part", "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+        os.replace(path + ".part", path)
+    finally:
+        if os.path.exists(path + ".part"):
+            os.remove(path + ".part")
+
+
+def title_key(title):
+    """A title without what differs between lists: brackets, accents, punctuation, "and", and the place of "The"."""
+    t = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode().lower()
+    t = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", t).strip()
+    t = re.sub(r"^(.*?), (?:the|a|an)\b", r"\1", t)
+    t = re.sub(r"^(?:the|a|an) ", "", t)
+    return re.sub(r"[^a-z0-9]+", "", re.sub(r"\band\b", " ", t))
+
+
+_launchbox = {}
+_launchbox_lock = threading.Lock()
+
+
+def launchbox_list():
+    """The ready-made list, read once when it is first needed, or None: the page works without it."""
+    with _launchbox_lock:
+        if "list" not in _launchbox:
+            _launchbox["list"] = None
+            try:
+                # Some self-built Pythons on Linux come without lzma.
+                import lzma
+                with lzma.open(LAUNCHBOX_FILE, "rt", encoding="utf-8") as f:
+                    data = json.load(f)
+                if data["version"] == LAUNCHBOX_VERSION:
+                    _launchbox["list"] = data
+            except Exception as e:
+                print(f"LaunchBox's list could not be read: {e!r}")
+        return _launchbox["list"]
+
+
+def launchbox_status():
+    """ratings: system -> [number of rated games, their average of 100], for the combined score."""
+    data, ratings = launchbox_list(), {}
+    for system, s in (data["systems"] if data else {}).items():
+        scores = [g["r"] * 20 for g in s["games"] if g.get("r") and g.get("v", 0) >= LAUNCHBOX_VOTES]
+        if scores:
+            ratings[system] = [len(scores), round(sum(scores) / len(scores), 2)]
+    return {"ready": bool(data), "date": data["date"] if data else "", "ratings": ratings}
+
+
+# LaunchBox's words for the regions in a game's name.
+REGIONS = {"usa": ("North America", "United States"), "world": ("World", ""), "europe": ("Europe", "United Kingdom"), "japan": ("Japan",)}
+
+
+def launchbox_find(games):
+    """Info for the page's games: {id, system, titles}. Titles are tried in order; for arcade a title can be a set name."""
+    index = launchbox_list()
+    if not index:
+        return {"ready": False, "games": {}}
+    out = {}
+    for g in games:
+        for system in {"gb": ("gb", "gbc"), "gbc": ("gbc", "gb")}.get(g.get("system"), (g.get("system"),)):
+            data = index["systems"].get(system)
+            at = launchbox_place(data, g["titles"]) if data else None
+            if at is None:
+                continue
+            game = dict(data["games"][at])
+            regions = [r for t in g["titles"] for r in REGIONS if re.search(rf"\([^)]*\b{r}\b", t, re.I)] + ["usa", "world", "europe"]
+            wanted = [name for r in regions for name in REGIONS[r]]
+            logos = sorted(game.pop("l", []), key=lambda x: wanted.index(x[0]) if x[0] in wanted else len(wanted))
+            files = [f for _, f in logos if LAUNCHBOX_LOGO.fullmatch(f"/launchbox/logo/{f}")]
+            if files:
+                game["l"] = files[:4]
+            out[str(g.get("id"))] = game
+            break
+    return {"ready": True, "games": out}
+
+
+def launchbox_place(data, titles):
+    for t in titles:
+        if (at := data.get("sets", {}).get(t.lower())) is not None:
+            return at
+    for t in titles:
+        # "Buggy Boy/Speed Buggy" is one of the two in most lists. A date, "(2006/10/23 MASTER VER.)", is no list of names, and a
+        # number is a name only when it is the whole title ("1942").
+        parts = [p for p in re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", t).split("/") if not p.strip().isdigit()]
+        for part in (t, *parts):
+            if (at := data["names"].get(title_key(part) or " ")) is not None:
+                return at
+    return None
 
 
 def volume_fs(root):

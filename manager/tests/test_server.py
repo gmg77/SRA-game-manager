@@ -1,17 +1,23 @@
 """Server tests for the arcade manager. Run from the manager folder: python -m unittest discover tests
 Temporary folders go to SONICRETROARCH_TEST_TMP when it is set, else the system's temp folder. manager/downloads is never used."""
 import http.client
+import io
 import json
+import lzma
 import os
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import urllib.error
+import zipfile
 from unittest import mock
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(1, os.path.join(os.path.dirname(sys.path[0]), "tools"))
+import make_launchbox  # noqa: E402
 import server  # noqa: E402
 
 
@@ -294,6 +300,158 @@ class ArcadeListTest(Running):
             self.assertEqual(self.refresh("https://example.com")[0], 403)
             self.assertEqual(self.get("/arcade/lists", {"Host": "example.com"})[0], 403)
             site.assert_not_called()
+
+
+class LogoNamesTest(Running):
+    """The names of a repository's logos: read once from GitHub, kept for a month, and the old copy used when GitHub does not answer."""
+
+    def site(self, names):
+        def answer(request, timeout=None):
+            if request.full_url.endswith("/git/trees/master"):
+                return Reply(json.dumps({"tree": [{"path": "Named_Boxarts", "sha": "b"}, {"path": "Named_Logos", "sha": "c0de"}]}).encode())
+            self.assertTrue(request.full_url.endswith("/libretro-thumbnails/MAME/git/trees/c0de"), request.full_url)
+            return Reply(json.dumps({"tree": [{"path": n, "sha": "x"} for n in names]}).encode())
+        return mock.patch.object(server.urllib.request, "urlopen", side_effect=answer)
+
+    def test_kept_and_old_copy_used(self):
+        with mock.patch.object(server.urllib.request, "urlopen", side_effect=urllib.error.URLError("down")):
+            self.assertEqual(self.get("/logo-names/MAME")[0], 502)
+        self.assertEqual(os.listdir(self.folder), [])
+        with self.site(["Mega Zone (program code L).png", "README.md"]) as site:
+            for _ in range(2):
+                self.assertEqual(json.loads(self.get("/logo-names/MAME")[1]), ["Mega Zone (program code L)"])
+            self.assertEqual(site.call_count, 2)
+        path = os.path.join(self.folder, "logo-names-MAME.json")
+        os.utime(path, (1, 1))
+        with mock.patch.object(server.urllib.request, "urlopen", side_effect=urllib.error.URLError("down")):
+            self.assertEqual(json.loads(self.get("/logo-names/MAME")[1]), ["Mega Zone (program code L)"])
+        with self.site(["New.png"]):
+            self.assertEqual(json.loads(self.get("/logo-names/MAME")[1]), ["New"])
+
+    def test_only_known_repositories(self):
+        with self.site([]) as site:
+            for bad in ("/logo-names/Evil", "/logo-names/", "/logo-names/MAME/x", "/logo-names/..%2FMAME"):
+                self.assertEqual(self.get(bad)[0], 404, bad)
+            site.assert_not_called()
+
+
+def launchbox_zip(games=None):
+    """A small LaunchBox file: Metadata.xml, Mame.xml and Files.xml, with only made-up games."""
+    def record(tag, **fields):
+        return f"<{tag}>" + "".join(f"<{k}>{v}</{k}>" for k, v in fields.items()) + f"</{tag}>"
+    records = games if games is not None else [
+        record("Game", DatabaseID=1, Name="The Good Game: Second Try", ReleaseYear=1991, Platform="Sega Genesis", Developer="Maker", MaxPlayers=4,
+               Genres="Action; Platform", Overview="First. " + "Long words here. " * 60, CommunityRating="4.5", CommunityRatingCount=100),
+        record("Game", DatabaseID=2, Name="Good Game", ReleaseDate="1985-02-03T00:00:00", Platform="Arcade", CommunityRating="3", CommunityRatingCount=2),
+        record("Game", DatabaseID=3, Name="Good Game", Platform="Arcade", CommunityRating="4", CommunityRatingCount=50, Overview="The one people rated."),
+        record("Game", DatabaseID=4, Name="Pocket &amp; Color", Platform="Nintendo Game Boy Color"),
+        record("Game", DatabaseID=5, Name="Other machine", Platform="Commodore 64"),
+        record("Game", DatabaseID=6, Name="10-Yard Test", Platform="Arcade"),
+        record("GameAlternateName", AlternateName="10", DatabaseID=6),
+        record("Game", DatabaseID=7, Name="1942", Platform="Arcade"),
+        record("GameAlternateName", AlternateName="Second Name", DatabaseID=1),
+        record("GameAlternateName", AlternateName="Good Game", DatabaseID=1),
+        record("GameImage", DatabaseID=1, FileName="aaaaaaaa-usa.png", Type="Clear Logo", Region="North America"),
+        record("GameImage", DatabaseID=1, FileName="bbbbbbbb-eur.png", Type="Clear Logo", Region="Europe"),
+        record("GameImage", DatabaseID=1, FileName="cccccccc-box.jpg", Type="Box - Front"),
+        record("GameImage", DatabaseID=1, FileName="../../evil.png", Type="Clear Logo", Region="Europe"),
+        record("GameImage", DatabaseID=2, FileName="dddddddd-arc.png", Type="Clear Logo")]
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as z:
+        z.writestr("Metadata.xml", f"<LaunchBox>{''.join(records)}</LaunchBox>")
+        z.writestr("Mame.xml", "<LaunchBox>" + record("MameFile", FileName="goodgm2", Name="Good Game (set 2)") + "</LaunchBox>")
+        z.writestr("Files.xml", "<LaunchBox>" + record("File", Platform="Arcade", FileName="ggame", GameName="Good Game")
+                   + record("File", Platform="Sega Genesis", FileName="other", GameName="Good Game") + "</LaunchBox>")
+    return out.getvalue()
+
+
+class LaunchBoxTest(Running):
+    def setUp(self):
+        super().setUp()
+        self.list = os.path.join(self.folder, "launchbox.json.xz")
+        for patch in (mock.patch.dict(server._launchbox, clear=True), mock.patch.object(server, "LAUNCHBOX_FILE", self.list),
+                      mock.patch("builtins.print")):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def post(self, path, data=None, origin=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        self.addCleanup(c.close)
+        c.request("POST", path, json.dumps(data) if data is not None else None,
+                  {"Origin": origin or f"http://localhost:{self.port}", **({"Content-Type": "application/json"} if data is not None else {})})
+        r = c.getresponse()
+        return r.status, r.read()
+
+    def find(self, *games):
+        status, body = self.post("/launchbox/find", {"games": [{"id": str(i), "system": s, "titles": t} for i, (s, t) in enumerate(games)]})
+        self.assertEqual(status, 200)
+        return json.loads(body)
+
+    def make(self, body=None):
+        with zipfile.ZipFile(io.BytesIO(body or launchbox_zip())) as z:
+            make_launchbox.write(make_launchbox.make_index(z), self.list)
+        server._launchbox.clear()
+
+    def test_without_the_list_or_with_a_damaged_one(self):
+        with mock.patch.object(server.urllib.request, "urlopen") as site:
+            for body in (None, b"", b"no list", lzma.compress(b"{}"), lzma.compress(b'{"version":1,"systems":{}}'), lzma.compress(b"[1]" * 999)[:-20]):
+                if body is not None:
+                    with open(self.list, "wb") as f:
+                        f.write(body)
+                server._launchbox.clear()
+                self.assertEqual(json.loads(self.get("/launchbox")[1]), {"ready": False, "date": "", "ratings": {}}, body)
+                self.assertEqual(self.find(("arcade", ["ggame"])), {"ready": False, "games": {}})
+            self.assertEqual(self.post("/launchbox/find", {"games": []}, origin="https://example.com")[0], 403)
+            self.assertEqual(self.post("/launchbox/update")[0], 404, "nothing is downloaded any more")
+            site.assert_not_called()
+
+    def test_games_are_found_by_name_set_and_region(self):
+        self.make()
+        self.assertEqual(os.listdir(self.folder), ["launchbox.json.xz"])
+        status = json.loads(self.get("/launchbox")[1])
+        self.assertRegex(status["date"], r"^\d{4}-\d\d-\d\d$")
+        self.assertEqual(status["ratings"], {"arcade": [1, 80.0], "megadrive": [1, 90.0]}, "2 votes count in the average")
+        games = self.find(("megadrive", ["Good Game, The - Second Try (Europe)"]), ("megadrive", ["nothing", "second name (USA)"]),
+                          ("arcade", ["goodgm2"]), ("arcade", ["GGAME"]), ("gb", ["Pocket and Color (World)"]), ("megadrive", ["Unknown"]),
+                          ("arcade", ["New Title/Good Game"]), ("c64", ["Other machine"]))["games"]
+        self.assertEqual(sorted(games), ["0", "1", "2", "3", "4", "6"])
+        g = games["0"]
+        self.assertEqual((g["n"], g["y"], g["d"], g["g"], g["p"]), ("The Good Game: Second Try", "1991", "Maker", "Action, Platform", 4))
+        self.assertEqual(g["l"], ["bbbbbbbb-eur.png", "aaaaaaaa-usa.png"], "the logo of the game's own region first, no odd file name")
+        self.assertEqual(games["1"]["l"][0], "aaaaaaaa-usa.png")
+        self.assertTrue(len(g["o"]) <= 600 and g["o"].endswith("here."), g["o"][-30:])
+        # Listed twice: the one most people rated, with the other one's logo.
+        self.assertEqual((games["2"]["v"], games["2"]["l"], games["2"]["o"]), (50, ["dddddddd-arc.png"], "The one people rated."))
+        self.assertEqual(games["3"], games["2"])
+        self.assertEqual(games["6"], games["2"])
+
+    def test_a_date_in_a_title_is_no_list_of_names(self):
+        self.make()
+        games = self.find(("arcade", ["Some Game Ver 1.5 (2006/10/23 MASTER VER.)"]), ("arcade", ["Some Game 2006/10/23"]), ("arcade", ["Some Game [a/10]"]),
+                          ("arcade", ["1942 (Revision B)"]), ("arcade", ["10-Yard Test (World, set 1)"]), ("arcade", ["Unknown / Good Game (set 3)"]))["games"]
+        self.assertEqual({k: g["n"] for k, g in games.items()}, {"3": "1942", "4": "10-Yard Test", "5": "Good Game"})
+
+    def test_the_list_that_comes_with_the_manager(self):
+        with mock.patch.object(server, "LAUNCHBOX_FILE", os.path.join(server.DATA, "launchbox.json.xz")):
+            server._launchbox.clear()
+            status = json.loads(self.get("/launchbox")[1])
+            self.assertTrue(status["ready"])
+            self.assertEqual(set(status["ratings"]), set(make_launchbox.SYSTEMS))
+            games = self.find(("arcade", ["mslug3"]), ("arcade", ["Mushihime-Sama Futari Ver 1.5 (2006/10/23 MASTER VER.)"]), ("megadrive", ["Sonic The Hedgehog 2 (World)"]))["games"]
+            self.assertEqual(games["0"]["n"], "Metal Slug 3")
+            self.assertNotIn("Yard", games.get("1", {}).get("n", ""))
+            self.assertTrue(games["2"]["l"] and games["2"]["o"] and games["2"]["y"] == "1992", games["2"])
+
+    def test_requests_that_make_no_sense(self):
+        for bad in ({}, {"games": "x"}, {"games": [1]}, {"games": [{"titles": [1]}]}, {"games": [{"titles": ["a"] * 13}]}, {"games": [{"titles": []}] * 2001}):
+            self.assertEqual(self.post("/launchbox/find", bad)[0], 400, str(bad)[:60])
+
+    def test_logo_relay_only_for_file_names(self):
+        asked = []
+        with mock.patch.object(server.Handler, "artwork", lambda h, url: (asked.append(url), h.send_error(404))):
+            for path in ("r2_97f219e8-f8a8-4ff9-a3b9-d4ec703e2ff6.png", "../x.png", "a/b.png", "x.exe", "abcdefgh.png?x=1", "abcdefgh.svg"):
+                self.get(f"/launchbox/logo/{path}")
+        self.assertEqual(asked, [server.LAUNCHBOX_IMAGES + "/r2_97f219e8-f8a8-4ff9-a3b9-d4ec703e2ff6.png"])
 
 
 class RatingsTest(Running):

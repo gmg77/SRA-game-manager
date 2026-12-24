@@ -391,7 +391,7 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
             <div class="look-panel hidden" data-part="extras">
               <h3 class="order-sub">Side panel</h3>
               <label class="check"><input id="lookSide" type="checkbox"> Show a panel about the highlighted game</label><p id="sideKit" class="muted small hidden" style="margin:6px 0 0">Not with the default picture: Sonic is in its place.</p>
-              <div id="sideTools" class="hidden" style="margin-top:8px"><div class="row-line"><b class="small">Pictures and texts from Skraper</b><button id="sideFolderBtn" class="btn small" type="button">Choose a folder…</button><button id="sideUsbBtn" class="btn small" type="button">Look on this USB</button><button id="sideClearBtn" class="btn small ghost hidden" type="button">Don't add them</button></div>
+              <div id="sideTools" class="hidden" style="margin-top:8px"><div class="row-line"><b class="small">Pictures and texts from Skraper</b><button id="sideFolderBtn" class="btn small" type="button">Choose a folder…</button><button id="sideUsbBtn" class="btn small" type="button">Look on this USB</button><button id="sideLbBtn" class="btn small hidden" type="button" title="For every game without a text. Skraper's stay.">Add LaunchBox texts</button><button id="sideClearBtn" class="btn small ghost hidden" type="button">Don't add them</button></div>
                 <p id="sideStatus" class="muted small" style="margin:8px 0 0" role="status"></p></div>
               <div class="look-pair">
                 <div><h3 class="order-sub">Animations</h3><div class="row-line"><select id="lookMotion" class="sel" aria-label="Animations"></select><button id="motionBtn" class="btn small" type="button">Options…</button></div></div>
@@ -455,6 +455,7 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
   <dl>
     <dt>Cabinet mod</dt><dd><a href="https://team-encoder.com/sonic" target="_blank" rel="noopener">Mystery Meets Sonic</a> by <a href="https://team-encoder.com/" target="_blank" rel="noopener">Team Encoder</a>: the original Sonic cabinet mod that everything here starts from.</dd>
     <dt>Ratings</dt><dd id="ratingCredit"></dd>
+    <dt>Logos and game info</dt><dd>REG-Vault, libretro-thumbnails and the <a href="https://gamesdb.launchbox-app.com/" target="_blank" rel="noopener">LaunchBox Games Database</a> (list of <span id="lbDate">unknown date</span>). This manager is not made or approved by LaunchBox.</dd>
     <dt>SNES / GBA buttons</dt><dd id="consoleCredit"><a href="https://strategywiki.org" target="_blank" rel="noopener">StrategyWiki</a> and <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a> contributors, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. The button names shown and written to the menu keep that licence (ShareAlike).<br>Some facts come from the games' manuals. Titles are matched with <a href="https://github.com/libretro/libretro-database" target="_blank" rel="noopener">libretro-database</a>.</dd>
     <dt>Arcade lists</dt><dd>FinalBurn Neo, MAME 2003-Plus and MAME 2010 (libretro)</dd>
     <dt>Pegasus setup</dt><dd><a href="https://github.com/craftedbycindydo/sonic-cabinet-kit" target="_blank" rel="noopener">craftedbycindydo/sonic-cabinet-kit</a></dd>
@@ -479,7 +480,7 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
   <button id="logoFileBtn" class="btn" type="button">Load a picture from this computer…</button><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden">
   <div class="logo-search"><input id="logoQuery" class="search" type="search" aria-label="Search online for a logo"><button id="logoSearchBtn" class="btn primary" type="button" title="Look again for logos with the name in the box">Refresh</button></div>
   <div id="logoStatus" class="muted small"></div><div id="logoResults" class="logo-results"></div>
-  <p class="muted small">Logos found online come from REG-Vault (regvault.org), then libretro-thumbnails (github.com/libretro-thumbnails, by the game's exact name). The logo is written to the USB (media/&lt;game&gt;/logo.png) when you click Write.</p>
+  <p class="muted small">Logos found online come from REG-Vault (regvault.org), then libretro-thumbnails (github.com/libretro-thumbnails), then the LaunchBox Games Database. The logo is written to the USB (media/&lt;game&gt;/logo.png) when you click Write.</p>
 </div><div class="modal-foot"><button id="logoRemoveBtn" class="btn ghost" type="button">Undo my choice</button><button id="logoCloseBtn" class="btn" type="button">Close</button></div></div></div>
 
 <div id="menuOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="menuTitle"><div class="modal"><div class="modal-head"><h2 id="menuTitle">New menu</h2></div><div class="modal-body">
@@ -1227,6 +1228,7 @@ function oneLine(s){return String(s||'').replace(/\s+/g,' ').trim()}
 function arcadeEntry(g){
   const own=controlsFor(arcadeId(g)),l=(own?[own.blue,own.orange,own.red]:arcadeLabels(g)).filter(Boolean),lines=[`game: ${oneLine(g.title)}`,`file: ${g.name}.zip`];
   if(g.maker)lines.push(`developer: ${oneLine(g.maker)}`);if(/^\d{4}$/.test(g.year))lines.push(`release: ${g.year}`);
+  const more=LB.info.get(`arcade/${g.name}`);if(more?.g)lines.push(`genre: ${oneLine(more.g)}`);
   lines.push(`players: ${g.ctl?.dual?1:Math.max(1,Math.min(2,g.ctl?.players||1))}`);
   lines.push(`description: ${oneLine(`${ARCADE_EMU[g.emu].label}. ${g.ctl?.dual?'Two sticks: Player 2\'s stick aims and fires.':''} Buttons left to right: ${l.length?l.join(', '):'none'}.`)}`);
   return lines.join('\n');
@@ -1579,10 +1581,11 @@ async function writeArcadePart(root){
       // A logo already on the USB stays: it may be one chosen in step 4 before, which looks the same as one found here.
       else if(old){logo=await old.getFile();if(!await ourPng(old))out.keptPictures++}
       else if($('arcadeLogos').checked){
-        // REG-Vault, then libretro-thumbnails by the set's exact name (no title-as-text logo here).
+        // REG-Vault, then libretro-thumbnails (exact name, then looser), then LaunchBox (no title-as-text logo here).
         const t=plainLogoTitle(g.title);let blob=null;
         for(const sys of LOGO_SYSTEMS[folder]||['fbneo']){try{const hit=await findRegVaultLogo(sys,t);if(hit){blob=hit.blob;break}}catch{}}
         if(!blob)for(const n of thumbNames(folder,{title:g.title,file:`${g.name}.zip`},null)){const b=await thumbLogo(folder,n);if(b){blob=await normalizeLogo(b);break}}
+        if(!blob){const item={title:g.title,file:`${g.name}.zip`},b=(await thumbLoose(folder,item,null,1))[0]?.blob||(await lbLogos(folder,item,1))[0];if(b)blob=await normalizeLogo(b).catch(()=>null)}
         if(blob){logo=blob;await putMedia(root,folder,g.name,'logo',await markPng(blob));out.logos++}else out.noLogo++;
       }
       if(panelsOn()&&!(sc&&await scButtonsChanged(root,folder,g.name))){const p=await mediaFind(root,folder,g.name,'panel');if(p&&!await ourPng(p))out.keptPictures++;else{await putMedia(root,folder,g.name,'panel',await arcadePanel(g,logo));out.panels++}}
@@ -2083,6 +2086,8 @@ async function consoleUsbChanged(){
 function consoleEntry(f){
   const g=f.match?.g,lines=[`game: ${oneLine(f.title)}`,`file: ${f.target}`];
   const text=g?`${CONSOLE_SYS[f.sys].label}. Buttons: ${consoleButtons(g)||'none'}.${g.select_used?' Uses Select: may need a remap.':''} Button names from StrategyWiki, Wikipedia (CC BY-SA 4.0) or the game's manual.`:`${CONSOLE_SYS[f.sys].label}. Controls unknown: may need more than 3 buttons.`;
+  const more=LB.info.get(lbId(f.sys,f.target));
+  if(more){if(more.d)lines.push(`developer: ${oneLine(more.d)}`);if(/^\d{4}$/.test(more.y))lines.push(`release: ${more.y}`);if(more.g)lines.push(`genre: ${oneLine(more.g)}`);if(more.p)lines.push(`players: ${Math.min(2,more.p)}`)}
   lines.push(`description: ${oneLine(text)}`);return lines;
 }
 // Only the part between this manager's marker lines is rebuilt. The header, entries outside it and the file's line ends stay.
@@ -2195,14 +2200,16 @@ async function applyGenesisChoices(root,choices){
 // Ratings: data/ratings.json, made by a separate tool (sources and their licences are listed in the file and in the footer).
 // Arcade: by set name, a clone falls back to its parent. Consoles: CRC first, then the exact No-Intro title, then the file name
 // normalised, then without the (region) and [flag] parts. Without the file the page works, sorted by name.
-const RATINGS={loaded:false,sources:[],arcade:new Map(),sys:{}};
+// avg: system -> [number of ratings, their average].
+const RATINGS={loaded:false,sources:[],arcade:new Map(),sys:{},avg:{}};
 function looseTitle(s){return normalizeTitle(String(s||'').replace(/\([^)]*\)|\[[^\]]*\]/g,' '))}
 async function loadRatings(){
-  RATINGS.loaded=false;RATINGS.arcade.clear();RATINGS.sys={};RATINGS.sources=[];
+  RATINGS.loaded=false;RATINGS.arcade.clear();RATINGS.sys={};RATINGS.avg={};RATINGS.sources=[];
   try{
     const r=await fetch('/data/ratings.json',{cache:'no-store'});if(!r.ok)throw new Error(`HTTP ${r.status}`);const d=await r.json();
     RATINGS.sources=Array.isArray(d.sources)?d.sources:[];
     for(const [sys,games] of Object.entries(d.systems||{})){
+      const scores=Object.values(games||{}).map(v=>v?.score).filter(Number.isFinite);if(scores.length)RATINGS.avg[sys]=[scores.length,scores.reduce((a,b)=>a+b)/scores.length];
       if(sys==='arcade'){for(const [k,v] of Object.entries(games||{}))if(Number.isFinite(v?.score))RATINGS.arcade.set(k.toLowerCase(),v);continue}
       const m={crc:new Map(),title:new Map(),norm:new Map(),loose:new Map()},once=(map,k,v)=>{if(k&&!map.has(k))map.set(k,v)};
       for(const [t,v] of Object.entries(games||{})){if(!Number.isFinite(v?.score))continue;const e={...v,title:t};for(const c of v.crc||[])m.crc.set(String(c).toLowerCase(),e);m.title.set(t.toLowerCase(),e);once(m.norm,normalizeTitle(t),e);once(m.loose,looseTitle(t),e)}
@@ -2220,7 +2227,26 @@ function showRatingCredit(){
 }
 const RATING_TWIN={gb:'gbc',gbc:'gb'};
 function ratingByCrc(sys,crc){for(const s of [sys,RATING_TWIN[sys]].filter(Boolean)){const r=RATINGS.sys[s]?.crc.get(crc);if(r)return r}return null}
-function consoleRating(sys,crcs,names){
+// One score from everything known about a game: our ratings file (critics, or the arcade list with its steps of ten) and LaunchBox's
+// players. Both are made scores of 100 in the plain way (5 of 5 is 100, 2.5 of 5 is 50), then averaged: more reviews or more votes count
+// for more. AVG_VOTES extra votes of the system's average are added to every game, so a few perfect votes do not beat a game that hundreds
+// like. A LaunchBox rating by fewer than LB_VOTES people is ignored. The score is a whole number of 100, so what looks equal is equal:
+// then the game with more votes and reviews goes first (byScore). own: our rating by itself, lb: LaunchBox's when it counts.
+const LB_VOTES=5,AVG_VOTES=4,lbScore=info=>info?.r>0&&info.v>=LB_VOTES?info.r*20:null;
+function systemAverage(sys){const all=[RATINGS.avg[sys],LB.avg[sys]].filter(Boolean),n=all.reduce((t,[c])=>t+c,0);return n?all.reduce((t,[c,mean])=>t+c*mean,0)/n:null}
+function combinedRating(sys,r,info){
+  const own=r&&'own' in r?r.own:r||null,s=lbScore(info);if(!own&&s===null)return null;
+  const a=own?(own.src==='bestgames'?6:Math.min(own.n||3,10)*(own.port?.5:1)):0,b=s===null?0:8*info.v/(info.v+8),avg=systemAverage(sys),c=avg===null?0:AVG_VOTES;
+  return {...own,score:Math.round((a*(own?.score||0)+b*(s||0)+c*(avg||0))/(a+b+c)),votes:(own?.n||0)+(s===null?0:info.v),avg,own,lb:s===null?null:info};
+}
+const byScore=(a,b)=>(b.rating?.score??-1)-(a.rating?.score??-1)||(b.rating?.votes||0)-(a.rating?.votes||0);
+function consoleRating(sys,crcs,names){return combinedRating(sys,ownConsoleRating(sys,crcs,names),names.filter(Boolean).map(n=>LB.info.get(`${sys}/${n.toLowerCase()}`)).find(Boolean))}
+// A version of a game that LaunchBox does not list has its parent's score, as in our ratings file.
+function arcadeRating(name){
+  let info=null;const seen=new Set();for(let n=name.toLowerCase();n&&!info&&!seen.has(n);n=Object.keys(ARCADE_EMU).map(k=>ARCADE.lists?.[k]?.games?.[n]?.c).find(Boolean)){seen.add(n);const i=LB.info.get(`arcade/${n}`);if(lbScore(i)!==null)info=i}
+  return combinedRating('arcade',ownArcadeRating(name),info);
+}
+function ownConsoleRating(sys,crcs,names){
   if(!RATINGS.loaded)return null;
   for(const c of crcs.filter(Boolean)){const r=ratingByCrc(sys,c);if(r)return {...r,byCrc:true}}
   for(const s of [sys,RATING_TWIN[sys]].filter(Boolean)){const m=RATINGS.sys[s];if(!m)continue;
@@ -2228,15 +2254,56 @@ function consoleRating(sys,crcs,names){
     for(const n of names.filter(Boolean)){const r=m.loose.get(looseTitle(n));if(r)return r}}
   return null;
 }
-function arcadeRating(name){
+function ownArcadeRating(name){
   if(!RATINGS.loaded)return null;const seen=new Set();
   for(let n=name;n&&!seen.has(n);n=Object.keys(ARCADE_EMU).map(k=>ARCADE.lists?.[k]?.games?.[n]?.c).find(Boolean)){seen.add(n);const r=RATINGS.arcade.get(n.toLowerCase());if(r)return n===name?r:{...r,parent:n}}
   return null;
 }
 function ratingBadge(r){
-  if(!r)return '';const src=RATINGS.sources.find(s=>s.id===r.src),score=Math.round(r.score);
-  const tip=`Rating ${score} of 100${src?` from ${src.name||src.id}`:''}${r.n?` (${r.n} votes)`:''}${r.parent?`, the rating of ${r.parent}`:''}`;
+  if(!r)return '';
+  const {own,lb}=r,src=RATINGS.sources.find(s=>s.id===own?.src),many=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+  const parts=[own&&`${(own.score/10).toFixed(1)} from ${RATING_NAMES[own.src]?.[1]||src?.name||own.src||'the ratings file'}${own.n?` (${many(own.n,'review')})`:''}`,lb&&`${(lb.r*2).toFixed(1)} from LaunchBox (${lb.r.toFixed(2)} of 5, ${many(lb.v,'vote')})`].filter(Boolean);
+  const tip=`${parts.length>1?'Combined score':'Score'} ${(r.score/10).toFixed(1)} of 10: ${parts.join(' and ')}.${own?.parent?` The rating is the one of ${own.parent}.`:''}${r.avg===null?'':` The fewer votes, the closer to this system's average of ${(r.avg/10).toFixed(1)}.`}`;
   return `<span class="rating" title="${esc(tip)}" aria-label="${esc(tip)}">★ ${(r.score/10).toFixed(1)}</span>`;
+}
+
+// LaunchBox: the third source of logos, and info about games. The list comes with the manager; the page asks the server for its own games.
+// avg: system -> [number of rated games, their average of 100].
+// info: "<system>/<lower-case file name without its type>" -> {n name, y year, d maker, g genres, p players, o description, r of 5, v votes, l logos}.
+const LB={ready:false,avg:{},info:new Map(),asked:new Set(),timer:0,going:null},LB_FOLDERS={pce:'pce',psx:'psx',dreamcast:'dreamcast'};
+function lbId(sys,file){return `${sys}/${basename(file).toLowerCase()}`}
+function lbSys(folder,file){return ARCADE_FOLDERS.has(folder)?'arcade':folderSys(folder,file)||LB_FOLDERS[folder]||''}
+function lbOf(folder,item){return LB.info.get(lbId(lbSys(folder,item.file),item.file))||null}
+function lbSoon(){if(LB.ready&&!LB.timer&&!LB.going)LB.timer=setTimeout(lbNow,150)}
+function lbNow(){clearTimeout(LB.timer);LB.timer=0;return LB.going??=lbAsk().catch(e=>{console.warn('LaunchBox',e);return false}).then(more=>{LB.going=null;if(more)lbSoon()})}
+// All games of the page are looked up, also those that came while the last answer was on its way.
+async function lbDone(){for(let i=0;i<3&&LB.ready;i++){await lbNow();if(!LB.timer)break}}
+async function lbAsk(){
+  const list=new Map(),add=(sys,file,titles)=>{const id=lbId(sys,file);if(sys&&!LB.asked.has(id)&&!list.has(id))list.set(id,{id,system:sys,titles:[...new Set([...titles,basename(file)].filter(Boolean).map(t=>String(t).slice(0,250)))].slice(0,12)})};
+  for(const g of ARCADE.games)if(!LB.asked.has(lbId('arcade',`${g.name}.zip`)))add('arcade',`${g.name}.zip`,[g.name,...thumbNames('fbneo',{title:g.title,file:`${g.name}.zip`},null)]);
+  for(const f of CONSOLE.files)add(f.sys,f.target,[f.title]);
+  for(const f of offeredFiles())add(f.sys,f.target,[f.title]);
+  for(const st of ARRANGE.folders.values())for(const i of st.items.values())add(lbSys(st.folder,i.file),i.file,ARCADE_FOLDERS.has(st.folder)?[basename(i.file),...thumbNames(st.folder,i,null)]:[i.title]);
+  const all=[...list.values()];let found=0;
+  for(let i=0;i<all.length;i+=500){
+    const part=all.slice(i,i+500),r=await fetch('/launchbox/find',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({games:part})});if(!r.ok)throw new Error(`HTTP ${r.status}`);
+    const d=await r.json();if(!d.ready){LB.ready=false;return false}
+    for(const g of part)LB.asked.add(g.id);for(const [id,g] of Object.entries(d.games)){LB.info.set(id,g);found++}
+  }
+  if(found)lbApply();return all.length>0;
+}
+function lbApply(){
+  if(ARCADE.busy){setTimeout(lbApply,500);return}
+  for(const g of ARCADE.games)g.rating=arcadeRating(g.name);
+  for(const f of new Set([...CONSOLE.files,...offeredFiles()]))f.rating=combinedRating(f.sys,f.rating,LB.info.get(lbId(f.sys,f.target)));
+  renderAll();
+}
+async function lbCheck(){
+  try{
+    const r=await fetch('/launchbox',{cache:'no-store'});if(!r.ok)throw new Error(`HTTP ${r.status}`);
+    const d=await r.json();LB.ready=d.ready;LB.avg=d.ratings||{};if(d.date)$('lbDate').textContent=d.date;
+  }catch(e){console.warn('LaunchBox',e);return}
+  if(LB.ready){lbApply();showSide();lbSoon()}
 }
 
 // Step 1: the USB stick. What is on it: the kit, free space, and how many games each folder lists.
@@ -2770,13 +2837,13 @@ function tabCounts(){
 }
 function sortRows(rows){
   const by=$('gameSort').value,name=(a,b)=>a.title.localeCompare(b.title,'en',{sensitivity:'base'})||a.key.localeCompare(b.key);
-  const score=r=>r.rating?r.rating.score:-1,year=r=>/^\d{4}/.test(r.year||'')?+r.year.slice(0,4):9999;
-  return rows.sort(by==='rating'?(a,b)=>score(b)-score(a)||name(a,b):by==='year'?(a,b)=>year(a)-year(b)||name(a,b):name);
+  const year=r=>/^\d{4}/.test(r.year||'')?+r.year.slice(0,4):9999;
+  return rows.sort(by==='rating'?(a,b)=>byScore(a,b)||name(a,b):by==='year'?(a,b)=>year(a)-year(b)||name(a,b):name);
 }
 // Rows of the current tab as {key, title, rating, year, fit, compatible, section, render}.
 function tabRows(tab){
   if(tab==='arcade')return ARCADE.games.map(g=>({key:g.name,title:g.title,rating:g.rating,year:g.year,fit:arcadePick(g),compatible:arcadeFits(g),section:arcadeFits(g)?'':g.group,g}));
-  return offeredFiles().filter(f=>CONSOLE_SYS[f.sys].tab===tab).map(f=>({key:f.id,title:f.title,rating:f.rating,year:'',fit:f.group!=='big',compatible:f.group==='fits',section:f.group==='big'?'big':'',f}));
+  return offeredFiles().filter(f=>CONSOLE_SYS[f.sys].tab===tab).map(f=>({key:f.id,title:f.title,rating:f.rating,year:LB.info.get(lbId(f.sys,f.target))?.y||'',fit:f.group!=='big',compatible:f.group==='fits',section:f.group==='big'?'big':'',f}));
 }
 const SECTIONS={need:'Fits the cabinet, needs a BIOS file',out:'Left out: does not fit the cabinet',bios:'BIOS and parent files',big:'Needs 4 or more buttons'};
 function visibleRows(){
@@ -2934,8 +3001,8 @@ function arcadeRow(g){
 function consoleRow(f){
   const g=f.match?.g,data=hasButtonData(f.sys),locked=f.group==='big'&&!CONSOLE.allowed.has(f.id),row=document.createElement('div');
   row.className=`game-row console-row${locked?' out':''}`;row.dataset.name=f.id;row.dataset.file=f.rel;row.dataset.sys=f.sys;row.dataset.group=f.group;if(f.online)row.dataset.online='1';
-  const sizeText=f.online&&(ext(f.name)==='.7z'||ext(f.name)==='.zip')?`${formatBytes(f.size)} compressed`:formatBytes(f.size);
-  const facts=[`${esc(f.shown||f.rel)}${f.inner?` (${esc(f.inner)})`:''}`,CONSOLE_SYS[f.sys].label,sizeText,data?(f.match?`matched by ${esc(f.how)}`:'not in the button list'):''].filter(Boolean).join(' · ');
+  const more=LB.info.get(lbId(f.sys,f.target)),sizeText=f.online&&(ext(f.name)==='.7z'||ext(f.name)==='.zip')?`${formatBytes(f.size)} compressed`:formatBytes(f.size);
+  const facts=[`${esc(f.shown||f.rel)}${f.inner?` (${esc(f.inner)})`:''}`,CONSOLE_SYS[f.sys].label,sizeText,...(more?[more.y,more.d].filter(Boolean).map(esc):[]),data?(f.match?`matched by ${esc(f.how)}`:'not in the button list'):''].filter(Boolean).join(' · ');
   const notes=[g?.buttons?.length&&`<br>Buttons: ${esc(consoleButtons(g))}`,g?.optional?.length&&` (optional: ${esc(g.optional.join(', '))})`,g?.select_used&&'<br><span class="emu-note">Uses Select – may need a remap (the cabinet has no Select button).</span>',f.group==='big'&&!locked&&'<br><span class="emu-note">Ticked anyway: this game may need buttons the cabinet does not have.</span>'].filter(Boolean).join('');
   const mark=data?`<select class="mark" aria-label="Your mark for ${esc(f.title)}" title="Your own mark, kept on the USB"><option value="">${f.marked?'Clear my mark':'Mark…'}</option><option value="fits" ${markOf(f)?.fits===true?'selected':''}>Mark: fits 3 buttons</option><option value="nofit" ${markOf(f)?.fits===false?'selected':''}>Mark: doesn't fit</option></select>`:'';
   const md=f.sys==='megadrive'?genesisPick(f):'';
@@ -2995,19 +3062,19 @@ $('gameSearch').addEventListener('input',()=>{clearTimeout(searchTimer);searchTi
 $('gameSort').addEventListener('change',()=>{VIEW.limit=PAGE;renderList()});
 $('fitsOnly').addEventListener('change',()=>{VIEW.limit=PAGE;renderList()});
 $('usaOnly').addEventListener('change',()=>{VIEW.usaTouched=true;VIEW.limit=PAGE;renderAll()});
-// Select: the top N games that fit the cabinet (by rating, then name), replacing this tab's selection.
+// Select: the top N games that fit the cabinet (by rating, then votes, then name), replacing this tab's selection.
 function setTabSelection(keys){
   if(VIEW.tab==='arcade'){ARCADE.chosen.clear();for(const k of keys)ARCADE.chosen.add(k)}
   else{for(const f of offeredFiles())if(CONSOLE_SYS[f.sys].tab===VIEW.tab)CONSOLE.chosen.delete(f.id);for(const k of keys)CONSOLE.chosen.add(k)}
   renderAll();
 }
 for(const b of document.querySelectorAll('.top-btn'))b.addEventListener('click',()=>{
-  const n=+b.dataset.n,score=r=>r.rating?r.rating.score:-1;
+  const n=+b.dataset.n;
   // One version per game (the one shown in the list), so Top 25 is 25 different games (USA retail default for consoles).
   let rows=tabRows(VIEW.tab).filter(r=>r.compatible);
   if(VIEW.tab==='arcade')rows=groupRows(rows).map(g=>g.head);
   else{if($('usaOnly').checked)rows=rows.filter(r=>consoleUsaRetail(r.f));rows=groupConsoleRows(rows).map(g=>g.head)}
-  rows.sort((a,b)=>score(b)-score(a)||a.title.localeCompare(b.title,'en',{sensitivity:'base'})||a.key.localeCompare(b.key));
+  rows.sort((a,b)=>byScore(a,b)||a.title.localeCompare(b.title,'en',{sensitivity:'base'})||a.key.localeCompare(b.key));
   setTabSelection(rows.slice(0,n).map(r=>r.key));toast(`${Math.min(n,rows.length)} game${Math.min(n,rows.length)===1?'':'s'} selected${RATINGS.loaded?', best rated first':' (no ratings yet: by name)'}.`);
 });
 $('selectAllBtn').addEventListener('click',()=>{
@@ -3072,6 +3139,38 @@ async function thumbFrom(repo,name){
   }
   return null;
 }
+// The names each repository has, so that a game whose region or version differs from the logo's still finds it. null: not known (offline).
+const LOGO_NAMES=new Map();
+function looseKey(t){return frontArticle(plainLogoTitle(String(t).normalize('NFKD').replace(/[\u0300-\u036f]/g,''))).toLowerCase().replace(/\band\b/g,' ').replace(/[^a-z0-9]+/g,'')}
+function logoNames(repo){
+  if(!LOGO_NAMES.has(repo))LOGO_NAMES.set(repo,(async()=>{
+    try{const r=await fetch(`/logo-names/${repo}`,{signal:AbortSignal.timeout(60000)});if(!r.ok)throw 0;const m=new Map();for(const n of await r.json()){const k=looseKey(n);if(k)m.has(k)?m.get(k).push(n):m.set(k,[n])}return m}
+    catch{setTimeout(()=>LOGO_NAMES.delete(repo),60000);return null}})());
+  return LOGO_NAMES.get(repo);
+}
+// Logos of the same title with other brackets, the closest first: brackets in common, then the region, then finished games before betas.
+const LOGO_ROUGH=/\b(beta|proto|prototype|demo|sample|pirate|hack|unl|aftermarket|bootleg)\b/;
+function nearLogo(name,own){
+  const words=t=>(String(t).toLowerCase().match(/\([^)]*\)/g)||[]).flatMap(b=>b.slice(1,-1).split(/,\s*/)),mine=words(own),w=words(name),all=w.join(' ');
+  return w.filter(x=>mine.includes(x)).length*10+(/usa|world/.test(all)?3:/europe/.test(all)?2:/japan/.test(all)?1:0)-(LOGO_ROUGH.test(all)&&!LOGO_ROUGH.test(mine.join(' '))?20:0)-name.length/1000;
+}
+async function thumbLoose(folder,item,typed,max=3){
+  const out=[],own=[item?.file,item?.title].filter(Boolean).join(' '),keys=[...new Set(thumbNames(folder,item,typed).map(looseKey))].filter(Boolean);
+  for(const repo of [ext(item?.file||'')==='.gbc'&&'Nintendo_-_Game_Boy_Color',THUMB_REPOS[folder]].filter(Boolean)){
+    const names=await logoNames(repo);if(!names)continue;
+    for(const k of keys)for(const n of [...(names.get(k)||[])].sort((a,b)=>nearLogo(b,own)-nearLogo(a,own))){if(out.length>=max)return out;const blob=await thumbFrom(repo,n);if(blob)out.push({name:n,blob})}
+  }
+  return out;
+}
+// The third source: LaunchBox's logos, best region first (see launchbox_find in server.py).
+async function lbLogos(folder,item,max=4){
+  const out=[];
+  for(const f of LB.info.get(lbId(lbSys(folder,item?.file||''),item?.file||''))?.l||[]){
+    if(out.length>=max)break;
+    try{const r=await fetch(`/launchbox/logo/${f}`,{signal:AbortSignal.timeout(15000)}),b=r.ok&&await r.blob();if(b&&b.type.startsWith('image/'))out.push(b)}catch{}
+  }
+  return out;
+}
 // As in SonicEncoder: the search starts with the plain title (no region, revision or other brackets), and "Title as text" is
 // always offered, also without internet.
 function plainLogoTitle(t){return String(t||'').replace(/\s*\([^)]*\)/g,'').replace(/\s*\[[^\]]*\]/g,'').replace(/[_]+/g,' ').replace(/\s{2,}/g,' ').trim()||String(t||'')}
@@ -3106,12 +3205,14 @@ async function autoLogo(folder,title,item=null){
   const add=async(list,get,source)=>{try{const blob=await get();if(blob&&!seen.has(blob.size)){seen.add(blob.size);list.push(await weighLogo(blob,source))}}catch{}};
   const image=async url=>{const r=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!r.ok)return null;const b=await r.blob();return b.type.startsWith('image/')?b:null};
   await Promise.all(thumbNames(folder,item,null).map(n=>add(found,()=>thumbLogo(folder,n,item?.file),'libretro-thumbnails')));
+  if(!found.length)for(const l of await thumbLoose(folder,item||{title},null))await add(found,()=>l.blob,'libretro-thumbnails');
   for(const sys of LOGO_SYSTEMS[folder]||[folder]){
     let rows=[];try{rows=await regVaultRows(sys,t)}catch{}
     const same=rows.filter(r=>r.name===target),list=same.length?found:near,use=same.length?same:rows.filter(r=>r.name===rows[0].name);
     await Promise.all(use.slice(0,3).flatMap(r=>['clearlogo.png','wheel.png'].map(kind=>add(list,()=>image(`/artwork/assets/images/${sys}/${r.hash}/${kind}`),'REG-Vault'))));
     if(found.length||near.length)break;
   }
+  if(!found.length&&item)for(const b of await lbLogos(folder,item,1))await add(found,()=>b,'LaunchBox');
   const best=(found.length?found:near).sort((a,b)=>b.clear-a.clear||b.sharp-a.sharp||a.blob.size-b.blob.size)[0];
   return best||{blob:await generateTitleLogo(plainLogoTitle(title)),source:'title as text'};
 }
@@ -3348,7 +3449,11 @@ async function searchLogos(){
     const key=`${blob.size}`;if(seen.has('t'+key))return;seen.add('t'+key);
     const b=document.createElement('button');b.type='button';b.title=`${name} (libretro-thumbnails)`;b.setAttribute('aria-label',`Use this logo: ${b.title}`);
     b.innerHTML=`<img alt="" src="${URL.createObjectURL(blob)}">`;b.addEventListener('click',async()=>logoSet(await normalizeLogo(blob),'libretro-thumbnails'));box.appendChild(b);n++}));
+  const offer=(blob,name,source)=>{const key='t'+blob.size;if(seen.has(key))return;seen.add(key);const b=document.createElement('button');b.type='button';b.title=`${name} (${source})`;b.setAttribute('aria-label',`Use this logo: ${b.title}`);
+    b.innerHTML=`<img alt="" src="${URL.createObjectURL(blob)}">`;b.addEventListener('click',async()=>logoSet(await normalizeLogo(blob),source));box.appendChild(b);n++};
   if(seq!==LOGO.seq)return;
+  const loose=await thumbLoose(LOGO.folder,LOGO.item,q);if(seq!==LOGO.seq)return;for(const l of loose)offer(l.blob,l.name,'libretro-thumbnails');
+  const third=await lbLogos(LOGO.folder,LOGO.item);if(seq!==LOGO.seq)return;for(const b of third)offer(b,LOGO.item.title,'LaunchBox');
   $('logoStatus').textContent=n?`${n} logo${n===1?'':'s'} found online. Click one to use it.`:'No logo found online: use the title as text, try a shorter name, or load a picture from this computer.';
 }
 $('logoSearchBtn').addEventListener('click',searchLogos);$('logoQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchLogos()}});
@@ -3908,7 +4013,7 @@ function arrangeTitle(folder,file){
   for(const k of keys){const t=ARCADE.lists?.[k]?.games?.[basename(file).toLowerCase()]?.t;if(t)return t}return basename(file);
 }
 function arrangeRating(folder,file,title){if(ARCADE_FOLDERS.has(folder))return arcadeRating(basename(file).toLowerCase());const sys=folderSys(folder,file);return sys?consoleRating(sys,[],[title,basename(file)]):null}
-function sortItems(items,by){const name=(a,b)=>a.title.localeCompare(b.title,'en',{sensitivity:'base'})||a.key.localeCompare(b.key),score=i=>i.rating?i.rating.score:-1;return items.sort(by==='rating'?(a,b)=>score(b)-score(a)||name(a,b):name)}
+function sortItems(items,by){const name=(a,b)=>a.title.localeCompare(b.title,'en',{sensitivity:'base'})||a.key.localeCompare(b.key);return items.sort(by==='rating'?(a,b)=>byScore(a,b)||name(a,b):name)}
 // The games picked in step 3, by the menu folder they go to, and the files the write will hide (parent and BIOS zips, moved games).
 function plannedGames(){
   const out=new Map(),hide=new Map(),add=(m,folder,v)=>{if(!m.has(folder))m.set(folder,m===hide?new Set():[]);m===hide?m.get(folder).add(v):m.get(folder).push(v)};
@@ -3949,6 +4054,8 @@ function orderLabel(folder){return folder===TEAM?isExposed()?'Sega':'All games':
 function orderFoldersToWrite(all=false){const a=ARRANGE.arcade,arc=a&&(a.dirty||a.planned||a.join||all&&(a.split||arcadeEmuChanged().size>0));return cabMode()?[]:[...ARRANGE.folders.values()].filter(st=>ARCADE_FOLDERS.has(st.folder)?arc:st.dirty||st.planned).map(st=>st.folder)}
 function orderInitials(t){const w=String(t).replace(/[^A-Za-z0-9 ]+/g,' ').trim().split(/\s+/).filter(Boolean);return (w.length>1?w[0][0]+w[1][0]:(w[0]||'?').slice(0,2)).toUpperCase()}
 function renderArrange(){
+  // New games in the lists or on the stick are looked up at LaunchBox.
+  lbSoon();
   syncArrange();
   // Tabs in the systems order (a move there reorders them).
   if(SYSORDER.list.length){const pos=f=>{const i=SYSORDER.list.findIndex(x=>x.folder===menuOf(f));return i<0?99:i};const sorted=[...ARRANGE.folders.entries()].sort((a,b)=>pos(a[0])-pos(b[0]));ARRANGE.folders=new Map(sorted)}
@@ -4048,9 +4155,9 @@ const MENUBOX={menu:null,games:[],ticks:new Set(),from:null},MENU_ROWS=200;
 function menuGames(){
   const out=[];
   for(const st of ARRANGE.folders.values())for(const item of [...st.items.values()]){
-    const id=`${st.folder}/${item.key}`,own=typeof item.about==='function'?item.about():item.about,arc=ARCADE_FOLDERS.has(st.folder),l=arc?Object.values(ARCADE.lists||{}).map(x=>x?.games?.[basename(item.key)]).find(Boolean):null,side=SIDE.saved.get(id)?.about||'';
-    const info=[arc?ARC_NAME:orderLabel(st.folder),own?.maker||l?.m||'',own?.year||l?.y||''].filter(Boolean).join(' · ');
-    out.push({id,title:item.title,rating:item.rating,key:id,info:own?.maker||!side?info:`${info} · ${side}`,words:`${item.title} ${info} ${side} ${arc?ARCADE_EMU[emuAt(st.folder,item.key)].label:''} ${basename(item.key)}`.toLowerCase()});
+    const id=`${st.folder}/${item.key}`,own=typeof item.about==='function'?item.about():item.about,arc=ARCADE_FOLDERS.has(st.folder),l=arc?Object.values(ARCADE.lists||{}).map(x=>x?.games?.[basename(item.key)]).find(Boolean):null,side=SIDE.saved.get(id)?.about||'',lb=lbOf(st.folder,item);
+    const info=[arc?ARC_NAME:orderLabel(st.folder),own?.maker||l?.m||lb?.d||'',own?.year||l?.y||lb?.y||''].filter(Boolean).join(' · ');
+    out.push({id,title:item.title,rating:item.rating,key:id,info:own?.maker||lb?.d||!side?info:`${info} · ${side}`,words:`${item.title} ${info} ${side} ${arc?ARCADE_EMU[emuAt(st.folder,item.key)].label:''} ${basename(item.key)}`.toLowerCase()});
   }
   return out.sort((a,b)=>a.title.localeCompare(b.title,'en',{sensitivity:'base'})||a.id.localeCompare(b.id));
 }
@@ -4718,41 +4825,53 @@ async function sidePicture(blob){
 function showSide(){
   const l=LOOK.now,on=!!l?.side,b=$('lookSide');b.checked=on;b.disabled=!l||l.back==='kit';$('sideKit').classList.toggle('hidden',l?.back!=='kit');$('sideTools').classList.toggle('hidden',!on);
   for(const id of ['sideUsbBtn','sideFolderBtn'])$(id).disabled=SIDE.busy;$('sideClearBtn').classList.toggle('hidden',!SIDE.fresh.size||SIDE.busy);
-  $('sideStatus').textContent=SIDE.message||(SIDE.saved.size?`${SIDE.saved.size} game${SIDE.saved.size===1?' has a text':'s have texts'} from Skraper on this stick.`:'Skraper is a free Windows program that saves pictures and descriptions for your games. Run it first, then choose its folder. Its files are only read. Games without it show their logo and what the menu list says.');
+  const lbN=[...SIDE.saved.values()].filter(t=>t.lb).length,skN=SIDE.saved.size-lbN;$('sideLbBtn').classList.toggle('hidden',!LB.ready);$('sideLbBtn').disabled=SIDE.busy;
+  $('sideStatus').textContent=SIDE.message||(SIDE.saved.size?`${[skN&&`${skN} game${skN===1?' has a text':'s have texts'} from Skraper`,lbN&&`${lbN} from LaunchBox`].filter(Boolean).join(', ')} on this stick.`:'Skraper is a free Windows program that saves pictures and descriptions for your games. Run it first, then choose its folder. Its files are only read. Games without it show their logo and what the menu list says.');
+}
+// LaunchBox's text for a game, as the side panel shows it, or null.
+function lbSide(item,folder){const i=lbOf(folder,item),own=ownAbout(item);return i?.o?{about:sideAbout(own?.maker||i.d||'',own?.year||i.y||''),desc:i.o,lb:1}:null}
+// Every game in the menus without a text gets LaunchBox's. Skraper's pictures and texts stay.
+async function lbSideAll(){
+  await lbDone();syncArrange();let n=0;
+  for(const st of ARRANGE.folders.values())for(const item of st.items.values()){const id=`${st.folder}/${item.key}`;if(SIDE.saved.has(id)||SIDE.fresh.has(id))continue;const t=lbSide(item,st.folder);if(t){SIDE.fresh.set(id,{...t,folder:st.folder,file:item.file,pic:null});n++}}
+  SIDE.message=n?`LaunchBox has a text for ${n} game${n===1?'':'s'}. Saved when you write to the USB.`:'No new texts: every game LaunchBox knows has one already.';renderArrange();renderSummary();
 }
 // The texts as a file the theme loads: a list in one line, so a stick without it, or with a damaged one, still shows the menu.
 // known: "folder/file" -> [players, rating of 100], 0 when not known. From the menu lists and the manager's own ratings.
-const ownAbout=item=>typeof item.about==='function'?item.about():item.about,knownOf=item=>[ownAbout(item)?.players||0,Math.round(item.rating?.score||0)];
-function sideKnown(){const out={};for(const st of ARRANGE.folders.values())for(const item of st.items.values()){const k=knownOf(item);if(k[0]||k[1])out[`${st.folder}/${item.key}`]=k}return out}
+const ownAbout=item=>typeof item.about==='function'?item.about():item.about,knownOf=(item,folder)=>[ownAbout(item)?.players||Math.min(2,lbOf(folder,item)?.p||0),Math.round(item.rating?.score||0)];
+function sideKnown(){const out={};for(const st of ARRANGE.folders.values())for(const item of st.items.values()){const k=knownOf(item,st.folder);if(k[0]||k[1])out[`${st.folder}/${item.key}`]=k}return out}
 const factsText=([players,rating])=>[players&&(players===1?'1 PLAYER':`${players} PLAYERS`),rating&&`${(rating/10).toFixed(1)} / 10`].filter(Boolean).join(' · ');
-function sideFile(map,known=sideKnown()){return `${SIDE_MARK} written by the game manager (Menu look).\nimport QtQuick 2.12\n\nItem {\n    property string list: ${JSON.stringify(JSON.stringify(Object.fromEntries([...map].sort(([a],[b])=>a<b?-1:1).map(([id,t])=>[id,[t.about,t.desc]])))).replace(/[\u2028\u2029]/g,' ')}\n    property var games: JSON.parse(list)\n    property var known: (${JSON.stringify(Object.fromEntries(Object.entries(known).sort(([a],[b])=>a<b?-1:1)))})\n}\n`}
+function sideFile(map,known=sideKnown()){return `${SIDE_MARK} written by the game manager (Menu look).\nimport QtQuick 2.12\n\nItem {\n    property string list: ${JSON.stringify(JSON.stringify(Object.fromEntries([...map].sort(([a],[b])=>a<b?-1:1).map(([id,t])=>[id,[t.about,t.desc,...(t.lb?[1]:[])]])))).replace(/[\u2028\u2029]/g,' ')}\n    property var games: JSON.parse(list)\n    property var known: (${JSON.stringify(Object.fromEntries(Object.entries(known).sort(([a],[b])=>a<b?-1:1)))})\n}\n`}
 function parseSide(text){
-  try{const m=text.startsWith(SIDE_MARK)&&/^ {4}property string list: (".*")\r?$/m.exec(text);return new Map(Object.entries(m?JSON.parse(JSON.parse(m[1])):{}).map(([id,[about,desc]])=>[id,{about:String(about||''),desc:String(desc||'')}]))}catch{return new Map()}
+  try{const m=text.startsWith(SIDE_MARK)&&/^ {4}property string list: (".*")\r?$/m.exec(text);return new Map(Object.entries(m?JSON.parse(JSON.parse(m[1])):{}).map(([id,[about,desc,lb]])=>[id,{about:String(about||''),desc:String(desc||''),...(lb?{lb:1}:{})}]))}catch{return new Map()}
 }
 // Players and ratings for the side panel on the stick, brought up to date with the games. Skraper's texts stay.
 async function writeKnown(root){
-  const dir=await themeDir(root);if(!dir||!LOOK.saved?.side)return;const old=await tryFile(dir,SIDE_FILE),was=old?await (await old.getFile()).text():'',text=sideFile(parseSide(was));
+  const dir=await themeDir(root);if(!dir||!LOOK.saved?.side)return;const old=await tryFile(dir,SIDE_FILE),was=old?await (await old.getFile()).text():'',map=parseSide(was);
+  // Games without a text get LaunchBox's; its older texts are brought up to date.
+  if(LB.ready)for(const st of ARRANGE.folders.values())for(const item of st.items.values()){const id=`${st.folder}/${item.key}`,t=(!map.has(id)||map.get(id).lb)&&lbSide(item,st.folder);if(t)map.set(id,t)}
+  const text=sideFile(map);
   if(text!==was){await writeText(dir,SIDE_FILE,text);ARCADE.written.push([dir,SIDE_FILE])}
 }
 // Before Favorites, which name the pictures that are on the stick.
 async function writeSide(root){
-  const dir=await themeDir(root),roms=await tryDir(root,'ROMs'),total=SIDE.fresh.size,refused=[];let n=0,kept=0,gone=0,done=0;if(!dir||!roms)return {text:'',problem:false};
+  const dir=await themeDir(root),roms=await tryDir(root,'ROMs'),total=SIDE.fresh.size,refused=[],own={sk:0,lb:0};let n=0,kept=0,gone=0,done=0;if(!dir||!roms)return {text:'',problem:false};
   for(const [id,c] of [...SIDE.fresh]){
     writeProgress(done++/total*100,`Side panel: ${basename(c.file)}`);const home=await tryDir(roms,c.folder);
     // Not on the stick: a picked game that could not be copied keeps its info for the next time, any other lost its game.
     if(!home||!await tryFile(home,c.file)){if(!ARRANGE.folders.get(c.folder)?.items.get(id.slice(id.indexOf('/')+1))?.isNew){SIDE.fresh.delete(id);gone++}continue}
     if(c.pic){const old=await mediaFind(root,c.folder,basename(c.file),'boxFront');
       if(old&&!await ourPng(old))kept++;else try{await putMedia(root,c.folder,basename(c.file),'boxFront',c.pic)}catch(e){if(!nameRefused(e))throw e;refused.push(c.file)}}
-    if(c.desc||c.about)SIDE.saved.set(id,{about:c.about,desc:c.desc});SIDE.fresh.delete(id);n++;
+    if(c.desc||c.about)SIDE.saved.set(id,{about:c.about,desc:c.desc,...(c.lb?{lb:1}:{})});SIDE.fresh.delete(id);n++;c.lb?own.lb++:own.sk++;
   }
   const text=sideFile(SIDE.saved);await writeText(dir,SIDE_FILE,text);ARCADE.written.push([dir,SIDE_FILE]);if(await (await (await tryFile(dir,SIDE_FILE)).getFile()).text()!==text)throw new Error('The side panel\'s texts were not saved correctly. Run it again.');
-  SIDE.message='';return {problem:!!refused.length,text:[`Side panel: ${n} game${n===1?'':'s'} from Skraper saved.`,gone&&`${gone} game${gone===1?' is':'s are'} no longer on the stick, so ${gone===1?'its':'their'} info was left out.`,kept&&`${kept} boxFront.png picture${kept===1?'':'s'} you added yourself ${kept===1?'was':'were'} kept.`,refused.length&&`Chrome would not write the picture for: ${shortList(refused)}.`].filter(Boolean).join(' ')};
+  SIDE.message='';return {problem:!!refused.length,text:[`Side panel: ${n} game${n===1?'':'s'} from ${[(own.sk||!own.lb)&&'Skraper',own.lb&&'LaunchBox'].filter(Boolean).join(' and ')} saved.`,gone&&`${gone} game${gone===1?' is':'s are'} no longer on the stick, so ${gone===1?'its':'their'} info was left out.`,kept&&`${kept} boxFront.png picture${kept===1?'':'s'} you added yourself ${kept===1?'was':'were'} kept.`,refused.length&&`Chrome would not write the picture for: ${shortList(refused)}.`].filter(Boolean).join(' ')};
 }
 // What the panel shows for a game, as the cabinet will after Write: Skraper's picture and text, or the logo and the menu list's own text.
 async function lookSide({item,home},logo){
   const id=`${home}/${item.key}`,fresh=SIDE.fresh.get(id),saved=SIDE.saved.get(id),own=typeof item.about==='function'?item.about():item.about,old=item.onUsb&&ARRANGE.root?await mediaFind(ARRANGE.root,home,basename(item.file),'boxFront'):null;
-  const mine=!!old&&!await ourPng(old),from=fresh?.pic&&!mine?fresh.pic:old&&await old.getFile(),pic=from?await createImageBitmap(from).catch(()=>null):null,t=fresh&&(fresh.desc||fresh.about)?fresh:saved;
-  return {pic:pic||logo,about:t?.about||sideAbout(own?.maker||'',own?.year||''),text:t?.desc||own?.desc||'',facts:factsText(knownOf(item))};
+  const mine=!!old&&!await ourPng(old),from=fresh?.pic&&!mine?fresh.pic:old&&await old.getFile(),pic=from?await createImageBitmap(from).catch(()=>null):null,t=fresh&&(fresh.desc||fresh.about)?fresh:saved||lbSide(item,home);
+  return {pic:pic||logo,about:t?.about||sideAbout(own?.maker||'',own?.year||''),text:t?.desc||own?.desc||'',facts:factsText(knownOf(item,home))};
 }
 // A game's control picture as the stick will have it after Write (see writeConsolePanels and writeCustomControls), or null when it gets none.
 async function lookPanel({item,home}){
@@ -5246,7 +5365,7 @@ async function writeAll(){
     renderAll();delete document.body.dataset.writing;
   }
 }
-$('writeBtn').addEventListener('click',writeAll);
+$('writeBtn').addEventListener('click',writeAll);$('sideLbBtn').addEventListener('click',lbSideAll);
 // The out-of-date notice opens the steps that say how to update.
 $('usbFacts').addEventListener('click',e=>{if(!e.target.closest('.old-kit'))return;const g=$('setupGuide');g.classList.remove('hidden');g.open=true;g.scrollIntoView?.({block:'nearest'})});
 
@@ -5268,7 +5387,7 @@ if(!window.showDirectoryPicker)$('browserError').classList.remove('hidden');
 setKind();
 showArcadeUsb();await loadRatings();
 if(!RATINGS.loaded){$('gameSort').value='name';$('gameSort').querySelector('option[value=rating]').disabled=true;$('step3Hint').textContent='Sorted by name (no ratings file yet). Only games that fit the cabinet\'s 3 buttons are shown.'}
-renderFolders();renderArchiveSources();renderAll();foldSteps();loadArcadeLists();refreshArcadeEmus().catch(()=>{});
+renderFolders();renderArchiveSources();renderAll();foldSteps();loadArcadeLists();lbCheck();refreshArcadeEmus().catch(()=>{});
 </script>
 </body>
 </html>

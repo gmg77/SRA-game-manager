@@ -30,17 +30,18 @@ const browser=spawn(chrome,['--headless=new',`--remote-debugging-port=${DEBUG}`,
 let target;for(let i=0;i<160&&!target;i++){await wait(250);try{target=(await (await fetch(`http://127.0.0.1:${DEBUG}/json`)).json()).find(t=>t.type==='page')}catch{}}
 const ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);
 let id=0;const open=new Map(),problems=[];
-// The page's /data/ratings.json comes from the test: RATINGS (an object) or 404 when it is null.
-let RATINGS=null;
+// The page's /data/ratings.json comes from the test: RATINGS (an object) or 404 when it is null. So does /launchbox, asked once at the start:
+// LAUNCHBOX is the average per system, or null for a manager without the list. No test uses the real list.
+let RATINGS=null,LAUNCHBOX=null;
 ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.id)open.get(d.id)?.(d);else if(d.method==='Runtime.exceptionThrown')problems.push(d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text);
-  else if(d.method==='Fetch.requestPaused'){const p=d.params;ws.send(JSON.stringify({id:++id,method:'Fetch.fulfillRequest',params:RATINGS?{requestId:p.requestId,responseCode:200,responseHeaders:[{name:'Content-Type',value:'application/json'}],body:Buffer.from(JSON.stringify(RATINGS)).toString('base64')}:{requestId:p.requestId,responseCode:404,body:''}}))}};
+  else if(d.method==='Fetch.requestPaused'){const p=d.params,data=p.request.url.endsWith('/launchbox')?{ready:!!LAUNCHBOX,date:LAUNCHBOX?'2026-12-22':'',ratings:LAUNCHBOX||{}}:RATINGS;ws.send(JSON.stringify({id:++id,method:'Fetch.fulfillRequest',params:data?{requestId:p.requestId,responseCode:200,responseHeaders:[{name:'Content-Type',value:'application/json'}],body:Buffer.from(JSON.stringify(data)).toString('base64')}:{requestId:p.requestId,responseCode:404,body:''}}))}};
 const send=(method,params={})=>new Promise(r=>{open.set(++id,r);ws.send(JSON.stringify({id,method,params}))});
 const run=async code=>{const r=await send('Runtime.evaluate',{expression:`(async()=>{${code}})()`,awaitPromise:true,returnByValue:true});if(r.result.exceptionDetails)throw new Error(r.result.exceptionDetails.exception?.description||'page error');return r.result.result.value};
-await send('Page.enable');await send('Runtime.enable');await send('Fetch.enable',{patterns:[{urlPattern:'*/data/ratings.json*'}]});await send('Browser.setDownloadBehavior',{behavior:'deny'});await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+await send('Page.enable');await send('Runtime.enable');await send('Fetch.enable',{patterns:[{urlPattern:'*/data/ratings.json*'},{urlPattern:'*/launchbox'}]});await send('Browser.setDownloadBehavior',{behavior:'deny'});await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
 
 // A fresh page and a fresh simulated USB that has Team Encoder's Sonic files (SonicCab and an update file named marker).
-async function usb(marker='SonicUpdate.state',ratings=null){
-  RATINGS=ratings;await send('Page.navigate',{url:`http://localhost:${PORT}/?${++id}`});await wait(700);
+async function usb(marker='SonicUpdate.state',ratings=null,launchbox=null){
+  RATINGS=ratings;LAUNCHBOX=launchbox;await send('Page.navigate',{url:`http://localhost:${PORT}/?${++id}`});await wait(700);
   for(let i=0;i<60&&!await run(`return document.readyState==='complete'&&!!document.getElementById('addFolderBtn')&&!/Loading/.test(document.getElementById('listsStatus').textContent)`).catch(()=>false);i++)await wait(100);
   await run(`await new Promise(r=>setTimeout(r,300));
     Object.assign(window,{$:i=>document.getElementById(i),wait:ms=>new Promise(r=>setTimeout(r,ms))});
@@ -587,11 +588,11 @@ test('ratings: best rated first, clones use the parent\'s rating, console matche
     out.top=[$('tabCount').textContent,on.length,on.slice(0,4),on.includes('nes/Filler 022.nes'),on.includes('nes/Filler 023.nes'),on.includes('nes/Unrated.nes')];
     $('clearBtn').click();out.cleared=$('tabCount').textContent;out.arcadeStill=$('tab-arcade').textContent;return out`);
   assert.equal(r.sort,'rating');assert.deepEqual(r.rows,['goodfb | FinalBurn Neo ✓','clonefb | FinalBurn Neo ✓','robotron | MAME 2003-Plus ✓ · FinalBurn Neo ✓','neogame | FinalBurn Neo ✓']);
-  assert.equal(r.badge,'★ 9.0');assert.match(r.clone,/Rating 90 of 100 from Test Votes \(12 votes\), the rating of goodfb/);assert.match(r.credit,/Test Votes \(CC0\)/);
+  assert.equal(r.badge,'★ 8.7','(10 x 90 + 4 x 80) / 14');assert.equal(r.clone,"Score 8.7 of 10: 9.0 from Test Votes (12 reviews). The rating is the one of goodfb. The fewer votes, the closer to this system's average of 8.0.");assert.match(r.credit,/Test Votes \(CC0\)/);
   assert.deepEqual(r.byName,['goodfb | FinalBurn Neo ✓','clonefb | FinalBurn Neo ✓','neogame | FinalBurn Neo ✓','robotron | MAME 2003-Plus ✓ · FinalBurn Neo ✓']);
   assert.deepEqual(r.byYear,['robotron | MAME 2003-Plus ✓ · FinalBurn Neo ✓','goodfb | FinalBurn Neo ✓','clonefb | FinalBurn Neo ✓','neogame | FinalBurn Neo ✓']);
   assert.match(r.arcadeTop,/^3 games selected/,'Top N picks one version per game');
-  assert.deepEqual(r.nes,['nes/mario.nes | Mario Test (USA)★ 9.5','nes/Kid Test (Europe) [!].nes | Kid Test (Europe) [!]★ 7.5','nes/Zelda Test (USA).nes | Zelda Test (USA)★ 6.0','nes/Filler 001.nes | Filler 001']);
+  assert.deepEqual(r.nes,['nes/mario.nes | Mario Test (USA)★ 8.5','nes/Kid Test (Europe) [!].nes | Kid Test (Europe) [!]★ 7.6','nes/Zelda Test (USA).nes | Zelda Test (USA)★ 7.0','nes/Filler 001.nes | Filler 001']);
   assert.equal(r.shown,100);assert.equal(r.more,'Show 24 more');assert.equal(r.after,124);assert.ok(r.moreGone);
   assert.deepEqual(r.top,['25 games selected · 1.2 KB',25,['nes/mario.nes','nes/Kid Test (Europe) [!].nes','nes/Zelda Test (USA).nes','nes/Filler 001.nes'],true,false,false]);
   assert.equal(r.cleared,'0 games selected');assert.equal(r.arcadeStill,'Arcade3 · 3 picked');
@@ -894,6 +895,55 @@ test('logos: step 6 offers the logo search only for picked arcade games, and a l
   assert.deepEqual([r.before,r.picked,r.cleared],[false,true,false],'shown only when arcade games are picked');
   assert.deepEqual(r.first,['0,0,255','0,255,0']);assert.deepEqual(r.second,r.first,'writing the games again replaced a logo');
   assert.equal(r.asked,0);assert.doesNotMatch(r.text,/logos? found/);
+});
+// LaunchBox: the test answers for the server. lb: id ("<system>/<file name>") -> what LaunchBox knows. asked: every id the page asked for.
+const LBOX=games=>`window.lbGames=${JSON.stringify(games)};window.lbAsked=[];
+  web['/launchbox/find']=(u,o)=>{const g=JSON.parse(o.body).games;lbAsked.push(...g);return new Response(JSON.stringify({ready:true,games:Object.fromEntries(g.filter(x=>lbGames[x.id]).map(x=>[x.id,lbGames[x.id]]))}))};`;
+test('logos: libretro names of another region or version are found when the exact name is not there; LaunchBox is third',async()=>{
+  await usb('SonicUpdate.state',null,{});const r=await run(`${mkfiles}${LBOX({'nes/both test (usa)':{n:'Both',l:['both.png']},'nes/third test (usa)':{n:'Third',l:['gone.png','third.png']},'nes/exact test (usa)':{n:'Exact',l:['exact.png']}})}
+    await mk(drive,'ROMs/nes/metadata.pegasus.txt','collection: NES\\nextensions: nes\\n');for(const n of ['Exact Test (USA)','Both Test (USA)','Both Test, The - Second & Last (Europe)','Third Test (USA)','Nothing Test (USA)'])await mk(drive,'ROMs/nes/'+n+'.nes','N');
+    const asked=[],colour=async c=>{const e=document.createElement('canvas');e.width=400;e.height=300;const x=e.getContext('2d');x.fillStyle=c;x.fillRect(40,40,300,200);return new Promise(r=>e.toBlob(r))},blue=await colour('#00f'),green=await colour('#0f0'),png=b=>new Response(b,{headers:{'content-type':'image/png'}}),none=()=>new Response('',{status:404});
+    const have=['Exact Test (USA)','Exact Test (Japan)','Both Test (Japan)','Both Test (USA) (Beta)','Both Test (Europe)','The Both Test - Second _ Last (USA)'];
+    web['/logo-names/']=u=>{asked.push(u);return new Response(JSON.stringify(have))};web['/thumbs/']=u=>{const n=decodeURIComponent(u).split('/').pop().replace('.png','');asked.push(n);return have.includes(n)?png(blue):none()};web['/launchbox/logo/']=u=>{asked.push(u);return u.endsWith('gone.png')?none():png(green)};
+    $('usbBtn').click();await until(()=>document.querySelector('#orderPages .slot'));await until(()=>lbAsked.length>=5);await wait(400);
+    const find=async()=>{$('orderLogosBtn').click();await until(()=>document.querySelectorAll('.slot-logo.mine img').length===5&&!$('orderLogosBtn').disabled)};await find();
+    const out={asked,said:$('toast').textContent,colours:{}};for(const s of document.querySelectorAll('#orderPages .slot')){const i=s.querySelector('.slot-logo.mine img');if(!i)continue;const b=await createImageBitmap(await (await realFetch(i.src)).blob()),c=document.createElement('canvas');c.width=b.width;c.height=b.height;const x=c.getContext('2d');x.drawImage(b,0,0);out.colours[s.textContent.replace(/[^A-Za-z]+/g,' ').trim()]=[...x.getImageData(b.width>>1,b.height>>1,1,1).data].slice(0,3).join()}
+    const slot=[...document.querySelectorAll('#orderPages .slot')].find(s=>/Third Test/.test(s.textContent));slot.querySelector('.slot-logo').click();await until(()=>/online\./.test($('logoStatus').textContent));out.picker=[...$('logoResults').querySelectorAll('button')].map(b=>b.title);out.status=$('logoStatus').textContent;return out`);
+  assert.equal(r.asked.filter(u=>u.includes('/logo-names/')).length,1,'the names are asked for once');
+  const c=Object.entries(r.colours),of=t=>c.find(([k])=>k.includes(t))?.[1];assert.equal(c.length,5,JSON.stringify(r.colours));
+  assert.equal(of('Exact Test'),'0,0,255');assert.equal(of('Both Test USA'),'0,0,255');assert.equal(of('Second'),'0,0,255','the place of "The" and & made a difference');assert.equal(of('Third Test'),'0,255,0','LaunchBox was not used');
+  assert.ok(!r.asked.includes('Exact Test (Japan)'),'the exact name was there');assert.ok(r.asked.indexOf('Both Test (Europe)')>=0&&(r.asked.indexOf('Both Test (USA) (Beta)')<0||r.asked.indexOf('Both Test (Europe)')<r.asked.indexOf('Both Test (USA) (Beta)')),'a beta came first');
+  assert.ok(!r.asked.some(u=>/both\.png|exact\.png/.test(u)),'LaunchBox was asked although libretro had the logo');assert.match(r.said,/^5 logos added.*4 found online, 1 made from the title/);
+  assert.deepEqual(r.picker,['Title as text (made here)','Third Test (USA) (LaunchBox)']);assert.match(r.status,/^1 logo found online/);
+});
+test('LaunchBox: a combined score in which few votes stay near the average, more votes first when equal, year and maker in the lists',async()=>{
+  await usb();assert.deepEqual(await run(`return [$('sideLbBtn').classList.contains('hidden'),$('lbDate').textContent]`),[true,'unknown date'],'a manager without the list');
+  // The averages: arcade (3 x 80 + 3 x 60) / 6 = 70, NES (95 + 60 + 75 + 70) / 4 = 75.
+  await usb('SonicUpdate.state',RATED,{arcade:[3,60],nes:[1,70]});const r=await run(`${LBOX({'arcade/robotron':{n:'Robotron',r:5,v:392,y:'1982',d:'X'},'arcade/goodfb':{n:'Good',r:2.5,v:8},'nes/zelda test (usa)':{n:'Zelda',r:4.4123,v:900,y:'1987',d:'Big Maker'},'nes/unrated':{n:'Unrated',r:2.5,v:5,y:'1985'},'nes/plain':{n:'Plain',r:5,v:4},'nes/kid test (usa)':{n:'Kid',r:5,v:4},'nes/five fans':{n:'Five',r:5,v:5,y:'1990'},'nes/loved':{n:'Loved',r:4.58,v:304,y:'1991'}})}${arcadeSetup()}
+    const badge=n=>document.querySelector('.arcade-row[data-name="'+n+'"] .rating'),out={date:$('lbDate').textContent};
+    const nes=await roms.getDirectoryHandle('nes',{create:true});for(const n of ['Zelda Test (USA)','Kid Test (USA)','Unrated','Plain','Five Fans','Loved'])await put(nes,n+'.nes',n);await rescan('#tab-nes');
+    $('tab-arcade').click();await until(()=>/LaunchBox/.test(badge('robotron')?.title));out.arcade=[rows().map(x=>x.split(' ')[0]),...['robotron','goodfb','clonefb','neogame'].map(n=>badge(n).textContent)];out.tip=badge('robotron').title;
+    await tab('nes');const list=()=>[...document.querySelectorAll('.console-row .game-title')].map(t=>t.textContent);await until(()=>list().some(t=>/^Five Fans★/.test(t)));out.nes=list();out.tip5=[...document.querySelectorAll('.console-row')].find(x=>/Five/.test(x.textContent)).querySelector('.rating').title;out.zelda=[...document.querySelectorAll('.console-row')].find(x=>/Zelda/.test(x.textContent)).querySelector('small').textContent;
+    document.querySelector('.top-btn[data-n="10"]').click();const by=v=>{$('gameSort').value=v;$('gameSort').dispatchEvent(new Event('change'))};by('year');out.year=list();
+    const n=lbAsked.length;by('rating');await wait(500);out.again=lbAsked.length-n;out.titles=lbAsked.find(g=>g.id==='arcade/clonefb').titles;return out`);
+  assert.equal(r.date,'2026-12-22');assert.deepEqual(r.arcade,[['robotron','goodfb','clonefb','neogame'],'★ 8.8','★ 7.7','★ 7.7','★ 7.0'],'(3 x 80 + 7.84 x 100 + 4 x 70) / 14.84, (10 x 90 + 4 x 50 + 4 x 70) / 18, a clone as its parent, (3 x 70 + 4 x 70) / 7');
+  assert.equal(r.tip,"Combined score 8.8 of 10: 8.0 from Test Votes and 10.0 from LaunchBox (5.00 of 5, 392 votes). The fewer votes, the closer to this system's average of 7.0.",'5 of 5 is 10 of 10');
+  assert.deepEqual(r.nes,['Loved★ 8.6','Five Fans★ 8.6','Zelda Test (USA)★ 7.9','Kid Test (USA)★ 7.5','Unrated★ 6.4','Plain'],'five perfect votes went before 304 good ones, or 4 votes made a rating');
+  assert.match(r.tip5,/^Score 8\.6 of 10: 10\.0 from LaunchBox \(5\.00 of 5, 5 votes\)\. The fewer/);assert.match(r.zelda,/ · 1987 · Big Maker/);
+  assert.deepEqual(r.year.map(t=>t.split('★')[0]),['Unrated','Zelda Test (USA)','Five Fans','Loved','Kid Test (USA)','Plain']);assert.equal(r.again,0,'games were asked for twice');
+  assert.deepEqual(r.titles.slice(0,2),['clonefb','Good Game (clone)']);assert.ok(r.titles.includes('Good Game'),'the parent\'s title was not sent');
+});
+test('LaunchBox: its texts go to the side panel for games without one; Skraper\'s stay; new games get theirs with Write',async()=>{
+  await usb('SonicUpdate.state',null,{nes:[1,88]});const r=await run(`${MK}${ARRANGE_HELPERS}${LOOK_HELPERS}${LBOX({'nes/alpha':{n:'Alpha',o:'About Alpha.',d:'Maker A',y:'1986',p:4,r:4.4,v:9},'nes/bravo':{n:'Bravo',o:'About Bravo.',d:'Maker B',y:'1987'},'nes/charlie':{n:'Charlie',y:'1988'}})}const out={};
+    await theme(${JSON.stringify(KIT_THEME)});await mk(drive,at+'assets/local_sonic_bg.png',await pic(1280,960,'#123456'));await mk(drive,'cabinet-kit/kit.txt','202612191-x');await mk(drive,'ROMs/nes/metadata.pegasus.txt',nes);
+    await mk(drive,'ROMs/nes/NES.dat',${JSON.stringify(DAT(['B','Bravo.nes','Skraper says.']))});await reread();$('lookBox').open=true;pack('Midnight');await wait(200);if(!$('lookSide').checked)$('lookSide').click();await wait(100);
+    await until(()=>lbAsked.length>=3&&!$('sideLbBtn').classList.contains('hidden'));await wait(300);
+    $('sideUsbBtn').click();await until(()=>/^Found/.test($('sideStatus').textContent));$('sideLbBtn').click();await until(()=>/^LaunchBox has/.test($('sideStatus').textContent));out.said=$('sideStatus').textContent;
+    const stop=answer([true,true,true]);out.result=(await write())[1];out.info=await (await file(at+'sra-info.qml')).text();await reread();out.status=$('sideStatus').textContent;$('sideLbBtn').click();await until(()=>/^No new/.test($('sideStatus').textContent));stop();return out`);
+  const list=JSON.parse(JSON.parse(/property string list: (".*")/.exec(r.info)[1])),known=JSON.parse(/property var known: \((.*)\)/.exec(r.info)[1]);
+  assert.equal(r.said,'LaunchBox has a text for 1 game. Saved when you write to the USB.');assert.match(r.result,/Side panel: 2 games from Skraper and LaunchBox saved\./);
+  assert.deepEqual(list['nes/alpha.nes'],['Maker A · 1986','About Alpha.',1]);assert.equal(list['nes/bravo.nes'][1],'Skraper says.');assert.equal(list['nes/bravo.nes'].length,2);assert.equal(list['nes/charlie.nes'],undefined,'a game without a description got an empty text');
+  assert.deepEqual(known['nes/alpha.nes'],[2,88],'the cabinet has two players at most');assert.equal(r.status,'1 game has a text from Skraper, 1 from LaunchBox on this stick.');
 });
 // Check this stick: only reads. Every problem it knows is put on a made-up stick once.
 test('check this stick: finds missing files, says nothing about a good stick, changes nothing',async()=>{

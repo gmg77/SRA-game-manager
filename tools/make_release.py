@@ -2,6 +2,7 @@
 
 The zip holds the files of the last commit (never what else is in this folder) and, for Windows, a small copy of the Python that runs
 this script, so nothing has to be installed. Mac and Linux use their own Python 3.
+Before a release, renew the list of game info with tools/make_launchbox.py and commit it.
 """
 import io
 import os

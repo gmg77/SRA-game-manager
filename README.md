@@ -29,7 +29,7 @@ It opens at `http://localhost:8795`. The first start needs internet for the list
 
 ![Step 1: a blank stick, with the three SoftMods to choose from](docs/images/choose-usb.jpg)
 
-**3. Add your game folders.** Subfolders are searched too. Your own files are only read.
+**3. Add your game folders.** Subfolders are searched too. Your own files are only read. Years, makers, descriptions and players' ratings come with the manager, in a list made from the [LaunchBox Games Database](https://gamesdb.launchbox-app.com/), which is also a third place to look for logos. A game's score combines these ratings with ours. With few votes it stays near the average of its system.
 
 ![Step 2: a folder with arcade and console games](docs/images/add-folders.jpg)
 
@@ -39,7 +39,7 @@ It opens at `http://localhost:8795`. The first start needs internet for the list
 
 ![Step 4: the menu pages with game logos](docs/images/arrange-menu.jpg)
 
-**6. Choose the menu look.** This is optional, and for Pegasus only. It changes the menu's colors and background: choose a theme pack or your own picture and see your games in the preview. **Music and sounds** gives the menu your own songs or built-in tunes, on repeat, in order, shuffled or one for each system, and other button sounds. **Side panel** adds a panel about the highlighted game, with its players and rating, and with pictures and descriptions from [Skraper](https://www.skraper.net) if you have run it. **Animations** make the menu move, with floating rings, embers, stars, snowflakes, fireworks, lightning or light Gem sparkles if you like, and **Intro video** plays a short MP4 of yours when the menu starts. **Attract mode** shows your games one by one when nobody plays, **Looks by system** gives a menu its own theme pack, **Recently played** adds a menu with the last 9 games, and **Star games on the cabinet** lets the third button put a game in Favorites. **Put the default look back** undoes it all.
+**6. Choose the menu look.** This is optional, and for Pegasus only. It changes the menu's colors and background: choose a theme pack or your own picture and see your games in the preview. **Music and sounds** gives the menu your own songs or built-in tunes, on repeat, in order, shuffled or one for each system, and other button sounds. **Side panel** adds a panel about the highlighted game, with its players and rating, and with pictures and descriptions from [Skraper](https://www.skraper.net) if you have run it, or descriptions from LaunchBox. **Animations** make the menu move, with floating rings, embers, stars, snowflakes, fireworks, lightning or light Gem sparkles if you like, and **Intro video** plays a short MP4 of yours when the menu starts. **Attract mode** shows your games one by one when nobody plays, **Looks by system** gives a menu its own theme pack, **Recently played** adds a menu with the last 9 games, and **Star games on the cabinet** lets the third button put a game in Favorites. **Put the default look back** undoes it all.
 
 ![Menu look: the Favorites menu with the Logarithmic theme pack and the side panel](docs/images/menu-look.jpg)
 
