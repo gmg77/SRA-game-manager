@@ -292,7 +292,7 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
   <section id="step2" class="step" aria-labelledby="step2Title">
     <div class="step-head"><div class="num" aria-hidden="true">2</div><div><h2 id="step2Title">Add your game folders</h2><p>Local folders (arcade zips and console games) or online console collections.</p></div></div>
     <div class="step-body">
-      <div class="row-line" style="margin:0 0 14px"><button id="addFolderBtn" class="btn primary" type="button">Add a folder</button><button id="addArchiveBtn" class="btn" type="button" title="Browse an online console collection directly in your browser">Add online</button><button id="rescanBtn" class="btn ghost hidden" type="button" title="Read the folders again, for example after adding games to them">Scan again</button></div>
+      <div class="row-line" style="margin:0 0 14px"><button id="addFolderBtn" class="btn primary" type="button">Add a folder</button><button id="addArchiveBtn" class="btn" type="button" title="Browse an online console collection directly in your browser">Add online</button><button id="addHomebrewBtn" class="btn ghost small" type="button" title="Add the homebrew Genesis games that come with this manager, with their logos and control pictures">Homebrew games</button><button id="rescanBtn" class="btn ghost hidden" type="button" title="Read the folders again, for example after adding games to them">Scan again</button></div>
       <ul id="folderList" class="folders" aria-label="Game folders"></ul>
       <ul id="archiveList" class="folders hidden" aria-label="Online collections"></ul>
       <div id="scanBox" class="hidden" aria-live="polite"><div class="bar"><div id="scanBar"></div></div><div id="scanStatus" class="muted small"></div></div>
@@ -1456,6 +1456,13 @@ function showGuide(){
   $('setupSteps').innerHTML=!STICK.kind?'':old?update:(cabMode()?cab:pegasus).replace('</ol>','</ol>'+layout);
 }
 // Streamed, so a disk image of several GB is never held in memory. onBytes gets the bytes copied so far.
+// A homebrew game keeps its name and size from one build to the next, so copyZip would call an older build on the stick "already
+// there". It is told apart by its bytes and taken away, so the new build is copied.
+async function dropOldBuild(dir,name,file){
+  const old=await tryFile(dir,name);if(!old)return;
+  const a=new Uint8Array(await (await old.getFile()).arrayBuffer()),b=new Uint8Array(await file.arrayBuffer());
+  if(a.length===b.length&&a.every((v,i)=>v===b[i]))return;await removeIfExists(dir,name);
+}
 async function copyZip(dir,name,file,onBytes){
   const old=await tryFile(dir,name);
   if(old)return await fileSize(old)===file.size?'same':'kept';
@@ -1826,13 +1833,15 @@ function hasSegaHeader(bytes){return new TextDecoder('latin1').decode(bytes.suba
 // Only these get menu entries (with their button names). Pegasus lists every other system's files by the folder's extensions,
 // with the file name as the title; Genesis games with another emulator get the Genesis part instead (see GENESIS).
 const CONSOLE_ENTRY_SYS=new Set(['snes','gba']);
+// A homebrew game that comes with the manager brings its own menu texts, so it gets an entry on any system.
+const menuEntry=f=>CONSOLE_ENTRY_SYS.has(f.sys)||!!f.homebrew;
 const CONSOLE_START='# SonicRetroARCH console start: the arcade manager writes this part and replaces it each time',CONSOLE_END='# SonicRetroARCH console end';
 const CONSOLE_START_RE=/^# SonicRetroARCH console start/,CONSOLE_END_RE=/^# SonicRetroARCH console end/;
 // A folder of this manager's own at the top of the USB, so kit copies and updates never meet it and the cabinet ignores it.
 const CONSOLE_MARKS_PATH=['SonicRetroARCH-manager','console-marks.json'],CONSOLE_MARKS_ABOUT='SonicRetroARCH manager: your own SNES/GBA marks (true = fits 3 buttons, false = does not). They win over console-button-usage.json.';
 // files: every console game found in step 2 (local folders + online catalogs). localFiles holds local folder entries so
 // adding/removing online collections never requires rescanning local folders. chosen / allowed / mdPick are keyed by id.
-const CONSOLE={data:null,byCrc:new Map(),byName:new Map(),localFiles:[],files:[],skipped:[],chosen:new Set(),allowed:new Set(),mdPick:new Map(),marks:new Map(),dirty:new Set(),marksFrom:null,marksError:''};
+const CONSOLE={data:null,byCrc:new Map(),byName:new Map(),localFiles:[],homebrew:[],files:[],skipped:[],chosen:new Set(),allowed:new Set(),mdPick:new Map(),marks:new Map(),dirty:new Set(),marksFrom:null,marksError:''};
 // Online console collections (direct-in-browser catalog + streaming download + libarchive.js 7z extraction).
 // Each system has a default collection ID that users can edit or replace with any collection ID or URL (saved in localStorage).
 const ARCHIVE_STORAGE_KEY='sonicretroarch.archiveIds';
@@ -1960,9 +1969,11 @@ function archiveConsoleEntries(){
   return out;
 }
 function syncConsoleFiles(){
-  const localKeys=new Set(CONSOLE.localFiles.map(f=>`${f.sys}:${f.target.toLowerCase()}`));
-  const online=archiveConsoleEntries().filter(f=>!localKeys.has(`${f.sys}:${f.target.toLowerCase()}`));
-  CONSOLE.files=[...CONSOLE.localFiles,...online];
+  // A homebrew game from step 2's button goes before a file of the same name from a folder, and both before an online one.
+  const at=f=>`${f.sys}:${f.target.toLowerCase()}`,homeKeys=new Set(CONSOLE.homebrew.map(at)),local=CONSOLE.localFiles.filter(f=>!homeKeys.has(at(f)));
+  const localKeys=new Set([...homeKeys,...local.map(at)]);
+  const online=archiveConsoleEntries().filter(f=>!localKeys.has(at(f)));
+  CONSOLE.files=[...local,...CONSOLE.homebrew,...online];
   for(const k of [...CONSOLE.chosen])if(!CONSOLE.files.some(f=>f.id===k))CONSOLE.chosen.delete(k);
   evaluateConsole();
 }
@@ -2084,6 +2095,11 @@ async function consoleUsbChanged(){
   if(CONSOLE.files.length)evaluateConsole();showConsoleMarks();
 }
 function consoleEntry(f){
+  if(f.homebrew){
+    const h=f.homebrew,own=[`game: ${oneLine(h.title||f.title)}`,`file: ${f.target}`];
+    if(h.maker)own.push(`developer: ${oneLine(h.maker)}`);if(/^\d{4}$/.test(h.year))own.push(`release: ${h.year}`);if(h.genre)own.push(`genre: ${oneLine(h.genre)}`);if(h.players)own.push(`players: ${Math.min(2,h.players)}`);
+    own.push(`description: ${oneLine(h.desc||'Homebrew Genesis game.')}`);return own;
+  }
   const g=f.match?.g,lines=[`game: ${oneLine(f.title)}`,`file: ${f.target}`];
   const text=g?`${CONSOLE_SYS[f.sys].label}. Buttons: ${consoleButtons(g)||'none'}.${g.select_used?' Uses Select: may need a remap.':''} Button names from StrategyWiki, Wikipedia (CC BY-SA 4.0) or the game's manual.`:`${CONSOLE_SYS[f.sys].label}. Controls unknown: may need more than 3 buttons.`;
   const more=LB.info.get(lbId(f.sys,f.target));
@@ -2162,14 +2178,15 @@ async function writeConsolePart(root,games){
         try{blob=await zipRomBlob(f.file,f.inner);if(f.crc&&crcOf(new Uint8Array(await blob.arrayBuffer()))!==f.crc)throw new Error('what came out does not match its checksum')}
         catch(err){out.problems.push(`${f.rel} could not be unpacked, so it was not copied: ${errorText(err)}.`);continue}
       }
+      if(f.homebrew)await dropOldBuild(dir,target,blob);
       const r=await copyZip(dir,target,blob);
       if(r==='copied'){out.copied++;ARCADE.written.push([dir,target])}else if(r==='same')out.same++;else if(r==='refused'){out.refused.push(`${where}/${target}`);continue}else{out.kept.push(`${where}/${target}`);continue}
       listed.push({...f,target});if(f.sys==='megadrive'&&CONSOLE.mdPick.get(f.id))md.set(target,CONSOLE.mdPick.get(f.id));
     }
-    if(sc||!mine.some(f=>CONSOLE_ENTRY_SYS.has(f.sys)))continue;
-    out.entries=true;
+    if(sc||!mine.some(menuEntry))continue;
+    out.entries=true;if(mine.some(f=>f.homebrew))out.home=true;
     const present=new Set();for await(const [n,h] of dir.entries())if(h.kind==='file')present.add(n.toLowerCase());
-    const now=await (await meta.getFile()).text(),built=consoleMetadata(now,listed.filter(f=>CONSOLE_ENTRY_SYS.has(f.sys)),present);
+    const now=await (await meta.getFile()).text(),built=consoleMetadata(now,listed.filter(menuEntry),present);
     if(built.text!==now){
       await writeText(dir,'metadata.pegasus.txt',built.text);ARCADE.written.push([dir,'metadata.pegasus.txt']);
       if(await (await (await dir.getFileHandle('metadata.pegasus.txt')).getFile()).text()!==built.text){await writeText(dir,'metadata.pegasus.txt',now);throw new Error('The menu list was not saved correctly, so it was put back. Run it again.')}
@@ -2178,7 +2195,7 @@ async function writeConsolePart(root,games){
   }
   const genesis=md.size&&!cabMode()?await applyGenesisChoices(root,md):'';
   let marks='';if(CONSOLE.dirty.size){try{await saveConsoleMarks(root)}catch(e){marks=errorText(e)}}
-  const text=[`${out.copied} game${out.copied===1?'':'s'} copied${out.downloaded?` (${out.downloaded} online)`:''}${out.same?`, ${out.same} already there`:''}.${out.entries?` ${out.listed} SNES / GBA game${out.listed===1?'':'s'} named in the menu by this manager.`:''}`,genesis,
+  const text=[`${out.copied} game${out.copied===1?'':'s'} copied${out.downloaded?` (${out.downloaded} online)`:''}${out.same?`, ${out.same} already there`:''}.${out.entries?` ${out.listed} ${out.home?'':'SNES / GBA '}game${out.listed===1?'':'s'} named in the menu by this manager.`:''}`,genesis,
     out.kept.length&&`A different file with the same name was already there, so it was kept as it is: ${shortList(out.kept)}.`,
     out.skipped.length&&`Not copied: ${shortList(out.skipped)}.`,out.refused.length&&`Chrome would not write ${out.refused.length===1?'this file name':'these file names'} to the USB, so ${out.refused.length===1?'it was':'they were'} not copied: ${shortList(out.refused)}. Copy ${out.refused.length===1?'it':'them'} by hand with File Explorer.`,marks,...out.problems].filter(Boolean).join(' ');
   return {text,problem:!!(out.problems.length||out.kept.length||out.skipped.length||out.refused.length)};
@@ -2635,6 +2652,66 @@ async function addFolder(){
   for(const f of SCAN.folders)if(await f.dir.isSameEntry(dir).catch(()=>false)){toast(`${dir.name} is already in the list.`);return}
   SCAN.folders.push({key:SCAN.next++,dir});renderFolders();await scanAll();
 }
+// Homebrew Genesis games that come with the manager (app/homebrew/index.json: file, title, size, maker, year, genre, players, desc,
+// logo, box, controls). Step 2's small button puts them in the list, ticked, like games from a folder. Each brings its menu texts, its
+// logo, its side picture and the labels for its control picture, which the manager draws like any other.
+const HOMEBREW={busy:false};let homebrewPromise=null;
+const homebrewList=()=>homebrewPromise??=fetch('/homebrew/index.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(d=>Array.isArray(d.games)?d.games:[]).catch(e=>{console.warn('Homebrew list unavailable',e);homebrewPromise=null;return []});
+// The labels are given by button colour on the 19-inch panel. The 17-inch one has blue and orange the other way round, in the notes too.
+function homebrewControls(c){
+  const d=byCabinet(c);if(d===c)return c;
+  const turn=t=>String(t||'').replace(/\b(blue|orange)\b/gi,w=>{const o=w.toLowerCase()==='blue'?'orange':'blue';return w[0]===w[0].toUpperCase()?o[0].toUpperCase()+o.slice(1):o});
+  return {...d,blue2:c.orange2,orange2:c.blue2,notes:turn(c.notes)};
+}
+async function addHomebrew(){
+  if(SCAN.running||ARCADE.busy||HOMEBREW.busy)return;HOMEBREW.busy=true;const btn=$('addHomebrewBtn');btn.disabled=true;
+  try{
+    const games=await homebrewList();if(!games.length)throw new Error('The homebrew games are missing from this copy of the manager.');
+    const get=async path=>{const r=await fetch(`/homebrew/${path.split('/').map(encodeURIComponent).join('/')}`,{cache:'no-store'});if(!r.ok)throw new Error(`${path} could not be read (HTTP ${r.status}).`);return r.blob()};
+    if(!CONSOLE.data)await loadConsoleData().catch(e=>console.warn(e));
+    const items=[];
+    for(const g of games){
+      const rom=await get(g.file);if(g.size&&rom.size!==g.size)throw new Error(`${g.file} is not complete.`);
+      const f=await consoleFile({id:`homebrew:${g.file.toLowerCase()}`,rel:`Homebrew/${g.file}`,name:g.file,file:new File([rom],g.file)});
+      if(!f||f.sys!=='megadrive')throw new Error(`${g.file} is not a Genesis game.`);
+      f.shown=`Homebrew: ${g.file}`;f.title=g.title||f.title;
+      f.homebrew={...g,logoBlob:g.logo?await get(g.logo).catch(()=>null):null,boxBlob:g.box?await get(g.box).catch(()=>null):null};
+      f.homebrew.boxPic=f.homebrew.boxBlob?await sidePicture(f.homebrew.boxBlob).catch(()=>null):null;items.push(f);
+    }
+    // Added to the picked games before the list is rebuilt: the rebuild drops picks whose game is not in the list.
+    CONSOLE.homebrew=items;for(const f of items)CONSOLE.chosen.add(f.id);syncConsoleFiles();
+    if(sysOffered('megadrive'))VIEW.tab='megadrive';renderAll();btn.textContent='Homebrew added';
+    toast(`${items.length} homebrew Genesis game${items.length===1?'':'s'} added: ${shortList(items.map(f=>f.title))}.`);
+  }catch(e){console.warn('Homebrew games not added',e);toast(errorText(e));btn.disabled=false}
+  finally{HOMEBREW.busy=false}
+}
+$('addHomebrewBtn').addEventListener('click',addHomebrew);
+// No online source knows a homebrew game, so its own pictures and texts load with it: while it is ticked, its logo is step 4's logo
+// for it and its side picture and text are side panel info, as if the user had chosen them. Unticked, they go again. Runs with every
+// summary, so a stick chosen later (which clears the side panel info) gets them too. A logo that was written is not offered twice.
+function homebrewPictures(){
+  for(const f of CONSOLE.homebrew){
+    const h=f.homebrew,folder=CONSOLE_SYS[f.sys].folder,id=`${folder}/${f.target.toLowerCase()}`,logo=ARRANGE.custom.get(id),side=SIDE.fresh.get(id);
+    if(!CONSOLE.chosen.has(f.id)){if(logo?.home){URL.revokeObjectURL(logo.url);ARRANGE.custom.delete(id)}if(side?.home)SIDE.fresh.delete(id);continue}
+    if(!logo&&h.logoBlob&&!h.logoDone)ARRANGE.custom.set(id,{blob:h.logoBlob,url:URL.createObjectURL(h.logoBlob),file:f.target,folder,source:'Homebrew',home:h});
+    if(!side&&!SIDE.saved.has(id)&&(h.boxPic||h.desc))SIDE.fresh.set(id,{folder,file:f.target,pic:h.boxPic||null,desc:sideCut(h.desc||''),about:sideAbout(h.maker,h.year),home:true});
+  }
+}
+// A homebrew game's own pictures: the logo and, with Pegasus, the side picture. Only for a game that is on the stick, and never over a
+// picture that is there already (the user may have chosen another one in step 4). The control picture is drawn later, with this logo.
+async function writeHomebrewArt(root,games){
+  let n=0;
+  for(const f of games.filter(f=>f.homebrew)){
+    const folder=CONSOLE_SYS[f.sys].folder,name=basename(f.target),h=f.homebrew,low=f.target.toLowerCase();
+    const there=cabMode()?(await scGames(root,folder)).some(g=>g.file.toLowerCase()===low):!!await dirAt(root,['ROMs',folder]).then(d=>d&&tryFile(d,f.target));
+    if(!there)continue;
+    for(const [kind,blob] of [['logo',h.logoBlob],['boxFront',cabMode()?null:h.boxBlob]]){
+      if(!blob||await mediaFind(root,folder,name,kind))continue;
+      try{writeProgress(100,`Homebrew pictures: ${name}`);await putMedia(root,folder,name,kind,await markPng(blob));n++}catch(e){console.warn('Homebrew picture not written',e)}
+    }
+  }
+  return n?`${n} homebrew picture${n===1?'':'s'} written.`:'';
+}
 $('addFolderBtn').addEventListener('click',addFolder);$('rescanBtn').addEventListener('click',()=>{if(!ARCADE.busy)scanAll()});
 function renderFolders(){
   const ul=$('folderList');ul.innerHTML='';
@@ -2801,7 +2878,7 @@ function notRecognised(){
 }
 function renderScanSummary(){
   const tabs=tabCounts(),chips=TABS.filter(([k])=>tabs[k]?.all).map(([k,l])=>`<span class="chip">${esc(l)} <b>${tabs[k].all.toLocaleString('en-US')}</b></span>`);
-  $('scanSummary').innerHTML=(SCAN.folders.length||ARCHIVE.sources.length)&&!SCAN.running?chips.join('')||'<span class="muted small">No games found in these folders.</span>':'';
+  $('scanSummary').innerHTML=(SCAN.folders.length||ARCHIVE.sources.length||CONSOLE.homebrew.length)&&!SCAN.running?chips.join('')||'<span class="muted small">No games found in these folders.</span>':'';
   const notes=[];
   if(ARCADE.sevenZip)notes.push(`${ARCADE.sevenZip.toLocaleString('en-US')} arcade .7z file${ARCADE.sevenZip===1?' was':'s were'} skipped: arcade games must be .zip files.`);
   if(teamMode()&&ARCADE.games.length)notes.push('Arcade games are left out: Team Encoder\'s menu plays Sega console games only.');
@@ -2860,7 +2937,7 @@ function renderAll(){
     b.addEventListener('click',()=>showTab(k));$('tabs').appendChild(b)}
   $('pickArea').classList.toggle('hidden',!VIEW.tab);$('pickEmpty').classList.toggle('hidden',!!VIEW.tab);
   $('usaOnlyWrap').classList.toggle('hidden',!VIEW.tab||VIEW.tab==='arcade');
-  $('pickEmpty').innerHTML=SCAN.running?'<b>Reading your folders…</b>':(SCAN.folders.length||ARCHIVE.sources.length)?'<b>No games for this cabinet found</b>See "Not recognised" in step 2.':'<b>No games yet</b>Add a folder or an online collection in step 2 to see your games here.';
+  $('pickEmpty').innerHTML=SCAN.running?'<b>Reading your folders…</b>':(SCAN.folders.length||ARCHIVE.sources.length||CONSOLE.homebrew.length)?'<b>No games for this cabinet found</b>See "Not recognised" in step 2.':'<b>No games yet</b>Add a folder or an online collection in step 2 to see your games here.';
   $('step3').classList.toggle('done',present.some(([k])=>counts[k].sel));
   renderScanSummary();renderList();renderArrange();renderSummary();
 }
@@ -3606,7 +3683,10 @@ async function autoControls(folder,item){
 // (by checksum, so its file can have any name), or the one with the file's name.
 async function consoleControls(folder,file){
   const name=basename(file);
-  if(folder==='megadrive'){const g=await genesisLabels(name);return g?cleanControls(byCabinet({joy:'Move',blue:g.B,orange:g.C,red:g.A,notes:g.tip})):null}
+  if(folder==='megadrive'){
+    const h=(await homebrewList()).find(h=>h.controls&&h.file.toLowerCase()===String(file).toLowerCase());if(h)return cleanControls(homebrewControls(h.controls));
+    const g=await genesisLabels(name);return g?cleanControls(byCabinet({joy:'Move',blue:g.B,orange:g.C,red:g.A,notes:g.tip})):null;
+  }
   const sys=folderSys(folder,file),letters=CONTROL_LETTERS[folder];
   if(!CONSOLE.data)await loadConsoleData().catch(e=>console.warn(e));if(!letters||!hasButtonData(sys))return null;
   const g=(CONSOLE.files.find(f=>f.match&&CONSOLE_SYS[f.sys].folder===folder&&basename(f.target)===name)?.match||consoleByName(sys,name))?.g;if(!g)return null;
@@ -3747,13 +3827,15 @@ async function writeCustomLogos(root){
   const roms=await tryDir(root,'ROMs');let n=0;
   for(const [id,c] of ARRANGE.custom){
     if(!cabMode()&&!(roms&&await tryDir(roms,c.folder)))continue;const name=basename(c.file);writeProgress(100,`Logos: ${name}`);
+    // A homebrew game's own logo (see homebrewPictures) stays off a logo that is the user's own picture.
+    if(c.home){c.home.logoDone=true;const old=await mediaFind(root,c.folder,name,'logo');if(old&&!await ourPng(old)){URL.revokeObjectURL(c.url);ARRANGE.custom.delete(id);continue}}
     await putMedia(root,c.folder,name,'logo',await markPng(c.blob));
     // A control picture made by this manager is drawn again with the new logo (when the game's controls are known).
     const p=await mediaFind(root,c.folder,name,'panel'),ours=p&&await ourPng(p);
     if(ARCADE_FOLDERS.has(c.folder)&&panelsOn()){const g=ARCADE.games.find(x=>x.name===name&&x.emu&&ARCADE_EMU[x.emu].folder===c.folder);
       if(g&&(!p||ours)&&!(cabMode()&&await scButtonsChanged(root,c.folder,name)))await putMedia(root,c.folder,name,'panel',await arcadePanel(g,c.blob))}
     else if(!CAB.limited&&ours){const data=controlsFor(id)||await consoleControls(c.folder,c.file);if(data)await putMedia(root,c.folder,name,'panel',await drawPanel(name,data,c.blob))}
-    URL.revokeObjectURL(c.url);ARRANGE.custom.delete(id);n++;
+    URL.revokeObjectURL(c.url);ARRANGE.custom.delete(id);if(!c.home)n++;
   }
   return n?`${n} logo${n===1?'':'s'} you chose ${n===1?'was':'were'} saved.`:'';
 }
@@ -5266,6 +5348,7 @@ $('lookCanvas').addEventListener('click',e=>{const c=e.target,r=c.getBoundingCli
 function chosenConsoles(){return offeredFiles().filter(f=>CONSOLE.chosen.has(f.id))}
 const layoutWaits=()=>!!arcadeUsb()&&!!LAYOUT.choice&&layoutChanged()&&panelsOn();
 function renderSummary(){
+  homebrewPictures();
   const rows=[],{games,files}=arcadeFiles(),cons=chosenConsoles();let total=0;$('logosOpt').classList.toggle('hidden',!games.length);
   if(games.length){const size=files.reduce((t,f)=>t+f.size,0),extra=files.length-games.length;total+=size;rows.push([`Arcade: ${games.length} game${games.length===1?'':'s'}${extra?` (+ ${extra} parent, BIOS or disk file${extra===1?'':'s'})`:''}`,formatBytes(size)])}
   for(const [k,l] of TABS.slice(1)){const mine=cons.filter(f=>CONSOLE_SYS[f.sys].tab===k);if(!mine.length)continue;const size=mine.reduce((t,f)=>t+f.size,0),onlineN=mine.filter(f=>f.online).length;total+=size;rows.push([`${l}: ${mine.length} game${mine.length===1?'':'s'}${onlineN?` (${onlineN} online)`:''}`,formatBytes(size)])}
@@ -5329,6 +5412,7 @@ async function writeAll(){
     if(going.length){const x=await writeRemovals(root);parts.push(x.text);problem||=x.problem;removable.push(...x.removable)}
     if(arcadeN){const a=await writeArcadePart(root);parts.push(a.text);problem||=a.problem;removable.push(...a.removable)}
     if(cons.length){writeProgress(0,'Console games');const c=await writeConsolePart(root,cons);parts.push(c.text);problem||=c.problem}
+    if(cons.some(f=>f.homebrew)){const h=await writeHomebrewArt(root,cons);if(h)parts.push(h)}
     if(emus.size){writeProgress(100,'Genesis emulators');const g=await writeGenesis(root,emus);if(g.text)parts.push(g.text);problem||=g.problem;emus=new Map()}
     // The menu order last, when every game is on the USB.
     const folders=orderFoldersToWrite(true);if(folders.length)parts.push(await writeOrderPart(root,folders));

@@ -2051,6 +2051,42 @@ test('credits: folded until opened, Team Encoder is first, and the picture besid
     i.src=URL.createObjectURL(red);await wait(500);out.there=[seen(),i.closest('footer').id,i.getBoundingClientRect().width<=280];return out`);
   assert.deepEqual([r.fold,r.open],[[false,'Credits',false],[true,true]],'closed at first, a click opens it');assert.equal(r.src,'templates/credits.png');assert.deepEqual(r.first,['Cabinet mod','Mystery Meets Sonic by Team Encoder: the original Sonic cabinet mod that everything here starts from.',['https://team-encoder.com/sonic','https://team-encoder.com/']],'Team Encoder is first in the credits');assert.equal(r.missing,false);assert.deepEqual(r.there,[true,'credits',true]);
 });
+// The games are the real ones in app/homebrew: the test reads their list from the test server.
+test('homebrew: the small button in step 2 adds the manager\'s own Genesis games with menu text, logo, side picture and control picture; a newer build replaces an old one',async()=>{
+  await usb();const r=await run(`${mkfiles}
+    for(const [p,t] of Object.entries({'cabinet-kit/kit.txt':'202612191','ROMs/megadrive/metadata.pegasus.txt':${JSON.stringify(MD_LF)}}))await mk(drive,p,t);
+    web['/drives']=()=>new Response(JSON.stringify([{root:'X:\\\\',label:'USB',free:5*2**30,total:8*2**30}]));
+    const list=await (await realFetch('/homebrew/index.json')).json(),slop=list.games.find(g=>g.file==='Slop Storm.bin');
+    // An older build of the same size is on the stick, and the user's own logo for the other game.
+    await mk(drive,'ROMs/megadrive/Slop Storm.bin',new Blob([new Uint8Array(slop.size).fill(55)]));await mk(drive,'ROMs/megadrive/media/Star Trawler/logo.png','MY OWN LOGO');
+    const texts=[],fill=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...a){texts.push(String(t));return fill.call(this,t,...a)};
+    const out={names:list.games.map(g=>g.file)};$('usbBtn').click();await until(()=>/GB/.test($('usbFree').textContent));
+    out.button=[$('addHomebrewBtn').textContent,$('addHomebrewBtn').className];$('addHomebrewBtn').click();await until(()=>$('addHomebrewBtn').textContent==='Homebrew added');
+    out.toast=$('toast').textContent;out.tab=document.querySelector('#tabs .tab[aria-selected=true]')?.id;out.chips=$('scanSummary').textContent;
+    out.rows=[...document.querySelectorAll('.console-row')].map(r=>r.dataset.file+' | '+(r.querySelector('input').checked?'x':'-'));
+    // Their own pictures are loaded with them: step 4 shows each game's logo before anything is written.
+    [...document.querySelectorAll('#orderTabs .tab')].find(t=>/Genesis/.test(t.textContent))?.click();await wait(400);
+    out.logos=[...document.querySelectorAll('#orderPages .slot[data-key]')].filter(x=>x.querySelector('img[src^="blob:"]')).map(x=>x.querySelector('.slot-name').textContent).sort();
+    out.summary=$('writeSummary').textContent;
+    tick('arcadePanels',true);$('writeBtn').click();await wait(50);await until(written);out.result=result()[1];const s=await snapshot();
+    out.rom=[s['ROMs/megadrive/Slop Storm.bin'].length>1000,/SEGA (MEGA DRIVE|GENESIS)/.test(s['ROMs/megadrive/Slop Storm.bin']),/SEGA (MEGA DRIVE|GENESIS)/.test(s['ROMs/megadrive/Star Trawler.bin']||'')];
+    out.meta=s['ROMs/megadrive/metadata.pegasus.txt'];out.media=Object.keys(s).filter(k=>k.startsWith('ROMs/megadrive/media/')&&!k.endsWith('/')).sort();out.own=s['ROMs/megadrive/media/Star Trawler/logo.png'];
+    out.png=['Slop Storm/logo.png','Slop Storm/boxFront.png','Slop Storm/panel.png','Star Trawler/boxFront.png','Star Trawler/panel.png'].map(k=>s['ROMs/megadrive/media/'+k].slice(1,4));
+    out.texts=['AIM AND FIRE','DELETE KEY (BOMB)','FIRE','THROW NET','SEND CREW'].filter(t=>texts.includes(t));
+    $('writeBtn').click();await wait(50);await until(written);out.again=result()[1];return out`);
+  assert.deepEqual(r.names,['Slop Storm.bin','Star Trawler.bin']);assert.deepEqual(r.button,['Homebrew games','btn ghost small']);
+  assert.equal(r.toast,'2 homebrew Genesis games added: Slop Storm, Star Trawler.');assert.equal(r.tab,'tab-megadrive');assert.match(r.chips,/Genesis\s*2/);
+  assert.deepEqual(r.rows,['Homebrew/Slop Storm.bin | x','Homebrew/Star Trawler.bin | x']);
+  assert.deepEqual(r.logos,['Slop Storm','Star Trawler'],'the logos were not loaded with the games: '+r.summary);assert.doesNotMatch(r.result,/you chose/);
+  assert.match(r.result,/2 games copied\. 2 games named in the menu by this manager\./);assert.match(r.result,/3 homebrew pictures written\./);assert.match(r.result,/2 control pictures made for console games\./);
+  assert.deepEqual(r.rom,[true,true,true],'the old build was not replaced');
+  assert.match(r.meta,/game: Slop Storm\nfile: Slop Storm\.bin\n(sort-by: \d+\n)?developer: Homebrew\nrelease: 2026\ngenre: Shooter\nplayers: 1\ndescription: Homebrew twin-stick shooter/);
+  assert.match(r.meta,/game: Star Trawler\nfile: Star Trawler\.bin\n(sort-by: \d+\n)?developer: Homebrew\nrelease: 2026\ngenre: Shooter\nplayers: 2\ndescription: Homebrew shooter for the Genesis\./);
+  assert.deepEqual(r.media,['ROMs/megadrive/media/Slop Storm/boxFront.png','ROMs/megadrive/media/Slop Storm/logo.png','ROMs/megadrive/media/Slop Storm/panel.png','ROMs/megadrive/media/Star Trawler/boxFront.png','ROMs/megadrive/media/Star Trawler/logo.png','ROMs/megadrive/media/Star Trawler/panel.png']);
+  assert.equal(r.own,'MY OWN LOGO','the user\'s own logo was replaced');assert.deepEqual(r.png,['PNG','PNG','PNG','PNG','PNG']);
+  assert.deepEqual(r.texts,['AIM AND FIRE','DELETE KEY (BOMB)','FIRE','THROW NET','SEND CREW']);
+  assert.match(r.again,/0 games copied, 2 already there\./);assert.doesNotMatch(r.again,/homebrew picture|control picture/,'pictures that are there were made again');
+});
 test('Shut down stops the server',async()=>{
   await usb();assert.deepEqual(await run(`$('shutdownBtn').click();const asked=$('confirmTitle').textContent;$('confirmCancel').click();await wait(200);const still=(await fetch('/')).ok;
     $('shutdownBtn').click();$('confirmOk').click();await until(done);await wait(1200);const gone=await fetch('/').then(()=>false,()=>true);return [asked,still,$('progressTitle').textContent,$('completeActions').classList.contains('hidden'),gone]`),['Shut down the manager',true,'The manager has stopped',true,true]);

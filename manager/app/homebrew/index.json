@@ -1,0 +1,52 @@
+{
+ "about": "Homebrew Genesis / Mega Drive games that come with the manager; step 2's \"Homebrew games\" button adds them. Per game: the ROM file, a logo (400 x 300), a side picture (box, 480 x 360), the menu texts, and control labels by the cabinet's button colour on the 19-inch layout (the manager swaps blue and orange for the 17-inch one, in the notes too). Names must not contain (Homebrew), (Unl) or (Aftermarket): step 3 hides such titles.",
+ "made": "2026-12-24",
+ "games": [
+  {
+   "file": "Slop Storm.bin",
+   "title": "Slop Storm",
+   "size": 917504,
+   "sha256": "d5c3a030d3e43d55421b6c8926d13d182d3928650b8a6bade4e6ece157966310",
+   "maker": "Homebrew",
+   "year": "2026",
+   "genre": "Shooter",
+   "players": 1,
+   "desc": "Homebrew twin-stick shooter for the Genesis. Fight through five levels of runaway AI slop, room by room, with a boss at the end of each. The left stick moves and Player 2's stick aims and fires.",
+   "logo": "Slop Storm/logo.png",
+   "box": "Slop Storm/boxFront.png",
+   "controls": {
+    "joy": "Move",
+    "joy2": "Aim and fire",
+    "blue": "Delete key (bomb)",
+    "orange": "Delete key (bomb)",
+    "red": "Delete key (bomb)",
+    "blue2": "Delete key (bomb)",
+    "orange2": "Delete key (bomb)",
+    "red2": "Delete key (bomb)",
+    "mirror": false,
+    "notes": "Two sticks: the left stick moves, Player 2's stick aims and fires. Any button is the Delete key, a bomb.\nOne stick: blue fire, orange fire ahead, red Delete key. Dodge roll: red roll, blue fire, orange Delete key."
+   }
+  },
+  {
+   "file": "Star Trawler.bin",
+   "title": "Star Trawler",
+   "size": 393216,
+   "sha256": "15a7d850cd4a9ed24723f37299ad13cf6091e857c4b1b2318ab9793f29d5adcf",
+   "maker": "Homebrew",
+   "year": "2026",
+   "genre": "Shooter",
+   "players": 2,
+   "desc": "Homebrew shooter for the Genesis. Trawl the seas between the stars: shoot the swarms, throw a net to catch friends for your crew and send the crew to ram. Big bosses wait in the deep. One player, or two taking turns.",
+   "logo": "Star Trawler/logo.png",
+   "box": "Star Trawler/boxFront.png",
+   "controls": {
+    "joy": "Move",
+    "blue": "Fire",
+    "orange": "Throw net",
+    "red": "Send crew",
+    "mirror": true,
+    "notes": "One player, or two players taking turns. Throw a net to catch a friend for your crew.\nThe title screen can change which button does what."
+   }
+  }
+ ]
+}

@@ -116,6 +116,32 @@ class ServerTest(Running):
                      "/data/other.json", "/data/../server.py", "/data/%2e%2e%2fserver.py", "/tests/test_server.py"):
             self.assertEqual(self.get(path)[0], 404, path)
 
+    def test_homebrew_games_are_served_whole_and_fit_the_page(self):
+        """app/homebrew: every file the list names is there, complete, and its texts fit the control picture."""
+        import hashlib
+        status, body, _ = self.get("/homebrew/index.json")
+        self.assertEqual(status, 200)
+        games = json.loads(body)["games"]
+        self.assertGreaterEqual(len(games), 2)
+        for g in games:
+            name = g["file"]
+            # Step 3 hides titles with these tags, and the Genesis folder lists these file types.
+            self.assertNotRegex(name, r"\((Homebrew|Unl|Aftermarket)", name)
+            self.assertRegex(name, r"\.(md|bin|gen|smd)$", name)
+            status, rom, _ = self.get("/homebrew/" + name.replace(" ", "%20"))
+            self.assertEqual((status, len(rom), hashlib.sha256(rom).hexdigest()), (200, g["size"], g["sha256"]), name)
+            self.assertIn(rom[0x100:0x110].decode("ascii").strip(), ("SEGA MEGA DRIVE", "SEGA GENESIS"), name)
+            for key in ("logo", "box"):
+                status, png, _ = self.get("/homebrew/" + g[key].replace(" ", "%20"))
+                self.assertEqual((status, png[:4]), (200, b"\x89PNG"), g[key])
+            self.assertTrue(g["title"] and g["desc"] and len(g["desc"]) <= 600, name)
+            self.assertRegex(g["year"], r"^\d{4}$", name)
+            c = g["controls"]
+            labels = [c[k] for k in ("joy", "blue", "orange", "red", "joy2", "blue2", "orange2", "red2") if c.get(k)]
+            self.assertGreaterEqual(len(labels), 2, name)
+            self.assertTrue(all(1 <= len(v) <= 26 for v in labels), name)
+            self.assertLessEqual(len(c.get("notes", "")), 320, name)
+
     def test_data_files_come_from_the_data_folder(self):
         for name in server.DATA_FILES:
             if name == "ratings.json" and not os.path.isfile(os.path.join(server.DATA, name)):
