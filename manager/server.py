@@ -3,6 +3,7 @@
 Most of this comes from SonicEncoder's server.py (github.com/gmg77/SonicEncoder): the host check, shutdown, the artwork relay,
 and the arcade list download. Team Encoder's Sega packages are not handled here.
 """
+import http.client
 import json
 import os
 import re
@@ -77,6 +78,10 @@ ARCADE_NAMES = {"fbneo": "FinalBurn Neo", "mame2003plus": "MAME 2003-Plus", "mam
 # A download must say it is for the right MAME version, so a list for other sets is never used.
 ARCADE_VERSIONS = {"mame2010": (re.compile(r'<mame build="0\.139\b'), "MAME 0.139")}
 URL = f"http://localhost:{PORT}/"
+# The largest picture or answer passed on from an artwork site.
+ARTWORK_LIMIT = 8 << 20
+# How a picture starts, whatever the site calls it.
+PICTURES = ((b"\x89PNG\r\n\x1a\n", "image/png"), (b"\xff\xd8\xff", "image/jpeg"), (b"GIF8", "image/gif"))
 # The largest request body the server reads (JSON from the page).
 BODY_LIMIT = 1 << 20
 # Tests only: a list of folders (os.pathsep between them) searched instead of the computer's drives.
@@ -236,12 +241,19 @@ class Handler(SimpleHTTPRequestHandler):
         request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         try:
             with urllib.request.urlopen(request, timeout=12) as upstream:
-                body = upstream.read()
-                content_type = upstream.headers.get("Content-Type", "application/octet-stream")
+                body = upstream.read(ARTWORK_LIMIT + 1)
+                # Asked for a number of bytes, http.client says nothing about an answer that ends too early.
+                size = upstream.headers.get("Content-Length") or ""
+                if size.isdigit() and len(body) < min(int(size), ARTWORK_LIMIT + 1):
+                    raise http.client.IncompleteRead(body, int(size) - len(body))
         except urllib.error.HTTPError as e:
             return self.send_error(e.code)
-        except OSError as e:
-            return self.send_error(502, "Cannot reach the artwork service", str(e))
+        # IncompleteRead, an answer that is cut short, is an HTTPException and no OSError.
+        except (OSError, http.client.HTTPException) as e:
+            return self.send_error(502, "Cannot reach the artwork service", repr(e))
+        content_type = artwork_type(body)
+        if not content_type or len(body) > ARTWORK_LIMIT:
+            return self.send_error(502, "The artwork service sent something else than a picture")
         self.send_response(200)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
@@ -254,6 +266,25 @@ class Handler(SimpleHTTPRequestHandler):
             super().handle()
         except ConnectionError:
             pass  # browser closed or cancelled the request
+
+
+def artwork_type(body):
+    """The type of what an artwork site sent: a picture, a JSON answer, or the short text libretro has in the place of a logo that is the
+    same as another one (that logo's file name). None for anything else."""
+    for start, kind in PICTURES:
+        if body.startswith(start):
+            return kind
+    if body[:4] == b"RIFF" and body[8:12] == b"WEBP":
+        return "image/webp"
+    if body.lstrip()[:1] in (b"{", b"["):
+        try:
+            json.loads(body)
+            return "application/json"
+        except ValueError:
+            return None
+    if len(body) < 400 and re.fullmatch(rb"[^<>\r\n]+\.png\s*", body):
+        return "text/plain; charset=utf-8"
+    return None
 
 
 def arcade_games(text):
@@ -348,8 +379,9 @@ def arcade_list(key, refresh=False):
             with open(path + ".part", "wb") as f:
                 f.write(body)
             os.replace(path + ".part", path)
-        except (OSError, ValueError) as e:
-            reason = e.reason if isinstance(e, urllib.error.URLError) else e
+        except (OSError, ValueError, http.client.HTTPException) as e:
+            reason = (e.reason if isinstance(e, urllib.error.URLError)
+                      else "the download was cut short" if isinstance(e, http.client.IncompleteRead) else e)
             have = os.path.isfile(path)
             error = (f"The {label} list could not be {'updated' if have else 'downloaded'} ({reason}). "
                      + ("The saved copy is used." if have else "Connect to the internet and click Refresh lists."))
@@ -417,7 +449,7 @@ def logo_names(repo):
             os.makedirs(DOWNLOADS, exist_ok=True)
             save_json(path, names)
             return names
-        except (OSError, ValueError, KeyError, StopIteration, TypeError):
+        except (OSError, ValueError, KeyError, StopIteration, TypeError, http.client.HTTPException):
             return saved
 
 

@@ -5,6 +5,7 @@ import io
 import json
 import lzma
 import os
+import socket
 import sys
 import tempfile
 import threading
@@ -326,6 +327,62 @@ class ArcadeListTest(Running):
             self.assertEqual(self.refresh("https://example.com")[0], 403)
             self.assertEqual(self.get("/arcade/lists", {"Host": "example.com"})[0], 403)
             site.assert_not_called()
+
+
+class CutShort(Reply):
+    """An answer that ends too early, as http.client reports it."""
+
+    def read(self, *_):
+        raise http.client.IncompleteRead(self.body, 1000)
+
+
+class CutShortTest(Running):
+    site, lists, refresh = ArcadeListTest.site, ArcadeListTest.lists, ArcadeListTest.refresh
+
+    def test_a_download_that_is_cut_short_keeps_the_saved_copy(self):
+        with self.site():
+            first = self.lists()
+        with mock.patch.object(server.urllib.request, "urlopen", side_effect=lambda *_, **__: CutShort(b"<datafile>")):
+            status, body = self.refresh()
+        self.assertEqual(status, 200)
+        lists = json.loads(body)
+        self.assertEqual(lists["fbneo"]["games"], first["fbneo"]["games"])
+        self.assertIn("(the download was cut short). The saved copy is used.", lists["fbneo"]["error"])
+
+
+class ArtworkTest(Running):
+    LOGO = "/launchbox/logo/aaaaaaaa-usa.png"
+
+    def ask(self, reply, path=LOGO):
+        with mock.patch.object(server.urllib.request, "urlopen", side_effect=lambda *_, **__: reply):
+            status, body, r = self.get(path)
+        return status, body, r.getheader("Content-Type")
+
+    def test_pictures_and_answers_pass_with_their_own_type(self):
+        png = b"\x89PNG\r\n\x1a\n" + b"x" * 500
+        for body, kind in ((png, "image/png"), (b"\xff\xd8\xff\xe0" + b"x" * 500, "image/jpeg"), (b"RIFF1234WEBP" + b"x" * 500, "image/webp"),
+                           (b'{"games": []}', "application/json"), (b"Another Game (USA).png", "text/plain; charset=utf-8")):
+            self.assertEqual(self.ask(Reply(body, headers={"Content-Type": "text/html"})), (200, body, kind))
+
+    def test_anything_else_is_refused(self):
+        for body in (b"<html><script>alert(1)</script></html>", b'<svg xmlns="http://www.w3.org/2000/svg"/>', b"MZ" + b"x" * 500, b"", b"{not json",
+                     b"\x89PNG\r\n\x1a\n" + b"x" * server.ARTWORK_LIMIT):
+            self.assertEqual(self.ask(Reply(body, headers={"Content-Type": "image/png"}))[0], 502, body[:20])
+        self.assertEqual(self.ask(CutShort(b"\x89PNG"))[0], 502)
+
+    def test_a_real_answer_that_ends_too_early_is_refused(self):
+        png = b"\x89PNG\r\n\x1a\n" + b"x" * 1000
+        for size, status in ((len(png), 200), (5000, 502)):
+            with socket.create_server(("127.0.0.1", 0)) as site:
+                def answer():
+                    caller, _ = site.accept()
+                    with caller:
+                        caller.recv(4096)
+                        caller.sendall(b"HTTP/1.1 200 OK\r\nContent-Type: image/png\r\nContent-Length: %d\r\n\r\n" % size + png)
+
+                threading.Thread(target=answer, daemon=True).start()
+                with mock.patch.object(server, "LAUNCHBOX_IMAGES", f"http://127.0.0.1:{site.getsockname()[1]}"):
+                    self.assertEqual(self.get(self.LOGO)[0], status, size)
 
 
 class LogoNamesTest(Running):

@@ -6,7 +6,7 @@
    "file": "Slop Storm.bin",
    "title": "Slop Storm",
    "size": 917504,
-   "sha256": "d5c3a030d3e43d55421b6c8926d13d182d3928650b8a6bade4e6ece157966310",
+   "sha256": "cc3bc541db968a1d127e48321dfd5fc7f7b9de5d0e3d2f2920a19ec33b86c90c",
    "maker": "Homebrew",
    "year": "2026",
    "genre": "Shooter",
@@ -46,6 +46,27 @@
     "red": "Send crew",
     "mirror": true,
     "notes": "One player, or two players taking turns. Throw a net to catch a friend for your crew.\nThe title screen can change which button does what."
+   }
+  },
+  {
+   "file": "Pad Tester.bin",
+   "title": "Pad Tester",
+   "size": 131072,
+   "sha256": "cffaf985fcd7d1f37039a10e9c6185185353ba2dc8be5a7720071b9903bb2bc9",
+   "maker": "Homebrew",
+   "year": "2026",
+   "genre": "Utility",
+   "players": 2,
+   "desc": "Homebrew controller tester for the Genesis. A six-button pad is drawn for each player, and every button and all eight directions light up while you hold them. It names the kind of pad in each port and ticks off each button that has worked.",
+   "logo": "Pad Tester/logo.png",
+   "box": "Pad Tester/boxFront.png",
+   "controls": {
+    "joy": "Lights the D-pad",
+    "blue": "Lights B",
+    "orange": "Lights C",
+    "red": "Lights A",
+    "mirror": true,
+    "notes": "Each player's stick and buttons light up their pad on the screen. A button's name turns green in the list once it has worked.\nThe cabinet has no X, Y, Z or Mode: those light up only with a six-button pad. Hold Start with red, blue and orange for a second to clear the list."
    }
   }
  ]

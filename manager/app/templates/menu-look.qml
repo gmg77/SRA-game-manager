@@ -1,5 +1,6 @@
 // SonicRetroARCH menu look: written by the game manager (step 4, Menu look). Change it there: this file is replaced each time.
 // look: {}
+// version: 2
 // The menu file that was here before is kept beside this one as theme-before-look.txt.
 import QtQuick 2.12
 import QtMultimedia 5.9
@@ -29,6 +30,9 @@ FocusScope {
     property bool motion: false
     property bool dimOthers: false
     property bool drift: true
+    // "glitter", "laser", "fire", "rainbow", "pulse", "electric", "neon", "ice", "bulbs" or none.
+    property string border: ""
+    property bool bounce: true
     property string floating: ""
     property string introVideo: ""
     property int attractAfter: 0
@@ -277,11 +281,21 @@ FocusScope {
             pictureIn.restart();
     }
 
+    // The place in the menu. Pegasus writes its settings file, which also holds the stars and the games played, at every change, so the
+    // place is saved a second after the last move, and at once before a game starts or something else comes to the front.
     function remember() {
+        placeRest.restart();
+    }
+    Timer { id: placeRest; interval: 1000; onTriggered: root.rememberNow() }
+
+    function rememberNow() {
+        placeRest.stop();
         if (!collection)
             return;
-        api.memory.set("sraSystem", collection.shortName);
-        api.memory.set("sraGame", gameIndex);
+        if (!api.memory.has("sraSystem") || api.memory.get("sraSystem") !== collection.shortName)
+            api.memory.set("sraSystem", collection.shortName);
+        if (!api.memory.has("sraGame") || api.memory.get("sraGame") !== gameIndex)
+            api.memory.set("sraGame", gameIndex);
     }
 
     function findSystem(name) {
@@ -361,7 +375,7 @@ FocusScope {
     function play() {
         if (!game || startDelay.running)
             return;
-        remember();
+        rememberNow();
         recordPlay();
         // It is the first game there when the player comes back.
         if (menusOld && collection.shortName === "sra-recent")
@@ -382,7 +396,7 @@ FocusScope {
     // Time for the sound before the game takes over.
     Timer { id: startDelay; interval: 400; onTriggered: root.starting.launch() }
 
-    // Animations, as chosen in the manager. floating: "rings", "embers", "stars", "snow", "fireworks", "lightning", "gem" or none.
+    // Animations, as chosen in the manager. floating: "rings", "embers", "stars", "snow", "fireworks", "lightning", "speed", "gem" or none.
     // Everything that keeps moving stops while a game is in front.
     // It pauses while something covers the menu (a control picture, the intro) and when no button was pressed for a while,
     // so that a menu nobody uses is not drawn again and again.
@@ -527,9 +541,60 @@ FocusScope {
         ScriptAction { script: pictureBelow.source = "" }
     }
 
+    // Speed: bundles of three parallel streaks rush from right to left, seven behind the games and three fainter ones in front of them.
+    Component {
+        id: streak
+        Item {
+            id: dash
+            property bool front: modelData
+            // The nearer, the faster, longer and thicker.
+            property real near: Math.random()
+            property real fromY: Math.random()
+            // Each run starts with a wait of its own, so that they do not come in step.
+            property real hold: Math.random() * 0.5
+            property real run: 0
+            property real way: Math.max(0, (run - hold) / (1 - hold))
+            property real size: (240 + near * 420) * root.u
+            property real thick: (front ? 2.5 + near * 2.5 : 4 + near * 6) * root.u
+            // Turned, because a gradient goes from top to bottom only: down in here is left on the screen.
+            transformOrigin: Item.TopLeft
+            rotation: 90
+            x: (root.width + size) * (1 - way)
+            y: (0.03 + 0.94 * fromY) * (root.height - root.barHeight)
+            visible: way > 0
+            opacity: front ? 0.5 : 0.85
+            Repeater {
+                model: 3
+                Rectangle {
+                    x: [0, -3.2, 2.6][index] * dash.thick
+                    y: dash.size * [0, 0.34, 0.1][index]
+                    width: dash.thick * [1, 0.45, 0.6][index]
+                    height: dash.size * [1, 0.5, 0.7][index]
+                    radius: width / 2
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: Qt.rgba(root.lookHigh.r, root.lookHigh.g, root.lookHigh.b, 0) }
+                        GradientStop { position: 0.8; color: root.lookHigh }
+                        GradientStop { position: 1; color: "#ffffff" }
+                    }
+                }
+            }
+            SequentialAnimation {
+                running: !root.away
+                paused: root.resting
+                loops: Animation.Infinite
+                NumberAnimation { target: dash; property: "run"; from: 0; to: 1; duration: 2300 - dash.near * 1000 }
+                ScriptAction { script: { dash.run = 0; dash.fromY = Math.random(); dash.hold = Math.random() * 0.5; } }
+            }
+        }
+    }
+    Repeater {
+        model: root.motion && root.floating === "speed" ? [false, false, false, false, false, false, false] : []
+        delegate: streak
+    }
+
     // Rings and embers go up, snowflakes come down, stars twinkle where they are.
     Repeater {
-        model: root.motion && root.floating !== "" && root.floating !== "fireworks" && root.floating !== "lightning" && root.floating !== "gem" ? 14 : 0
+        model: root.motion && root.floating !== "" && root.floating !== "fireworks" && root.floating !== "lightning" && root.floating !== "speed" && root.floating !== "gem" ? 14 : 0
         Rectangle {
             id: bit
             property bool ring: root.floating === "rings"
@@ -634,6 +699,235 @@ FocusScope {
         }
     }
 
+    // Border effects: from here to the line "End of the border effects" the page and the cabinet's menu have the same code; a test compares them.
+    // A number from 0 to 1 that is always the same for the same n, so that every spark keeps its own size and place.
+    function dice(n) {
+        var v = Math.sin(n * 127.1 + 11.7) * 43758.5453;
+        return v - Math.floor(v);
+    }
+    // The color between a and b, both "#rrggbb"; k: 0 is a, 1 is b.
+    function blend(a, b, k) {
+        var out = "#";
+        for (var i = 1; i < 7; i += 2) {
+            var v = Math.round(parseInt(a.substr(i, 2), 16) * (1 - k) + parseInt(b.substr(i, 2), 16) * k).toString(16);
+            out += v.length < 2 ? "0" + v : v;
+        }
+        return out;
+    }
+    // The point at way p (0 to 1, clockwise) on a frame of w by h with corners of r, moved outwards by out, and the direction there in degrees.
+    function framePoint(p, w, h, r, out) {
+        var q = Math.PI * r / 2, d = (p - Math.floor(p)) * (2 * (w + h) - 8 * r + 4 * q);
+        for (var k = 0; k < 4; k++) {
+            var dx = [1, 0, -1, 0][k], dy = [0, 1, 0, -1][k], side = (k % 2 ? h : w) - 2 * r;
+            if (d < side || k === 3 && d >= side + q)
+                return [(k === 0 || k === 3 ? r : w - r) + dy * (r + out) + dx * d, (k < 2 ? r : h - r) - dx * (r + out) + dy * d, k * 90];
+            d -= side;
+            if (d < q) {
+                var c = Math.cos(d / r), s = Math.sin(d / r);
+                return [(k < 2 ? w - r : r) + (dy * c + dx * s) * (r + out), (k === 0 || k === 3 ? r : h - r) + (dy * s - dx * c) * (r + out), k * 90 + d / r * 180 / Math.PI];
+            }
+            d -= q;
+        }
+    }
+    // The pieces of a border effect on a tile of w by h, t seconds after its game was highlighted. Each piece is a rounded bar:
+    // [middle x, middle y, width, height, turn in degrees, color, opacity, corner, line]. With a line it is only an outline of that width.
+    function borderParts(kind, t, w, h, high) {
+        var list = [], i, k, a, b, q, n, s, size, long = 2 * (w + h - 28) - 104 + 26 * Math.PI, turn = 2 * Math.PI;
+        function at(p, out) {
+            var f = framePoint(p, w - 14, h - 14, 13, out || 0);
+            return [f[0] + 7, f[1] + 7, f[2]];
+        }
+        function dot(x, y, wide, color, alpha) {
+            list.push([x, y, wide, wide, 0, color, alpha, wide / 2, 0]);
+        }
+        // A piece of a longer line: its ends are straight, so that no seams show, and round in the corners of the frame.
+        function link(at, wide, thick, color, alpha) {
+            list.push([at[0], at[1], wide, thick, at[2], color, alpha, at[2] % 90 ? thick / 2 : 0, 0]);
+        }
+        function bar(x, y, wide, thick, angle, color, alpha) {
+            list.push([x, y, wide, thick, angle, color, alpha, thick / 2, 0]);
+        }
+        // An outline round the tile, grow further out than the frame.
+        function outline(grow, line, color, alpha) {
+            list.push([w / 2, h / 2, w - 8 + 2 * grow, h - 8 + 2 * grow, 0, color, alpha, Math.max(4, 16 + grow), line]);
+        }
+        if (kind === "glitter") {
+            // A trail of sparkles as long as the frame. It starts at the top left with the leading one alone and grows for one lap; from then on
+            // a sparkle goes out only when the leading one catches up with it. Every second one is a star that turns all the way round.
+            var run = t / 4.444, soft = blend(high, "#ffffff", 0.5);
+            for (i = 0; i < 60; i++) {
+                var tail = i / 60, lag = i ? Math.pow(tail, 1.1) * 0.985 + 0.012 * dice(i + 5) : 0;
+                if (run < lag)
+                    break;
+                a = at(run - lag, (dice(i + 20) - 0.5) * 13);
+                size = i ? (10 - 4 * tail) * (0.55 + 0.75 * dice(i + 40)) : 15;
+                var glow = i ? (1 - tail * 0.5) * Math.min(1, (1 - tail) / 0.08, (run - lag) / 0.02) * (0.55 + 0.45 * Math.sin(turn * (run * (3 + i % 3) + dice(i + 60)))) : 1;
+                var tone = i % 4 === 1 || i % 4 === 2 ? soft : "#ffffff";
+                dot(a[0], a[1], size, tone, glow);
+                for (k = 0; k < 2 && i % 2 === 0; k++)
+                    bar(a[0], a[1], size * 3.4, size * 0.3, 360 * run * (i % 8 > 3 ? -1 : 1) * (2 + i % 3) + k * 90, tone, glow);
+            }
+        } else if (kind === "laser") {
+            // Two beams chase each other: a white-hot line in a red glow.
+            for (b = 0; b < 2; b++) {
+                for (i = 23; i >= 0; i--) {
+                    a = at(t / 2.2 + b / 2 - i * 0.0145);
+                    q = 1 - i / 24;
+                    link(a, long * 0.0145, 5 + 9 * q, "#ff1f3a", 0.55 * q);
+                    link(a, long * 0.0145 + 0.6, 1.5 + 3 * q, "#ffe3e6", q);
+                }
+                dot(a[0], a[1], 26, "#ff1f3a", 0.45);
+                dot(a[0], a[1], 13, "#ffffff", 1);
+            }
+        } else if (kind === "fire") {
+            // Tongues that lean and flicker, each with its own beat. A tongue is four upright bars on one spot, from a thin red one that is the
+            // tip to a wide orange one, with a yellow heart.
+            outline(0, 9, "#ff5a10", 1);
+            for (i = 0; i < 40; i++) {
+                a = at((i + 0.6 * dice(i + 60)) / 40);
+                size = (34 + 28 * dice(i + 90)) * (0.7 + 0.3 * Math.sin(t * (7 + 6 * dice(i + 30)) + i * 2.4));
+                for (k = 0; k < 6; k++) {
+                    b = size * [1, 0.88, 0.72, 0.52, 0.46, 0.3][k];
+                    q = Math.sin(t * 5 + i * 1.7) * 0.22 * (1 - k * 0.12);
+                    bar(a[0] + Math.sin(q) * b / 2, a[1] + 6 - Math.cos(q) * b / 2, b, [5, 10, 16, 22, 11, 7][k], q * 180 / Math.PI + 90,
+                        ["#d92c1c", "#ec4419", "#fb5e17", "#ff7f1c", "#ffc637", "#fff0a6"][k], 1);
+                }
+            }
+        } else if (kind === "rainbow") {
+            outline(1, 15, "#ffffff", 0.16);
+            for (i = 0; i < 72; i++) {
+                a = at((i + 0.5) / 72);
+                var hues = ["#ff3b3b", "#ffb02e", "#f7f23c", "#3ddc5a", "#33c8ff", "#5a62ff", "#e14bff"];
+                q = (i / 72 - t / 3.5) % 1;
+                q = (q < 0 ? q + 1 : q) * 7;
+                k = Math.floor(q) % 7;
+                link(a, long / 72 + 1.5, 9, blend(hues[k], hues[(k + 1) % 7], q - Math.floor(q)), 1);
+            }
+        } else if (kind === "pulse") {
+            // The frame beats, and every beat sends out a ring.
+            s = Math.pow(0.5 + 0.5 * Math.cos(t / 1.2 * turn), 3);
+            for (i = 0; i < 3; i++) {
+                q = t / 3.6 + i / 3;
+                q -= Math.floor(q);
+                outline(2 + 34 * q, 1.5 + 7 * (1 - q), high, 0.85 * (1 - q) * (1 - q));
+            }
+            outline(1 + 2 * s, 6 + 7 * s, blend(high, "#ffffff", 0.75 * s), 1);
+        } else if (kind === "electric") {
+            // A crooked line that jumps to another shape 14 times a second, with short sparks that leave it.
+            n = Math.floor(t * 14) % 991;
+            s = 0.6 + 0.4 * dice(n + 0.5);
+            var points = [], pair = function (p1, p2, thick) {
+                var x = p2[0] - p1[0], y = p2[1] - p1[1], len = Math.sqrt(x * x + y * y), angle = Math.atan2(y, x) * 180 / Math.PI;
+                bar((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, len + thick * 3, thick * 3.4, angle, "#2f7dff", 0.42 * s);
+                bar((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, len + thick, thick, angle, "#eef8ff", s);
+            };
+            for (i = 0; i < 52; i++)
+                points.push(at((i + 0.7 * dice(i * 3.1 + n)) / 52, (dice(i * 7.7 + n * 1.3) - 0.5) * 19));
+            for (i = 0; i < 52; i++)
+                pair(points[i], points[(i + 1) % 52], 2.8);
+            for (i = 0; i < 4; i++) {
+                q = dice(i * 17 + n * 2.1);
+                a = at(q);
+                for (k = 1; k < 4; k++) {
+                    b = at(q + (dice(i * 5 + k + n) - 0.4) * 0.012 * k, k * 10);
+                    pair(a, b, 2.4 - k * 0.5);
+                    a = b;
+                }
+            }
+        } else if (kind === "neon") {
+            // Two tubes that change their color, with a flicker as they come on.
+            var tubes = ["#ff2bd6", "#22e6ff", "#a6ff2b", "#ff9a1f"];
+            q = t / 3;
+            n = Math.floor(q) % 4;
+            q = (q - Math.floor(q)) * 3;
+            s = q < 0.45 && dice(Math.floor(t * 22) % 997) < 0.45 ? 0.25 : 1;
+            for (i = 0; i < 2; i++) {
+                k = tubes[(n + i) % 4];
+                outline(i * 11 - 1, 17 - i * 5, k, 0.32 * s);
+                outline(i * 11 - 6, 7 - i * 2, k, s);
+                outline(i * 11 - 7.5, 2.6 - i, "#ffffff", 0.85 * s);
+            }
+        } else if (kind === "ice") {
+            outline(1, 10, "#bfe9ff", 0.8);
+            outline(-1, 3, "#ffffff", 0.6 + 0.3 * Math.sin(t * 1.3));
+            // Crystals grow on the frame, turn a little and melt.
+            for (i = 0; i < 30; i++) {
+                q = t / (3 + 2.4 * dice(i + 30)) + dice(i + 60);
+                n = Math.floor(q) % 97;
+                q -= Math.floor(q);
+                a = at((i + 0.8 * dice(i * 3 + n)) / 30, (dice(i + n) - 0.4) * 10);
+                size = 34 * (0.5 + 0.6 * dice(i + 90)) * Math.pow(Math.sin(q * Math.PI), 0.6);
+                for (k = 0; k < 3; k++)
+                    bar(a[0], a[1], size, size * 0.11 + 0.8, dice(i + 120) * 60 + q * 30 + k * 60, i % 3 ? "#ffffff" : "#8fd8ff", 0.95 * Math.min(1, size / 12));
+            }
+        } else if (kind === "bulbs") {
+            // Bulbs as round an old marquee: every third one is lit, and the light goes round.
+            n = Math.max(1, Math.round(long / 96)) * 3;
+            s = Math.floor(t / 0.2) % 3;
+            for (i = 0; i < n; i++) {
+                a = at(i / n);
+                q = (i - s + 3) % 3 === 0;
+                dot(a[0], a[1], 24, "#ffae2b", q ? 0.4 : 0);
+                dot(a[0], a[1], 13, q ? "#fff4c2" : "#8a5416", 1);
+            }
+        }
+        return list;
+    }
+    // End of the border effects.
+    // The tile of the highlighted game holds the one set of pieces. They are moved about 30 times a second, not with every picture,
+    // so that a border costs the cabinet as little as possible.
+    property Item borderTile: null
+    Item {
+        id: ring
+        property bool on: root.motion && root.border !== "" && root.borderTile !== null && root.borderTile.item !== null
+        property var game: root.borderTile ? root.borderTile.item : null
+        property real time: 0
+        property double last: 0
+        property string tone: String(root.lookHigh)
+        function draw() {
+            var list = root.borderParts(root.border, time, width / root.u, height / root.u, tone), u = root.u;
+            for (var i = 0; i < pieces.count; i++) {
+                var bit = pieces.itemAt(i), p = list[i];
+                bit.visible = p !== undefined;
+                if (!p)
+                    continue;
+                bit.width = p[2] * u;
+                bit.height = p[3] * u;
+                bit.x = (p[0] - p[2] / 2) * u;
+                bit.y = (p[1] - p[3] / 2) * u;
+                bit.rotation = p[4];
+                bit.opacity = p[6];
+                bit.radius = p[7] * u;
+                bit.color = p[8] ? "transparent" : p[5];
+                bit.border.width = p[8] * u;
+                bit.border.color = p[5];
+            }
+        }
+        onGameChanged: time = 0
+        parent: root.borderTile || root
+        anchors.fill: parent
+        visible: on
+        Repeater {
+            id: pieces
+            // As many as the effect has once it is complete.
+            model: ring.on ? root.borderParts(root.border, 100, ring.width / root.u, ring.height / root.u, ring.tone).length : 0
+            Rectangle { visible: false; antialiasing: true; border.width: 0 }
+        }
+        Timer {
+            interval: 33
+            repeat: true
+            triggeredOnStart: true
+            running: ring.on && !root.away && !root.resting
+            onRunningChanged: ring.last = Date.now()
+            onTriggered: {
+                var now = Date.now();
+                ring.time += Math.max(0, Math.min(0.1, (now - ring.last) / 1000));
+                ring.last = now;
+                ring.draw();
+            }
+        }
+    }
+
     Grid {
         id: tiles
         x: root.leftEdge
@@ -650,6 +944,8 @@ FocusScope {
                 property int number: root.page * root.perPage + index
                 property var item: number < root.gameCount ? root.collection.games.get(number) : null
                 property bool chosen: number === root.gameIndex
+                onChosenChanged: if (chosen) root.borderTile = place
+                Component.onCompleted: if (chosen) root.borderTile = place
                 // 1 for the highlighted game, 0 for the others.
                 property real near: chosen ? 1 : 0
                 Behavior on near { enabled: root.motion; NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
@@ -682,7 +978,7 @@ FocusScope {
                 Image {
                     id: logo
                     anchors.centerIn: parent
-                    anchors.verticalCenterOffset: place.chosen ? root.bob * 5 * root.u : 0
+                    anchors.verticalCenterOffset: place.chosen && root.bounce ? root.bob * 5 * root.u : 0
                     width: parent.width * (0.76 + 0.08 * place.near)
                     height: parent.height * (0.68 + 0.08 * place.near)
                     source: place.item ? place.item.assets.logo : ""
@@ -787,6 +1083,12 @@ FocusScope {
                 ScriptAction { script: rocket.aim() }
             }
         }
+    }
+
+    // Speed: the streaks in front of the games.
+    Repeater {
+        model: root.motion && root.floating === "speed" ? [true, true, true] : []
+        delegate: streak
     }
 
     // Gem: sparkles in random places, in front of the games. Made to cost as little as possible: no picture, three small stars, and one timer
@@ -1314,6 +1616,8 @@ FocusScope {
         target: Qt.application
         function onStateChanged() {
             if (Qt.application.state !== Qt.ApplicationActive) {
+                if (placeRest.running)
+                    root.rememberNow();
                 root.away = true;
                 bgm.stop();
                 root.endIntro();

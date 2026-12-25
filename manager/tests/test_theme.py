@@ -43,5 +43,32 @@ class ControlCardTest(unittest.TestCase):
             self.assertNotIn(word, block)
 
 
+class MenuLookTest(unittest.TestCase):
+    def setUp(self):
+        with open(PAGE, encoding="utf-8") as f:
+            self.page = f.read()
+        with open(os.path.join(os.path.dirname(PAGE), "templates", "menu-look.qml"), encoding="utf-8") as f:
+            self.menu = f.read()
+
+    def test_the_page_knows_the_version_of_the_menu_file(self):
+        """Raise both when menu-look.qml changes in a way that sticks with an older one need."""
+        self.assertEqual(re.search(r"^// version: (\d+)$", self.menu, re.M)[1], re.search(r"const LOOK_VERSION=(\d+)", self.page)[1])
+
+    def test_the_border_effects_are_the_same_in_the_page_and_the_menu(self):
+        def code(text):
+            part = text[text.index("// Border effects: from here"):text.index("// End of the border effects.")]
+            return [line.strip() for line in part.splitlines() if line.strip()]
+
+        self.assertEqual(code(self.page), code(self.menu))
+        self.assertGreater(len(code(self.page)), 150)
+
+    def test_the_place_is_saved_after_a_rest_and_at_once_before_a_game(self):
+        self.assertIn("Timer { id: placeRest; interval: 1000; onTriggered: root.rememberNow() }", self.menu)
+        self.assertRegex(self.menu, r"rememberNow\(\);\s+recordPlay\(\);")
+        # No other place writes where the player is, but for the first game of Recently played.
+        self.assertEqual(self.menu.count('memory.set("sraSystem"'), 1)
+        self.assertEqual(self.menu.count('memory.set("sraGame"'), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
