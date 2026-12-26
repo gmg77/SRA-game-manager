@@ -441,7 +441,7 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
       <table class="summary"><tbody id="writeSummary"></tbody></table>
       <div class="options">
         <label id="logosOpt" class="check hidden"><input id="arcadeLogos" type="checkbox" checked> Find logos online for new arcade games that don't have one yet</label>
-        <label class="check"><input id="arcadePanels" type="checkbox" checked> <span>Make a control picture for each arcade game, and each console game with known controls (<span id="panelsWhere">shown in the menu</span>)</span></label>
+        <label class="check"><input id="arcadePanels" type="checkbox" checked> <span>Make a control picture for each arcade, NES and Genesis game, and each other console game with known controls (<span id="panelsWhere">shown in the menu</span>)</span></label>
         <div id="layoutOpt" class="opt-group" role="radiogroup" aria-label="Button order on the control pictures"><b>Buttons on the pictures</b>
           <label class="check"><input type="radio" name="layout" value="19" checked> 19-inch (Supreme)</label>
           <label class="check"><input type="radio" name="layout" value="17"> 17-inch (Deluxe): blue and red swapped</label>
@@ -1303,7 +1303,7 @@ function byPad(labels){const p=PADS[cabMode()?'cab':LAYOUT.on];return {blue:labe
 // Is there a control picture of this manager on the stick? Only asked when the stick does not say which button order its pictures have.
 async function hasOurPanel(root){
   const roms=await tryDir(root,'ROMs');
-  for(const folder of ['snes','gba','megadrive',...Object.values(ARCADE_EMU).map(e=>e.folder)]){
+  for(const folder of [...PANEL_CONSOLES,...Object.values(ARCADE_EMU).map(e=>e.folder)]){
     const dir=roms&&await tryDir(roms,folder),media=dir&&await tryDir(dir,'media');if(!media)continue;
     for await(const d of media.values()){const p=d.kind==='directory'&&await tryFile(d,'panel.png');if(p&&await ourPng(p))return true}
   }
@@ -3716,6 +3716,10 @@ $('logoRemoveBtn').addEventListener('click',()=>{const id=`${LOGO.folder}/${LOGO
 // text on the USB in CONTROLS_PATH, so they can be edited again and are used each time the picture is made.
 // CONTROLS.saved: "<folder>/<lower-case file>" -> labels from the USB. ARRANGE.controls: id -> {data, file, folder}, not written yet
 // (data null = back to the automatic controls).
+// The consoles whose games get a control picture. NES and Genesis games without known labels get the console's own button names: these pads
+// have no button that the cabinet lacks (but the six-button Genesis pad's X, Y and Z).
+const PANEL_CONSOLES=['snes','gba','nes','megadrive'],PLAIN_PANELS=new Set(['nes','megadrive']);
+function plainControls(folder){const [blue,orange,red]=controlLetters(folder).map(l=>l&&(l==='Select'?l:`${l} button`));return cleanControls({joy:'Move',blue,orange,red})}
 const CONTROLS={saved:new Map(),error:'',folder:null,item:null,seq:0,auto:null,logo:null,from:null},CONTROLS_PATH=['SonicRetroARCH-manager','controls.json'];
 const CONTROL_INPUTS={joy:'ctlJoy',blue:'ctlBlue',orange:'ctlOrange',red:'ctlRed',joy2:'ctlJoy2',blue2:'ctlBlue2',orange2:'ctlOrange2',red2:'ctlRed2',notes:'ctlNotes'};
 // The console's own button behind each RetroPad button, in the kit's emulators. The kit's FCEUmm.rmp makes Y the Select button.
@@ -3856,14 +3860,15 @@ async function autoControls(folder,item){
   }
   return await consoleControls(folder,item.file)||cleanControls({joy:'Move'});
 }
-// The known controls of a console game, as labels for its control picture; null when no label is known. The game is the one step 2 matched
+// The known controls of a console game, as labels for its control picture; null when no label is known (never for NES and Genesis, see plainControls). The game is the one step 2 matched
 // (by checksum, so its file can have any name), or the one with the file's name.
 async function consoleControls(folder,file){
   const name=basename(file);
   if(folder==='megadrive'){
     const h=(await homebrewList()).find(h=>h.controls&&h.file.toLowerCase()===String(file).toLowerCase());if(h)return cleanControls(homebrewControls(h.controls));
-    const g=await genesisLabels(name);return g?cleanControls({joy:'Move',...byPad({Y:g.A,B:g.B,A:g.C}),notes:g.tip}):null;
+    const g=await genesisLabels(name);return g?cleanControls({joy:'Move',...byPad({Y:g.A,B:g.B,A:g.C}),notes:g.tip}):plainControls(folder);
   }
+  if(PLAIN_PANELS.has(folder))return plainControls(folder);
   const sys=folderSys(folder,file),letters=controlLetters(folder);
   if(!CONSOLE.data)await loadConsoleData().catch(e=>console.warn(e));if(!CONTROL_LETTERS[folder]||!hasButtonData(sys))return null;
   const g=(CONSOLE.files.find(f=>f.match&&CONSOLE_SYS[f.sys].folder===folder&&basename(f.target)===name)?.match||consoleByName(sys,name))?.g;if(!g)return null;
@@ -3877,12 +3882,12 @@ async function writeConsolePanels(root){
   const roms=!cabMode()&&await tryDir(root,'ROMs'),todo=[],refused=[];let n=0,old=0,again=0,problem='';
   // Pictures of another button order are drawn again: only the manager's own, not the ones with the user's labels, nor the ones this write made.
   const turn=layoutChanged(),hints=hintsChanged(),redraw=async(h,id)=>(hints||turn&&!CONTROLS.saved.has(id))&&!ARCADE.drawn.has(basename(id))&&await ourPng(h);
-  if(cabMode())for(const folder of ['snes','gba','megadrive'])for(const {file} of await scGames(root,folder)){
+  if(cabMode())for(const folder of PANEL_CONSOLES)for(const {file} of await scGames(root,folder)){
     const id=`${folder}/${file.toLowerCase()}`,name=basename(file);if(ARRANGE.controls.has(id))continue;
     const data=CONTROLS.saved.get(id)||await consoleControls(folder,file);if(!data||await mediaFind(root,folder,name,'panel')||await scButtonsChanged(root,folder,name))continue;
     todo.push({folder,name,data});
   }
-  for(const folder of ['snes','gba','megadrive']){
+  for(const folder of PANEL_CONSOLES){
     const dir=roms&&await tryDir(roms,folder),meta=dir&&await tryFile(dir,'metadata.pegasus.txt');if(!meta)continue;
     const exts=folderExts(await (await meta.getFile()).text()),have=await tryDir(dir,'media');
     for await(const [file,h] of dir.entries()){
@@ -5172,7 +5177,7 @@ async function lookPanel({item,home}){
   const id=`${home}/${item.key}`,name=basename(item.file),pending=ARRANGE.controls.has(id),old=item.onUsb&&ARRANGE.root?await mediaFind(ARRANGE.root,home,name,'panel'):null,ours=old&&await ourPng(old);
   const there=async()=>old?createImageBitmap(await old.getFile()).catch(()=>null):null;
   if(old&&!pending&&!(ours&&(ARRANGE.custom.has(id)||panelsOn()&&(hintsChanged()||layoutChanged()&&!CONTROLS.saved.has(id)))))return there();
-  const g=ARCADE_FOLDERS.has(home)&&arcadeGameAt(home,name),data=controlsFor(id)||(g?arcadePanelData(g):['snes','gba','megadrive'].includes(home)?await consoleControls(home,item.file):null);
+  const g=ARCADE_FOLDERS.has(home)&&arcadeGameAt(home,name),data=controlsFor(id)||(g?arcadePanelData(g):PANEL_CONSOLES.includes(home)?await consoleControls(home,item.file):null);
   if(!data)return pending&&ours?null:there();if(!panelsOn()&&!pending&&!old)return null;
   let logo=ARRANGE.custom.get(id)?.blob||null;if(!logo&&item.onUsb){const url=await orderLogo(home,item,{});if(url)logo=await fetch(url).then(r=>r.blob()).then(readablePicture).catch(()=>null)}
   const c=document.createElement('canvas');c.width=1280;c.height=1024;await renderSupreme(c,name,data,logo,null,await arcadeTemplate(ARCADE_FOLDERS.has(home)));return c;
@@ -5805,7 +5810,7 @@ const layoutWaits=()=>!!arcadeUsb()&&(!!LAYOUT.choice||LAYOUT.old)&&layoutChange
 const PANEL_SIZE=850e3,LOGO_SIZE=80e3,BACK_SIZE=100e3;
 function extraSpace(games,cons){
   let n=cons.filter(f=>f.online&&['.7z','.zip'].includes(ext(f.name))).reduce((t,f)=>t+f.size,0);
-  if(panelsOn())n+=PANEL_SIZE*(games.length+cons.filter(f=>['snes','gba','megadrive'].includes(CONSOLE_SYS[f.sys].folder)).length);
+  if(panelsOn())n+=PANEL_SIZE*(games.length+cons.filter(f=>PANEL_CONSOLES.includes(CONSOLE_SYS[f.sys].folder)).length);
   if($('arcadeLogos').checked)n+=LOGO_SIZE*games.length;
   for(const c of [...ARRANGE.custom.values(),...ARRANGE.controls.values()])n+=c.blob?.size||PANEL_SIZE;
   if(sideWaits())for(const c of SIDE.fresh.values())n+=c.pic?.size||0;
