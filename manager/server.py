@@ -694,19 +694,21 @@ def kit_cfg_size(root):
 BUTTON_CORES = ("Genesis Plus GX", "PicoDrive", "Snes9x", "FCEUmm", "Gambatte", "mGBA", "FinalBurn Neo", "MAME 2003-Plus", "MAME 2010",
                 "Stella 2014", "PCSX-ReARMed", "Flycast")
 KIT_13 = 202612191
+BUTTON_DELAY = "input_hotkey_block_delay"
 # cabinet-kit/config is copied to the second place when the kit is set up; files that are there already are not replaced then.
 BUTTON_DIRS = (("cabinet-kit", "config"), ("Android", "data", "com.retroarch", "files", "config"))
 
 
 def button_lines(way):
     """The settings of one way: "kit" (hold 1P for the menu), or "ours19" / "ours17" (1P + red for the menu, no second press to quit).
-    1P is button 108. Red is 99 on the 19-inch cabinet and 96 on the 17-inch one."""
+    1P is button 108. Red is 99 on the 19-inch cabinet and 96 on the 17-inch one. 1P is also the coin and start button: RetroArch turns those off
+    while it is held for the menu, and the kit's 5 frames are too short for a coin. After 30 frames a tap still counts (tested with Galaga)."""
     if way == "kit":
         values = ("7", "nul", "nul", "true")
     else:
         values = ("0", "108", {"ours19": "99", "ours17": "96"}[way], "false")
     keys = ("input_menu_toggle_gamepad_combo", "input_enable_hotkey_btn", "input_menu_toggle_btn", "quit_press_twice")
-    return {**dict(zip(keys, values)), "notification_show_config_override_load": "false"}
+    return {**dict(zip(keys, values)), "notification_show_config_override_load": "false", **({} if way == "kit" else {BUTTON_DELAY: "30"})}
 
 
 def button_files(root):
@@ -750,7 +752,7 @@ def write_buttons(root, way):
     """Set every emulator to this way. Other lines in a file stay. Each file is complete or not changed."""
     want = button_lines(way)
     for path in button_files(root):
-        text = "\n".join([x for x in read_cfg(path) if cfg_key(x) not in want] + [f'{k} = "{v}"' for k, v in want.items()]) + "\n"
+        text = "\n".join([x for x in read_cfg(path) if cfg_key(x) not in {*want, BUTTON_DELAY}] + [f'{k} = "{v}"' for k, v in want.items()]) + "\n"
         os.makedirs(os.path.dirname(path), exist_ok=True)
         tmp = path + ".tmp"
         try:

@@ -717,7 +717,7 @@ class UsbMatchTest(Running):
         self.assertFalse([n for n in files if n.endswith(".tmp")])
         self.assertEqual(files["cabinet-kit/config/Genesis Plus GX/Genesis Plus GX.cfg"].splitlines(), [
             'input_menu_toggle_gamepad_combo = "0"', 'input_enable_hotkey_btn = "108"', 'input_menu_toggle_btn = "99"',
-            'quit_press_twice = "false"', 'notification_show_config_override_load = "false"'])
+            'quit_press_twice = "false"', 'notification_show_config_override_load = "false"', 'input_hotkey_block_delay = "30"'])
         snes = files["Android/data/com.retroarch/files/config/Snes9x/Snes9x.cfg"]
         self.assertTrue(snes.startswith('video_smooth = "true"\n'), "another setting of the user stays")
         self.assertEqual(snes.count("quit_press_twice"), 1)
@@ -729,6 +729,14 @@ class UsbMatchTest(Running):
         text = self.files()["Android/data/com.retroarch/files/config/Snes9x/Snes9x.cfg"]
         for line in ('video_smooth = "true"', 'input_menu_toggle_gamepad_combo = "7"', 'input_enable_hotkey_btn = "nul"', 'input_menu_toggle_btn = "nul"', 'quit_press_twice = "true"'):
             self.assertIn(line, text.splitlines())
+        self.assertNotIn("input_hotkey_block_delay", text)
+        # Written before 1P's coin was fixed: not complete, so the page offers to write them again.
+        self.post_json("/usb/buttons", {"entries": page, "way": "ours19"})
+        with open(os.path.join(mine, "Snes9x.cfg"), "w") as f:
+            f.write(files["Android/data/com.retroarch/files/config/Snes9x/Snes9x.cfg"].replace('input_hotkey_block_delay = "30"\n', ""))
+        self.assertEqual(way(), "none")
+        self.post_json("/usb/buttons", {"entries": page, "way": "ours19"})
+        self.assertEqual(way(), "ours19")
         os.remove(os.path.join(mine, "Snes9x.cfg"))
         self.assertEqual(way(), "none", "one emulator that is not set")
 
