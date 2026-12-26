@@ -447,7 +447,7 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
           <label class="check"><input type="radio" name="layout" value="17"> 17-inch (Deluxe): blue and red swapped</label>
           <p class="muted small">Choose your cabinet's size. Pictures this manager made before are drawn again when you change it; labels you typed stay.</p></div>
         <div id="buttonsOpt" class="opt-group" role="radiogroup" aria-label="Buttons in a game"><b>Buttons in a game</b>
-          <label class="check"><input type="radio" name="buttons" value="ours" checked> <span>New: 1P + red opens the game menu. Hold 1P + 2P for 3 seconds to quit</span></label>
+          <label class="check"><input type="radio" name="buttons" value="ours" checked> <span>New: 1P + red opens the game menu. Hold 1P + 2P for 3 seconds to quit. In arcade games 2P is the coin and 1P starts</span></label>
           <label class="check"><input type="radio" name="buttons" value="kit"> <span>The kit's own: hold 1P for 2 seconds for the game menu. Hold 1P + 2P for 3 seconds to quit, with the menu showing first</span></label>
           <p id="buttonsNote" class="muted small"></p></div>
         <p id="panelsLimited" class="muted small hidden" style="margin:0">Control pictures are off: the 17-inch cabinet needs other ones. SonicEncoder or Team Encoder's Deluxe game manager can make them. Games and logos are still written.</p>
@@ -1212,32 +1212,32 @@ function arcadeLabels(g){
 }
 // The kit's buttons, from its README, shown along the bottom of every control picture.
 // Kit 1.3 changed them: 2P no longer quits a game. A USB that still has an older kit gets that kit's hints.
-const ARCADE_HINTS=['Hold 1P for 2 sec: game menu','Hold 1P + 2P for 3 sec: quit'],ARCADE_HINTS_OLD=['Hold 1P + 2P for 3 sec: menu','Quit game: 2P twice'],ARCADE_HINTS_OURS=['1P + red: game menu','Hold 1P + 2P for 3 sec: quit'],KIT_13=202612191,ARCADE_HINTS_CAB=['Hold 1P for 5 sec: leave game','Hold 1P + 2P for 3 sec: quit'];
+const ARCADE_HINTS=['Hold 1P for 2 sec: game menu','Hold 1P + 2P for 3 sec: quit'],ARCADE_HINTS_OLD=['Hold 1P + 2P for 3 sec: menu','Quit game: 2P twice'],ARCADE_HINTS_OURS=['1P + red: game menu','Hold 1P + 2P for 3 sec: quit'],ARCADE_HINTS_COIN=['2P: coin, 1P: start',...ARCADE_HINTS_OURS],KIT_13=202612191,ARCADE_HINTS_CAB=['Hold 1P for 5 sec: leave game','Hold 1P + 2P for 3 sec: quit'];
 const NO_HINTS=[];
-async function arcadeHints(){if(cabMode())return isExposed()?ARCADE_HINTS_CAB:NO_HINTS;const root=arcadeUsb(),v=root&&await usbKitVersion(root),n=/^\d+/.exec(v||'')?.[0];return n&&+n<KIT_13?ARCADE_HINTS_OLD:ourButtons()?ARCADE_HINTS_OURS:ARCADE_HINTS}
+async function arcadeHints(arcade){if(cabMode())return isExposed()?ARCADE_HINTS_CAB:NO_HINTS;const root=arcadeUsb(),v=root&&await usbKitVersion(root),n=/^\d+/.exec(v||'')?.[0];return n&&+n<KIT_13?ARCADE_HINTS_OLD:ourButtons()?arcade?ARCADE_HINTS_COIN:ARCADE_HINTS_OURS:ARCADE_HINTS}
 const arcadeBackgrounds=new Map();
 // The 19" picture with the kit's hints in the navy band under the panel.
-async function arcadeTemplate(){
-  const hints=await arcadeHints();
+async function arcadeTemplate(arcade=false){
+  const hints=await arcadeHints(arcade);
   if(!arcadeBackgrounds.has(hints))arcadeBackgrounds.set(hints,(async()=>{
     const t=new Image();t.src=TEMPLATE_URL;await t.decode();
     const c=document.createElement('canvas');c.width=1280;c.height=1024;const ctx=c.getContext('2d');ctx.drawImage(t,0,0,1280,1024);
-    // A dash, then heavy italic capitals in pale blue, one hint on each half.
+    // A dash, then heavy italic capitals in pale blue, side by side.
     ctx.fillStyle='#bfe3ff';ctx.textBaseline='alphabetic';ctx.textAlign='left';
-    hints.forEach((text,i)=>{const x=20+i*640;ctx.font='italic 900 16px Arial Black, Arial, sans-serif';ctx.letterSpacing='1px';ctx.fillText('-',x,1010);ctx.fillText(text.toUpperCase(),x+19,1010,580);ctx.letterSpacing='0px'});
+    hints.forEach((text,i)=>{const w=1280/hints.length,x=20+i*w;ctx.font='italic 900 16px Arial Black, Arial, sans-serif';ctx.letterSpacing='1px';ctx.fillText('-',x,1010);ctx.fillText(text.toUpperCase(),x+19,1010,w-60);ctx.letterSpacing='0px'});
     return c;
   })().catch(e=>{arcadeBackgrounds.delete(hints);throw e}));
   return arcadeBackgrounds.get(hints);
 }
-async function drawPanel(name,data,logo){
+async function drawPanel(name,data,logo,arcade){
   const c=document.createElement('canvas');c.width=1280;c.height=1024;
-  await renderSupreme(c,name,data,logo,null,await arcadeTemplate());return markPng(await canvasBlob(c));
+  await renderSupreme(c,name,data,logo,null,await arcadeTemplate(arcade));return markPng(await canvasBlob(c));
 }
 // The arcade buttons 1 to 3 on the RetroPad. FinalBurn Neo and MAME 2003-Plus (its "RetroPad" layout): B, A, Y. MAME 2010: A, B, X, and the kit
 // gives no cabinet button to X.
 const arcadeByColor=g=>{const [b1,b2,b3]=arcadeLabels(g);return byPad(g.emu==='mame2010'?{A:b1,B:b2,X:b3}:{B:b1,A:b2,Y:b3})};
 const arcadeId=g=>`${ARCADE_EMU[g.emu].folder}/${g.name}.zip`.toLowerCase();
-async function arcadePanel(g,logo){return drawPanel(g.name,controlsFor(arcadeId(g))||arcadePanelData(g),logo)}
+async function arcadePanel(g,logo){return drawPanel(g.name,controlsFor(arcadeId(g))||arcadePanelData(g),logo,true)}
 function arcadePanelData(g){
   const third=g.emu==='mame2010'&&arcadeLabels(g)[2],lost=third?` ${third==='Button 3'?third:`Button 3 (${third})`} has no button on the cabinet in this emulator.`:'',joy=g.ctl?.joy==='none'?'':g.ctl?.joy==='4way'?'4-way':'Move',emu=ARCADE_EMU[g.emu].label;
   // Two-player games get Player 2's labels too; one-player games leave the 2P side bare.
@@ -1311,15 +1311,16 @@ async function hasOurPanel(root){
 }
 // The buttons in a game (step 6), written by server.py as RetroArch settings, as Chrome does not write .cfg files. stored: how the stick is set
 // ("ours19", "ours17", "kit", "none"), null: this cannot be done here (no kit 1.3, or the server does not find the stick). choice: the user's own
-// answer for this stick. hints: the ones on the pictures of the stick ("ours", else the kit's). failed: the settings could not be written.
-const BUTTONS={on:'ours',stored:null,choice:null,hints:'kit',failed:false},BUTTON_HINTS_PATH=['SonicRetroARCH-manager','button-hints.txt'];
+// answer for this stick. fresh: arcade games do not load the state of the last exit, as Galaga cannot be started after that. hints: the ones on the pictures of the stick ("ours2"; "ours": without the coin; else the kit's). failed: the settings could not be written.
+const BUTTONS={on:'ours',stored:null,choice:null,hints:'kit',failed:false,fresh:true},BUTTON_HINTS_PATH=['SonicRetroARCH-manager','button-hints.txt'];
 const ourButtons=()=>!cabMode()&&BUTTONS.stored!==null&&(BUTTONS.failed?/^ours/.test(BUTTONS.stored):BUTTONS.on==='ours');
 const buttonsWay=()=>BUTTONS.on==='kit'?'kit':`ours${LAYOUT.on}`;
-const buttonsWait=()=>!!arcadeUsb()&&!cabMode()&&BUTTONS.stored!==null&&BUTTONS.stored!==buttonsWay();
-const hintsChanged=()=>!cabMode()&&BUTTONS.hints!==(ourButtons()?'ours':'kit');
+const buttonsWait=()=>!!arcadeUsb()&&!cabMode()&&BUTTONS.stored!==null&&(BUTTONS.stored!==buttonsWay()||!BUTTONS.fresh);
+const hintsNow=()=>ourButtons()?'ours2':'kit';
+const hintsChanged=()=>!cabMode()&&BUTTONS.hints!==hintsNow();
 async function readButtons(root){
-  const m=cabMode()?null:await matchUsb(root).catch(()=>null);BUTTONS.stored=m?.buttons??null;BUTTONS.failed=false;
-  BUTTONS.hints=/^ours/.test(await usbText(root,BUTTON_HINTS_PATH)||'')?'ours':'kit';
+  const m=cabMode()?null:await matchUsb(root).catch(()=>null);BUTTONS.stored=m?.buttons??null;BUTTONS.fresh=m?.arcadeFresh!==false;BUTTONS.failed=false;
+  BUTTONS.hints=/^(ours2|ours)\b/.exec(await usbText(root,BUTTON_HINTS_PATH)||'')?.[1]||'kit';
   // A stick without control pictures does not say its cabinet size elsewhere.
   const size=/^ours(1[79])$/.exec(BUTTONS.stored||'')?.[1];if(size&&!LAYOUT.choice&&!LAYOUT.stored&&!LAYOUT.size){LAYOUT.on=size;showLayout()}
   BUTTONS.on=BUTTONS.choice||(BUTTONS.stored==='kit'?'kit':'ours');showButtons();
@@ -1327,13 +1328,13 @@ async function readButtons(root){
 function showButtons(){
   const can=BUTTONS.stored!==null,on=can?BUTTONS.on:'kit';$('buttonsOpt').classList.toggle('hidden',cabMode()||!arcadeUsb());
   for(const r of document.querySelectorAll('input[name=buttons]')){r.checked=r.value===on;r.disabled=!can}
-  $('buttonsNote').textContent=can?'For every emulator on this stick. The hints on the control pictures and in the menu follow it.':'This can only be changed on a stick with RetroArch kit 1.3 or newer that this computer finds, so the kit\'s own buttons stay.';
+  $('buttonsNote').textContent=can?'For every emulator on this stick. The hints on the control pictures and in the menu follow it. With both, arcade games start fresh each time; console games go on where you left them.':'This can only be changed on a stick with RetroArch kit 1.3 or newer that this computer finds, so the kit\'s own buttons stay.';
 }
 for(const r of document.querySelectorAll('input[name=buttons]'))r.addEventListener('change',()=>{if(ARCADE.busy)return showButtons();BUTTONS.choice=BUTTONS.on=r.value;renderSummary();drawLook()});
 async function writeButtons(root){
   const way=buttonsWay(),entries=[];for await(const [n,h] of root.entries())entries.push({name:n,size:h.kind==='file'?(await h.getFile()).size:null});
   let out=null;try{const r=await fetch('/usb/buttons',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entries,way})});out=r.ok?await r.json():{error:`HTTP ${r.status}`}}catch(e){out={error:errorText(e)}}
-  if(out?.ok){BUTTONS.stored=way;return {text:way==='kit'?'The buttons in a game are the kit\'s own again: hold 1P for the game menu.':'Buttons in a game saved: 1P + red opens the game menu, 1P + 2P for 3 seconds quits.',problem:false}}
+  if(out?.ok){const same=BUTTONS.stored===way;BUTTONS.stored=way;BUTTONS.fresh=true;return {text:(same?'':way==='kit'?'The buttons in a game are the kit\'s own again: hold 1P for the game menu. ':'Buttons in a game saved: 1P + red opens the game menu, 1P + 2P for 3 seconds quits. In arcade games 2P is the coin and 1P starts. ')+'Arcade games start fresh each time now.',problem:false}}
   BUTTONS.failed=true;return {text:`The buttons in a game could not be changed: ${out?.error||'no answer from the manager'}`,problem:true};
 }
 // The line at the bottom of the menu, in our look and in the kit's own theme: the kit's words, ours, and ours from before. Only these words change.
@@ -3833,7 +3834,7 @@ async function writeArcadeEmus(root,wanted){
     const u=ARRANGE.usb.get(folder);if(u)u.emus=entryEmus(text);n+=done.size;
     if(panelsOn())for(const f of done){
       const id=`${folder}/${f}`,name=basename(f),p=!ARRANGE.controls.has(id)&&!CONTROLS.saved.has(id)&&await mediaFind(root,folder,name,'panel');if(!p||!await ourPng(p))continue;
-      const g=arcadeGameAt(folder,name),l=g&&await mediaFind(root,folder,name,'logo');if(g)await putMedia(root,folder,name,'panel',await drawPanel(name,arcadePanelData(g),l?await readablePicture(await l.getFile()):null));
+      const g=arcadeGameAt(folder,name),l=g&&await mediaFind(root,folder,name,'logo');if(g)await putMedia(root,folder,name,'panel',await drawPanel(name,arcadePanelData(g),l?await readablePicture(await l.getFile()):null,true));
     }
   }
   if(n)await turnButtonLines(root); // another emulator can have another button order
@@ -3905,7 +3906,7 @@ async function writeConsolePanels(root){
     writeProgress(i/todo.length*100,`Control pictures: ${i+1} of ${todo.length}`);
     try{
       const l=await mediaFind(root,t.folder,t.name,'logo');
-      await putMedia(root,t.folder,t.name,'panel',await drawPanel(t.name,t.data,l?await readablePicture(await l.getFile()):null));t.again?again++:t.arcade?old++:n++;
+      await putMedia(root,t.folder,t.name,'panel',await drawPanel(t.name,t.data,l?await readablePicture(await l.getFile()):null,t.arcade));t.again?again++:t.arcade?old++:n++;
     }catch(e){if(nameRefused(e)){refused.push(t.name);continue}problem=`The control pictures stopped after ${n+old+again} of ${todo.length}: ${errorText(e)}`;break}
   }
   const parts=[n&&`${n} control picture${n===1?'':'s'} made for console games.`,old&&`${old} control picture${old===1?'':'s'} made for arcade games that were already on the USB.`,again&&`${again} control picture${again===1?'':'s'} drawn again for ${turn?`the ${LAYOUT.on}-inch button order`:'the new button hints'}.`,refused.length&&`Chrome would not write the control picture for: ${shortList(refused)}.`,problem];
@@ -3916,7 +3917,7 @@ async function writeConsolePanels(root){
     if(theme==='unknown')parts.push(problem='The menu theme on this USB is not the one this manager knows, so it does not show the control pictures.')}
   // Remembered once every picture is done, when there are any or the user chose a size.
   if(turn&&!problem&&!refused.length&&(ARCADE.drawn.size||LAYOUT.old||LAYOUT.choice)){const dir=await ensurePath(root,[LAYOUT_PATH[0]]);await writeText(dir,LAYOUT_PATH[1],`${LAYOUT.on}-inch button order${LAYOUT.on==='19'?', checked on a cabinet,':''} on the control pictures (SonicRetroARCH manager)\n`);ARCADE.written.push([dir,LAYOUT_PATH[1]]);LAYOUT.stored=LAYOUT.on;LAYOUT.old=false}
-  if(hints&&complete){const dir=await ensurePath(root,[BUTTON_HINTS_PATH[0]]),now=ourButtons()?'ours':'kit';await writeText(dir,BUTTON_HINTS_PATH[1],`${now}: the button hints on the control pictures (SonicRetroARCH manager)\n`);ARCADE.written.push([dir,BUTTON_HINTS_PATH[1]]);BUTTONS.hints=now}
+  if(hints&&complete){const dir=await ensurePath(root,[BUTTON_HINTS_PATH[0]]),now=hintsNow();await writeText(dir,BUTTON_HINTS_PATH[1],`${now}: the button hints on the control pictures (SonicRetroARCH manager)\n`);ARCADE.written.push([dir,BUTTON_HINTS_PATH[1]]);BUTTONS.hints=now}
   return {text:parts.filter(Boolean).join(' '),problem:!!(problem||refused.length)};
 }
 // The arcade games' menu texts name the buttons from left to right too: the ones this manager wrote follow the pictures.
@@ -3955,7 +3956,7 @@ function fillControls(d){
 // Drawn aside and then shown, so a slower, older drawing never replaces a newer one.
 async function previewControls(){
   const seq=++CONTROLS.seq,c=document.createElement('canvas');c.width=1280;c.height=1024;
-  try{const t=await arcadeTemplate();await renderSupreme(c,basename(CONTROLS.item.file),controlsForm(),CONTROLS.logo,null,t);if(seq!==CONTROLS.seq)return;
+  try{const t=await arcadeTemplate(ARCADE_FOLDERS.has(CONTROLS.folder));await renderSupreme(c,basename(CONTROLS.item.file),controlsForm(),CONTROLS.logo,null,t);if(seq!==CONTROLS.seq)return;
     const x=$('ctlCanvas').getContext('2d');x.clearRect(0,0,1280,1024);x.drawImage(c,0,0)}
   catch(e){if(seq===CONTROLS.seq)$('ctlStatus').textContent=`The preview could not be drawn. ${errorText(e)}`}
 }
@@ -4000,7 +4001,7 @@ async function writeCustomControls(root){
       if(data&&(c.data||!old||ours)){
         // A picture of the user's own is kept beside the new one.
         if(old&&!ours&&/\.png$/i.test(old.name)){const at=await mediaAt(root,c.folder,name,'panel',true),keep=at.file.replace(/png$/,'before.png');if(!await tryFile(at.dir,keep))await writeBlob(at.dir,keep,await old.getFile())}
-        const l=await mediaFind(root,c.folder,name,'logo');await putMedia(root,c.folder,name,'panel',await drawPanel(name,data,l?await readablePicture(await l.getFile()):null));
+        const l=await mediaFind(root,c.folder,name,'logo');await putMedia(root,c.folder,name,'panel',await drawPanel(name,data,l?await readablePicture(await l.getFile()):null,ARCADE_FOLDERS.has(c.folder)));
       }else if(!data&&ours){const at=await mediaAt(root,c.folder,name,'panel');await removeIfExists(at.dir,at.file)}
       if(c.data)CONTROLS.saved.set(id,c.data);else CONTROLS.saved.delete(id);
       ARRANGE.controls.delete(id);n++;
@@ -4029,7 +4030,7 @@ async function writeCustomLogos(root){
       const p=await mediaFind(root,c.folder,name,'panel'),ours=p&&await ourPng(p);
       if(ARCADE_FOLDERS.has(c.folder)&&panelsOn()){const g=ARCADE.games.find(x=>x.name===name&&x.emu&&ARCADE_EMU[x.emu].folder===c.folder);
         if(g&&(!p||ours)&&!(cabMode()&&await scButtonsChanged(root,c.folder,name)))await putMedia(root,c.folder,name,'panel',await arcadePanel(g,c.blob))}
-      else if(!CAB.limited&&ours){const data=controlsFor(id)||await consoleControls(c.folder,c.file);if(data)await putMedia(root,c.folder,name,'panel',await drawPanel(name,data,c.blob))}
+      else if(!CAB.limited&&ours){const data=controlsFor(id)||await consoleControls(c.folder,c.file);if(data)await putMedia(root,c.folder,name,'panel',await drawPanel(name,data,c.blob,ARCADE_FOLDERS.has(c.folder)))}
       URL.revokeObjectURL(c.url);ARRANGE.custom.delete(id);if(!c.home)n++;
     }catch(e){if(c.home)c.home.logoDone=false;await pictureFailed(root,name,e)}
   }
@@ -5174,7 +5175,7 @@ async function lookPanel({item,home}){
   const g=ARCADE_FOLDERS.has(home)&&arcadeGameAt(home,name),data=controlsFor(id)||(g?arcadePanelData(g):['snes','gba','megadrive'].includes(home)?await consoleControls(home,item.file):null);
   if(!data)return pending&&ours?null:there();if(!panelsOn()&&!pending&&!old)return null;
   let logo=ARRANGE.custom.get(id)?.blob||null;if(!logo&&item.onUsb){const url=await orderLogo(home,item,{});if(url)logo=await fetch(url).then(r=>r.blob()).then(readablePicture).catch(()=>null)}
-  const c=document.createElement('canvas');c.width=1280;c.height=1024;await renderSupreme(c,name,data,logo,null,await arcadeTemplate());return c;
+  const c=document.createElement('canvas');c.width=1280;c.height=1024;await renderSupreme(c,name,data,logo,null,await arcadeTemplate(ARCADE_FOLDERS.has(home)));return c;
 }
 function hideLookCard(){clearTimeout(LOOK.timer);clearInterval(LOOK.demoTimer);LOOK.demo=null;$('attractBtn').setAttribute('aria-pressed','false');LOOK.cardSeq++;LOOK.card=null;$('lookCardBtn').setAttribute('aria-pressed','false')}
 // As on the cabinet: the picture comes when the highlighted game is chosen.
@@ -5816,9 +5817,9 @@ function renderSummary(){
   const rows=[],{games,files}=arcadeFiles(),cons=chosenConsoles(),extra=extraSpace(games,cons);let total=0;$('logosOpt').classList.toggle('hidden',!games.length);
   if(games.length){const size=files.reduce((t,f)=>t+f.size,0),more=files.length-games.length;total+=size;rows.push([`Arcade: ${games.length} game${games.length===1?'':'s'}${more?` (+ ${more} parent, BIOS or disk file${more===1?'':'s'})`:''}`,formatBytes(size)])}
   for(const [k,l] of TABS.slice(1)){const mine=cons.filter(f=>CONSOLE_SYS[f.sys].tab===k);if(!mine.length)continue;const size=mine.reduce((t,f)=>t+f.size,0),onlineN=mine.filter(f=>f.online).length;total+=size;rows.push([`${l}: ${mine.length} game${mine.length===1?'':'s'}${onlineN?` (${onlineN} online)`:''}`,formatBytes(size)])}
-  const free=USBINFO.free,nl=ARRANGE.custom.size,np=ARRANGE.controls.size,ng=genesisChanged().size,na=arcadeEmuChanged().size,ne=ng+na,emus=[ng&&`${ng} Genesis game${ng===1?'':'s'}`,na&&`${na} arcade game${na===1?'':'s'}`].filter(Boolean).join(' and '),moved=[...(SYSORDER.dirty?['the systems']:[]),...(ne?[`the emulator of ${emus}`]:[]),...(nl?[`${nl} logo${nl===1?'':'s'}`]:[]),...(np?[`${np} control picture${np===1?'':'s'}`]:[]),...(layoutWaits()?[`${LAYOUT.on}-inch button order`]:[]),...(buttonsWait()?[BUTTONS.on==='kit'?'the kit\'s own buttons in a game':'the new buttons in a game']:[]),...changedMenus(),...(ARRANGE.team?.dirty?['the games']:[]),...(lookWaits()?[lookDirty()?'the look':'the look (a small update for the cabinet)']:[]),...(sideWaits()?[`side panel info for ${SIDE.fresh.size} game${SIDE.fresh.size===1?'':'s'}`]:[]),...[...ARRANGE.folders.values()].filter(f=>f.dirty).map(f=>orderLabel(f.folder))];
+  const free=USBINFO.free,nl=ARRANGE.custom.size,np=ARRANGE.controls.size,ng=genesisChanged().size,na=arcadeEmuChanged().size,ne=ng+na,emus=[ng&&`${ng} Genesis game${ng===1?'':'s'}`,na&&`${na} arcade game${na===1?'':'s'}`].filter(Boolean).join(' and '),moved=[...(SYSORDER.dirty?['the systems']:[]),...(ne?[`the emulator of ${emus}`]:[]),...(nl?[`${nl} logo${nl===1?'':'s'}`]:[]),...(np?[`${np} control picture${np===1?'':'s'}`]:[]),...(layoutWaits()?[`${LAYOUT.on}-inch button order`]:[]),...(buttonsWait()?[BUTTONS.stored===buttonsWay()?'arcade games start fresh':BUTTONS.on==='kit'?'the kit\'s own buttons in a game':'the new buttons in a game']:[]),...changedMenus(),...(ARRANGE.team?.dirty?['the games']:[]),...(lookWaits()?[lookDirty()?'the look':'the look (a small update for the cabinet)']:[]),...(sideWaits()?[`side panel info for ${SIDE.fresh.size} game${SIDE.fresh.size===1?'':'s'}`]:[]),...[...ARRANGE.folders.values()].filter(f=>f.dirty).map(f=>orderLabel(f.folder))];
   const picturesOnly=cabMode()&&!ARRANGE.team?.dirty&&!scOrders().length,freed=[...REMOVE.values()].reduce((t,x)=>t+x.size,0),out=REMOVE.size?`<tr class="out"><td>Remove: ${REMOVE.size} game${REMOVE.size===1?'':'s'} from the USB</td><td>frees ${esc(formatBytes(freed))}</td></tr>`:'';
-  if(!rows.length&&(moved.length||out)){$('writeSummary').innerHTML=out+(moved.length?`<tr><td>${ne&&moved.length===1?`Emulator: ${emus}`:buttonsWait()&&moved.length===1?BUTTONS.on==='kit'?'Buttons in a game: the kit\'s own (hold 1P for the menu)':'Buttons in a game: 1P + red for the menu':lookWaits()&&moved.length===1?`Menu look: ${esc($('lookState').textContent.split(' · ')[0])}`:`${picturesOnly?'Pictures':'Menu order'}: ${esc(moved.join(', '))}`}</td><td>${picturesOnly?'only pictures change':buttonsWait()&&moved.length===1?'only button settings and hints change':lookWaits()&&moved.length===1?!lookDirty()?'a small update for the cabinet, the look stays':LOOK.now&&(SOUND_KEYS.some(k=>SOUND.own[k])||!lookSame(LOOK.saved?.sound,LOOK.now.sound))?'only how the menu looks and sounds changes':'only how the menu looks changes':'only the menu lists and pictures change'}</td></tr>`:'');$('writeBtn').disabled=ARCADE.busy||SCAN.running;return}
+  if(!rows.length&&(moved.length||out)){$('writeSummary').innerHTML=out+(moved.length?`<tr><td>${ne&&moved.length===1?`Emulator: ${emus}`:buttonsWait()&&moved.length===1?BUTTONS.stored===buttonsWay()?'Arcade games start fresh each time':BUTTONS.on==='kit'?'Buttons in a game: the kit\'s own (hold 1P for the menu)':'Buttons in a game: 1P + red for the menu':lookWaits()&&moved.length===1?`Menu look: ${esc($('lookState').textContent.split(' · ')[0])}`:`${picturesOnly?'Pictures':'Menu order'}: ${esc(moved.join(', '))}`}</td><td>${picturesOnly?'only pictures change':buttonsWait()&&moved.length===1?BUTTONS.stored===buttonsWay()?'only settings change':'only button settings and hints change':lookWaits()&&moved.length===1?!lookDirty()?'a small update for the cabinet, the look stays':LOOK.now&&(SOUND_KEYS.some(k=>SOUND.own[k])||!lookSame(LOOK.saved?.sound,LOOK.now.sound))?'only how the menu looks and sounds changes':'only how the menu looks changes':'only the menu lists and pictures change'}</td></tr>`:'');$('writeBtn').disabled=ARCADE.busy||SCAN.running;return}
   if(moved.length)rows.push([lookWaits()&&moved.length===1?`Menu look: ${$('lookState').textContent.split(' · ')[0]}`:`${picturesOnly?'Pictures':'Menu order'}: ${moved.join(', ')}`,'']);
   $('writeSummary').innerHTML=rows.length?out+rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')+`<tr class="total"><td>Total</td><td>${esc(formatBytes(total))}</td></tr><tr><td class="muted">Free on the USB</td><td>${free==null?'unknown':`${esc(formatBytes(free))} now · about ${esc(formatBytes(Math.max(0,free+freed-total-extra)))} after${total+extra>free+freed?' — <span class="bad">not enough space</span>':''}`}</td></tr>`:'<tr><td class="muted">Pick games in step 3. Games already on the USB are skipped.</td><td></td></tr>';
   $('writeBtn').disabled=!rows.length||ARCADE.busy||SCAN.running;

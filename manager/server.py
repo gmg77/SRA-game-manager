@@ -677,7 +677,8 @@ def match_usb(entries):
     if len(found) != 1:
         return None
     f = found[0]
-    return {"root": f["root"], "free": f["free"], "total": f["total"], "fs": volume_fs(f["root"]), "kitCfg": kit_cfg_size(f["root"]), "buttons": buttons_on(f["root"])}
+    return {"root": f["root"], "free": f["free"], "total": f["total"], "fs": volume_fs(f["root"]), "kitCfg": kit_cfg_size(f["root"]), "buttons": buttons_on(f["root"]),
+            "arcadeFresh": arcade_fresh(f["root"])}
 
 
 def kit_cfg_size(root):
@@ -695,6 +696,12 @@ BUTTON_CORES = ("Genesis Plus GX", "PicoDrive", "Snes9x", "FCEUmm", "Gambatte", 
                 "Stella 2014", "PCSX-ReARMed", "Flycast")
 KIT_13 = 202612191
 BUTTON_DELAY = "input_hotkey_block_delay"
+# Arcade games start fresh, with both ways: Galaga's start button is dead once RetroArch has loaded the state it saved at the last exit.
+ARCADE_CORES = ("FinalBurn Neo", "MAME 2003-Plus", "MAME 2010")
+ARCADE_FRESH = ("savestate_auto_load", "false")
+# Our way in arcade games: 2P is the coin and 1P only starts. On one button both come in the same instant, and Galaga then takes neither.
+# "num8" is what the helper app sends for 2P; 200 is no button of the cabinet, so 1P is no coin any more.
+ARCADE_COIN = {"input_player1_select": "num8", "input_player1_select_btn": "200"}
 # cabinet-kit/config is copied to the second place when the kit is set up; files that are there already are not replaced then.
 BUTTON_DIRS = (("cabinet-kit", "config"), ("Android", "data", "com.retroarch", "files", "config"))
 
@@ -709,6 +716,16 @@ def button_lines(way):
         values = ("0", "108", {"ours19": "99", "ours17": "96"}[way], "false")
     keys = ("input_menu_toggle_gamepad_combo", "input_enable_hotkey_btn", "input_menu_toggle_btn", "quit_press_twice")
     return {**dict(zip(keys, values)), "notification_show_config_override_load": "false", **({} if way == "kit" else {BUTTON_DELAY: "30"})}
+
+
+def file_lines(path, way):
+    """The settings of one way for one emulator's file."""
+    lines = button_lines(way)
+    if os.path.basename(path)[:-4] in ARCADE_CORES:
+        lines.update([ARCADE_FRESH])
+        if way != "kit":
+            lines.update(ARCADE_COIN)
+    return lines
 
 
 def button_files(root):
@@ -739,20 +756,29 @@ def buttons_on(root):
             version = re.match(r"\d+", f.read(64).strip())
         if not version or int(version[0]) < KIT_13:
             return None
-        files = [{cfg_key(x): x.split("=", 1)[1].strip().strip('"') for x in read_cfg(p) if cfg_key(x)} for p in button_files(root)]
+        files = [(p, {cfg_key(x): x.split("=", 1)[1].strip().strip('"') for x in read_cfg(p) if cfg_key(x)}) for p in button_files(root)]
     except OSError:
         return None
     for way in ("ours19", "ours17", "kit"):
-        if all(have.get(k) == v for have in files for k, v in button_lines(way).items()):
+        if all(have.get(k) == v for p, have in files for k, v in file_lines(p, way).items() if k != ARCADE_FRESH[0]):
             return way
     return "none"
 
 
+def arcade_fresh(root):
+    """Whether every arcade emulator on this stick starts its games fresh."""
+    key, value = ARCADE_FRESH
+    try:
+        return all(f'{key} = "{value}"' in read_cfg(p) for p in button_files(root) if os.path.basename(p)[:-4] in ARCADE_CORES)
+    except OSError:
+        return False
+
+
 def write_buttons(root, way):
     """Set every emulator to this way. Other lines in a file stay. Each file is complete or not changed."""
-    want = button_lines(way)
     for path in button_files(root):
-        text = "\n".join([x for x in read_cfg(path) if cfg_key(x) not in {*want, BUTTON_DELAY}] + [f'{k} = "{v}"' for k, v in want.items()]) + "\n"
+        want = file_lines(path, way)
+        text = "\n".join([x for x in read_cfg(path) if cfg_key(x) not in {*want, BUTTON_DELAY, *ARCADE_COIN}] + [f'{k} = "{v}"' for k, v in want.items()]) + "\n"
         os.makedirs(os.path.dirname(path), exist_ok=True)
         tmp = path + ".tmp"
         try:
@@ -767,7 +793,7 @@ def write_buttons(root, way):
             except OSError:
                 pass
             raise
-    if buttons_on(root) != way:
+    if buttons_on(root) != way or not arcade_fresh(root):
         raise OSError("the settings read back differently")
 
 

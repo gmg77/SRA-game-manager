@@ -718,6 +718,12 @@ class UsbMatchTest(Running):
         self.assertEqual(files["cabinet-kit/config/Genesis Plus GX/Genesis Plus GX.cfg"].splitlines(), [
             'input_menu_toggle_gamepad_combo = "0"', 'input_enable_hotkey_btn = "108"', 'input_menu_toggle_btn = "99"',
             'quit_press_twice = "false"', 'notification_show_config_override_load = "false"', 'input_hotkey_block_delay = "30"'])
+        self.assertEqual(sorted(n.split("/")[-1] for n in files if 'savestate_auto_load = "false"' in files[n].splitlines()),
+                         sorted(["FinalBurn Neo.cfg", "MAME 2003-Plus.cfg", "MAME 2010.cfg"] * 2), "arcade games start fresh, console games do not")
+        for n, t in files.items():
+            if n.endswith(".cfg"):
+                arcade = n.split("/")[-1] in ("FinalBurn Neo.cfg", "MAME 2003-Plus.cfg", "MAME 2010.cfg")
+                self.assertEqual('input_player1_select = "num8"\ninput_player1_select_btn = "200"\n' in t, arcade, f"{n}: 2P is the coin in arcade games only")
         snes = files["Android/data/com.retroarch/files/config/Snes9x/Snes9x.cfg"]
         self.assertTrue(snes.startswith('video_smooth = "true"\n'), "another setting of the user stays")
         self.assertEqual(snes.count("quit_press_twice"), 1)
@@ -730,6 +736,16 @@ class UsbMatchTest(Running):
         for line in ('video_smooth = "true"', 'input_menu_toggle_gamepad_combo = "7"', 'input_enable_hotkey_btn = "nul"', 'input_menu_toggle_btn = "nul"', 'quit_press_twice = "true"'):
             self.assertIn(line, text.splitlines())
         self.assertNotIn("input_hotkey_block_delay", text)
+        # The kit's buttons, but written before arcade games started fresh: still the kit's, and the page is told what is missing.
+        fresh = lambda: self.post_json("/usb/match", {"entries": page})[1]["arcadeFresh"]
+        self.assertTrue(fresh())
+        neo = os.path.join(self.stick, "cabinet-kit", "config", "FinalBurn Neo", "FinalBurn Neo.cfg")
+        with open(neo) as f:
+            lines = f.read()
+        self.assertNotIn("input_player1_select", lines)
+        with open(neo, "w") as f:
+            f.write(lines.replace('savestate_auto_load = "false"\n', ""))
+        self.assertEqual((way(), fresh()), ("kit", False))
         # Written before 1P's coin was fixed: not complete, so the page offers to write them again.
         self.post_json("/usb/buttons", {"entries": page, "way": "ours19"})
         with open(os.path.join(mine, "Snes9x.cfg"), "w") as f:
