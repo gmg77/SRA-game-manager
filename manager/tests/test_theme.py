@@ -7,6 +7,42 @@ import unittest
 PAGE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app", "index.html")
 
 
+# Names that Qt 5's QML does not allow. Qt 6 allows them, so a check there says nothing: on a cabinet the whole menu stayed black
+# with "Theme loading failed", because one variable was called "long" (2026-12-25).
+QT5_RESERVED = ("abstract boolean byte char double final float goto implements int interface long native package private protected public "
+                "short static synchronized throws transient volatile").split()
+
+
+def reserved_names(code):
+    """[(line, word)] of the reserved names in QML code. Comments, texts, and the types after "property" are allowed."""
+    found = []
+    for number, line in enumerate(code.splitlines(), 1):
+        line = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', '""', line)
+        line = re.sub(r"(^|\s)//.*", "", line)
+        line = re.sub(r"\bproperty (?:int|double)\b", "property", line)
+        found += [(number, word) for word in re.findall(r"\b(?:" + "|".join(QT5_RESERVED) + r")\b", line)]
+    return found
+
+
+class Qt5NamesTest(unittest.TestCase):
+    def test_the_menu_has_no_names_that_qt5_does_not_allow(self):
+        with open(os.path.join(os.path.dirname(PAGE), "templates", "menu-look.qml"), encoding="utf-8") as f:
+            menu = f.read()
+        self.assertGreater(len(menu), 50000)
+        self.assertEqual(reserved_names(menu), [])
+
+    def test_the_control_card_has_no_names_that_qt5_does_not_allow(self):
+        with open(PAGE, encoding="utf-8") as f:
+            page = f.read()
+        block = re.findall(r"^'(.*)'[,;]?$", page[page.index("const THEME_BLOCK=["):page.index("const THEME_KEY_LINE=")], re.M)
+        self.assertGreater(len(block), 10)
+        key_line = re.search(r"const THEME_KEY_LINE='(.*)';", page).group(1)
+        self.assertEqual(reserved_names("\n".join(block + [key_line])), [])
+
+    def test_the_check_finds_the_name_that_broke_the_menu(self):
+        self.assertEqual(reserved_names('var a, long = 2; // long\nproperty int size: 3\ntext: "a long, short text"'), [(1, "long")])
+
+
 class ControlCardTest(unittest.TestCase):
     def setUp(self):
         with open(PAGE, encoding="utf-8") as f:
@@ -14,26 +50,29 @@ class ControlCardTest(unittest.TestCase):
         self.block = re.findall(r"^'(.*)'[,;]?$", page[page.index("const THEME_BLOCK=["):page.index("const THEME_KEY_LINE=")], re.M)
         self.key_line = re.search(r"const THEME_KEY_LINE='(.*)';", page).group(1)
 
-    def test_the_key_line_hides_the_card_and_leaves_the_key_alone(self):
-        self.assertIn("cardWait();", self.key_line)
-        self.assertNotIn("accepted", self.key_line)
+    def test_the_key_line_asks_the_card_first(self):
+        self.assertIn("if (cardKey(event)) { event.accepted = true; return; }", self.key_line)
 
-    def test_card_shows_the_panel_after_a_one_second_rest_and_fades_in(self):
+    def test_the_card_comes_when_a_game_is_chosen_and_any_button_starts_it(self):
         block = "\n".join(self.block)
-        self.assertIn("property string cardPanel: cardGame ? cardGame.assets.panel : \"\"", block)
-        self.assertIn("property string cardInfo: cardGame ? cardGame.assets.titlescreen : \"\"", block)
-        self.assertRegex(block, r"Timer \{ id: cardTimer; interval: 500; running: true; onTriggered: \{ root\.cardNear = true; cardLate\.restart\(\); \} \}")
-        self.assertIn("Timer { id: cardLate; interval: 500; onTriggered: root.cardShow() }", block)
-        self.assertIn("cardShown = cardInfo !== \"\" || cardPanel !== \"\";", block)
-        # Every place that hides the card also stops the change from info card to control picture.
-        self.assertEqual(block.count("cardSwitch.stop()"), 2)
+        self.assertIn('property string cardPicture: cardGame ? cardGame.assets.panel || cardGame.assets.titlescreen || "" : ""', block)
+        key = block[block.index("function cardKey(event) {"):block.index("onGameIndexChanged")]
+        # Only a new press of "play" on a game with a picture opens it, and it is the one place that does.
+        self.assertIn('if (cardPicture === "" || event.isAutoRepeat || !api.keys.isAccept(event)) return false;', key)
+        self.assertEqual(block.count("cardShown = true"), 1)
+        self.assertGreater(key.index("cardShown = true"), key.index("isAccept(event)) return false;"))
+        # The same press, held or sent twice, does not start the game.
+        self.assertIn("if (cardFresh.running || cardShown && event.isAutoRepeat) return true;", key)
+        # The joystick goes back, before the line that starts the game with the menu's own function.
+        self.assertLess(key.index("event.key === Qt.Key_Down) return true;"), key.index("if (root.play) root.play(); else root.launch();"))
+
+    def test_the_picture_is_read_after_a_rest_and_hidden_by_every_move(self):
+        block = "\n".join(self.block)
+        self.assertIn("Timer { id: cardTimer; interval: 500; running: true; onTriggered: root.cardNear = true }", block)
+        self.assertIn("function cardWait() { cardShown = false; cardNear = false; cardTimer.restart(); }", block)
         self.assertIn("onGameIndexChanged: cardWait()", block)
         self.assertIn("onCollectionIndexChanged: cardWait()", block)
-        self.assertIn("Behavior on opacity { NumberAnimation { duration: root.cardShown ? 350 : 0 } }", block)
-        # No picture is read while moving through the menu, only after resting on a game.
-        self.assertEqual(re.findall(r"source: (.*)", block), ['root.cardNear ? root.cardInfo : ""', 'root.cardNear ? root.cardPanel : ""'])
-        self.assertIn("cardShown = false; cardNear = false; cardLate.stop();", block)
-        self.assertIn("anchors.fill: parent", block)
+        self.assertEqual(re.findall(r"source: (.*)", block), ['root.cardNear ? root.cardPicture : ""'])
         # The grid under it is dimmed, not hidden.
         self.assertRegex(block, r"Rectangle \{ anchors\.fill: parent; color: \"#000000\"; opacity: 0\.\d+ \}")
 

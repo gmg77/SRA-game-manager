@@ -306,7 +306,8 @@ const PATCHED_THEME=(()=>{const n=KIT_THEME.includes('\r\n')?'\r\n':'\n',[top,re
   return `${top}    Keys.onPressed: {${n}${CARD.key}${n}${mid}${CARD.block.join(n)}${n}${n}    Audio { id: bgm;${end}`})();
 test('control card: a kit theme gets the card once and keeps a copy; a theme that has it and unknown themes are left alone',async()=>{
   assert.ok(!/card/i.test(KIT_THEME),'the theme has card code already');
-  const OLD_CARD=PATCHED_THEME.replace(/    \/\/ SonicRetroARCH control card start[\s\S]*?control card end/,'    // SonicRetroARCH control card start\n    property string cardPanel: ""\n    // SonicRetroARCH control card end');
+  const OLD_CARD=PATCHED_THEME.replace(/    \/\/ SonicRetroARCH control card start[\s\S]*?control card end/,'    // SonicRetroARCH control card start\n    property string cardPanel: ""\n    // SonicRetroARCH control card end')
+    .replace(CARD.key,'        cardWait(); if (api.keys.isAccept(event)) cardTimer.stop(); // SonicRetroARCH control card: any key hides the card first');
   assert.notEqual(OLD_CARD,PATCHED_THEME);
   await usb();const r=await run(`${arcadeSetup()}
     await serveKit(await make({...${JSON.stringify(BASEKIT)},'${THEME_AT}theme.qml':${JSON.stringify(KIT_THEME)}}));
@@ -318,7 +319,7 @@ test('control card: a kit theme gets the card once and keeps a copy; a theme tha
     $('arcadePanels').checked=false;await put(dir,'theme.qml',${JSON.stringify(KIT_THEME)});await go();out.e=await theme();
     $('arcadePanels').checked=true;await dir.removeEntry('theme.qml.original');await put(dir,'theme.qml',${JSON.stringify(PATCHED_THEME)});out.repo=await go();out.f=await theme();
     await put(dir,'theme.qml',${JSON.stringify(OLD_CARD)});await go();out.g=await theme();return out`);
-  assert.match(r.first[1],/The menu now shows a game's control picture when it stays highlighted for 1 second \(the old theme is kept as theme\.qml\.original\)\./);
+  assert.match(r.first[1],/The menu now shows a game's control picture when you choose it, and any button then starts the game \(the old theme is kept as theme\.qml\.original\)\./);
   const [patched,original]=r.a;assert.equal(original,KIT_THEME);assert.equal(patched,PATCHED_THEME,'the card is not where it belongs');
   assert.deepEqual(r.b,r.a,'a second write changed the theme');assert.doesNotMatch(r.second[1],/menu now shows/);
   assert.equal(r.unknown[0],'Games added, with problems');assert.match(r.unknown[1],/The menu theme on this USB \(pegasus-frontend\/themes\/oneup\/theme\.qml\) is not the one this manager knows, so it was left as it is\./);
@@ -1604,15 +1605,15 @@ test('menu look: every theme pack has its own background, shows in the preview a
   assert.ok(r.sonic,'Sonic was offered without the kit\'s picture');assert.deepEqual(r.bad,[]);assert.equal(r.seen.length,32);assert.equal(r.pictures,32,'two packs look the same');
   for(const n of ['Sonic','Shadow','Super','Metal','Knuckles','Tails','Amy','Eggman','Rouge','Chaos Emerald','Green Hill','Jungle','Factory','City','Casino','Logarithmic','Schwarzschild','Mandelbrot','Geometric','Buckyball','Neon night','Classic SEGA'])assert.ok(r.seen.includes(n),n);assert.deepEqual(r.wrote,['Shadow','Chaos Emerald','Speedway']);
 });
-test('menu look: the preview shows a game\'s control picture after a second, the one the stick has or will get, and hides it on a click',async()=>{
+test('menu look: the preview shows a game\'s control picture when the highlighted game is clicked, the one the stick has or will get, and hides it on a click',async()=>{
   await usb();const r=await run(`${arcadeSetup()}${MK}${ARRANGE_HELPERS}${LOOK_HELPERS}const out={},c=$('lookCanvas');await serveKit(await make({...${JSON.stringify(BASEKIT)}}));await theme(${JSON.stringify(KIT_THEME)});
     await mk(drive,'ROMs/nes/media/Bravo/panel.png',await pic(1280,1024,'#00ff00'));await reread();choose('goodfb');$('lookBox').open=true;pack('Midnight');$('order-arcade').click();await wait(200);
     const click=async(i,ms)=>{const b=c.getBoundingClientRect();c.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:b.left+b.width*(.18+i*.32),clientY:b.top+b.height*.2}));await wait(ms)},card=()=>c.dataset.card,mid=()=>[...c.getContext('2d').getImageData(640,512,1,1).data.slice(0,3)],look=async f=>{await until(f);await wait(50)};
-    await click(0,400);out.early=card();await look(()=>card());out.arcade=[card(),$('lookCardBtn').getAttribute('aria-pressed')];const seen=c.toDataURL();
+    await click(0,0);await look(()=>card());out.arcade=[card(),$('lookCardBtn').getAttribute('aria-pressed')];const seen=c.toDataURL();
     await click(0,200);out.hidden=card();btn('lookCardBtn');await look(()=>card());out.same=c.toDataURL()===seen;btn('lookCardBtn');await look(()=>!card());
-    $('order-nes').click();await wait(200);await click(1,0);await look(()=>card());out.stick=mid();pack('Sunset');await look(()=>!card());out.afterPack=card();
-    await click(2,1500);out.unknown=card();btn('lookCardBtn');await look(()=>/no control picture/.test($('toast').textContent));out.toast=$('toast').textContent;out.dirty=ARRANGE_dirty();return out;function ARRANGE_dirty(){return $('writeSummary').textContent}`);
-  assert.equal(r.early,'','too early');assert.deepEqual(r.arcade,['1','true']);assert.equal(r.hidden,'');assert.ok(r.same,'the button and the wait show another picture');
+    $('order-nes').click();await wait(200);await click(1,400);out.early=card();await click(1,0);await look(()=>card());out.stick=mid();pack('Sunset');await look(()=>!card());out.afterPack=card();
+    await click(2,300);out.unknown=card();await click(2,0);await look(()=>/no control picture/.test($('toast').textContent));out.toast=$('toast').textContent;out.dirty=ARRANGE_dirty();return out;function ARRANGE_dirty(){return $('writeSummary').textContent}`);
+  assert.equal(r.early,'','it came for a game that was only highlighted');assert.deepEqual(r.arcade,['1','true']);assert.equal(r.hidden,'');assert.ok(r.same,'the button and the click show another picture');
   assert.deepEqual(r.stick,[0,255,0],'not the picture on the stick');assert.equal(r.afterPack,'');assert.equal(r.unknown,'');assert.match(r.toast,/^Charlie gets no control picture/);assert.doesNotMatch(r.dirty,/control picture/,'looking changed what is written');
 });
 // Skraper's files: pictures named after the game and a .dat with the descriptions, on the USB or in another folder.

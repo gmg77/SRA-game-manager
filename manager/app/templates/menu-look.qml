@@ -1,6 +1,6 @@
 // SonicRetroARCH menu look: written by the game manager (step 4, Menu look). Change it there: this file is replaced each time.
 // look: {}
-// version: 2
+// version: 4
 // The menu file that was here before is kept beside this one as theme-before-look.txt.
 import QtQuick 2.12
 import QtMultimedia 5.9
@@ -732,7 +732,7 @@ FocusScope {
     // The pieces of a border effect on a tile of w by h, t seconds after its game was highlighted. Each piece is a rounded bar:
     // [middle x, middle y, width, height, turn in degrees, color, opacity, corner, line]. With a line it is only an outline of that width.
     function borderParts(kind, t, w, h, high) {
-        var list = [], i, k, a, b, q, n, s, size, long = 2 * (w + h - 28) - 104 + 26 * Math.PI, turn = 2 * Math.PI;
+        var list = [], i, k, a, b, q, n, s, size, around = 2 * (w + h - 28) - 104 + 26 * Math.PI, turn = 2 * Math.PI;
         function at(p, out) {
             var f = framePoint(p, w - 14, h - 14, 13, out || 0);
             return [f[0] + 7, f[1] + 7, f[2]];
@@ -773,8 +773,8 @@ FocusScope {
                 for (i = 23; i >= 0; i--) {
                     a = at(t / 2.2 + b / 2 - i * 0.0145);
                     q = 1 - i / 24;
-                    link(a, long * 0.0145, 5 + 9 * q, "#ff1f3a", 0.55 * q);
-                    link(a, long * 0.0145 + 0.6, 1.5 + 3 * q, "#ffe3e6", q);
+                    link(a, around * 0.0145, 5 + 9 * q, "#ff1f3a", 0.55 * q);
+                    link(a, around * 0.0145 + 0.6, 1.5 + 3 * q, "#ffe3e6", q);
                 }
                 dot(a[0], a[1], 26, "#ff1f3a", 0.45);
                 dot(a[0], a[1], 13, "#ffffff", 1);
@@ -801,7 +801,7 @@ FocusScope {
                 q = (i / 72 - t / 3.5) % 1;
                 q = (q < 0 ? q + 1 : q) * 7;
                 k = Math.floor(q) % 7;
-                link(a, long / 72 + 1.5, 9, blend(hues[k], hues[(k + 1) % 7], q - Math.floor(q)), 1);
+                link(a, around / 72 + 1.5, 9, blend(hues[k], hues[(k + 1) % 7], q - Math.floor(q)), 1);
             }
         } else if (kind === "pulse") {
             // The frame beats, and every beat sends out a ring.
@@ -862,7 +862,7 @@ FocusScope {
             }
         } else if (kind === "bulbs") {
             // Bulbs as round an old marquee: every third one is lit, and the light goes round.
-            n = Math.max(1, Math.round(long / 96)) * 3;
+            n = Math.max(1, Math.round(around / 96)) * 3;
             s = Math.floor(t / 0.2) % 3;
             for (i = 0; i < n; i++) {
                 a = at(i / n);
@@ -888,6 +888,9 @@ FocusScope {
             var list = root.borderParts(root.border, time, width / root.u, height / root.u, tone), u = root.u;
             for (var i = 0; i < pieces.count; i++) {
                 var bit = pieces.itemAt(i), p = list[i];
+                // Not made yet: the next drawing has it.
+                if (!bit)
+                    continue;
                 bit.visible = p !== undefined;
                 if (!p)
                     continue;

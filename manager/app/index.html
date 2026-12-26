@@ -383,7 +383,7 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
           <div class="look-stay">
             <div id="lookNone" class="look-none">The default look is chosen. This stick's menu file or its pictures are not known here, so there is no preview of it. Click a theme pack to see your games in that.</div>
             <div id="lookPreview"><canvas id="lookCanvas" width="1280" height="1024" role="img" aria-label="Preview of the cabinet's menu"></canvas>
-              <div class="row-line" style="margin-top:8px"><span id="lookShapes" class="row-line"><button class="btn small" type="button" data-shape="5:4">5:4 screen (19-inch)</button><button class="btn small" type="button" data-shape="4:3">4:3 screen</button></span><button id="lookCardBtn" class="btn small" type="button" aria-pressed="false">Control picture</button><span class="muted tiny">Shows the menu that is open in step 4. Click a game to highlight it; its control picture comes after a second, as on the cabinet, and the next click takes it away. Letters can look a little different on the cabinet.</span></div><p id="lookOwnNote" class="small hidden" style="margin:8px 0 0;color:var(--info)"></p></div>
+              <div class="row-line" style="margin-top:8px"><span id="lookShapes" class="row-line"><button class="btn small" type="button" data-shape="5:4">5:4 screen (19-inch)</button><button class="btn small" type="button" data-shape="4:3">4:3 screen</button></span><button id="lookCardBtn" class="btn small" type="button" aria-pressed="false">Control picture</button><span class="muted tiny">Shows the menu that is open in step 4. Click a game to highlight it, and click it again to see its control picture, as on the cabinet. The next click takes it away. Letters can look a little different on the cabinet.</span></div><p id="lookOwnNote" class="small hidden" style="margin:8px 0 0;color:var(--info)"></p></div>
           </div>
           <div>
             <div class="look-panel" data-part="look">
@@ -1526,37 +1526,48 @@ const picturesText=()=>COPY.pictures.size?`${COPY.full?'The stick is full, so th
 const fullText=names=>names.length&&`The stick is full, so ${names.length===1?'this file was':'these files were'} not copied: ${shortList(names)}. Make space, then press "Write to USB" again.`;
 const failText=list=>list.length&&`Not copied: ${shortList(list)}.`;
 // The control card: lines added to the Pegasus theme of the kit on the USB (pegasus-frontend/themes/oneup/theme.qml).
-// What the card does: after the highlight has rested on a game for 1 second, its control picture (Pegasus asset "panel",
-// media/<game>/panel.png) fades in full screen over the dimmed menu. Any key hides it at once and then works as before.
-// Pegasus theme API (pegasus-frontend.org/docs/themes/api): game.assets.panel, api.keys.isAccept. The kit theme handles every key
-// in root's Keys.onPressed, so one line there hides the card; the card takes no focus. Qt Timer/Behavior/Connections are standard QtQuick 2.
+// What the card does: "play" on a game with a control picture (Pegasus asset "panel", media/<game>/panel.png; without one its info card,
+// "titlescreen") shows that picture full screen over the dimmed menu. Any button then starts the game, the joystick goes back to the menu.
+// A game without a picture starts at once. Pegasus theme API (pegasus-frontend.org/docs/themes/api): game.assets.panel, api.keys.isAccept.
+// Both menus handle every key in root's Keys.onPressed, so one line there asks cardKey first; the card takes no focus.
+// The game is started by the menu's own function: play() in menu-look.qml, launch() in the kit's theme.
 const THEME_DIR=['pegasus-frontend','themes','oneup'],THEME_START='// SonicRetroARCH control card start',THEME_END='// SonicRetroARCH control card end';
 // The SonicEncoder beta put the same card in with these marker names.
 const THEME_OLD_START='// SonicEncoder layout B start';
 const THEME_BLOCK=['    '+THEME_START,
 '    property bool cardShown: false',
 '    property bool cardNear: false',
-'    property bool cardOnPanel: false',
 '    property var cardGame: collection && gameIndex < gameCount ? collection.games.get(gameIndex) : null',
-'    property string cardInfo: cardGame ? cardGame.assets.titlescreen : ""',
-'    property string cardPanel: cardGame ? cardGame.assets.panel : ""',
-'    // The pictures are read only after half a second on a game, so moving through the menu reads none.',
-'    function cardWait() { cardShown = false; cardNear = false; cardLate.stop(); cardSwitch.stop(); cardTimer.restart(); }',
-'    function cardShow() {',
-'        cardOnPanel = cardInfo === "";',
-'        cardShown = cardInfo !== "" || cardPanel !== "";',
-'        if (cardInfo !== "" && cardPanel !== "") cardSwitch.restart();',
+'    property string cardPicture: cardGame ? cardGame.assets.panel || cardGame.assets.titlescreen || "" : ""',
+'    // The picture is read after half a second on a game, so that it is there at once; moving through the menu reads none.',
+'    function cardWait() { cardShown = false; cardNear = false; cardTimer.restart(); }',
+'    // True when the button was for the control picture and the menu has nothing more to do.',
+'    function cardKey(event) {',
+'        // The press that opens the picture, held or sent twice, does not start the game.',
+'        if (cardFresh.running || cardShown && event.isAutoRepeat) return true;',
+'        if (cardShown) {',
+'            cardShown = false;',
+'            if (event.key === Qt.Key_Left || event.key === Qt.Key_Right || event.key === Qt.Key_Up || event.key === Qt.Key_Down) return true;',
+'            cardFresh.restart();',
+'            if (root.play) root.play(); else root.launch();',
+'            return true;',
+'        }',
+'        if (cardPicture === "" || event.isAutoRepeat || !api.keys.isAccept(event)) return false;',
+'        cardTimer.stop();',
+'        cardNear = true;',
+'        cardShown = true;',
+'        cardFresh.restart();',
+'        return true;',
 '    }',
 '    onGameIndexChanged: cardWait()',
 '    onCollectionIndexChanged: cardWait()',
-'    Timer { id: cardTimer; interval: 500; running: true; onTriggered: { root.cardNear = true; cardLate.restart(); } }',
-'    Timer { id: cardLate; interval: 500; onTriggered: root.cardShow() }',
-'    Timer { id: cardSwitch; interval: 6000; onTriggered: root.cardOnPanel = true }',
+'    Timer { id: cardTimer; interval: 500; running: true; onTriggered: root.cardNear = true }',
+'    Timer { id: cardFresh; interval: 400 }',
 '    Connections {',
 '        target: Qt.application',
 '        function onStateChanged() {',
-'            if (Qt.application.state === Qt.ApplicationActive) root.cardWait();',
-'            else { cardTimer.stop(); cardLate.stop(); cardSwitch.stop(); root.cardShown = false; root.cardNear = false; }',
+'            root.cardWait();',
+'            if (Qt.application.state !== Qt.ApplicationActive) cardTimer.stop();',
 '        }',
 '    }',
 '    Item {',
@@ -1564,33 +1575,34 @@ const THEME_BLOCK=['    '+THEME_START,
 '        anchors.fill: parent',
 '        opacity: root.cardShown ? 1 : 0',
 '        visible: opacity > 0',
-'        Behavior on opacity { NumberAnimation { duration: root.cardShown ? 350 : 0 } }',
+'        Behavior on opacity { NumberAnimation { duration: root.cardShown ? 150 : 0 } }',
 '        Rectangle { anchors.fill: parent; color: "#000000"; opacity: 0.65 }',
 '        Image {',
 '            anchors.fill: parent',
 '            anchors.margins: 16',
-'            visible: !root.cardOnPanel',
-'            source: root.cardNear ? root.cardInfo : ""',
+'            anchors.bottomMargin: cardHint.height + 8',
+'            source: root.cardNear ? root.cardPicture : ""',
 '            fillMode: Image.PreserveAspectFit',
 '            asynchronous: true',
 '        }',
-'        Image {',
-'            anchors.fill: parent',
-'            anchors.margins: 16',
-'            visible: root.cardOnPanel',
-'            source: root.cardNear ? root.cardPanel : ""',
-'            fillMode: Image.PreserveAspectFit',
-'            asynchronous: true',
+'        Rectangle {',
+'            id: cardHint',
+'            anchors.left: parent.left',
+'            anchors.right: parent.right',
+'            anchors.bottom: parent.bottom',
+'            height: parent.height * 0.055',
+'            color: "#000000"',
+'            Text { anchors.centerIn: parent; text: "ANY BUTTON: START THE GAME  \\u00b7  JOYSTICK: BACK"; color: "#ffffff"; font.pixelSize: parent.height * 0.5; font.bold: true }',
 '        }',
 '    }',
 '    '+THEME_END];
-const THEME_KEY_LINE='        cardWait(); if (api.keys.isAccept(event)) cardTimer.stop(); // SonicRetroARCH control card: any key hides the card first';
+const THEME_KEY_LINE='        if (cardKey(event)) { event.accepted = true; return; } // SonicRetroARCH control card: its picture goes first';
 // Adds the card to the kit's theme.qml, keeping all of its code. 'unknown' when the theme is not the one this was written for.
 function patchKitTheme(text){
   const nl=text.includes('\r\n')?'\r\n':'\n';
-  // A card from an earlier version of this manager (without the info card) is brought up to date; nothing outside its markers changes.
+  // A card from an earlier version of this manager is brought up to date: what is between its markers, and its line for the keys.
   const at=text.indexOf('    '+THEME_START),end=text.indexOf(THEME_END,at);
-  if(at>=0&&end>at){const now=text.slice(at,end+THEME_END.length),want=THEME_BLOCK.join(nl);return now===want?{state:'already',text}:{state:'updated',text:text.slice(0,at)+want+text.slice(end+THEME_END.length)}}
+  if(at>=0&&end>at){const now=(text.slice(0,at)+THEME_BLOCK.join(nl)+text.slice(end+THEME_END.length)).replace(/^ *\S[^\r\n]*\/\/ SonicRetroARCH control card: [^\r\n]*/m,()=>THEME_KEY_LINE);return {state:now===text?'already':'updated',text:now}}
   if(text.includes(THEME_START)||text.includes(THEME_OLD_START))return {state:'already',text};
   const keys=/^ {4}Keys\.onPressed: \{\r?\n/gm,bgm=/^ {4}Audio \{ id: bgm;/gm,count=r=>(text.match(r)||[]).length;
   const known=[/^FocusScope \{/m,/^ {4}id: root\r?$/m,/^ {4}property var collection: /m,/^ {4}property int gameIndex: /m,/^ {4}property int gameCount: /m,/^ {4}function launch\(\) \{/m].every(r=>r.test(text));
@@ -1702,7 +1714,7 @@ async function writeArcadePart(root){
     const text=[`${games.length} game${games.length===1?'':'s'} added to the Pegasus menu (${listed} arcade games listed in all). ${out.copied} zip${out.copied===1?'':'s'}${out.disks?` and ${out.disks} disk image${out.disks===1?'':'s'}`:''} copied${out.same?`, ${out.same} already there`:''}.`,
       bareText(games,g=>`ROMs/${ARCADE_EMU[g.emu].folder}`),keptText,
       $('arcadeLogos').checked&&(out.logos||out.noLogo)&&`${out.logos} logo${out.logos===1?'':'s'} found${out.noLogo?`; ${out.noLogo} without a logo show their title instead`:''}.`,
-      out.panels&&`${out.panels} control picture${out.panels===1?'':'s'} made (panel.png).`,theme==='added'&&'The menu now shows a game\'s control picture when it stays highlighted for 1 second (the old theme is kept as theme.qml.original).',out.keptPictures&&`${out.keptPictures} picture${out.keptPictures===1?'':'s'} you added yourself ${out.keptPictures===1?'was':'were'} kept.`,
+      out.panels&&`${out.panels} control picture${out.panels===1?'':'s'} made (panel.png).`,theme==='added'&&'The menu now shows a game\'s control picture when you choose it, and any button then starts the game (the old theme is kept as theme.qml.original).',out.keptPictures&&`${out.keptPictures} picture${out.keptPictures===1?'':'s'} you added yourself ${out.keptPictures===1?'was':'were'} kept.`,
       movedOut.length&&`Moved to another emulator: ${shortList(movedOut)}. The old copy is hidden from the menu and was not deleted${removable.length?`; it can be removed: ${shortList(removable)}`:''}.`,
       dropped.length&&`Not written, because ${can} ${dropped.length===1?'it':'them'}: ${shortList(dropped)}.`,...out.problems].filter(Boolean).join(' ');
     return {text,problem:bad(),removable,kept:out.kept,added:games.length};
@@ -4454,7 +4466,7 @@ async function writeOrderPart(root,folders){
 // theme-before-look.txt and put back by "Put the default look back". The look itself is a line in theme.qml, so there is one thing to read.
 const LOOK_MARK='// SonicRetroARCH menu look:',LOOK_BEFORE='theme-before-look.txt',LOOK_PICTURE='sra-background.jpg',KIT_PICTURE='local_sonic_bg.png';
 // The "// version:" line of menu-look.qml. A stick with a lower one gets the new file at the next write, with the same look.
-const LOOK_VERSION=2,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
+const LOOK_VERSION=4,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
 const LOOK_SONIC=[['Sonic',{main:'#0e4aa3',high:'#ffd21f',bar:'#f5a81c',back:'kit'}],
   ['Shadow',{main:'#1d1518',high:'#ff4338',bar:'#8f1414',back:'bolts'}],
   ['Super',{main:'#6b4300',high:'#ffe45c',bar:'#c98a00',back:'burst'}],
@@ -5122,7 +5134,7 @@ async function lookPanel({item,home}){
   const c=document.createElement('canvas');c.width=1280;c.height=1024;await renderSupreme(c,name,data,logo,null,await arcadeTemplate());return c;
 }
 function hideLookCard(){clearTimeout(LOOK.timer);clearInterval(LOOK.demoTimer);LOOK.demo=null;$('attractBtn').setAttribute('aria-pressed','false');LOOK.cardSeq++;LOOK.card=null;$('lookCardBtn').setAttribute('aria-pressed','false')}
-// As on the cabinet: the picture comes when the highlight has rested on a game for a second, and any move takes it away.
+// As on the cabinet: the picture comes when the highlighted game is chosen.
 async function showLookCard(asked){
   const g=lookGames().games[LOOK.sel],seq=++LOOK.cardSeq;if(!g||!LOOK.now&&!LOOK.first)return;let image=null;try{image=await lookPanel(g)}catch(e){console.warn(e)}if(seq!==LOOK.cardSeq||LOOK.demo)return;
   if(!image){if(asked)toast(`${g.item.title} gets no control picture: its controls are not known. The controller button on the game above makes one.`);return}
@@ -5130,9 +5142,10 @@ async function showLookCard(asked){
 }
 // The menu that is open in step 4, and the look it will have.
 const lookFolder=()=>openMenu()?.folder||ARRANGE.tab,lookHere=()=>LOOK.now&&lookOf(LOOK.now,lookFolder());
-// The control card's own lines in the menu: dimmed to 35 percent, the picture inside a 16-pixel edge.
+// The control card's own lines in the menu: dimmed to 35 percent, the picture inside a 16-pixel edge, and the line about the buttons below it.
 function drawLookCard(x,W,H){
-  if(!LOOK.card)return;const p=LOOK.card,k=Math.min((W-32)/p.width,(H-32)/p.height);x.fillStyle='rgba(0,0,0,.65)';x.fillRect(0,0,W,H);x.drawImage(p,(W-p.width*k)/2,(H-p.height*k)/2,p.width*k,p.height*k);
+  if(!LOOK.card)return;const p=LOOK.card,low=H*.055,room=H-low-24,k=Math.min((W-32)/p.width,room/p.height);x.fillStyle='rgba(0,0,0,.65)';x.fillRect(0,0,W,H);x.drawImage(p,(W-p.width*k)/2,16+(room-p.height*k)/2,p.width*k,p.height*k);
+  x.fillStyle='#000';x.fillRect(0,H-low,W,low);x.fillStyle='#fff';x.font=`700 ${low*.5}px Roboto, Arial, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('ANY BUTTON: START THE GAME  \u00b7  JOYSTICK: BACK',W/2,H-low/2);
 }
 // The preview of the default menu: its own sizes and colors, with its pictures from the stick. It stands still here.
 async function drawFirst(){
@@ -5412,7 +5425,7 @@ function framePoint(p, w, h, r, out) {
 // The pieces of a border effect on a tile of w by h, t seconds after its game was highlighted. Each piece is a rounded bar:
 // [middle x, middle y, width, height, turn in degrees, color, opacity, corner, line]. With a line it is only an outline of that width.
 function borderParts(kind, t, w, h, high) {
-    var list = [], i, k, a, b, q, n, s, size, long = 2 * (w + h - 28) - 104 + 26 * Math.PI, turn = 2 * Math.PI;
+    var list = [], i, k, a, b, q, n, s, size, around = 2 * (w + h - 28) - 104 + 26 * Math.PI, turn = 2 * Math.PI;
     function at(p, out) {
         var f = framePoint(p, w - 14, h - 14, 13, out || 0);
         return [f[0] + 7, f[1] + 7, f[2]];
@@ -5453,8 +5466,8 @@ function borderParts(kind, t, w, h, high) {
             for (i = 23; i >= 0; i--) {
                 a = at(t / 2.2 + b / 2 - i * 0.0145);
                 q = 1 - i / 24;
-                link(a, long * 0.0145, 5 + 9 * q, "#ff1f3a", 0.55 * q);
-                link(a, long * 0.0145 + 0.6, 1.5 + 3 * q, "#ffe3e6", q);
+                link(a, around * 0.0145, 5 + 9 * q, "#ff1f3a", 0.55 * q);
+                link(a, around * 0.0145 + 0.6, 1.5 + 3 * q, "#ffe3e6", q);
             }
             dot(a[0], a[1], 26, "#ff1f3a", 0.45);
             dot(a[0], a[1], 13, "#ffffff", 1);
@@ -5481,7 +5494,7 @@ function borderParts(kind, t, w, h, high) {
             q = (i / 72 - t / 3.5) % 1;
             q = (q < 0 ? q + 1 : q) * 7;
             k = Math.floor(q) % 7;
-            link(a, long / 72 + 1.5, 9, blend(hues[k], hues[(k + 1) % 7], q - Math.floor(q)), 1);
+            link(a, around / 72 + 1.5, 9, blend(hues[k], hues[(k + 1) % 7], q - Math.floor(q)), 1);
         }
     } else if (kind === "pulse") {
         // The frame beats, and every beat sends out a ring.
@@ -5542,7 +5555,7 @@ function borderParts(kind, t, w, h, high) {
         }
     } else if (kind === "bulbs") {
         // Bulbs as round an old marquee: every third one is lit, and the light goes round.
-        n = Math.max(1, Math.round(long / 96)) * 3;
+        n = Math.max(1, Math.round(around / 96)) * 3;
         s = Math.floor(t / 0.2) % 3;
         for (i = 0; i < n; i++) {
             a = at(i / n);
@@ -5697,7 +5710,7 @@ async function writeLook(root){
       const before=await read(dir,LOOK_BEFORE)||await read(dir,'theme.qml.original');if(!before)return {text:`The default look could not be put back: ${LOOK_BEFORE} is missing. Copy pegasus-frontend from sonic-cabinet-kit.zip to the stick again.`,problem:true};
       await save(before);const at=await tryDir(dir,'assets');if(at){await removeIfExists(at,LOOK_PICTURE);await removeIfExists(at,LOOK_INTRO);await dropSounds(at,[]);await dropPacks(at,[])}await removeIfExists(dir,LOOK_BEFORE);LOOK.saved=null;LOOK.old=false;
       // That file can be older than the stick's control pictures, and then does not show them.
-      const card=patchKitTheme(before).state==='added'&&await hasOurPanels(root)?await applyArcadeTheme(root):'';
+      const card=['added','updated'].includes(patchKitTheme(before).state)&&await hasOurPanels(root)?await applyArcadeTheme(root):'';
       return card==='refused'?{text:'The default menu look is back, but Chrome would not write the copy of the menu theme, so it does not show the control pictures.',problem:true}:{text:'The default menu look is back.',problem:false};
     }
     const r=await fetch('/templates/menu-look.qml',{cache:'no-store'});if(!r.ok)throw new Error('The menu look file of this manager is missing. Download the manager again.');
@@ -5737,7 +5750,7 @@ $('lookBox').addEventListener('toggle',()=>renderLook());
 for(const b of $('lookShapes').children)b.addEventListener('click',()=>{LOOK.shape=b.dataset.shape;renderLook()});
 $('lookCardBtn').addEventListener('click',()=>{if(LOOK.card){hideLookCard();drawLook()}else{clearTimeout(LOOK.timer);showLookCard(true)}});
 $('lookCanvas').addEventListener('click',e=>{const c=e.target,r=c.getBoundingClientRect(),{left,top,cw,ch}=LOOK.grid||{left:0,top:0,cw:1,ch:1},px=(e.clientX-r.left)*c.width/r.width-left,py=(e.clientY-r.top)*c.height/r.height-top;
-  hideLookCard();const i=Math.floor(px/cw)+3*Math.floor(py/ch);if(px>=0&&px<3*cw&&py>=0&&py<3*ch&&i>=0&&i<Math.min(9,lookGames().games.length)){LOOK.sel=i;LOOK.timer=setTimeout(()=>showLookCard(false),1000)}drawLook()});
+  const shown=!!LOOK.card;hideLookCard();const i=Math.floor(px/cw)+3*Math.floor(py/ch);if(!shown&&px>=0&&px<3*cw&&py>=0&&py<3*ch&&i>=0&&i<Math.min(9,lookGames().games.length)){if(LOOK.sel===i)showLookCard(true);LOOK.sel=i}drawLook()});
 
 // Step 6: what will be written, and the one Write button.
 function chosenConsoles(){return offeredFiles().filter(f=>CONSOLE.chosen.has(f.id))}
