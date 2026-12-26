@@ -742,7 +742,7 @@ const ARCADE_EMU={fbneo:{label:'FinalBurn Neo',folder:'fbneo',collection:'Arcade
 // Without a USB or a kit to look at, the two emulators every kit has.
 const ARCADE_DEFAULT_EMUS={fbneo:true,mame2003plus:true,mame2010:false};
 const ARCADE_SPECIAL={lightgun:'light gun',gun:'light gun',dial:'dial',trackball:'trackball',paddle:'paddle',wheel:'steering wheel',pedal:'pedal',stick:'analog stick',analog_stick:'analog stick',keyboard:'keyboard',mahjong:'mahjong panel',other:'special controller'};
-const KIT_SITE='https://github.com/craftedbycindydo/sonic-cabinet-kit/releases',TEAM_SITE='https://team-encoder.com/sonic',ENCODER_SITE='https://github.com/gmg77/SonicEncoder';
+const KIT_SITE='https://github.com/craftedbycindydo/sonic-cabinet-kit/releases',TEAM_SITE='https://team-encoder.com/sonic';
 const TEAM_PACKS={19:{name:'sonic.zip',tool:'Sonic Game Manager v3.3',at:'https://team-encoder.com/sonic_game_manager_v3_3.html'},17:{name:'sonic-deluxe.zip',tool:'Sonic Deluxe Game Manager v3.3',at:'https://team-encoder.com/sonic_deluxe_game_manager_v3_3.html'}};
 // PNG files this manager wrote carry this text note, so a later run may replace them, and only them. The SonicEncoder beta used the second one.
 const PNG_MARK='SonicRetroARCH arcade',PNG_MARKS=[PNG_MARK,'SonicEncoder arcade'];
@@ -1521,7 +1521,7 @@ function showGuide(){
   const cab=`<ol>
     <li>${fat('with ROMs needs more than 4 GB')}</li>
     <li>Put Team Encoder's package on the stick, in one of these ways.${size?'':' The two sizes are not interchangeable.'}<ul>
-      <li><b>With a game manager</b> that installs it for you: ${sizes.map(k=>`${pack(k)} (${inch[k]})`).join(', ')}, or ${a(ENCODER_SITE,'SonicEncoder')} (prerelease, in beta testing).</li>
+      <li><b>With a game manager</b> that installs it for you: ${sizes.map(k=>`${pack(k)} (${inch[k]})`).join(', ')}.</li>
       <li><b>By hand:</b> download ${sizes.map(k=>zip[k]).join(' or ')}, and unzip it to the top of the stick, not into a folder.</li></ul></li>
     <li>Choose the stick here again and add your games.</li>
     <li>${go} The screen is dark for about 40 seconds. Leave the stick in.</li></ol>
