@@ -194,7 +194,7 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 .order-foot{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:13px;color:var(--muted)}
 .look{font-size:14px}.look>summary b{color:var(--text);font-size:15px}
 .look-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}@media(max-width:760px){.look-grid{grid-template-columns:minmax(0,1fr)}}
-#lookTabs{margin:14px 0}.look-stay{position:sticky;top:78px}@media(max-width:760px),(max-height:640px){.look-stay{position:static}}
+#lookTabs{margin:14px 0}.look-stay{position:sticky;top:78px}@media(max-width:760px),(max-height:740px){.look-stay{position:static}}
 .look-grid #lookCanvas{width:100%;height:auto;display:block;border:1px solid var(--line2);border-radius:10px;background:#0c0b0a;cursor:pointer}
 .look-none{display:grid;place-items:center;min-height:240px;padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:10px}
 .look-packs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
@@ -212,8 +212,10 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 .look option,.modal option{padding:8px 14px 8px 10px;border-radius:8px;min-height:0;gap:8px;cursor:pointer}.look option:hover,.look option:focus,.modal option:hover,.modal option:focus{background:var(--accent-soft);outline:0}.look option:checked,.modal option:checked{color:var(--accent);font-weight:650}.look option:disabled,.modal option:disabled{opacity:.4}.look option::checkmark,.modal option::checkmark{color:var(--accent)}
 }
 .look [aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
-.look-colors{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:18px;font-size:13px}.look-colors label{display:flex;align-items:center;gap:8px}
-.look-colors input{width:38px;height:28px;padding:2px;border:1px solid var(--line2);border-radius:7px;background:var(--field);cursor:pointer}.look-colors input:disabled{opacity:.35}
+/* Nothing here changes its size with the choice, so the Random look button stays under the mouse. */
+.look-own{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 28px;margin-top:16px}.look-own.hidden{display:none}.look-own>div:nth-child(2){display:flex;flex-direction:column}.look-own>div:nth-child(2) .row-line{margin-top:auto}.look-own>div:last-child{grid-column:1/-1}.look-own .sel{width:170px;max-width:100%}@media(max-width:480px){.look-own{grid-template-columns:minmax(0,1fr)}}
+.look-colors{display:flex;gap:18px;font-size:13px}.look-colors label{display:flex;flex-direction:column;align-items:center;gap:6px}
+.look-colors input{width:52px;height:34px;padding:2px;border:1px solid var(--line2);border-radius:7px;background:var(--field);cursor:pointer}.look-colors input:disabled{opacity:.35}
 /* step 6 */
 .summary{width:100%;border-collapse:collapse;font-size:14px}
 .summary td{padding:7px 0;border-bottom:1px solid var(--line)}.summary td:last-child{text-align:right;color:var(--muted)}
@@ -384,15 +386,18 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
             <div id="lookNone" class="look-none">The default look is chosen. This stick's menu file or its pictures are not known here, so there is no preview of it. Click a theme pack to see your games in that.</div>
             <div id="lookPreview"><canvas id="lookCanvas" width="1280" height="1024" role="img" aria-label="Preview of the cabinet's menu"></canvas>
               <div class="row-line" style="margin-top:8px"><span id="lookShapes" class="row-line"><button class="btn small" type="button" data-shape="5:4">5:4 screen (19-inch)</button><button class="btn small" type="button" data-shape="4:3">4:3 screen</button></span><button id="lookCardBtn" class="btn small" type="button" aria-pressed="false">Control picture</button><span class="muted tiny">Shows the menu that is open in step 4. Click a game to highlight it, and click it again to see its control picture, as on the cabinet. The next click takes it away. Letters can look a little different on the cabinet.</span></div><p id="lookOwnNote" class="small hidden" style="margin:8px 0 0;color:var(--info)"></p></div>
+            <div class="look-panel look-own" data-part="look">
+              <div><h3 class="order-sub">Colors</h3>
+                <div class="look-colors"><label>Main <input id="look-main" type="color"></label><label>Highlight <input id="look-high" type="color"></label><label>Bottom bar <input id="look-bar" type="color"></label></div></div>
+              <div><h3 class="order-sub">Background</h3>
+                <div class="row-line"><select id="lookBack" class="sel" aria-label="Background"></select><input id="lookFile" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" aria-label="Background picture"></div></div>
+              <div class="row-line"><button id="lookRandom" class="btn small" type="button" title="New colors and another background. Click again for the next one.">Random look</button><button id="lookOwnBtn" class="btn small hidden" type="button">Choose another picture…</button></div>
+            </div>
           </div>
           <div>
             <div class="look-panel" data-part="look">
               <h3 class="order-sub">Theme packs</h3><div id="lookPacks" class="look-packs"></div>
               <h3 class="order-sub">Sonic colors</h3><div id="lookSonic" class="look-packs"></div>
-              <h3 class="order-sub">Colors</h3>
-              <div class="look-colors"><label>Main <input id="look-main" type="color"></label><label>Highlight <input id="look-high" type="color"></label><label>Bottom bar <input id="look-bar" type="color"></label></div>
-              <h3 class="order-sub">Background</h3>
-              <div class="row-line"><select id="lookBack" class="sel" aria-label="Background"></select><button id="lookOwnBtn" class="btn small hidden" type="button">Choose another picture…</button><input id="lookFile" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" aria-label="Background picture"></div>
             </div>
             <div class="look-panel hidden" data-part="extras">
               <h3 class="order-sub">Side panel</h3>
@@ -5788,6 +5793,18 @@ for(const [name,p] of LOOK_PACKS){
 for(const [k,t] of LOOK_BACKS){const o=document.createElement('option');o.value=k;o.textContent=t;$('lookBack').appendChild(o)}
 for(const k of ['main','high','bar'])$(`look-${k}`).addEventListener('input',e=>{if(LOOK.now)setLook({...LOOK.now,[k]:e.target.value})});
 $('lookBack').addEventListener('change',e=>{const back=e.target.value;if(back==='own'&&!LOOK.fresh&&!LOOK.picture){e.target.value=LOOK.now.back;$('lookFile').click();return}setLook({...LOOK.now,back})});
+// Random look: dark main and bar colors that white text can be read on, a bright highlight that shows on both, and another background than now.
+function lookLight(c){const [r,g,b]=lookRgb(c).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b}
+const lookContrast=(a,b)=>{const [x,y]=[lookLight(a),lookLight(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)};
+function randomLook(now){
+  const any=(a,b)=>a+Math.random()*(b-a),hsl=(h,s,l)=>{const a=s*Math.min(l,1-l);return '#'+[0,8,4].map(n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')}).join('')};
+  const backs=LOOK_BACKS.map(([k])=>k).filter(k=>!['own','kit',now?.back].includes(k)),back=backs[Math.floor(Math.random()*backs.length)];
+  for(;;){
+    const h=any(0,360),main=hsl(h,any(.45,.8),any(.14,.34)),high=hsl((h+any(90,270))%360,any(.8,1),any(.6,.78)),bar=hsl((h+any(-70,70)+360)%360,any(.5,.85),any(.12,.38));
+    if([main,bar].every(c=>lookContrast('#ffffff',c)>=4.5&&lookContrast(high,c)>=4.5))return {main,high,bar,back};
+  }
+}
+$('lookRandom').addEventListener('click',()=>setLook(randomLook(LOOK.now)));
 $('lookOwnBtn').addEventListener('click',()=>$('lookFile').click());
 $('lookFile').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f||!LOOK.now)return;try{LOOK.fresh=await createImageBitmap(f);setLook({...LOOK.now,back:'own'})}catch{toast('That file could not be read as a picture. Try a PNG or JPG.')}});
 $('lookKit').addEventListener('click',()=>setLook(null));

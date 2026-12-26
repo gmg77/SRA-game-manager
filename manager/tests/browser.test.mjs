@@ -2113,10 +2113,16 @@ test('look: its three parts open one at a time beside the preview, and step 6 na
     $('lookBox').open=true;pack('Midnight');await shown();await wait(100);out.look=open();part('extras').click();out.extras=open();part('sound').click();out.sound=open();part('look').click();
     out.back=[open(),part('look').getAttribute('aria-selected'),part('sound').getAttribute('aria-selected'),getComputedStyle(document.querySelector('.look-stay')).position];
     out.alone=lines();choose('goodfb');await wait(150);out.both=lines();
+    out.under=$('look-main').getBoundingClientRect().top>$('lookCanvas').getBoundingClientRect().bottom&&$('lookPreview').parentNode.contains($('lookRandom'));const val=()=>['look-main','look-high','look-bar','lookBack'].map(i=>$(i).value),light=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4).reduce((t,v,i)=>t+v*[.2126,.7152,.0722][i],0),con=(a,b)=>{const [x,y]=[light(a),light(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)};
+    tick('lookSide',true);out.random=[];for(let i=0;i<40;i++){btn('lookRandom');out.random.push(val());const b=$('lookRandom').getBoundingClientRect(),c=$('lookCanvas').getBoundingClientRect();out.places=[...new Set([...(out.places||[]),[b.left-c.left,b.top-c.top].map(Math.round).join()])]}out.name=state();out.side=$('lookSide').checked;out.contrast=Math.min(...out.random.flatMap(([m,h,b])=>[con('#ffffff',m),con('#ffffff',b),con(h,m),con(h,b)]));
+    $('lookKit').click();btn('lookRandom');out.fromKit=state();pack('Midnight');
     out.options=[getComputedStyle($('layoutOpt')).display,$('arcadePanels').closest('label').children.length,$('arcadePanels').closest('label').textContent.trim()];return out`);
   assert.deepEqual(r.fold,[false,1]);assert.deepEqual([r.look,r.extras,r.sound],['1100011','0011011','0000111'],'packs and colors | side panel and attract mode | music; the preview and the buttons below stay');
   assert.deepEqual(r.back,['1100011','true','false','sticky']);
   assert.deepEqual(r.alone,['Menu look: Midnight']);assert.deepEqual(r.both.slice(0,2),['Arcade: 1 game','Menu look: Midnight'],'not "Menu order: the look"');
+  assert.ok(r.under,'colors and background are not under the preview');assert.equal(new Set(r.random.map(x=>x.slice(0,3).join())).size,40);assert.ok(r.random.every((x,i)=>!i||x[3]!==r.random[i-1][3]),'the same background twice in a row');assert.ok(r.random.every(x=>x[3]&&!['own','kit'].includes(x[3])));
+  assert.equal(r.places.length,1,`the button moved: ${r.places.join(' | ')}`);
+  assert.ok(r.contrast>=4.49,`text or highlight is hard to see: ${r.contrast}`);assert.equal(r.name,'My own look · changed');assert.ok(r.side,'the side panel went off');assert.equal(r.fromKit,'My own look · changed');
   assert.deepEqual(r.options,['grid',2,'Make a control picture for each arcade, NES and Genesis game, and each other console game with known controls (shown in the menu)']);
 });
 test('steps 4, 5 and 6 turn green when the write went well, and step 6 goes back when the next write starts',async()=>{
