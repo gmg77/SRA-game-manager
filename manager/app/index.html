@@ -444,7 +444,7 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
         <label class="check"><input id="arcadePanels" type="checkbox" checked> <span>Make a control picture for each arcade game, and each console game with known controls (<span id="panelsWhere">shown in the menu</span>)</span></label>
         <div id="layoutOpt" class="opt-group" role="radiogroup" aria-label="Button order on the control pictures"><b>Buttons on the pictures</b>
           <label class="check"><input type="radio" name="layout" value="19" checked> 19-inch (Supreme)</label>
-          <label class="check"><input type="radio" name="layout" value="17"> 17-inch (Deluxe): blue and orange swapped</label>
+          <label class="check"><input type="radio" name="layout" value="17"> 17-inch (Deluxe): blue and red swapped</label>
           <p class="muted small">Choose your cabinet's size. Pictures this manager made before are drawn again when you change it; labels you typed stay.</p></div>
         <p id="panelsLimited" class="muted small hidden" style="margin:0">Control pictures are off: the 17-inch cabinet needs other ones. SonicEncoder or Team Encoder's Deluxe game manager can make them. Games and logos are still written.</p>
       </div>
@@ -722,7 +722,7 @@ function shortList(names){return names.slice(0,10).join(', ')+(names.length>10?`
 
 // Arcade games for the Pegasus menu of the Sonic cabinet kit (github.com/craftedbycindydo/sonic-cabinet-kit).
 // The ROM folder is only read. On the USB only the games' own folders are written to, and nothing is deleted.
-const ARCADE={helpers:{},added:new Map(),lists:null,extra:new Map(),overrides:{},labels:{},zips:new Map(),subdirs:new Map(),chds:new Map(),sevenZip:0,unreadable:[],games:[],chosen:new Set(),pick:new Map(),usb:null,busy:false,emus:{fbneo:true,mame2003plus:true,mame2010:false},written:[],emuNote:'',emuWhere:'needs a stick that has it'};
+const ARCADE={helpers:{},added:new Map(),lists:null,extra:new Map(),overrides:{},labels:{},zips:new Map(),subdirs:new Map(),chds:new Map(),sevenZip:0,unreadable:[],games:[],chosen:new Set(),pick:new Map(),usb:null,busy:false,emus:{fbneo:true,mame2003plus:true,mame2010:false},written:[],drawn:new Set(),emuNote:'',emuWhere:'needs a stick that has it'};
 const ARCADE_START='# SonicRetroARCH arcade start: the arcade manager writes this part and replaces it each time',ARCADE_END='# SonicRetroARCH arcade end';
 // Lists written by the SonicEncoder beta that this manager came from use these names; they are read the same way.
 const ARCADE_START_RE=/^# (?:SonicRetroARCH|SonicEncoder) arcade start/,ARCADE_END_RE=/^# (?:SonicRetroARCH|SonicEncoder) arcade end/;
@@ -794,7 +794,7 @@ async function putMedia(root,folder,name,kind,blob){
   const jpg=cabMode()&&await tryFile(at.dir,`${name}.jpg`);if(jpg){await writeBlob(at.dir,`${name}.before.jpg`,await jpg.getFile());await removeIfExists(at.dir,`${name}.jpg`)}
   // A new file that could not be filled does not stay behind empty: the cabinet would show it as a blank picture.
   try{await writeBlob(at.dir,at.file,blob)}catch(e){try{const h=await tryFile(at.dir,at.file);if(h&&await fileSize(h)===0)await removeIfExists(at.dir,at.file)}catch{}throw e}
-  ARCADE.written.push([at.dir,at.file]);
+  ARCADE.written.push([at.dir,at.file]);if(kind==='panel')ARCADE.drawn.add(`${folder}/${name}`.toLowerCase());
 }
 // The games in one sonic.exposed system: [{file, h}]. A game is called after its file; the ones order.txt hides are left out.
 async function scGames(root,folder){
@@ -1229,21 +1229,26 @@ async function drawPanel(name,data,logo){
   const c=document.createElement('canvas');c.width=1280;c.height=1024;
   await renderSupreme(c,name,data,logo,null,await arcadeTemplate());return markPng(await canvasBlob(c));
 }
+// The arcade buttons 1 to 3 on the RetroPad. FinalBurn Neo and MAME 2003-Plus (its "RetroPad" layout): B, A, Y. MAME 2010: A, B, X, and the kit
+// gives no cabinet button to X.
+const arcadeByColor=g=>{const [b1,b2,b3]=arcadeLabels(g);return byPad(g.emu==='mame2010'?{A:b1,B:b2,X:b3}:{B:b1,A:b2,Y:b3})};
 const arcadeId=g=>`${ARCADE_EMU[g.emu].folder}/${g.name}.zip`.toLowerCase();
 async function arcadePanel(g,logo){return drawPanel(g.name,controlsFor(arcadeId(g))||arcadePanelData(g),logo)}
 function arcadePanelData(g){
-  const [b1,b2,b3]=arcadeLabels(g),joy=g.ctl?.joy==='none'?'':g.ctl?.joy==='4way'?'4-way':'Move',emu=ARCADE_EMU[g.emu].label;
+  const third=g.emu==='mame2010'&&arcadeLabels(g)[2],lost=third?` ${third==='Button 3'?third:`Button 3 (${third})`} has no button on the cabinet in this emulator.`:'',joy=g.ctl?.joy==='none'?'':g.ctl?.joy==='4way'?'4-way':'Move',emu=ARCADE_EMU[g.emu].label;
   // Two-player games get Player 2's labels too; one-player games leave the 2P side bare.
-  return byCabinet({joy,blue:b1,orange:b2,red:b3,mirror:!g.ctl?.dual,p2:g.ctl?.players===1?'none':'labels',joy2:'Aim and fire',blue2:'',orange2:'',red2:'',
-    notes:g.ctl?.dual?`${emu}. One player: the left stick moves, Player 2's stick aims and fires.`:`${emu}. ${g.ctl?.players===1?'1 player.':'1 or 2 players.'}`});
+  return {joy,...arcadeByColor(g),mirror:!g.ctl?.dual,p2:g.ctl?.players===1?'none':'labels',joy2:'Aim and fire',blue2:'',orange2:'',red2:'',
+    notes:g.ctl?.dual?`${emu}. One player: the left stick moves, Player 2's stick aims and fires.`:`${emu}. ${g.ctl?.players===1?'1 player.':'1 or 2 players.'}${lost}`};
 }
 function oneLine(s){return String(s||'').replace(/\s+/g,' ').trim()}
+const BUTTONS_LINE='Buttons left to right:';
+function arcadeButtons(g,own){const c=own||arcadeByColor(g);return `${BUTTONS_LINE} ${[c.blue,c.orange,c.red].filter(Boolean).join(', ')||'none'}.`}
 function arcadeEntry(g){
-  const own=controlsFor(arcadeId(g)),l=(own?[own.blue,own.orange,own.red]:arcadeLabels(g)).filter(Boolean),lines=[`game: ${oneLine(g.title)}`,`file: ${g.name}.zip`];
+  const own=controlsFor(arcadeId(g)),lines=[`game: ${oneLine(g.title)}`,`file: ${g.name}.zip`];
   if(g.maker)lines.push(`developer: ${oneLine(g.maker)}`);if(/^\d{4}$/.test(g.year))lines.push(`release: ${g.year}`);
   const more=LB.info.get(`arcade/${g.name}`);if(more?.g)lines.push(`genre: ${oneLine(more.g)}`);
   lines.push(`players: ${g.ctl?.dual?1:Math.max(1,Math.min(2,g.ctl?.players||1))}`);
-  lines.push(`description: ${oneLine(`${ARCADE_EMU[g.emu].label}. ${g.ctl?.dual?'Two sticks: Player 2\'s stick aims and fires.':''} Buttons left to right: ${l.length?l.join(', '):'none'}.`)}`);
+  lines.push(`description: ${oneLine(`${ARCADE_EMU[g.emu].label}. ${g.ctl?.dual?'Two sticks: Player 2\'s stick aims and fires.':''} ${arcadeButtons(g,own)}`)}`);
   return lines.join('\n');
 }
 // Pegasus lists every zip in the folder, so parent and BIOS zips are hidden with ignore-files. Only the part between the two marker lines is rebuilt.
@@ -1281,12 +1286,26 @@ async function usbText(root,parts){let d=root;for(const p of parts.slice(0,-1)){
 const CAB={state:null,limited:false};
 const TEAM19_SIZE=127093698,TEAM17_SIZE=126724250,EXPOSED1_SIZE=37710135;
 const panelsOn=()=>$('arcadePanels').checked&&!CAB.limited;
-// The two cabinets send other buttons from blue and orange. 19-inch: blue 97 (B), orange 99 (C), red 96 (A). 17-inch: blue 99 (C), orange 97 (B),
-// red 96 (A), as on Team Encoder's own control screens for each size. on: the one the pictures show. stored: the one the pictures on the stick
-// were made for (no file: 19). choice: the user's own answer for this stick.
-const LAYOUT={on:'19',stored:null,choice:null},LAYOUT_PATH=['SonicRetroARCH-manager','button-order.txt'];
-const byCabinet=d=>LAYOUT.on==='17'&&!cabMode()?{...d,blue:d.orange,orange:d.blue}:d;
-const layoutChanged=()=>!cabMode()&&LAYOUT.on!==(LAYOUT.stored||'19');
+// What the coloured buttons send. 19-inch: blue 96, orange 97, red 99, pressed and read on a cabinet on 2026-12-25. 17-inch: blue 99, orange 97,
+// red 96, from Team Encoder's own control screens, not checked. on: the one the pictures show. stored: the one the pictures on the stick were made
+// for (null: none yet, or the wrong 19-inch order this manager had before). old: the stick may have such old pictures. choice: the user's own answer
+// for this stick.
+const LAYOUT={on:'19',stored:null,old:false,choice:null},LAYOUT_PATH=['SonicRetroARCH-manager','button-order.txt'];
+// The RetroPad button behind each colour. The kit's retroarch.cfg makes 96 Y, 97 B and 99 A. The SonicCab menus have settings of their own
+// (sonic.exposed's robot.cfg: 96 B, 97 A, 99 Y).
+const PADS={19:{blue:'Y',orange:'B',red:'A'},17:{blue:'A',orange:'B',red:'Y'},cab:{blue:'B',orange:'A',red:'Y'}};
+// {RetroPad button: label} -> the labels by colour.
+function byPad(labels){const p=PADS[cabMode()?'cab':LAYOUT.on];return {blue:labels[p.blue]||'',orange:labels[p.orange]||'',red:labels[p.red]||''}}
+// Is there a control picture of this manager on the stick? Only asked when the stick does not say which button order its pictures have.
+async function hasOurPanel(root){
+  const roms=await tryDir(root,'ROMs');
+  for(const folder of ['snes','gba','megadrive',...Object.values(ARCADE_EMU).map(e=>e.folder)]){
+    const dir=roms&&await tryDir(roms,folder),media=dir&&await tryDir(dir,'media');if(!media)continue;
+    for await(const d of media.values()){const p=d.kind==='directory'&&await tryFile(d,'panel.png');if(p&&await ourPng(p))return true}
+  }
+  return false;
+}
+const layoutChanged=()=>!cabMode()&&LAYOUT.on!==LAYOUT.stored;
 function showLayout(){for(const r of document.querySelectorAll('input[name=layout]'))r.checked=r.value===LAYOUT.on;$('layoutOpt').classList.toggle('hidden',cabMode())}
 for(const r of document.querySelectorAll('input[name=layout]'))r.addEventListener('change',()=>{if(ARCADE.busy)return showLayout();LAYOUT.choice=LAYOUT.on=r.value;renderSummary()});
 $('arcadePanels').addEventListener('change',()=>renderSummary());
@@ -1423,7 +1442,9 @@ async function showSetup(root){
     if(st.none)bad('SonicUpdate.state is missing, so the cabinet will not offer the install.');else if(st.team||st.exposed){help=true;bad(`The cabinet update is ${esc(st.what)}, not the one for Pegasus.`)}
   }
   const keeps=CAB.limited;$('arcadePanels').disabled=keeps;$('panelsLimited').classList.toggle('hidden',!keeps);
-  const stored=(await usbText(root,LAYOUT_PATH)||'').trim().slice(0,2);LAYOUT.stored=/^1[79]$/.test(stored)?stored:null;
+  // A 19-inch file without "checked" is of the older, wrong order.
+  const stored=(await usbText(root,LAYOUT_PATH)||'').trim();LAYOUT.stored=/^17/.test(stored)?'17':/^19.*checked/.test(stored)?'19':null;
+  LAYOUT.old=false; // readUsb looks at the pictures last, as that can take a while
   LAYOUT.on=LAYOUT.choice||st.size||LAYOUT.stored||'19';showLayout();
   $('kitState').innerHTML=say.join('');showMeta(root,st).catch(e=>console.warn('Setup rows',e));STICK.ready=ready;showGuide();
   // The steps are only there when something has to be done, and open when the stick cannot be used yet.
@@ -2386,6 +2407,7 @@ async function readUsb(){
   const root=arcadeUsb();if(!root)return;clearCheck();await detectStick(root);
   await refreshArcadeEmus();await arcadeAgain();await consoleUsbChanged().catch(e=>console.warn('SNES/GBA marks',e));
   await refreshUsbStatus();await readGenesis(root).catch(e=>console.warn('Genesis',e));await arrangeUsbChanged().catch(e=>console.warn('Menu order',e));renderAll();
+  if(!cabMode()&&!LAYOUT.stored&&await hasOurPanel(root).catch(e=>console.warn('Control pictures',e))&&root===arcadeUsb()){LAYOUT.old=true;renderSummary()}
 }
 // The drive whose top folder has the same names and file sizes as this one, from server.py (read only), or null.
 async function matchUsb(root){
@@ -2742,11 +2764,13 @@ $('step2').addEventListener('drop',async e=>{
 // logo, its side picture and the labels for its control picture, which the manager draws like any other.
 const HOMEBREW={busy:false,items:null,names:new Set()};let homebrewPromise=null;
 const homebrewList=()=>homebrewPromise??=fetch('/homebrew/index.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(d=>Array.isArray(d.games)?d.games:[]).catch(e=>{console.warn('Homebrew list unavailable',e);homebrewPromise=null;return []});
-// The labels are given by button colour on the 19-inch panel. The 17-inch one has blue and orange the other way round, in the notes too.
+// The list names a colour for each Genesis button: blue is B, orange is C, red is A. Here each label, and each colour in the notes, goes to the
+// button that sends it on this cabinet.
 function homebrewControls(c){
-  const d=byCabinet(c);if(d===c)return c;
-  const turn=t=>String(t||'').replace(/\b(blue|orange)\b/gi,w=>{const o=w.toLowerCase()==='blue'?'orange':'blue';return w[0]===w[0].toUpperCase()?o[0].toUpperCase()+o.slice(1):o});
-  return {...d,blue2:c.orange2,orange2:c.blue2,notes:turn(c.notes)};
+  const at=byPad({B:'blue',A:'orange',Y:'red'}),to=Object.fromEntries(Object.entries(at).map(([color,from])=>[from,color])),d={...c}; // at: colour here -> colour in the list
+  for(const k of Object.keys(at))for(const n of ['','2'])d[k+n]=c[at[k]+n];
+  d.notes=String(c.notes||'').replace(/\b(blue|orange|red)\b/gi,w=>{const o=to[w.toLowerCase()];return w[0]===w[0].toUpperCase()?o[0].toUpperCase()+o.slice(1):o});
+  return d;
 }
 function showHomebrew(){$('addHomebrewBtn').setAttribute('aria-checked',String(CONSOLE.homebrew.length>0))}
 // Only out of the lists on this page: a homebrew game that is on the stick already stays there.
@@ -3640,8 +3664,10 @@ $('logoRemoveBtn').addEventListener('click',()=>{const id=`${LOGO.folder}/${LOGO
 // (data null = back to the automatic controls).
 const CONTROLS={saved:new Map(),error:'',folder:null,item:null,seq:0,auto:null,logo:null,from:null},CONTROLS_PATH=['SonicRetroARCH-manager','controls.json'];
 const CONTROL_INPUTS={joy:'ctlJoy',blue:'ctlBlue',orange:'ctlOrange',red:'ctlRed',joy2:'ctlJoy2',blue2:'ctlBlue2',orange2:'ctlOrange2',red2:'ctlRed2',notes:'ctlNotes'};
-// The console's own button behind blue, orange and red (the kit's RetroPad B, A and Y). '' = the game has no such button.
-const CONTROL_LETTERS={megadrive:['B','C','A'],sega32x:['B','C','A'],snes:['B','A','Y'],gba:['B','A',''],nes:['B','A',''],gb:['B','A','']};
+// The console's own button behind each RetroPad button, in the kit's emulators. The kit's FCEUmm.rmp makes Y the Select button.
+const CONTROL_LETTERS={megadrive:{Y:'A',B:'B',A:'C'},sega32x:{Y:'A',B:'B',A:'C'},snes:{Y:'Y',B:'B',A:'A'},gba:{B:'B',A:'A'},nes:{B:'B',A:'A',Y:'Select'},gb:{B:'B',A:'A'}};
+// The console's buttons behind blue, orange and red. '' = that one does nothing there.
+function controlLetters(folder){const l={...CONTROL_LETTERS[folder]};if(cabMode()&&folder==='nes')delete l.Y;const c=byPad(l);return [c.blue,c.orange,c.red]}
 function cleanControls(d){
   const out={mirror:d?.mirror!==false,p2:'labels'};
   for(const k of Object.keys(CONTROL_INPUTS))out[k]=typeof d?.[k]==='string'?d[k].slice(0,k==='notes'?320:26).trim():'';
@@ -3757,6 +3783,7 @@ async function writeArcadeEmus(root,wanted){
       const g=arcadeGameAt(folder,name),l=g&&await mediaFind(root,folder,name,'logo');if(g)await putMedia(root,folder,name,'panel',await drawPanel(name,arcadePanelData(g),l?await readablePicture(await l.getFile()):null));
     }
   }
+  if(n)await turnButtonLines(root); // another emulator can have another button order
   return {text:[n&&`Emulator saved for ${n} arcade game${n===1?'':'s'}.`,kept.length&&`The emulator could not be changed for ${shortList(kept)}.`].filter(Boolean).join(' '),problem:!!kept.length};
 }
 // An arcade game of a menu folder: from step 2's folders, or from the lists when only the USB has it. Null when its controls are unknown.
@@ -3781,21 +3808,21 @@ async function consoleControls(folder,file){
   const name=basename(file);
   if(folder==='megadrive'){
     const h=(await homebrewList()).find(h=>h.controls&&h.file.toLowerCase()===String(file).toLowerCase());if(h)return cleanControls(homebrewControls(h.controls));
-    const g=await genesisLabels(name);return g?cleanControls(byCabinet({joy:'Move',blue:g.B,orange:g.C,red:g.A,notes:g.tip})):null;
+    const g=await genesisLabels(name);return g?cleanControls({joy:'Move',...byPad({Y:g.A,B:g.B,A:g.C}),notes:g.tip}):null;
   }
-  const sys=folderSys(folder,file),letters=CONTROL_LETTERS[folder];
-  if(!CONSOLE.data)await loadConsoleData().catch(e=>console.warn(e));if(!letters||!hasButtonData(sys))return null;
+  const sys=folderSys(folder,file),letters=controlLetters(folder);
+  if(!CONSOLE.data)await loadConsoleData().catch(e=>console.warn(e));if(!CONTROL_LETTERS[folder]||!hasButtonData(sys))return null;
   const g=(CONSOLE.files.find(f=>f.match&&CONSOLE_SYS[f.sys].folder===folder&&basename(f.target)===name)?.match||consoleByName(sys,name))?.g;if(!g)return null;
   const label=l=>l?consoleLabel(g.labels?.[l]).replace(/[.,;:]+$/,''):'',[blue,orange,red]=letters.map(label);if(!blue&&!orange&&!red)return null;
   // The cabinet has no button for the console's other ones (X, L, R): the picture says so.
   const other=(g.buttons||[]).filter(l=>!letters.includes(l)).map(l=>label(l)?`${l} (${label(l)})`:l);
-  return cleanControls(byCabinet({joy:'Move',blue,orange,red,notes:other.length?`Also uses ${other.join(', ')}: no button for ${other.length===1?'it':'them'} on the cabinet.`:''}));
+  return cleanControls({joy:'Move',blue,orange,red,notes:other.length?`Also uses ${other.join(', ')}: no button for ${other.length===1?'it':'them'} on the cabinet.`:''});
 }
 // The control pictures of the console games on the USB that have none yet. Runs at the end of every write, so games copied earlier get one too.
 async function writeConsolePanels(root){
   const roms=!cabMode()&&await tryDir(root,'ROMs'),todo=[],refused=[];let n=0,old=0,again=0,problem='';
-  // Pictures of the other cabinet size are drawn again: only the manager's own, and not the ones with the user's labels.
-  const turn=layoutChanged(),redraw=async(h,id)=>turn&&!CONTROLS.saved.has(id)&&await ourPng(h);
+  // Pictures of another button order are drawn again: only the manager's own, not the ones with the user's labels, nor the ones this write made.
+  const turn=layoutChanged(),redraw=async(h,id)=>turn&&!CONTROLS.saved.has(id)&&!ARCADE.drawn.has(basename(id))&&await ourPng(h);
   if(cabMode())for(const folder of ['snes','gba','megadrive'])for(const {file} of await scGames(root,folder)){
     const id=`${folder}/${file.toLowerCase()}`,name=basename(file);if(ARRANGE.controls.has(id))continue;
     const data=CONTROLS.saved.get(id)||await consoleControls(folder,file);if(!data||await mediaFind(root,folder,name,'panel')||await scButtonsChanged(root,folder,name))continue;
@@ -3829,12 +3856,26 @@ async function writeConsolePanels(root){
     }catch(e){if(nameRefused(e)){refused.push(t.name);continue}problem=`The control pictures stopped after ${n+old+again} of ${todo.length}: ${errorText(e)}`;break}
   }
   const parts=[n&&`${n} control picture${n===1?'':'s'} made for console games.`,old&&`${old} control picture${old===1?'':'s'} made for arcade games that were already on the USB.`,again&&`${again} control picture${again===1?'':'s'} drawn again for the ${LAYOUT.on}-inch button order.`,refused.length&&`Chrome would not write the control picture for: ${shortList(refused)}.`,problem];
+  if(turn&&!problem&&(LAYOUT.old||LAYOUT.choice))try{await turnButtonLines(root)}catch(e){parts.push(problem=`The button names in the arcade menu texts could not be changed: ${errorText(e)}`)}
   if((n||old||again)&&!cabMode()){const theme=await applyArcadeTheme(root);
     if(theme==='refused')parts.push(problem='Chrome would not write the copy of the menu theme, so the theme was left as it is.');
     if(theme==='unknown')parts.push(problem='The menu theme on this USB is not the one this manager knows, so it does not show the control pictures.')}
-  // Remembered once every picture is done. A stick without this file has 19-inch pictures.
-  if(turn&&!problem&&!refused.length){const dir=await ensurePath(root,[LAYOUT_PATH[0]]);await writeText(dir,LAYOUT_PATH[1],`${LAYOUT.on}-inch button order on the control pictures (SonicRetroARCH manager)\n`);ARCADE.written.push([dir,LAYOUT_PATH[1]]);LAYOUT.stored=LAYOUT.on}
+  // Remembered once every picture is done, when there are any or the user chose a size.
+  if(turn&&!problem&&!refused.length&&(ARCADE.drawn.size||LAYOUT.old||LAYOUT.choice)){const dir=await ensurePath(root,[LAYOUT_PATH[0]]);await writeText(dir,LAYOUT_PATH[1],`${LAYOUT.on}-inch button order${LAYOUT.on==='19'?', checked on a cabinet,':''} on the control pictures (SonicRetroARCH manager)\n`);ARCADE.written.push([dir,LAYOUT_PATH[1]]);LAYOUT.stored=LAYOUT.on;LAYOUT.old=false}
   return {text:parts.filter(Boolean).join(' '),problem:!!(problem||refused.length)};
+}
+// The arcade games' menu texts name the buttons from left to right too: the ones this manager wrote follow the pictures.
+async function turnButtonLines(root){
+  const roms=await tryDir(root,'ROMs');
+  for(const folder of Object.values(ARCADE_EMU).map(e=>e.folder)){
+    const dir=roms&&await tryDir(roms,folder),meta=dir&&await tryFile(dir,'metadata.pegasus.txt');if(!meta)continue;
+    const now=await (await meta.getFile()).text();let file='';
+    const text=now.split('\n').map(l=>{
+      if(/^game:/.test(l))file='';const f=/^file:[ \t]*(.+?)\s*$/.exec(l);if(f)file=f[1];const at=l.indexOf(BUTTONS_LINE);if(at<0||!file||!/^description:/.test(l))return l;
+      const id=`${folder}/${file.toLowerCase()}`,own=controlsFor(id),g=arcadeGameAt(folder,basename(file));return own||g?l.slice(0,at)+oneLine(arcadeButtons(g,own)):l;
+    }).join('\n');
+    if(text!==now){await writeText(dir,'metadata.pegasus.txt',text);ARCADE.written.push([dir,'metadata.pegasus.txt'])}
+  }
 }
 // data/genesis-controls.json: what A, B and C do, by title without region (manuals and Wikipedia; the first ones come from SonicEncoder).
 let genesisControls=null;
@@ -3869,7 +3910,7 @@ async function openControls(folder,item){
   if(!logo&&item.onUsb){const url=await orderLogo(folder,item,document.createElement('div'));if(url)logo=await fetch(url).then(r=>r.blob()).then(readablePicture).catch(()=>null)}
   if(open!==CONTROLS.seq)return;
   Object.assign(CONTROLS,{auto,logo});$('ctlTitle').textContent=`Controls for ${item.title}`;
-  const known=CONTROL_LETTERS[folder]||[],letters=LAYOUT.on==='17'&&!cabMode()?[known[1],known[0],known[2]]:known;
+  const letters=controlLetters(folder);
   ['Blue','Orange','Red'].forEach((c,i)=>{for(const n of ['','2'])$(`ctl${c}${n}Label`).textContent=`${c} button${letters[i]?` (${letters[i]})`:''}`});
   const own=controlsFor(id);fillControls(own||auto);$('ctlResetBtn').classList.toggle('hidden',!own);
   $('ctlStatus').textContent=`The cabinet shows this picture ${cabMode()?'before the game starts':'when the game stays highlighted'}. Saved when you write.${logo?'':' This game has no logo yet.'}`;
@@ -5700,7 +5741,7 @@ $('lookCanvas').addEventListener('click',e=>{const c=e.target,r=c.getBoundingCli
 
 // Step 6: what will be written, and the one Write button.
 function chosenConsoles(){return offeredFiles().filter(f=>CONSOLE.chosen.has(f.id))}
-const layoutWaits=()=>!!arcadeUsb()&&!!LAYOUT.choice&&layoutChanged()&&panelsOn();
+const layoutWaits=()=>!!arcadeUsb()&&(!!LAYOUT.choice||LAYOUT.old)&&layoutChanged()&&panelsOn();
 // About what a write puts on the stick besides the game files: pictures, sounds, video, and what a packed online game grows when it is unpacked.
 // Measured on a stick with 35 games: a control picture is about 850 KB, a logo 80 KB, a background 100 KB.
 const PANEL_SIZE=850e3,LOGO_SIZE=80e3,BACK_SIZE=100e3;
@@ -5767,7 +5808,7 @@ async function consolesNeedKit(root,games){
 async function writeAll(){
   if(ARCADE.busy||SCAN.running)return;
   let emus=genesisChanged(),arcEmus=arcadeEmuChanged();const emuN=(emus.size?1:0)+(arcEmus.size?1:0);syncArrange();const arcadeN=arcadeFiles().games.length,cons=chosenConsoles(),orderN=REMOVE.size+orderFoldersToWrite().length+scOrders().length+(SYSORDER.dirty?1:0)+listMenus().filter(l=>l.dirty).length+MENUS.gone.length+(ARRANGE.team?.dirty?1:0)+ARRANGE.custom.size+ARRANGE.controls.size+(layoutWaits()?1:0)+(lookWaits()?1:0)+(sideWaits()?1:0)+emuN,lookOnly=orderN>0&&orderN===(lookWaits()?1:0)+(sideWaits()?1:0);if(!arcadeN&&!cons.length&&!orderN)return;
-  clearCheck();$('writeResult').classList.add('hidden');$('step6').classList.remove('done');ARCADE.written=[];Object.assign(COPY,{done:[],failed:new Set(),menus:new Set(),pictures:new Set(),full:false});document.body.dataset.writing='1';
+  clearCheck();$('writeResult').classList.add('hidden');$('step6').classList.remove('done');ARCADE.written=[];ARCADE.drawn=new Set();Object.assign(COPY,{done:[],failed:new Set(),menus:new Set(),pictures:new Set(),full:false});document.body.dataset.writing='1';
   const root=arcadeUsb()||await chooseArcadeUsb();if(!root){delete document.body.dataset.writing;return}
   const lock=on=>{for(const id of ['step1','step2','step3','step4','step5','shutdownBtn','driveBtn'])$(id).inert=on;$('writeBtn').disabled=on};let started=false,stopped=false;const parts=[],removable=[],kept=[];
   try{

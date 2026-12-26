@@ -1,5 +1,5 @@
 {
- "about": "Homebrew Genesis / Mega Drive games that come with the manager; step 2's \"Homebrew games\" button adds them. Per game: the ROM file, a logo (400 x 300), a side picture (box, 480 x 360), the menu texts, and control labels by the cabinet's button colour on the 19-inch layout (the manager swaps blue and orange for the 17-inch one, in the notes too). Names must not contain (Homebrew), (Unl) or (Aftermarket): step 3 hides such titles.",
+ "about": "Homebrew Genesis / Mega Drive games that come with the manager; step 2's \"Homebrew games\" button adds them. Per game: the ROM file, a logo (400 x 300), a side picture (box, 480 x 360), the menu texts, and control labels by colour, where blue is Genesis B, orange is C and red is A (the manager moves each label, and the colours in the notes, to the button that sends it on the cabinet). Names must not contain (Homebrew), (Unl) or (Aftermarket): step 3 hides such titles.",
  "made": "2026-12-24",
  "games": [
   {

@@ -47,7 +47,7 @@ It opens at `http://localhost:8795`. The first start needs internet for the list
 
 ![Step 6: what will be written](docs/images/write-usb.jpg)
 
-Each arcade game gets a control picture, and so does each console game with known buttons. Choose your cabinet's size in step 6, because blue and orange are swapped between the 19-inch and the 17-inch:
+Each arcade game gets a control picture, and so does each console game with known buttons. Choose your cabinet's size in step 6, because blue and red are swapped between the 19-inch and the 17-inch:
 
 ![A control picture that shows what each button does](docs/images/control-picture.jpg)
 

@@ -172,13 +172,13 @@ test('arcade: copies games and menu list into the kit, and keeps everything else
     out.fbMeta2=await text(await sub('ROMs','fbneo'),'metadata.pegasus.txt');return out`);
   assert.deepEqual(r.titles,[]);assert.equal(r.title,'Games added',r.text);
   assert.equal(r.text,`4 games added to the Pegasus menu (4 arcade games listed in all). 5 zips copied. 0 logos found; 3 without a logo show their title instead. 4 control pictures made (panel.png). 1 picture you added yourself was kept. Menu order saved for Arcade.`);
-  assert.deepEqual(r.top,['README.txt','ROMs/','SonicCab/','SonicUpdate.state','cabinet-kit/']);assert.ok(r.same,'Team Encoder files changed');
+  assert.deepEqual(r.top,['README.txt','ROMs/','SonicCab/','SonicRetroARCH-manager/','SonicUpdate.state','cabinet-kit/']);assert.ok(r.same,'Team Encoder files changed');
   assert.deepEqual(r.fb,['clonefb.zip','goodfb.zip','media/','metadata.pegasus.txt','mine.zip','neogame.zip','neogeo.zip']);assert.deepEqual(r.mame,['media/','metadata.pegasus.txt','robotron.zip']);
   assert.ok(r.zip);assert.equal(r.mine,'my own zip');assert.deepEqual(r.pics,['other','ours','none','ours','none']);
   assert.ok(r.fbMeta.startsWith(joinedHead(FBHEAD)+'\n# SonicRetroARCH arcade start'),r.fbMeta);assert.ok(r.mameMeta.startsWith(joinedHead(MAMEHEAD)+'\n# SonicRetroARCH arcade start'),r.mameMeta);
-  assert.match(r.fbMeta,/\ncollection: Arcade\nignore-files:\n {2}neogeo\.zip\n\ngame: Good Game\nfile: goodfb\.zip\nsort-by: 0001\ndeveloper: Maker\nrelease: 1990\nplayers: 2\ndescription: FinalBurn Neo\. Buttons left to right: Punch, Kick, Button 3\.\n\ngame: Good Game \(clone\)\nfile: clonefb\.zip\nsort-by: 0002\n/);
+  assert.match(r.fbMeta,/\ncollection: Arcade\nignore-files:\n {2}neogeo\.zip\n\ngame: Good Game\nfile: goodfb\.zip\nsort-by: 0001\ndeveloper: Maker\nrelease: 1990\nplayers: 2\ndescription: FinalBurn Neo\. Buttons left to right: Button 3, Punch, Kick\.\n\ngame: Good Game \(clone\)\nfile: clonefb\.zip\nsort-by: 0002\n/);
   // No ratings here, so A to Z; the user's own zip (mine.zip), already on the USB without an entry, gets a short one with its place.
-  assert.match(r.fbMeta,/sort-by: 0002\n(?:.+\n){4}\ngame: mine\nfile: mine\.zip\nsort-by: 0003\n\ngame: Neo Game\nfile: neogame\.zip\nsort-by: 0004\n(?:.+\n){3}description: FinalBurn Neo\. Buttons left to right: Shoot, Jump, Bomb\.\n\n# SonicRetroARCH arcade end\n$/);
+  assert.match(r.fbMeta,/sort-by: 0002\n(?:.+\n){4}\ngame: mine\nfile: mine\.zip\nsort-by: 0003\n\ngame: Neo Game\nfile: neogame\.zip\nsort-by: 0004\n(?:.+\n){3}description: FinalBurn Neo\. Buttons left to right: Bomb, Shoot, Jump\.\n\n# SonicRetroARCH arcade end\n$/);
   assert.match(r.mameMeta,/game: Robotron\nfile: robotron\.zip\nsort-by: 0005\ndeveloper: Williams\nrelease: 1982\nplayers: 1\ndescription: MAME 2003-Plus\. Two sticks: Player 2's stick aims and fires\. Buttons left to right: none\.\n/);
   assert.equal(r.again[0],0);assert.match(r.again[1],/^1 game added to the Pegasus menu \(3 arcade games listed in all\)\. 0 zips copied, 1 already there\./);
   assert.equal(r.fbMeta2,r.fbMeta+'# my own note\n');
@@ -199,9 +199,9 @@ test('arcade: MAME 2010 is the last resort, and only offered when a kit has it',
   assert.deepEqual(r.kit,['goodfb | FinalBurn Neo ✓','m10game | MAME 2010 ✓ · loads slower','m10clone | needs m10parent.zip (for MAME 2010) | needs m10parent.zip (for MAME 2010)',
     "m10dual | MAME 2010 ✓ · loads slower | two sticks: MAME 2010 has not been checked with Player 2's stick, so two-stick games use MAME 2003-Plus only",'m10wrong | wrong romset version (MAME 2010 needs MAME 0.139 sets) | wrong romset version (MAME 2010 needs MAME 0.139 sets)']);
   assert.deepEqual(r.titles,[]);assert.match(r.text,/^2 games added to the Pegasus menu \(2 arcade games listed in all\)\. 2 zips copied\./);
-  assert.deepEqual(r.top,['ROMs/','SonicCab/','SonicUpdate.state','cabinet-kit/']);assert.deepEqual(r.m10,['ROMs/mame2010/','ROMs/mame2010/m10game.zip','ROMs/mame2010/metadata.pegasus.txt']);
+  assert.deepEqual(r.top,['ROMs/','SonicCab/','SonicRetroARCH-manager/','SonicUpdate.state','cabinet-kit/']);assert.deepEqual(r.m10,['ROMs/mame2010/','ROMs/mame2010/m10game.zip','ROMs/mame2010/metadata.pegasus.txt']);
   assert.ok(r.meta.startsWith(joinedHead(M10HEAD)+'\n# SonicRetroARCH arcade start'),r.meta);
-  assert.match(r.meta,/\ncollection: Arcade\n\ngame: MAME 2010 Game\nfile: m10game\.zip\nsort-by: 0002\ndeveloper: Maker\nrelease: 1990\nplayers: 2\ndescription: MAME 2010\. Buttons left to right: Button 1, Button 2\.\n\n# SonicRetroARCH arcade end\n$/);
+  assert.match(r.meta,/\ncollection: Arcade\n\ngame: MAME 2010 Game\nfile: m10game\.zip\nsort-by: 0002\ndeveloper: Maker\nrelease: 1990\nplayers: 2\ndescription: MAME 2010\. Buttons left to right: Button 2, Button 1\.\n\n# SonicRetroARCH arcade end\n$/);
 });
 // Per-game emulator choice: "both" fits FinalBurn Neo and MAME 2003-Plus; goodfb has a wrong version for MAME 2003-Plus.
 const CHOICE_LISTS=structuredClone(LISTS);Object.assign(CHOICE_LISTS.fbneo.games,{both:game('Both Game',[crc('ROM BOTH')])});
@@ -735,8 +735,8 @@ test('control pictures: made with any cabinet update, also for arcade games that
     $('arcadePanels').checked=true;$('clearBtn').click();choose('neogame');out.result=await write();s=await snapshot();out.both=['goodfb','neogame'].map(n=>'ROMs/fbneo/media/'+n+'/panel.png' in s);out.card=/SonicRetroARCH control card start/.test(s['${THEME_AT}theme.qml']);return out`);
   assert.deepEqual([r.off,r.none,r.both,r.card],[false,false,[true,true],true],JSON.stringify(r));assert.match(r.result[1],/1 control picture made for arcade games that were already on the USB\./);
 });
-// Blue and orange send each other's button on the 17-inch cabinet. Changing the size draws the manager's own pictures again, and only those.
-test('control pictures: the 17-inch button order swaps blue and orange, and redraws what is on the USB',async()=>{
+// Blue and red send each other's button on the 17-inch cabinet. Changing the size draws the manager's own pictures again, and only those.
+test('control pictures: the 17-inch button order swaps blue and red, and redraws what is on the USB',async()=>{
   await usb('');const r=await run(`${arcadeSetup()}await serveKit(await make(${JSON.stringify(BASEKIT)}));${mkfiles.split('const json')[0]}
     $('usbBtn').click();await until(()=>!$('usbCard').classList.contains('hidden')&&/✓ Pegasus/.test($('kitState').textContent));const on=()=>document.querySelector('input[name=layout]:checked').value,set=v=>document.querySelector('input[name=layout][value="'+v+'"]').click(),out={start:on()};
     choose('goodfb');choose('neogame');out.first=await write();let s=await snapshot();out.file='SonicRetroARCH-manager/button-order.txt' in s;const png=async n=>{const h=await (await (await (await (await drive.getDirectoryHandle('ROMs')).getDirectoryHandle('fbneo')).getDirectoryHandle('media')).getDirectoryHandle(n)).getFileHandle('panel.png');return h},bytes=async n=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await (await (await png(n)).getFile()).arrayBuffer()))].join();
@@ -744,7 +744,37 @@ test('control pictures: the 17-inch button order swaps blue and orange, and redr
     const texts=[],fill=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,x,y,...z){texts.push([String(t),x]);return fill.call(this,t,x,y,...z)};
     set('17');await wait(50);out.summary=$('writeSummary').textContent;out.result=await write();out.changed=[a!==await bytes('goodfb'),b!==await bytes('neogame')];out.saved=(await snapshot())['SonicRetroARCH-manager/button-order.txt'];out.after=$('writeBtn').disabled;
     set('19');await wait(50);await write();out.back=a===await bytes('goodfb');return out`);
-  assert.deepEqual([r.start,r.file,r.off,r.after],['19',false,true,true]);assert.match(r.summary,/17-inch button order/);assert.match(r.result[1],/1 control picture drawn again for the 17-inch button order\./);assert.deepEqual(r.changed,[true,false]);assert.match(r.saved,/^17-inch/);assert.equal(r.back,true);
+  assert.deepEqual([r.start,r.file,r.off,r.after],['19',true,true,true]);assert.doesNotMatch(r.first[1],/drawn again/,'new pictures were drawn twice');assert.match(r.summary,/17-inch button order/);assert.match(r.result[1],/1 control picture drawn again for the 17-inch button order\./);assert.deepEqual(r.changed,[true,false]);assert.match(r.saved,/^17-inch/);assert.equal(r.back,true);
+});
+// Sticks from before 2026-12-25 have the wrong 19-inch order: the write button offers the new one by itself, and only our own pictures and texts change.
+test('control pictures: a stick with the old 19-inch button order gets the right one',async()=>{
+  await usb('');const r=await run(`${arcadeSetup()}await serveKit(await make(${JSON.stringify(BASEKIT)}));${mkfiles.split('const json')[0]}const out={},ORDER='SonicRetroARCH-manager/button-order.txt',META='ROMs/fbneo/metadata.pegasus.txt';
+    $('usbBtn').click();await until(()=>!$('usbCard').classList.contains('hidden')&&/✓ Pegasus/.test($('kitState').textContent));choose('goodfb');choose('neogame');await write();
+    const at=async p=>{const a=p.split('/'),n=a.pop();let d=drive;for(const x of a)d=await d.getDirectoryHandle(x);return d.getFileHandle(n)},put2=async(p,x)=>{const w=await (await at(p)).createWritable();await w.write(x);await w.close()},bytes=async p=>new Uint8Array(await (await (await at(p)).getFile()).arrayBuffer());
+    const good='ROMs/fbneo/media/goodfb/panel.png',mine='ROMs/fbneo/media/neogame/panel.png',right=await bytes(good),s=await snapshot();out.line=/left to right: .*/.exec(s[META])[0];out.order=s[ORDER];
+    await put2(good,new Blob([right,'old']));await put2(mine,'MY OWN');await put2(META,s[META].replace(out.line,'left to right: Punch, Kick, Button 3.')+'\\ngame: Mine\\nfile: mine.zip\\ndescription: Buttons left to right: as I say.\\n');
+    const again=async()=>{$('usbBtn').click();await wait(400);await until(()=>!$('writeBtn').disabled)};
+    await put2(ORDER,'19-inch button order on the control pictures (SonicRetroARCH manager)\\n');$('clearBtn').click();await again();out.summary=$('writeSummary').textContent;out.result=await write();
+    const t=await snapshot();out.same=(await bytes(good)).join()===right.join();out.kept=t[mine];out.meta=t[META];out.now=t[ORDER];out.after=$('writeBtn').disabled;
+    // The same without the file: the pictures alone say it.
+    await put2(good,new Blob([right,'old']));await (await drive.getDirectoryHandle('SonicRetroARCH-manager')).removeEntry('button-order.txt');await again();out.noFile=await write();out.same2=(await bytes(good)).join()===right.join();return out`);
+  assert.equal(r.line,'left to right: Button 3, Punch, Kick.');assert.match(r.order,/^19-inch.*checked on a cabinet/);assert.match(r.summary,/19-inch button order/);assert.match(r.result[1],/1 control picture drawn again for the 19-inch button order\./);
+  assert.ok(r.same,'the old picture is still there');assert.equal(r.kept,'MY OWN');assert.match(r.meta,/left to right: Button 3, Punch, Kick\./);assert.match(r.meta,/left to right: as I say\./);assert.equal(r.now,r.order);assert.equal(r.after,true);
+  assert.match(r.noFile[1],/1 control picture drawn again/);assert.ok(r.same2);
+});
+// The colours were pressed and read on a 19-inch cabinet: blue 96, orange 97, red 99. The kit makes them the RetroPad's Y, B and A.
+test('control pictures: blue, orange and red name the right button of each console, on both cabinets',async()=>{
+  await usb();const r=await run(`${arcadeSetup()}${ARRANGE_HELPERS}const out={},mk=async(p,t)=>{const a=p.split('/'),n=a.pop();let d=drive;for(const x of a)d=await d.getDirectoryHandle(x,{create:true});await put(d,n,t)};
+    for(const [p,t] of Object.entries(${JSON.stringify({...BASEKIT,'ROMs/megadrive/metadata.pegasus.txt':MD_HEAD,'ROMs/megadrive/Star Trawler.bin':'S','ROMs/megadrive/Slop Storm.bin':'S','ROMs/snes/metadata.pegasus.txt':SNES_HEAD,'ROMs/snes/Some Game (USA).sfc':'S','ROMs/nes/metadata.pegasus.txt':NES_HEAD,'ROMs/nes/Mario Test (USA).nes':'M'})}))await mk(p,t);
+    const stop=answer([false]);$('usbBtn').click();await until(()=>document.querySelector('#order-megadrive')&&document.querySelector('#order-snes'));await wait(200);
+    for(const size of ['19','17']){document.querySelector('input[name=layout][value="'+size+'"]').click();
+      for(const [f,t] of [['megadrive','Star Trawler'],['megadrive','Slop Storm'],['snes','Some Game'],['nes','Mario Test']]){$('order-'+f).click();await wait(150);[...document.querySelectorAll('#orderPages .slot')].find(s=>s.textContent.includes(t)).querySelector('.slot-ctl').click();await until(()=>!$('ctlOverlay').classList.contains('hidden'));await wait(200);
+        const c=['Blue','Orange','Red'];out[size+' '+t]={letters:c.map(x=>/\\((.*)\\)/.exec($('ctl'+x+'Label').textContent)?.[1]||''),labels:c.map(x=>$('ctl'+x).value),notes:$('ctlNotes').value};btn('ctlCancelBtn')}}
+    stop();return out`);
+  const letters=k=>r[k].letters.join();
+  assert.deepEqual(['19 Star Trawler','19 Some Game','19 Mario Test'].map(letters),['A,B,C','Y,B,A','Select,B,A']);assert.deepEqual(['17 Star Trawler','17 Some Game','17 Mario Test'].map(letters),['C,B,A','A,B,Y','A,B,Select']);
+  assert.deepEqual(r['19 Star Trawler'].labels,['Send crew','Fire','Throw net']);assert.deepEqual(r['17 Star Trawler'].labels,['Throw net','Fire','Send crew']);
+  assert.match(r['19 Slop Storm'].notes,/orange fire, red fire ahead, blue Delete key/);assert.match(r['17 Slop Storm'].notes,/orange fire, blue fire ahead, red Delete key/);
 });
 test('Team Encoder: the games can be moved; order.txt keeps its comments, hidden games and names without a file',async()=>{
   const ORDER='# Sonic cabinet display order.\n# One game per line.\n\n# page 1\nHog (USA)\nSonic The Hedgehog 2 (World)\nDisc Game\nLost Game\n\n# page 2\nAlex\n\n# ---- hidden ----\n\n-Sonic The Hedgehog (USA, Europe)\n';
@@ -1307,14 +1337,14 @@ test('arrange: the controls editor shows the picture, changes its labels, and ke
     out.summary=$('writeSummary').textContent;tick('arcadePanels',false);texts.length=0;out.result=await write();out.texts=['BIG PUNCH','JUMP','SHOOT','WAIT'].map(t=>texts.includes(t));
     let after=await snapshot();out.json=JSON.parse(after['SonicRetroARCH-manager/controls.json']).games;out.files=Object.keys(after).filter(k=>/panel/.test(k)).sort();out.desc=/description: (.*)/.exec(after['ROMs/fbneo/metadata.pegasus.txt'])[1];out.dirty=$('orderDirty').classList.contains('hidden');
     // Written again with the pictures on: the user's labels stay. Then back to automatic.
-    tick('arcadePanels',true);texts.length=0;await write();out.again=[texts.includes('BIG PUNCH'),texts.includes('PUNCH')];$('clearBtn').click();await wait(100);
+    tick('arcadePanels',true);texts.length=0;await write();out.again=[texts.includes('BIG PUNCH'),texts.includes('BUTTON 3')];$('clearBtn').click();await wait(100);
     await open('Mario Test (USA)');out.saved=[form()[1],$('ctlBlue2').value,$('ctlMirror').checked];btn('ctlResetBtn');out.back=await write();stop();after=await snapshot();out.left=[Object.keys(JSON.parse(after['SonicRetroARCH-manager/controls.json']).games),'ROMs/nes/media/Mario Test (USA)/panel.png' in after];return out`);
-  assert.deepEqual(r.auto,['Move','Punch','Kick','Button 3','FinalBurn Neo. 1 or 2 players.']);assert.equal(r.mirror,true);assert.ok(r.drawn,'no preview');assert.equal(r.title,'Controls for Good Game');assert.ok(r.reset);assert.equal(r.sel,'','the button selected the game');
-  assert.ok(r.unchanged);assert.ok(r.live,'typing did not change the preview');assert.ok(r.cancelled);assert.ok(r.green);assert.equal(r.letter,'Blue button (B)');assert.equal(r.copied,'Shoot');
+  assert.deepEqual(r.auto,['Move','Button 3','Punch','Kick','FinalBurn Neo. 1 or 2 players.']);assert.equal(r.mirror,true);assert.ok(r.drawn,'no preview');assert.equal(r.title,'Controls for Good Game');assert.ok(r.reset);assert.equal(r.sel,'','the button selected the game');
+  assert.ok(r.unchanged);assert.ok(r.live,'typing did not change the preview');assert.ok(r.cancelled);assert.ok(r.green);assert.equal(r.letter,'Blue button (Select)');assert.equal(r.copied,'Shoot');
   assert.match(r.summary,/3 control pictures/);assert.equal(r.result[0],'Games added',r.result[1]);assert.match(r.result[1],/3 control pictures you changed were saved\./);assert.deepEqual(r.texts,[true,true,true,true]);
   assert.deepEqual(Object.keys(r.json),['fbneo/goodfb.zip','nes/kid test (usa).nes','nes/mario test (usa).nes']);assert.deepEqual([r.json['fbneo/goodfb.zip'].blue,r.json['nes/mario test (usa).nes'].blue2,r.json['nes/mario test (usa).nes'].mirror],['Big punch','Wait',false]);
   assert.deepEqual(r.files,['ROMs/fbneo/media/goodfb/panel.png','ROMs/nes/media/Kid Test (USA)/panel.before.png','ROMs/nes/media/Kid Test (USA)/panel.png','ROMs/nes/media/Mario Test (USA)/panel.png']);
-  assert.match(r.desc,/left to right: Big punch, Kick, Button 3/);assert.ok(r.dirty);assert.deepEqual(r.again,[true,false]);assert.deepEqual(r.saved,['Jump','Wait',false]);assert.match(r.back[1],/1 control picture you changed was saved/);
+  assert.match(r.desc,/left to right: Big punch, Punch, Kick/);assert.ok(r.dirty);assert.deepEqual(r.again,[true,false]);assert.deepEqual(r.saved,['Jump','Wait',false]);assert.match(r.back[1],/1 control picture you changed was saved/);
   assert.deepEqual(r.left,[['fbneo/goodfb.zip','nes/kid test (usa).nes'],false]);
 });
 test('arrange: a Genesis game opens with its own controls from the Genesis list',async()=>{
@@ -1325,8 +1355,8 @@ test('arrange: a Genesis game opens with its own controls from the Genesis list'
     const stop=answer([false]);$('usbBtn').click();await until(()=>otabs().some(t=>/Genesis|Mega ?Drive/i.test(t)));await wait(200);[...document.querySelectorAll('#orderTabs .tab')].find(t=>/Genesis|Mega ?Drive/i.test(t.textContent)).click();await wait(100);
     for(const t of ['Golden Axe','Streets of Rage II','No Such Game']){[...document.querySelectorAll('#orderPages .slot')].find(s=>s.textContent.includes(t)).querySelector('.slot-ctl').click();await until(()=>!$('ctlOverlay').classList.contains('hidden'));await wait(200);
       out[t]=['ctlBlue','ctlOrange','ctlRed'].map(i=>$(i).value);out.letters=['ctlBlueLabel','ctlOrangeLabel','ctlRedLabel'].map(i=>$(i).textContent);btn('ctlCancelBtn')}stop();return out`)
-  assert.deepEqual(r['Golden Axe'],['Attack','Jump','Magic']);assert.deepEqual(r['Streets of Rage II'],['Attack','Jump','Special attack']);assert.deepEqual(r['No Such Game'],['','','']);
-  assert.deepEqual(r.letters,['Blue button (B)','Orange button (C)','Red button (A)']);
+  assert.deepEqual(r['Golden Axe'],['Magic','Attack','Jump']);assert.deepEqual(r['Streets of Rage II'],['Special attack','Attack','Jump']);assert.deepEqual(r['No Such Game'],['','','']);
+  assert.deepEqual(r.letters,['Blue button (A)','Orange button (B)','Red button (C)']);
 });
 test('online: console catalog search, editable IDs, login-lock check, 7z/zip extraction and skip already on USB',async()=>{
   await usb('SonicUpdate.state',RATED);
