@@ -141,6 +141,23 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_error(400)
             found = match_usb(entries)
             return self.send_json({"ok": True, **found} if found else {"ok": False})
+        if self.path == "/usb/buttons":
+            data = self.read_json()
+            if data is None:
+                return
+            entries, way = data.get("entries"), data.get("way")
+            if not isinstance(entries, list) or len(entries) > 2000 or not all(isinstance(e, dict) for e in entries) \
+                    or way not in ("ours19", "ours17", "kit"):
+                return self.send_error(400)
+            # The same search as /usb/match: only a stick that looks exactly like the page's, and only one with kit 1.3 or newer.
+            found = match_usb(entries)
+            if not found or found["buttons"] is None:
+                return self.send_json({"ok": False, "error": "This stick could not be found again. Choose it once more in step 1."})
+            try:
+                write_buttons(found["root"], way)
+            except OSError as e:
+                return self.send_json({"ok": False, "error": str(e.strerror or e)})
+            return self.send_json({"ok": True})
         if self.path == "/launchbox/find":
             data = self.read_json()
             if data is None:
@@ -660,7 +677,7 @@ def match_usb(entries):
     if len(found) != 1:
         return None
     f = found[0]
-    return {"root": f["root"], "free": f["free"], "total": f["total"], "fs": volume_fs(f["root"]), "kitCfg": kit_cfg_size(f["root"])}
+    return {"root": f["root"], "free": f["free"], "total": f["total"], "fs": volume_fs(f["root"]), "kitCfg": kit_cfg_size(f["root"]), "buttons": buttons_on(f["root"])}
 
 
 def kit_cfg_size(root):
@@ -670,6 +687,86 @@ def kit_cfg_size(root):
         return os.path.getsize(path) if os.path.isfile(path) else None
     except OSError:
         return None
+
+
+# The buttons in a game. RetroArch reads one small settings file per emulator from the stick, on top of the kit's own, so the kit's files stay as they
+# are and a cabinet that has the kit already follows the stick. The names are the emulators' own (their library_name).
+BUTTON_CORES = ("Genesis Plus GX", "PicoDrive", "Snes9x", "FCEUmm", "Gambatte", "mGBA", "FinalBurn Neo", "MAME 2003-Plus", "MAME 2010",
+                "Stella 2014", "PCSX-ReARMed", "Flycast")
+KIT_13 = 202612191
+# cabinet-kit/config is copied to the second place when the kit is set up; files that are there already are not replaced then.
+BUTTON_DIRS = (("cabinet-kit", "config"), ("Android", "data", "com.retroarch", "files", "config"))
+
+
+def button_lines(way):
+    """The settings of one way: "kit" (hold 1P for the menu), or "ours19" / "ours17" (1P + red for the menu, no second press to quit).
+    1P is button 108. Red is 99 on the 19-inch cabinet and 96 on the 17-inch one."""
+    if way == "kit":
+        values = ("7", "nul", "nul", "true")
+    else:
+        values = ("0", "108", {"ours19": "99", "ours17": "96"}[way], "false")
+    keys = ("input_menu_toggle_gamepad_combo", "input_enable_hotkey_btn", "input_menu_toggle_btn", "quit_press_twice")
+    return {**dict(zip(keys, values)), "notification_show_config_override_load": "false"}
+
+
+def button_files(root):
+    """The settings files, by place. The second place is only there once the kit was set up with this stick."""
+    dirs = [os.path.join(root, *BUTTON_DIRS[0])]
+    if os.path.isdir(os.path.join(root, *BUTTON_DIRS[1][:-1])):
+        dirs.append(os.path.join(root, *BUTTON_DIRS[1]))
+    return [os.path.join(d, core, core + ".cfg") for d in dirs for core in BUTTON_CORES]
+
+
+def read_cfg(path):
+    """The lines of a settings file; none when it is not there."""
+    try:
+        with open(path, encoding="utf-8", errors="surrogateescape") as f:
+            return f.read().splitlines()
+    except FileNotFoundError:
+        return []
+
+
+def cfg_key(line):
+    return line.split("=", 1)[0].strip() if "=" in line else None
+
+
+def buttons_on(root):
+    """The way every emulator on this stick is set to, "none" when they are not set (all the same), or None: no kit 1.3 or newer here."""
+    try:
+        with open(os.path.join(root, "cabinet-kit", "kit.txt"), encoding="utf-8", errors="replace") as f:
+            version = re.match(r"\d+", f.read(64).strip())
+        if not version or int(version[0]) < KIT_13:
+            return None
+        files = [{cfg_key(x): x.split("=", 1)[1].strip().strip('"') for x in read_cfg(p) if cfg_key(x)} for p in button_files(root)]
+    except OSError:
+        return None
+    for way in ("ours19", "ours17", "kit"):
+        if all(have.get(k) == v for have in files for k, v in button_lines(way).items()):
+            return way
+    return "none"
+
+
+def write_buttons(root, way):
+    """Set every emulator to this way. Other lines in a file stay. Each file is complete or not changed."""
+    want = button_lines(way)
+    for path in button_files(root):
+        text = "\n".join([x for x in read_cfg(path) if cfg_key(x) not in want] + [f'{k} = "{v}"' for k, v in want.items()]) + "\n"
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = path + ".tmp"
+        try:
+            with open(tmp, "w", encoding="utf-8", errors="surrogateescape", newline="\n") as f:
+                f.write(text)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, path)
+        except OSError:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+            raise
+    if buttons_on(root) != way:
+        raise OSError("the settings read back differently")
 
 
 class Server(ThreadingHTTPServer):

@@ -747,6 +747,35 @@ test('control pictures: the 17-inch button order swaps blue and red, and redraws
     set('19');await wait(50);await write();out.back=a===await bytes('goodfb');return out`);
   assert.deepEqual([r.start,r.file,r.off,r.after],['19',true,true,true]);assert.doesNotMatch(r.first[1],/drawn again/,'new pictures were drawn twice');assert.match(r.summary,/17-inch button order/);assert.match(r.result[1],/1 control picture drawn again for the 17-inch button order\./);assert.deepEqual(r.changed,[true,false]);assert.match(r.saved,/^17-inch/);assert.equal(r.back,true);
 });
+// The buttons in a game: ours by default, the kit's by choice. The hints on our own pictures and in the menu follow; the settings go through server.py.
+test('buttons in a game: ours by default, the kit\'s own on request, and the hints follow',async()=>{
+  await usb('');const r=await run(`${arcadeSetup()}await serveKit(await make(${JSON.stringify(BASEKIT)}));${mkfiles.split('const json')[0]}const out={},sent=[],unsaved=()=>{const e=new Event('beforeunload',{cancelable:true});window.onbeforeunload(e);return e.defaultPrevented};let stored=undefined,fail='';
+    web['/usb/match']=()=>new Response(JSON.stringify({ok:true,root:'E:',free:5e9,total:8e9,fs:'FAT32',...(stored===undefined?{}:{buttons:stored})}));
+    const real=window.fetch;window.fetch=async(u,o)=>{if(String(u)!=='/usb/buttons')return real(u,o);const b=JSON.parse(o.body);sent.push(b.way);if(fail)return new Response(JSON.stringify({ok:false,error:fail}));stored=b.way;return new Response('{"ok":true}')};
+    const KITLINE='text: "HOLD 1P IN GAME = MENU (RESUME / RESTART)"',THEME='pegasus-frontend/themes/oneup/theme.qml';
+    const texts=[],fill=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...z){if(this.canvas.width===1280&&/GAME MENU/.test(t))texts.push(String(t));return fill.call(this,t,...z)};
+    const on=()=>document.querySelector('input[name=buttons]:checked').value,off=()=>document.querySelector('input[name=buttons]').disabled,set=v=>document.querySelector('input[name=buttons][value="'+v+'"]').click(),again=async()=>{$('usbBtn').click();await wait(500)};
+    const picture=async n=>{const h=await (await (await (await (await drive.getDirectoryHandle('ROMs')).getDirectoryHandle('fbneo')).getDirectoryHandle('media')).getDirectoryHandle(n)).getFileHandle('panel.png');return h},bytes=async n=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await (await (await picture(n)).getFile()).arrayBuffer()))].join();
+    $('usbBtn').click();await until(()=>!$('usbCard').classList.contains('hidden')&&/✓ Pegasus/.test($('kitState').textContent));await put(await drive.getDirectoryHandle('cabinet-kit'),'kit.txt','202612191-x');await mk(drive,THEME,KITLINE);
+    // A server without an answer: the kit's own, and nothing can be changed.
+    await again();out.cannot=[on(),off(),$('writeBtn').disabled];choose('goodfb');choose('neogame');await write();out.none=[sent.length,texts.splice(0)[0],(await snapshot())[THEME]===KITLINE];
+    const own=await (await picture('neogame')).createWritable();await own.write('MY OWN');await own.close();const a=await bytes('goodfb'),b=await bytes('neogame');$('clearBtn').click();
+    stored='none';await again();out.first=[on(),off(),$('writeBtn').disabled,$('writeSummary').textContent,unsaved()];
+    fail='disk full';out.failed=await write();out.kept=[a===await bytes('goodfb'),(await snapshot())[THEME]===KITLINE];fail='';sent.length=0;texts.length=0;
+    out.ours=await write();out.sent=[...sent];out.hint=[...new Set(texts.splice(0))];out.changed=[a!==await bytes('goodfb'),b===await bytes('neogame')];let s=await snapshot();out.theme=s[THEME];out.marker=s['SonicRetroARCH-manager/button-hints.txt'];out.after=$('writeBtn').disabled;
+    set('kit');await wait(50);out.unsaved=unsaved();out.asked=$('writeSummary').textContent;out.back=await write();s=await snapshot();out.end=[sent.at(-1),a===await bytes('goodfb'),s[THEME]===KITLINE,$('writeBtn').disabled];
+    await again();out.stays=[on(),$('writeBtn').disabled];return out`);
+    assert.deepEqual(r.cannot,['kit',true,true]);assert.deepEqual(r.none,[0,'HOLD 1P FOR 2 SEC: GAME MENU',true]);
+  assert.deepEqual(r.first.slice(0,3),['ours',false,false]);assert.match(r.first[3],/1P \+ red for the menu.*only button settings and hints change/);assert.equal(r.first[4],false,'the default is no change of the user');
+  assert.match(r.failed.join(' '),/could not be changed: disk full/);assert.deepEqual(r.kept,[true,true],'hints of settings that were not written');
+  assert.match(r.ours.join(' '),/1P \+ red opens the game menu/);assert.match(r.ours.join(' '),/1 control picture drawn again for the new button hints\./);assert.deepEqual(r.sent,['ours19']);assert.deepEqual(r.hint,['1P + RED: GAME MENU']);assert.deepEqual(r.changed,[true,true]);
+  assert.equal(r.theme,'text: "1P + RED IN GAME = MENU (RESUME / RESTART)"');assert.match(r.marker,/^ours/);assert.equal(r.after,true);
+  assert.equal(r.unsaved,true);assert.match(r.asked,/the kit's own \(hold 1P/);assert.match(r.back.join(' '),/kit's own again/);assert.deepEqual(r.end,['kit',true,true,true]);assert.deepEqual(r.stays,['kit',true]);
+});
+// The words of the hint in our own menu look are the ones the switch knows.
+test('buttons in a game: the menu look has the hint that the switch changes',async()=>{
+  await usb('');const r=await run(`const t=await (await fetch('/templates/menu-look.qml')).text(),page=await (await fetch('/')).text(),w=/MENU_HINTS=\\[\\['([^']+)','([^']+)'/.exec(page);return [w[1],w[2]].map(x=>t.split(x).length-1)`);assert.deepEqual(r,[1,0]);
+});
 // Sticks from before 2026-12-25 have the wrong 19-inch order: the write button offers the new one by itself, and only our own pictures and texts change.
 test('control pictures: a stick with the old 19-inch button order gets the right one',async()=>{
   await usb('');const r=await run(`${arcadeSetup()}await serveKit(await make(${JSON.stringify(BASEKIT)}));${mkfiles.split('const json')[0]}const out={},ORDER='SonicRetroARCH-manager/button-order.txt',META='ROMs/fbneo/metadata.pegasus.txt';

@@ -47,6 +47,8 @@ It opens at `http://localhost:8795`. The first start needs internet for the list
 
 ![Step 6: what will be written](docs/images/write-usb.jpg)
 
+**Buttons in a game** (step 6, needs RetroArch kit 1.3): 1P + red opens the game menu, and holding 1P + 2P for 3 seconds quits. "The kit's own" in step 6 puts the kit's buttons back: hold 1P for the menu. The hints on the control pictures and in the menu follow your choice.
+
 Each arcade game gets a control picture, and so does each console game with known buttons. Choose your cabinet's size in step 6, because blue and red are swapped between the 19-inch and the 17-inch:
 
 ![A control picture that shows what each button does](docs/images/control-picture.jpg)

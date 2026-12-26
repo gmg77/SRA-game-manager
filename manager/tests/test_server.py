@@ -684,6 +684,76 @@ class UsbMatchTest(Running):
             f.write(b"1234567")
         self.assertEqual(self.post_json("/usb/match", {"entries": [{"name": "cabinet-kit", "size": None}]})[1]["kitCfg"], 7)
 
+    def kit(self, version="202612191-abc", installed=True):
+        os.makedirs(os.path.join(self.stick, "cabinet-kit"), exist_ok=True)
+        with open(os.path.join(self.stick, "cabinet-kit", "kit.txt"), "w") as f:
+            f.write(version)
+        page = [{"name": "cabinet-kit", "size": None}]
+        if installed:
+            os.makedirs(os.path.join(self.stick, "Android", "data", "com.retroarch", "files"), exist_ok=True)
+            page.append({"name": "Android", "size": None})
+        return page
+
+    def files(self):
+        out = {}
+        for d, _, names in os.walk(self.stick):
+            for n in names:
+                with open(os.path.join(d, n), encoding="utf-8") as f:
+                    out[os.path.relpath(os.path.join(d, n), self.stick).replace(os.sep, "/")] = f.read()
+        return out
+
+    def test_buttons_ours_and_back_to_the_kits(self):
+        page = self.kit()
+        way = lambda: self.post_json("/usb/match", {"entries": page})[1]["buttons"]
+        self.assertEqual(way(), "none")
+        mine = os.path.join(self.stick, "Android", "data", "com.retroarch", "files", "config", "Snes9x")
+        os.makedirs(mine)
+        with open(os.path.join(mine, "Snes9x.cfg"), "w") as f:
+            f.write('video_smooth = "true"\nquit_press_twice = "true"\n')
+        self.assertEqual(self.post_json("/usb/buttons", {"entries": page, "way": "ours19"}), (200, {"ok": True}))
+        self.assertEqual(way(), "ours19")
+        files = self.files()
+        self.assertEqual(len([n for n in files if n.endswith(".cfg")]), 24, "12 emulators in two places")
+        self.assertFalse([n for n in files if n.endswith(".tmp")])
+        self.assertEqual(files["cabinet-kit/config/Genesis Plus GX/Genesis Plus GX.cfg"].splitlines(), [
+            'input_menu_toggle_gamepad_combo = "0"', 'input_enable_hotkey_btn = "108"', 'input_menu_toggle_btn = "99"',
+            'quit_press_twice = "false"', 'notification_show_config_override_load = "false"'])
+        snes = files["Android/data/com.retroarch/files/config/Snes9x/Snes9x.cfg"]
+        self.assertTrue(snes.startswith('video_smooth = "true"\n'), "another setting of the user stays")
+        self.assertEqual(snes.count("quit_press_twice"), 1)
+        self.post_json("/usb/buttons", {"entries": page, "way": "ours17"})
+        self.assertEqual(way(), "ours17")
+        self.assertIn('input_menu_toggle_btn = "96"', self.files()["cabinet-kit/config/Flycast/Flycast.cfg"])
+        self.post_json("/usb/buttons", {"entries": page, "way": "kit"})
+        self.assertEqual(way(), "kit")
+        text = self.files()["Android/data/com.retroarch/files/config/Snes9x/Snes9x.cfg"]
+        for line in ('video_smooth = "true"', 'input_menu_toggle_gamepad_combo = "7"', 'input_enable_hotkey_btn = "nul"', 'input_menu_toggle_btn = "nul"', 'quit_press_twice = "true"'):
+            self.assertIn(line, text.splitlines())
+        os.remove(os.path.join(mine, "Snes9x.cfg"))
+        self.assertEqual(way(), "none", "one emulator that is not set")
+
+    def test_buttons_only_with_kit_1_3(self):
+        page = self.kit("202612161-abc")
+        self.assertIsNone(self.post_json("/usb/match", {"entries": page})[1]["buttons"])
+        before = self.files()
+        self.assertFalse(self.post_json("/usb/buttons", {"entries": page, "way": "ours19"})[1]["ok"])
+        self.assertEqual(self.files(), before)
+        page = self.kit(installed=False) + [{"name": "Android", "size": None}]
+        self.assertTrue(self.post_json("/usb/buttons", {"entries": page, "way": "ours19"})[1]["ok"])
+
+    def test_buttons_refuses_what_is_not_from_the_page(self):
+        page = self.kit(installed=False)
+        before = self.files()
+        for bad in ({"entries": page, "way": "x"}, {"entries": page}, {"entries": "x", "way": "kit"}, {"way": "kit"}, {"entries": page, "way": ["kit"]}):
+            self.assertEqual(self.post_json("/usb/buttons", bad)[0], 400, bad)
+        self.assertEqual(self.post_json("/usb/buttons", {"entries": page, "way": "kit"}, {"Origin": "https://example.com"})[0], 403)
+        self.assertFalse(self.post_json("/usb/buttons", {"entries": [{"name": "other", "size": 3}], "way": "kit"})[1]["ok"])
+        self.assertEqual(self.files(), before)
+        # Not set up on a cabinet yet: only the kit's own folder, which the setup copies.
+        self.assertTrue(self.post_json("/usb/buttons", {"entries": page, "way": "ours19"})[1]["ok"])
+        self.assertFalse(os.path.exists(os.path.join(self.stick, "Android")))
+        self.assertEqual(self.post_json("/usb/match", {"entries": page})[1]["buttons"], "ours19")
+
     def test_match_finds_free_space_by_the_top_folder(self):
         # Chrome names a drive root "\", so the page sends the root's names and file sizes instead. Nothing is written.
         os.makedirs(os.path.join(self.stick, "ROMs"))
