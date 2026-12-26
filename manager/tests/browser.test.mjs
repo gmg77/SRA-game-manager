@@ -754,7 +754,7 @@ test('buttons in a game: ours by default, the kit\'s own on request, and the hin
     const real=window.fetch;window.fetch=async(u,o)=>{if(String(u)!=='/usb/buttons')return real(u,o);const b=JSON.parse(o.body);sent.push(b.way);if(fail)return new Response(JSON.stringify({ok:false,error:fail}));stored=b.way;return new Response('{"ok":true}')};
     const KITLINE='text: "HOLD 1P IN GAME = MENU (RESUME / RESTART)"',THEME='pegasus-frontend/themes/oneup/theme.qml';
     const texts=[],fill=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...z){if(this.canvas.width===1280&&/GAME MENU/.test(t))texts.push(String(t));return fill.call(this,t,...z)};
-    const on=()=>document.querySelector('input[name=buttons]:checked').value,off=()=>document.querySelector('input[name=buttons]').disabled,set=v=>document.querySelector('input[name=buttons][value="'+v+'"]').click(),again=async()=>{$('usbBtn').click();await wait(500)};
+    const on=()=>document.querySelector('input[name=buttons]:checked').value,off=()=>document.querySelector('input[name=buttons]').disabled,set=v=>document.querySelector('input[value="'+v+'"]:is([name=buttons],[name=layout])').click(),again=async()=>{$('usbBtn').click();await wait(500)};
     const picture=async n=>{const h=await (await (await (await (await drive.getDirectoryHandle('ROMs')).getDirectoryHandle('fbneo')).getDirectoryHandle('media')).getDirectoryHandle(n)).getFileHandle('panel.png');return h},bytes=async n=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await (await (await picture(n)).getFile()).arrayBuffer()))].join();
     $('usbBtn').click();await until(()=>!$('usbCard').classList.contains('hidden')&&/✓ Pegasus/.test($('kitState').textContent));await put(await drive.getDirectoryHandle('cabinet-kit'),'kit.txt','202612191-x');await mk(drive,THEME,KITLINE);
     // A server without an answer: the kit's own, and nothing can be changed.
@@ -763,13 +763,14 @@ test('buttons in a game: ours by default, the kit\'s own on request, and the hin
     stored='none';await again();out.first=[on(),off(),$('writeBtn').disabled,$('writeSummary').textContent,unsaved()];
     fail='disk full';out.failed=await write();out.kept=[a===await bytes('goodfb'),(await snapshot())[THEME]===KITLINE];fail='';sent.length=0;texts.length=0;
     out.ours=await write();out.sent=[...sent];out.hint=[...new Set(texts.splice(0))];out.changed=[a!==await bytes('goodfb'),b===await bytes('neogame')];let s=await snapshot();out.theme=s[THEME];out.marker=s['SonicRetroARCH-manager/button-hints.txt'];out.after=$('writeBtn').disabled;
+    await mk(drive,THEME,'text: "1P + RED IN GAME = MENU (RESUME / RESTART)"');set('17');await wait(50);await write();out.older=(await snapshot())[THEME];set('19');await wait(50);await write();
     set('kit');await wait(50);out.unsaved=unsaved();out.asked=$('writeSummary').textContent;out.back=await write();s=await snapshot();out.end=[sent.at(-1),a===await bytes('goodfb'),s[THEME]===KITLINE,$('writeBtn').disabled];
     await again();out.stays=[on(),$('writeBtn').disabled];return out`);
     assert.deepEqual(r.cannot,['kit',true,true]);assert.deepEqual(r.none,[0,'HOLD 1P FOR 2 SEC: GAME MENU',true]);
   assert.deepEqual(r.first.slice(0,3),['ours',false,false]);assert.match(r.first[3],/1P \+ red for the menu.*only button settings and hints change/);assert.equal(r.first[4],false,'the default is no change of the user');
   assert.match(r.failed.join(' '),/could not be changed: disk full/);assert.deepEqual(r.kept,[true,true],'hints of settings that were not written');
   assert.match(r.ours.join(' '),/1P \+ red opens the game menu/);assert.match(r.ours.join(' '),/1 control picture drawn again for the new button hints\./);assert.deepEqual(r.sent,['ours19']);assert.deepEqual(r.hint,['1P + RED: GAME MENU']);assert.deepEqual(r.changed,[true,true]);
-  assert.equal(r.theme,'text: "1P + RED IN GAME = MENU (RESUME / RESTART)"');assert.match(r.marker,/^ours/);assert.equal(r.after,true);
+  assert.equal(r.theme,'text: "HOLD 1P + 2P IN GAME = EXIT"');assert.equal(r.older,r.theme,'the words from before are brought up to date');assert.match(r.marker,/^ours/);assert.equal(r.after,true);
   assert.equal(r.unsaved,true);assert.match(r.asked,/the kit's own \(hold 1P/);assert.match(r.back.join(' '),/kit's own again/);assert.deepEqual(r.end,['kit',true,true,true]);assert.deepEqual(r.stays,['kit',true]);
 });
 // The words of the hint in our own menu look are the ones the switch knows.
