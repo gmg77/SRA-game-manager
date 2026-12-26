@@ -60,7 +60,6 @@ Each arcade game gets a control picture, and so does each NES and Genesis game, 
 - **No ROMs.** This project doesn't contain, host or sell games, ROMs or BIOS files. Use only games you have the right to use, and follow the law where you live.
 - **Add online** in step 2 connects to outside collections that this project doesn't run or control. You are responsible for what you choose there.
 - **At your own risk.** Changing a cabinet's software can make it stop working and may affect your warranty. There is no warranty of any kind.
-- **Not yet tried on a real cabinet:** the manager's output has only been tested on a computer.
 - Sonic the Hedgehog and Genesis are trademarks of SEGA. Other names, logos and artwork belong to their owners.
 
 ## License
