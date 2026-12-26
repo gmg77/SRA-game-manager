@@ -408,7 +408,7 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
               <h3 class="order-sub" style="margin-top:22px">Favorites and last games</h3>
               <label class="check"><input id="lookRecent" type="checkbox"> Recently played: a menu with the last 9 games</label>
               <label class="check" style="margin-top:8px"><input id="lookStars" type="checkbox"> Star games on the cabinet, too</label>
-              <p class="muted tiny" style="margin:8px 0 0">The third button then puts the highlighted game in Favorites or takes it out. The cabinet remembers this itself; it does not come back to this page.</p>
+              <p class="muted tiny" style="margin:8px 0 0">The orange button then puts the highlighted game in Favorites or takes it out. The cabinet remembers this itself; it does not come back to this page.</p>
             </div>
             <div class="look-panel hidden" data-part="sound">
             <p id="soundKit" class="muted small" style="margin:0 0 12px">The default look keeps its own music and sounds. Click a theme pack to choose others.</p>
@@ -4509,7 +4509,7 @@ async function writeOrderPart(root,folders){
 // theme-before-look.txt and put back by "Put the default look back". The look itself is a line in theme.qml, so there is one thing to read.
 const LOOK_MARK='// SonicRetroARCH menu look:',LOOK_BEFORE='theme-before-look.txt',LOOK_PICTURE='sra-background.jpg',KIT_PICTURE='local_sonic_bg.png';
 // The "// version:" line of menu-look.qml. A stick with a lower one gets the new file at the next write, with the same look.
-const LOOK_VERSION=4,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
+const LOOK_VERSION=5,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
 const LOOK_SONIC=[['Sonic',{main:'#0e4aa3',high:'#ffd21f',bar:'#f5a81c',back:'kit'}],
   ['Shadow',{main:'#1d1518',high:'#ff4338',bar:'#8f1414',back:'bolts'}],
   ['Super',{main:'#6b4300',high:'#ffe45c',bar:'#c98a00',back:'burst'}],
@@ -5272,10 +5272,11 @@ async function drawLook(){
   const ty=H-bar-38*u,pages=Math.ceil(show.total/9),count=show.total?`GAME ${LOOK.sel+1} / ${show.total}${pages>1?`   PAGE 1 / ${pages}`:''}`:'NO GAMES HERE YET';
   text(count,W-45*u,ty,18*u,'#fff',{align:'right',line:true});const cwid=x.measureText(count).width;if(page.length)text(page[LOOK.sel].item.title,left+9*u,ty,30*u,l.high,{max:wide-cwid-40*u,line:true});
   x.fillStyle=l.bar;x.fillRect(0,H-bar,W,bar);x.fillStyle=l.high;x.fillRect(0,H-bar,W,5*u);
-  const bi=lookInk(l.bar),by=H-bar/2-14*u,parts=[['#e2231a',''],['','PLAY'],['',''],['#007dc5',''],['#ffffff','1P'],['','CHANGE SYSTEM']];x.font=`700 ${24*u}px ${sans}`;
-  const ws=parts.map(([c,t])=>c?38*u:x.measureText(t).width+10*u);let bx=(W-ws.reduce((a,b)=>a+b,0)-12*u*5)/2;
+  const star=page[LOOK.sel]&&FAVS.list.includes(`${page[LOOK.sel].home}/${page[LOOK.sel].item.key}`);
+  const bi=lookInk(l.bar),by=H-bar/2-14*u,parts=[['#e2231a',''],['','PLAY'],['',''],['#007dc5',''],['#ffffff','1P'],['','CHANGE SYSTEM'],...(l.more?.stars&&page[LOOK.sel]?[['',''],['#f47b20',''],['',star?'REMOVE FROM FAVORITES':'ADD TO FAVORITES']]:[])];x.font=`700 ${24*u}px ${sans}`;
+  const ws=parts.map(([c,t])=>c?38*u:x.measureText(t).width+10*u);let bx=(W-ws.reduce((a,b)=>a+b,0)-12*u*(parts.length-1))/2;
   parts.forEach(([col,t],i)=>{if(col)round(bx,by-19*u,38*u,38*u,19*u,col,'#fff',3*u);if(t)text(t,bx+ws[i]/2,by,(col?16:24)*u,col?'#111':bi,{align:'center'});bx+=ws[i]+12*u});
-  const star=page[LOOK.sel]&&FAVS.list.includes(`${page[LOOK.sel].home}/${page[LOOK.sel].item.key}`);text(`IN A GAME: ${ourButtons()?'1P + RED':'HOLD 1P'} FOR THE MENU${l.more?.stars?`   ·   THIRD BUTTON: ${star?'OUT OF':'ADD TO'} FAVORITES`:''}`,W/2,H-bar/2+30*u,17*u,bi,{align:'center'});
+  text(`IN A GAME: ${ourButtons()?'1P + RED':'HOLD 1P'} FOR THE MENU`,W/2,H-bar/2+30*u,17*u,bi,{align:'center'});
   LOOK.layers={W,H,u,l,bar,tile,back,rest,tiles,frame,logo};x=c.getContext('2d');paintLook(x,LOOK.layers);
   drawLookCard(x,W,H);
   if(LOOK.demo){await drawDemo(x,W,H,u,l,back,show);if(seq!==LOOK.seq)return}

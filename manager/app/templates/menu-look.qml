@@ -1,6 +1,6 @@
 // SonicRetroARCH menu look: written by the game manager (step 4, Menu look). Change it there: this file is replaced each time.
 // look: {}
-// version: 4
+// version: 5
 // The menu file that was here before is kept beside this one as theme-before-look.txt.
 import QtQuick 2.12
 import QtMultimedia 5.9
@@ -475,7 +475,7 @@ FocusScope {
             if (!event.isAutoRepeat)
                 play();
         } else if (starring && game && (api.keys.isCancel(event) || api.keys.isDetails(event) || api.keys.isFilters(event))) {
-            // Which button of the cabinet sends which of these is not known; none of them did anything before.
+            // The orange button is cancel; the others did nothing before.
             if (!event.isAutoRepeat) {
                 sound(soundBack);
                 toggleStar();
@@ -1364,7 +1364,7 @@ FocusScope {
             anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter; verticalCenterOffset: -14 * root.u }
             spacing: 12 * root.u
             Repeater {
-                model: [["#e2231a", ""], ["", "PLAY"], ["", ""], ["#007dc5", ""], ["#ffffff", "1P"], ["", "CHANGE SYSTEM"]]
+                model: [["#e2231a", ""], ["", "PLAY"], ["", ""], ["#007dc5", ""], ["#ffffff", "1P"], ["", "CHANGE SYSTEM"]].concat(root.starring && root.game ? [["", ""], ["#f47b20", ""], ["", root.starred(root.game) ? "REMOVE FROM FAVORITES" : "ADD TO FAVORITES"]] : [])
                 Item {
                     property bool round: modelData[0] !== ""
                     width: round ? 38 * root.u : words.implicitWidth + 10 * root.u
@@ -1390,7 +1390,7 @@ FocusScope {
         }
         Text {
             anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter; verticalCenterOffset: 30 * root.u }
-            text: "IN A GAME: HOLD 1P FOR THE MENU" + (root.starring ? "   \u00b7   THIRD BUTTON: " + (root.starred(root.game) ? "OUT OF" : "ADD TO") + " FAVORITES" : "")
+            text: "IN A GAME: HOLD 1P FOR THE MENU"
             color: root.lookBarInk
             font.pixelSize: 17 * root.u
             font.bold: true
