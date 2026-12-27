@@ -100,10 +100,15 @@ class MenuLookTest(unittest.TestCase):
 
         for start, end, least in (("// Border effects: from here", "// End of the border effects.", 150),
                                   ("// Cherry blossoms: from here", "// End of the cherry blossoms.", 60),
-                                  ("// D12: from here", "// End of D12.", 150)):
+                                  ("// D12: from here", "// End of D12.", 150),
+                                  ("// Flying toasters: from here", "// End of the flying toasters.", 150),
+                                  ("// ESCHER: from here", "// End of ESCHER.", 150)):
             with self.subTest(start):
                 self.assertEqual(code(self.page, start, end), code(self.menu, start, end))
                 self.assertGreater(len(code(self.page, start, end)), least)
+                # What Chrome takes and the cabinet's Qt 5.15 does not: old reserved words as names, and unshift, which can lose an entry.
+                plain = "\n".join(re.sub(r'//.*|"[^"]*"', "", line) for line in code(self.menu, start, end))
+                self.assertEqual(re.findall(r"\.unshift\(|\b(?:long|short|int|float|double|char|byte|final|native|goto|let|const)\b|=>|`", plain), [])
 
     def test_the_place_is_saved_after_a_rest_and_at_once_before_a_game(self):
         self.assertIn("Timer { id: placeRest; interval: 1000; onTriggered: root.rememberNow() }", self.menu)

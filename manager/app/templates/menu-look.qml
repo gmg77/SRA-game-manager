@@ -396,7 +396,7 @@ FocusScope {
     // Time for the sound before the game takes over.
     Timer { id: startDelay; interval: 400; onTriggered: root.starting.launch() }
 
-    // Animations, as chosen in the manager. floating: "rings", "embers", "stars", "snow", "blossom", "fireworks", "lightning", "speed", "gem", "d12" or none.
+    // Animations, as chosen in the manager. floating: "rings", "embers", "stars", "snow", "blossom", "fireworks", "lightning", "speed", "gem", "d12", "toaster", "escher" or none.
     // Everything that keeps moving stops while a game is in front.
     // It pauses while something covers the menu (a control picture, the intro) and when no button was pressed for a while,
     // so that a menu nobody uses is not drawn again and again.
@@ -594,7 +594,7 @@ FocusScope {
 
     // Rings and embers go up, snowflakes come down, stars twinkle where they are.
     Repeater {
-        model: root.motion && root.floating !== "" && root.floating !== "blossom" && root.floating !== "fireworks" && root.floating !== "lightning" && root.floating !== "speed" && root.floating !== "gem" && root.floating !== "d12" ? 14 : 0
+        model: root.motion && root.floating !== "" && root.floating !== "blossom" && root.floating !== "fireworks" && root.floating !== "lightning" && root.floating !== "speed" && root.floating !== "gem" && root.floating !== "d12" && root.floating !== "toaster" && root.floating !== "escher" ? 14 : 0
         Rectangle {
             id: bit
             property bool ring: root.floating === "rings"
@@ -674,6 +674,91 @@ FocusScope {
                 ScriptAction { script: { flower.from = 0; flower.run = 0; flower.way = Math.floor(Math.random() * 10000); } }
             }
         }
+    }
+
+    // Flying toasters go from the upper right to the lower left, ten behind the games and three small ones in front of them.
+    // Each has its six pictures beside each other, drawn once, and shows one of them at a time.
+    Component {
+        id: flyer
+        Item {
+            id: bird
+            property bool front: modelData
+            property int count: front ? 3 : 10
+            property real near: Math.random()
+            property int life: 21000 - near * 8000
+            // Where it is on its way: 0 to 1. The first ones start at different heights.
+            property real run: 0
+            property real from: Math.random()
+            property int way: Math.floor(Math.random() * 10000)
+            width: Math.round((front ? 120 + near * 30 : 130 + near * 110) * root.u)
+            height: width
+            clip: true
+            x: root.toasterAt(run, way, (index + 0.5) / count) * root.width
+            y: (root.height - root.barHeight + height) * run - height
+            Canvas {
+                width: bird.width * 6
+                height: bird.height
+                x: -bird.width * root.toasterPose(bird.run * bird.life / 75 + index * 3)
+                // Back from a game the drawing may be gone.
+                property bool here: !root.away
+                onHereChanged: if (here) requestPaint()
+                onPaint: {
+                    var c = getContext("2d");
+                    c.reset();
+                    for (var i = 0; i < 6; i++) {
+                        c.save();
+                        c.translate(i * height, 0);
+                        root.toaster(c, height, i / 5);
+                        c.restore();
+                    }
+                }
+            }
+            SequentialAnimation {
+                running: !root.away
+                paused: root.resting
+                loops: Animation.Infinite
+                NumberAnimation { target: bird; property: "run"; from: bird.from; to: 1; duration: bird.life * (1 - bird.from) }
+                ScriptAction { script: { bird.from = 0; bird.run = 0; bird.way = Math.floor(Math.random() * 10000); } }
+            }
+        }
+    }
+    Repeater {
+        model: root.motion && root.floating === "toaster" ? [false, false, false, false, false, false, false, false, false, false] : []
+        delegate: flyer
+    }
+
+    // ESCHER: solids that float and turn slowly, twelve behind the games and three small ones in front of them.
+    // One clock for all of them, 25 times a second; at each tick one half of them is drawn again.
+    property real escherTime: Math.random() * 1000
+    Timer {
+        interval: 40
+        repeat: true
+        running: root.motion && root.floating === "escher" && !root.away && !root.resting
+        onTriggered: root.escherTime += 0.04
+    }
+    Component {
+        id: polyhedron
+        Canvas {
+            property int number: modelData
+            property var kind: root.escherList()[number]
+            property var shape: root.escherShape(kind[0], kind[1], kind[2])
+            property int step: Math.floor(root.escherTime * 12.5 + number / 2)
+            property var at: root.escherAt(number, root.escherTime)
+            width: Math.round(kind[2] * root.u)
+            height: width
+            x: at[0] * (root.width + width) - width
+            y: at[1] * (root.height - root.barHeight + height) - height
+            onStepChanged: requestPaint()
+            onPaint: {
+                var c = getContext("2d");
+                c.reset();
+                root.escher(c, width, step / 12.5, shape, number);
+            }
+        }
+    }
+    Repeater {
+        model: root.motion && root.floating === "escher" ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : []
+        delegate: polyhedron
     }
 
     // The systems: the open one in the middle, its neighbors beside it.
@@ -1156,6 +1241,323 @@ FocusScope {
         c.restore();
     }
     // End of D12.
+    // Flying toasters: from here to the line "End of the flying toasters" the page and the cabinet's menu have the same code; a test compares them.
+    // A chrome toaster for two slices, empty, with the wings of a bird, drawn into a square with sides of s. pose: its wings, 0 all the way up to 1 all the
+    // way down. It flies to the lower left.
+    function toaster(c, s, pose) {
+        var deep = 1.5, wide = 0.98, high = 0.98, round = 0.25, foot = 0.13, unit = s * 0.268, i, j, k, p, q, g, a;
+        // A place on the screen. x: from its front to its back, y: from the far side to the near one, z: up.
+        function at(x, y, z) {
+            return [s * 0.4 + ((x - 0.35) * 0.8 + (y - 0.5) * 0.66) * unit, s * 0.735 + ((y - 0.5) * 0.36 - (x - 0.35) * 0.46 - z * 0.98) * unit];
+        }
+        function path(points) {
+            c.beginPath();
+            c.moveTo(points[0][0], points[0][1]);
+            for (var i = 1; i < points.length; i++)
+                c.lineTo(points[i][0], points[i][1]);
+        }
+        function shape(points, fill, line, thick) {
+            path(points);
+            c.closePath();
+            c.fillStyle = fill;
+            c.fill();
+            if (line) {
+                c.strokeStyle = line;
+                c.lineWidth = thick * unit;
+                c.stroke();
+            }
+        }
+        function shades(from, to, stops) {
+            var g = c.createLinearGradient(from[0], from[1], to[0], to[1]);
+            for (var i = 0; i < stops.length; i++)
+                g.addColorStop(stops[i][0], stops[i][1]);
+            return g;
+        }
+        // A wing: feathers that spread like a fan, the long ones at its end, and two rows of short ones over them. side: 1 the near wing, -1 the far one.
+        function wing(side) {
+            var reach = 1.05, down = 0.5 - 0.5 * Math.cos(Math.PI * pose), lift = 1.72 - down * 2.47;
+            // A place on the wing. u: along it, v: backwards. The end follows a little later than the rest.
+            function on(u, v) {
+                var bend = lift + (down - 0.45) * 0.55 * u - 0.12 * u, y = 0, z = 0;
+                for (var i = 0; i < 4; i++) {
+                    var turn = lift + (bend - lift) * (i + 0.5) / 4;
+                    y += Math.cos(turn) * u / 4;
+                    z += Math.sin(turn) * u / 4;
+                }
+                return at(0.42 + v, (side > 0 ? wide + 0.01 : -0.01) + side * y, 0.6 + z - 0.3 * v);
+            }
+            function feather(u, v, angle, length, thick, fill) {
+                // Not unshift: in the cabinet's Qt 5.15 it can lose an entry.
+                var left = [], right = [], sx = Math.sin(angle), cx = Math.cos(angle);
+                for (var i = 0; i <= 12; i++) {
+                    var t = Math.sin(i * Math.PI / 24), w = thick * Math.pow(Math.sin(Math.PI * (0.16 + 0.84 * Math.pow(t, 1.9))), 0.5), bow = 0.09 * length * t * t;
+                    left.push(on(u + sx * length * t + cx * w - bow * cx, v + cx * length * t - sx * w + bow * sx));
+                    right.push(on(u + sx * length * t - cx * w - bow * cx, v + cx * length * t + sx * w + bow * sx));
+                }
+                shape(left.concat(right.reverse()), fill, "#5f6f88", 0.022);
+            }
+            var dim = side < 0;
+            for (k = 0; k < 3; k++) {
+                var n = [9, 8, 6][k];
+                for (i = n - 1; i >= 0; i--) {
+                    q = i / (n - 1);
+                    feather(reach * (0.06 + 0.8 * q) * [1, 0.97, 0.94][k], 0.05, 0.1 + 1.12 * q * q, [0.46 + 0.36 * q, 0.31 + 0.18 * q, 0.19 + 0.08 * q][k], [0.082, 0.078, 0.072][k],
+                        dim ? ["#c3cede", "#d2dbe8", "#dfe6f0"][k] : [i % 2 ? "#e9eff8" : "#dde6f2", "#f4f8fd", "#ffffff"][k]);
+                }
+            }
+            // The front edge of the wing, thick at the body and thin at its end.
+            var top = [], under = [];
+            for (i = 0; i <= 10; i++) {
+                q = i / 10;
+                top.push(on(reach * 0.93 * q, -0.05 - 0.05 * Math.sin(Math.PI * q)));
+                under.push(on(reach * 0.93 * q, 0.12 - 0.17 * q));
+            }
+            shape(top.concat(under.reverse()), dim ? "#e3e9f2" : "#ffffff", "#5f6f88", 0.022);
+        }
+        c.save();
+        c.lineJoin = "round";
+        c.lineCap = "round";
+        wing(-1);
+        // The outline of its front, from the near bottom over the top to the far bottom.
+        var edge = [[wide, foot]];
+        for (i = 0; i <= 8; i++)
+            edge.push([wide - round + round * Math.cos(i * Math.PI / 16), high - round + round * Math.sin(i * Math.PI / 16)]);
+        for (i = 0; i <= 8; i++)
+            edge.push([round - round * Math.sin(i * Math.PI / 16), high - round + round * Math.cos(i * Math.PI / 16)]);
+        edge.push([0, foot]);
+        // Feet and base.
+        for (i = 0; i < 3; i++) {
+            p = at([0.12, 0.12, deep - 0.15][i], [0.14, wide - 0.1, wide - 0.1][i], 0);
+            c.fillStyle = "#0c0e13";
+            c.beginPath();
+            c.arc(p[0], p[1] + 0.02 * unit, 0.065 * unit, 0, Math.PI * 2);
+            c.fill();
+        }
+        shape([at(0, 0, 0.03), at(0, wide, 0.03), at(deep, wide, 0.03), at(deep, wide, foot + 0.04), at(0, wide, foot + 0.04), at(0, 0, foot + 0.04)], "#1b1f29", "#0c0e13", 0.03);
+        // The side: chrome that mirrors a bright sky, a dark horizon and the ground.
+        shape([at(0, wide, foot), at(0, wide, high - round), at(deep, wide, high - round), at(deep, wide, foot)],
+            shades(at(0.3, wide, high - round), at(0.52, wide, foot), [[0, "#dfe7f1"], [0.24, "#a9b6c8"], [0.42, "#4d5a70"], [0.5, "#36415a"], [0.56, "#8896ab"], [0.78, "#d3dce8"], [1, "#f6f9fd"]]));
+        // The rounded edges and the top, as far as they can be seen: the rest faces away.
+        var tones = ["#dfe7f1", "#eef3f9", "#ffffff", "#ffffff", "#e8eef6", "#c9d3e0", "#b4c0d0", "#b9c5d5", "#c3cedc"];
+        for (i = 1; i < 13; i++) {
+            p = edge[i];
+            q = edge[i + 1];
+            g = i < 9 ? tones[i - 1] : i === 9 ? shades(at(0, 0.5, high), at(deep, 0.5, high), [[0, "#dbe3ed"], [0.3, "#c0cbd9"], [0.62, "#eef3f9"], [1, "#a7b4c6"]]) : tones[Math.max(0, 18 - i)];
+            shape([at(0, p[0], p[1]), at(deep, p[0], p[1]), at(deep, q[0], q[1]), at(0, q[0], q[1])], g, i === 9 ? "" : g, 0.012);
+        }
+        // Two slots with a red glow, and nothing in them.
+        for (i = 0; i < 2; i++) {
+            a = i ? 0.55 : 0.28;
+            shape([at(0.2, a, high), at(deep - 0.2, a, high), at(deep - 0.2, a + 0.15, high), at(0.2, a + 0.15, high)], "#14161d", "#6c7a90", 0.045);
+            shape([at(0.25, a + 0.02, high), at(deep - 0.22, a + 0.02, high), at(deep - 0.22, a + 0.07, high), at(0.25, a + 0.07, high)],
+                shades(at(0.2, a, high), at(deep - 0.2, a, high), [[0, "#a3200f"], [0.5, "#ff6a2a"], [1, "#a3200f"]]));
+        }
+        // Its front with the lever and the knob.
+        var front = [];
+        for (i = 0; i < edge.length; i++)
+            front.push(at(0, edge[i][0], edge[i][1]));
+        shape(front, shades(at(0, 0.1, high), at(0, 0.75, foot), [[0, "#f4f7fb"], [0.3, "#c3cddb"], [0.52, "#8a98ad"], [0.6, "#dde5ef"], [1, "#aab6c7"]]), "#39445a", 0.03);
+        c.strokeStyle = "#12151c";
+        c.lineWidth = 0.06 * unit;
+        path([at(0, 0.5, 0.72), at(0, 0.5, 0.3)]);
+        c.stroke();
+        c.lineWidth = 0.13 * unit;
+        path([at(-0.09, 0.36, 0.66), at(-0.09, 0.64, 0.66)]);
+        c.stroke();
+        c.strokeStyle = "#566176";
+        c.lineWidth = 0.035 * unit;
+        path([at(-0.1, 0.37, 0.69), at(-0.1, 0.62, 0.69)]);
+        c.stroke();
+        p = at(-0.03, 0.8, 0.27);
+        c.fillStyle = "#12151c";
+        c.beginPath();
+        c.arc(p[0], p[1], 0.06 * unit, 0, Math.PI * 2);
+        c.fill();
+        // A dark line round all of it, so that it stands out from a light picture too.
+        c.strokeStyle = "#39445a";
+        c.lineWidth = 0.03 * unit;
+        path([at(0, wide, foot), at(deep, wide, foot), at(deep, wide, high - round)]);
+        for (i = 1; i < 14; i++) {
+            p = at(deep, edge[i][0], edge[i][1]);
+            c.lineTo(p[0], p[1]);
+        }
+        p = at(0, edge[13][0], edge[13][1]);
+        c.lineTo(p[0], p[1]);
+        c.stroke();
+        // The bright line where the light catches the edge.
+        c.strokeStyle = "rgba(255,255,255,0.9)";
+        c.lineWidth = 0.04 * unit;
+        path([at(0.08, edge[3][0], edge[3][1]), at(deep - 0.1, edge[3][0], edge[3][1])]);
+        c.stroke();
+        wing(1);
+        c.restore();
+    }
+    // Where a toaster is on its way. p: 0 above the screen to 1 below it; n: a number for this one way; lane: 0 to 1, so that they do not all fly in one place.
+    // Gives how far across it is (0 to 1; it starts beyond the right edge when it is more).
+    function toasterAt(p, n, lane) {
+        return 0.12 + 1.95 * lane + 0.1 * dice(n) - 1.12 * p;
+    }
+    // Which of its six pictures it shows: the wings go down and up again. beat: ten to a stroke.
+    function toasterPose(beat) {
+        var n = Math.floor(beat) % 10;
+        return n < 6 ? n : 10 - n;
+    }
+    // End of the flying toasters.
+    // ESCHER: from here to the line "End of ESCHER" the page and the cabinet's menu have the same code; a test compares them.
+    // Solids that float in space, as in a woodcut: the five Platonic ones and three more, some of them hollow. Each: which one, hollow or not, its size.
+    // 0 tetrahedron, 1 cube, 2 octahedron, 3 dodecahedron, 4 icosahedron, 5 star tetrahedron, 6 cuboctahedron, 7 rhombic dodecahedron.
+    // The last three are in front of the games.
+    function escherList() {
+        return [[4, true, 270], [0, false, 96], [1, false, 112], [2, false, 88], [3, false, 146], [4, false, 74], [5, false, 160], [2, true, 200], [6, false, 104], [1, true, 168], [7, false, 66], [0, false, 50], [3, false, 60], [1, false, 42], [2, false, 48]];
+    }
+    // The sides of a solid, each with its corners, the way it faces and the lines cut into it. All of it is at most 1 from the middle.
+    function escherShape(kind, hollow, size) {
+        var f = (1 + Math.sqrt(5)) / 2, axes = [], cube = [], ico = [], dode = [], edges = [], a, b, d, i, j, k, sides = [];
+        function dot(p, q) {
+            return p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+        }
+        function cross(p, q) {
+            return [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+        }
+        function mix(p, q, k) {
+            return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k];
+        }
+        function unit(p) {
+            return mix([0, 0, 0], p, 1 / Math.sqrt(dot(p, p)));
+        }
+        for (a = -1; a < 2; a += 2) {
+            axes.push([a, 0, 0], [0, a, 0], [0, 0, a]);
+            for (b = -1; b < 2; b += 2) {
+                cube.push([a, b, -1], [a, b, 1]);
+                edges.push([a, b, 0], [a, 0, b], [0, a, b]);
+                ico.push([0, a * f, b], [a * f, b, 0], [a, 0, b * f]);
+                dode.push([a, b, -1], [a, b, 1], [0, a / f, b * f], [a / f, b * f, 0], [a * f, 0, b / f]);
+            }
+        }
+        var four = cube.filter(function (p) { return p[0] * p[1] * p[2] > 0; }), other = cube.filter(function (p) { return p[0] * p[1] * p[2] < 0; });
+        var far = axes.map(function (p) { return mix([0, 0, 0], p, 2); });
+        // The corners, and the ways the sides face.
+        var made = [[four, other], [cube, axes], [axes, cube], [dode, ico], [ico, dode], [], [edges, axes.concat(cube)], [cube.concat(far), edges]][kind];
+        if (kind === 5)
+            for (i = 0; i < 8; i++)
+                for (j = 0; j < 3; j++) {
+                    a = [0, 0, 0];
+                    b = [0, 0, 0];
+                    a[j] = cube[i][j];
+                    b[(j + 1) % 3] = cube[i][(j + 1) % 3];
+                    sides.push(dot(cross(a, b), cube[i]) > 0 ? [cube[i], a, b] : [cube[i], b, a]);
+                }
+        else
+            for (i = 0; i < made[1].length; i++) {
+                var n = unit(made[1][i]), top = 0, on, u, v;
+                for (j = 0; j < made[0].length; j++)
+                    top = Math.max(top, dot(made[0][j], n));
+                on = made[0].filter(function (p) { return dot(p, n) > top - 0.001; });
+                // Round the side, seen from outside.
+                u = unit(mix(on[0], n, 0).map(function (x, k) { return x - n[k] * top; }));
+                v = cross(n, u);
+                on = on.map(function (p) { return [Math.atan2(dot(p, v), dot(p, u)), p]; });
+                on.sort(function (p, q) { return p[0] - q[0]; });
+                sides.push(on.map(function (p) { return p[1]; }));
+            }
+        var reach = 0, gap = (3.4 + size * 0.012) / (size * 0.47), out = [];
+        for (i = 0; i < sides.length; i++)
+            for (j = 0; j < sides[i].length; j++)
+                reach = Math.max(reach, Math.sqrt(dot(sides[i][j], sides[i][j])));
+        // One flat piece, with lines beside its first edge.
+        function piece(p) {
+            var e = unit(mix([0, 0, 0], [p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]], 1)), n = unit(cross(e, [p[2][0] - p[1][0], p[2][1] - p[1][1], p[2][2] - p[1][2]])), w = cross(n, e), high = p.map(function (q) { return dot(q, w) - dot(p[0], w); }), most = 0, cuts = [], h, i, j;
+            for (i = 0; i < p.length; i++)
+                most = Math.max(most, high[i]);
+            var count = Math.max(1, Math.round(most / gap));
+            for (h = 0.5; h < count; h++) {
+                var ends = [], at = most * h / count;
+                for (i = 0; i < p.length; i++) {
+                    j = (i + 1) % p.length;
+                    if (high[i] < at !== high[j] < at)
+                        ends.push(mix(p[i], p[j], (at - high[i]) / (high[j] - high[i])));
+                }
+                if (ends.length === 2)
+                    cuts.push(ends);
+            }
+            out.push({ p: p, n: n, e: e, cuts: cuts, gap: most / count });
+        }
+        for (i = 0; i < sides.length; i++) {
+            var p = sides[i].map(function (q) { return mix([0, 0, 0], q, 1 / reach); });
+            if (!hollow) {
+                piece(p);
+                continue;
+            }
+            // Beams along the edges: their outside, the wall in the opening and their inside.
+            var middle = [0, 0, 0], m = p.length, inner;
+            for (j = 0; j < m; j++)
+                middle = mix(middle, p[j], 1 / (j + 1));
+            inner = p.map(function (q) { return mix(q, middle, m === 3 ? 0.4 : 0.26); });
+            for (j = 0; j < m; j++) {
+                k = (j + 1) % m;
+                d = 0.86;
+                piece([p[j], p[k], inner[k], inner[j]]);
+                piece([inner[j], inner[k], mix([0, 0, 0], inner[k], d), mix([0, 0, 0], inner[j], d)]);
+                piece([mix([0, 0, 0], p[k], d), mix([0, 0, 0], p[j], d), mix([0, 0, 0], inner[j], d), mix([0, 0, 0], inner[k], d)]);
+            }
+        }
+        return out;
+    }
+    // Where solid number i is: 0 to 1 across and down, from just outside one edge to just outside the other. t: seconds.
+    function escherAt(i, t) {
+        var x = 0.17 + i * 0.6180339887 + t * (dice(i + 400) < 0.5 ? -1 : 1) * (0.006 + 0.008 * dice(i + 420)), y = 0.31 + i * 0.7548776662 + t * (dice(i + 440) < 0.5 ? -1 : 1) * (0.005 + 0.008 * dice(i + 460));
+        return [x - Math.floor(x), y - Math.floor(y)];
+    }
+    // Draws solid number i into a square with sides of s, turned as it is at t seconds.
+    function escher(c, s, t, shape, i) {
+        var ax = dice(i + 500) * 6.28 + t * (0.13 + 0.17 * dice(i + 520)), ay = dice(i + 540) * 6.28 + t * (0.16 + 0.2 * dice(i + 560)) * (i % 2 ? 1 : -1), sx = Math.sin(ax), cx = Math.cos(ax), sy = Math.sin(ay), cy = Math.cos(ay), r = s * 0.47, seen = [], j, k;
+        function turn(v) {
+            var z = v[2] * cy - v[0] * sy;
+            return [v[0] * cy + v[2] * sy, v[1] * cx - z * sx, v[1] * sx + z * cx];
+        }
+        for (j = 0; j < shape.length; j++) {
+            var n = turn(shape[j].n);
+            if (n[2] <= 0.01)
+                continue;
+            var p = shape[j].p.map(turn), deep = 0;
+            for (k = 0; k < p.length; k++)
+                deep += p[k][2] / p.length;
+            seen.push([deep, p, shape[j], Math.max(0, n[2] * 0.62 - n[0] * 0.42 - n[1] * 0.66), n[2]]);
+        }
+        seen.sort(function (a, b) { return a[0] - b[0]; });
+        c.save();
+        c.translate(s / 2, s / 2);
+        c.lineJoin = "round";
+        c.lineCap = "butt";
+        c.strokeStyle = "#11131d";
+        c.fillStyle = "#f0e8cd";
+        for (j = 0; j < seen.length; j++) {
+            var q = seen[j][1], cuts = seen[j][2].cuts, dark = 1.04 - 1.1 * seen[j][3];
+            c.beginPath();
+            c.moveTo(q[0][0] * r, q[0][1] * r);
+            for (k = 1; k < q.length; k++)
+                c.lineTo(q[k][0] * r, q[k][1] * r);
+            c.closePath();
+            c.fill();
+            c.lineWidth = Math.max(0.8, s * 0.007);
+            c.stroke();
+            // The darker the side, the thicker the lines in it. A side in full light has none.
+            if (dark < 0.12)
+                continue;
+            // Lines on a side that is seen at a slant are nearer to each other, so they are thinner.
+            var way = turn(seen[j][2].e), slant = seen[j][4] / Math.max(0.05, Math.sqrt(way[0] * way[0] + way[1] * way[1]));
+            c.lineWidth = Math.max(0.35, seen[j][2].gap * r * slant * 0.66 * Math.min(1, dark));
+            c.beginPath();
+            for (k = 0; k < cuts.length; k++) {
+                var a = turn(cuts[k][0]), b = turn(cuts[k][1]);
+                c.moveTo(a[0] * r, a[1] * r);
+                c.lineTo(b[0] * r, b[1] * r);
+            }
+            c.stroke();
+        }
+        c.restore();
+    }
+    // End of ESCHER.
     // The tile of the highlighted game holds the one set of pieces. They are moved about 30 times a second, not with every picture,
     // so that a border costs the cabinet as little as possible.
     property Item borderTile: null
@@ -1368,6 +1770,18 @@ FocusScope {
                 ScriptAction { script: rocket.aim() }
             }
         }
+    }
+
+    // ESCHER: the small solids in front of the games.
+    Repeater {
+        model: root.motion && root.floating === "escher" ? [12, 13, 14] : []
+        delegate: polyhedron
+    }
+
+    // Flying toasters: the small ones in front of the games.
+    Repeater {
+        model: root.motion && root.floating === "toaster" ? [true, true, true] : []
+        delegate: flyer
     }
 
     // Speed: the streaks in front of the games.
