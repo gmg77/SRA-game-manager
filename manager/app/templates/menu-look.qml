@@ -396,7 +396,7 @@ FocusScope {
     // Time for the sound before the game takes over.
     Timer { id: startDelay; interval: 400; onTriggered: root.starting.launch() }
 
-    // Animations, as chosen in the manager. floating: "rings", "embers", "stars", "snow", "fireworks", "lightning", "speed", "gem" or none.
+    // Animations, as chosen in the manager. floating: "rings", "embers", "stars", "snow", "blossom", "fireworks", "lightning", "speed", "gem", "d12" or none.
     // Everything that keeps moving stops while a game is in front.
     // It pauses while something covers the menu (a control picture, the intro) and when no button was pressed for a while,
     // so that a menu nobody uses is not drawn again and again.
@@ -594,7 +594,7 @@ FocusScope {
 
     // Rings and embers go up, snowflakes come down, stars twinkle where they are.
     Repeater {
-        model: root.motion && root.floating !== "" && root.floating !== "fireworks" && root.floating !== "lightning" && root.floating !== "speed" && root.floating !== "gem" ? 14 : 0
+        model: root.motion && root.floating !== "" && root.floating !== "blossom" && root.floating !== "fireworks" && root.floating !== "lightning" && root.floating !== "speed" && root.floating !== "gem" && root.floating !== "d12" ? 14 : 0
         Rectangle {
             id: bit
             property bool ring: root.floating === "rings"
@@ -636,6 +636,42 @@ FocusScope {
                 PauseAnimation { duration: index * 400 }
                 NumberAnimation { target: bit; property: "run"; from: 0; to: 1; duration: bit.life }
                 ScriptAction { script: { bit.run = 0; bit.fromX = Math.random(); bit.fromY = Math.random(); } }
+            }
+        }
+    }
+
+    // Cherry blossoms come down slowly behind the games: pink and white, small ones far away and large ones near.
+    // Each is drawn once, then only moved and turned.
+    Repeater {
+        model: root.motion && root.floating === "blossom" ? 14 : 0
+        Canvas {
+            id: flower
+            property real near: Math.random()
+            // Where it is on its way: 0 to 1. The first ones start at different heights.
+            property real run: 0
+            property real from: Math.random()
+            property int way: Math.floor(Math.random() * 10000)
+            property var at: root.blossomAt(run, way)
+            width: Math.round((34 + near * 52) * root.u)
+            height: width
+            x: at[0] * root.width - width / 2
+            y: (root.height - root.barHeight + height) * run - height
+            rotation: at[1]
+            opacity: at[2]
+            // Back from a game the drawing may be gone.
+            property bool here: !root.away
+            onHereChanged: if (here) requestPaint()
+            onPaint: {
+                var c = getContext("2d");
+                c.reset();
+                root.blossom(c, width, index % 4);
+            }
+            SequentialAnimation {
+                running: !root.away
+                paused: root.resting
+                loops: Animation.Infinite
+                NumberAnimation { target: flower; property: "run"; from: flower.from; to: 1; duration: (24000 - flower.near * 9000) * (1 - flower.from) }
+                ScriptAction { script: { flower.from = 0; flower.run = 0; flower.way = Math.floor(Math.random() * 10000); } }
             }
         }
     }
@@ -874,6 +910,252 @@ FocusScope {
         return list;
     }
     // End of the border effects.
+    // Cherry blossoms: from here to the line "End of the cherry blossoms" the page and the cabinet's menu have the same code; a test compares them.
+    // One blossom from the front, drawn into a square with sides of s. kind: 0 pink, 1 white with a pink middle, 2 a deeper pink, 3 white and pink with a second ring of petals.
+    function blossom(c, s, kind) {
+        var r = s * 0.47, turn = Math.PI * 2, i, k, n, g, a, far, bend, ring;
+        var tones = [["#e2447f", "#f9b4cd", "#fde3ec", "#f7a3c1"], ["#e4588c", "#fbdde7", "#ffffff", "#fbd3e0"], ["#cf2f6e", "#f48fb3", "#fac4d7", "#ee7ba5"], ["#d63c78", "#f8c3d6", "#fff4f8", "#f6aac6"]][kind];
+        c.save();
+        c.translate(s / 2, s / 2);
+        for (ring = kind === 3 ? 0 : 1; ring < 2; ring++)
+            for (i = 0; i < 5; i++) {
+                n = kind * 40 + ring * 20 + i;
+                c.save();
+                c.rotate((i + (ring ? 0 : 0.5) + (dice(n) - 0.5) * 0.16) * turn / 5);
+                far = r * (ring ? 0.9 + 0.1 * dice(n + 7) : 1) * (kind === 3 && ring ? 0.86 : 1);
+                bend = (dice(n + 13) - 0.5) * 0.1;
+                c.scale(far * (ring ? 0.8 : 0.9), far);
+                // A petal: narrow at the middle of the flower, round, with a small notch at its end.
+                c.beginPath();
+                c.moveTo(0, 0);
+                c.bezierCurveTo(-0.12, -0.16, -0.5, -0.34, -0.49, -0.66);
+                c.bezierCurveTo(-0.48, -0.88, -0.27, -1.02, -0.12, -0.98);
+                c.quadraticCurveTo(-0.05, -0.97, bend, -0.9);
+                c.quadraticCurveTo(0.06, -0.97, 0.14, -0.99);
+                c.bezierCurveTo(0.3, -1.01, 0.48, -0.86, 0.49, -0.64);
+                c.bezierCurveTo(0.5, -0.34, 0.12, -0.16, 0, 0);
+                c.closePath();
+                g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+                g.addColorStop(0, tones[0]);
+                g.addColorStop(0.3, tones[1]);
+                g.addColorStop(0.66, tones[2]);
+                g.addColorStop(1, tones[3]);
+                c.fillStyle = g;
+                c.fill();
+                c.lineWidth = 0.025;
+                c.strokeStyle = "rgba(190,60,110,0.35)";
+                c.stroke();
+                // Fine veins.
+                c.lineWidth = 0.014;
+                c.strokeStyle = "rgba(214,80,130,0.22)";
+                for (k = -2; k < 3; k++) {
+                    c.beginPath();
+                    c.moveTo(k * 0.03, -0.2);
+                    c.quadraticCurveTo(k * 0.13, -0.5, k * 0.14, -0.8);
+                    c.stroke();
+                }
+                c.restore();
+            }
+        // The threads in the middle, each with a small golden or red end.
+        for (i = 0; i < 15; i++) {
+            n = kind * 40 + i;
+            a = (i + 0.7 * dice(n + 300)) * turn / 15;
+            far = r * (0.3 + 0.26 * dice(n + 330));
+            bend = a + (dice(n + 360) - 0.5) * 0.7;
+            c.lineWidth = Math.max(0.5, r * 0.022);
+            c.strokeStyle = "#d8487f";
+            c.beginPath();
+            c.moveTo(0, 0);
+            c.quadraticCurveTo(Math.cos(bend) * far * 0.55, Math.sin(bend) * far * 0.55, Math.cos(a) * far, Math.sin(a) * far);
+            c.stroke();
+            c.fillStyle = i % 3 ? "#f2b233" : "#b3344f";
+            c.beginPath();
+            c.arc(Math.cos(a) * far, Math.sin(a) * far, Math.max(0.7, r * 0.042), 0, turn);
+            c.fill();
+        }
+        c.fillStyle = "#a81f52";
+        c.beginPath();
+        c.arc(0, 0, r * 0.085, 0, turn);
+        c.fill();
+        c.restore();
+    }
+    // Where a blossom is on its way down. p: 0 at the top to 1 at the bottom; n: a number for this one way. It sways to the left and right, and turns
+    // one way round, faster while it swings. Gives the place across (0 to 1), the turn in degrees and how clear it is.
+    function blossomAt(p, n) {
+        var swing = Math.sin((p * (2 + Math.floor(dice(n) * 3)) + dice(n + 0.3)) * Math.PI * 2);
+        return [0.02 + 0.96 * dice(n + 0.6) + swing * (0.025 + 0.03 * dice(n + 0.9)),
+            dice(n + 1.2) * 360 + (dice(n + 1.5) < 0.5 ? -1 : 1) * p * (360 + 540 * dice(n + 1.8)) + swing * 22,
+            p < 0.86 ? 1 : (1 - p) / 0.14];
+    }
+    // End of the cherry blossoms.
+    // D12: from here to the line "End of D12" the page and the cabinet's menu have the same code; a test compares them.
+    // A twelve-sided die that grows into its three stellations and back. All four forms are the same 62 points, only nearer to the middle or farther
+    // from it: 12 over the middles of the faces (0 to 11), 20 at the corners (12 to 31) and 30 at the middles of the edges (32 to 61).
+    function d12Shape() {
+        var f = (1 + Math.sqrt(5)) / 2, faces = [], corners = [], middles = [], edges = [], i, j, k, m, a, b, c, e;
+        function dot(p, q) {
+            return p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+        }
+        function unit(p) {
+            var n = Math.sqrt(dot(p, p));
+            return [p[0] / n, p[1] / n, p[2] / n];
+        }
+        for (a = -1; a < 2; a += 2)
+            for (b = -1; b < 2; b += 2) {
+                faces.push(unit([0, a * f, b]), unit([a * f, b, 0]), unit([a, 0, b * f]));
+                corners.push(unit([a, b, -1]), unit([a, b, 1]), unit([0, a / f, b * f]), unit([a / f, b * f, 0]), unit([a * f, 0, b / f]));
+            }
+        // An edge: its two corners and the two faces beside it.
+        for (i = 0; i < 20; i++)
+            for (j = 0; j < i; j++)
+                if (dot(corners[i], corners[j]) > 0.7) {
+                    e = [i + 12, j + 12];
+                    for (k = 0; k < 12; k++)
+                        if (dot(faces[k], corners[i]) > 0.7 && dot(faces[k], corners[j]) > 0.7)
+                            e.push(k);
+                    edges.push(e);
+                    middles.push(unit([corners[i][0] + corners[j][0], corners[i][1] + corners[j][1], corners[i][2] + corners[j][2]]));
+                }
+        var at = faces.concat(corners, middles), out = { at: at, sides: [], spikes: [], tips: [], all: [], lines: [[], [], []] };
+        // Every side has its points in the same order, seen from outside.
+        function add(list, p, q, r) {
+            a = at[p];
+            b = at[q];
+            c = at[r];
+            var way = a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+            list.push(way > 0 ? [p, q, r] : [p, r, q]);
+        }
+        for (i = 0; i < 30; i++) {
+            e = edges[i];
+            m = i + 32;
+            out.lines[0].push([e[0], m, e[1]]);
+            out.lines[1].push([e[2], m, e[3]]);
+            for (j = 0; j < 2; j++) {
+                add(out.spikes, e[2 + j], e[0], e[1]);
+                add(out.tips, e[j], e[2], e[3]);
+                for (k = 0; k < 2; k++)
+                    add(out.all, m, e[j], e[2 + k]);
+            }
+        }
+        for (i = 0; i < 12; i++) {
+            // The five corners of a face, one after the other.
+            var next = {}, ring = [];
+            for (j = 0; j < 60; j++)
+                if (out.spikes[j][0] === i)
+                    next[out.spikes[j][1]] = out.spikes[j][2];
+            for (k in next) {
+                out.lines[2].push([i, +k]);
+                m = +k;
+            }
+            for (j = 0; j < 5; j++) {
+                ring.push(m);
+                m = next[m];
+            }
+            out.sides.push(ring);
+        }
+        return out;
+    }
+    // How far the three kinds of points are from the middle in each form, and the size it is shown at: dodecahedron, small stellated dodecahedron,
+    // great dodecahedron, great stellated dodecahedron. Then how clear the three kinds of lines are: those of the die, between the tips, and up to the tips.
+    function d12Form(n) {
+        return [[1.37638, 1.73205, 1.61803, 0.45, 1, 0, 0], [3.07768, 1.73205, 1.61803, 0.32, 1, 0, 1], [3.07768, 1.73205, 2.61803, 0.3, 0, 1, 1], [3.07768, 7.33708, 2.61803, 0.1363, 0, 1, 1]][n % 4];
+    }
+    // Each form stays for three seconds, then takes two to become the next one. Gives the form, and how far it is on its way to the next (0 to 1).
+    function d12Stage(t) {
+        var w = t / 5, n = Math.floor(w), p = Math.max(0, (w - n - 0.6) / 0.4);
+        return [n % 4, p * p * (3 - 2 * p)];
+    }
+    // Where it is: 0 to 1 across and down.
+    function d12At(t) {
+        return [0.5 + 0.46 * Math.sin(t * 0.11 + 0.6), 0.5 + 0.44 * Math.sin(t * 0.157 + 0.4)];
+    }
+    // Draws it into a square with sides of s. t: seconds. shape: from d12Shape. main, high: two colors of the theme, "#rrggbb".
+    function d12(c, s, t, shape, main, high) {
+        var stage = d12Stage(t), n = stage[0], p = stage[1], from = d12Form(n), to = d12Form(n + 1), size = s * 0.47, far = [], i, j, k, q, v, x, y, z;
+        for (i = 0; i < 3; i++)
+            far.push(from[i] * from[3] * (1 - p) + to[i] * to[3] * p);
+        // Every point of the shape, turned; then where it is on the screen, a little larger when it is near.
+        var ax = t * 0.37, ay = t * 0.53, sx = Math.sin(ax), cx = Math.cos(ax), sy = Math.sin(ay), cy = Math.cos(ay), body = [], turned = [], seen = [];
+        function turn(v) {
+            var x = v[0] * cy + v[2] * sy, z = v[2] * cy - v[0] * sy;
+            return [x, v[1] * cx - z * sx, v[1] * sx + z * cx];
+        }
+        for (i = 0; i < 62; i++) {
+            k = far[i < 12 ? 0 : i < 32 ? 1 : 2];
+            v = shape.at[i];
+            v = [v[0] * k, v[1] * k, v[2] * k];
+            body.push(v);
+            v = turn(v);
+            turned.push(v);
+            k = size / (1 - 0.2 * v[2]);
+            seen.push([s / 2 + v[0] * k, s / 2 + v[1] * k]);
+        }
+        function rgb(tone) {
+            return [parseInt(tone.substr(1, 2), 16), parseInt(tone.substr(3, 2), 16), parseInt(tone.substr(5, 2), 16)];
+        }
+        function mix(a, b, k) {
+            return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+        }
+        function css(a) {
+            return "rgb(" + Math.round(a[0]) + "," + Math.round(a[1]) + "," + Math.round(a[2]) + ")";
+        }
+        var white = [255, 255, 255], bright = rgb(high), deep = mix(rgb(main), bright, 0.3), pale = mix(bright, white, 0.55), line = css(mix(bright, white, 0.5));
+        function lines(front) {
+            c.strokeStyle = line;
+            for (var i = 0; i < 3; i++) {
+                var clear = from[4 + i] * (1 - p) + to[4 + i] * p;
+                if (clear < 0.02)
+                    continue;
+                c.globalAlpha = clear * (front ? 0.95 : 0.3);
+                c.lineWidth = s * (front ? 0.007 : 0.0045);
+                c.beginPath();
+                for (var j = 0; j < shape.lines[i].length; j++) {
+                    var l = shape.lines[i][j], z = 0;
+                    for (var k = 0; k < l.length; k++)
+                        z += turned[l[k]][2];
+                    if (z > 0 !== front)
+                        continue;
+                    c.moveTo(seen[l[0]][0], seen[l[0]][1]);
+                    for (k = 1; k < l.length; k++)
+                        c.lineTo(seen[l[k]][0], seen[l[k]][1]);
+                }
+                c.stroke();
+            }
+        }
+        c.save();
+        c.lineJoin = "round";
+        c.lineCap = "round";
+        lines(false);
+        // As few sides as the form needs, the far ones first. A side has the color of the way it faces, so that parts of one plane look like one.
+        var sides = p > 0 ? [shape.spikes, shape.all, shape.tips, shape.all][n] : [shape.sides, shape.spikes, shape.tips, shape.tips][n], order = [];
+        for (i = 0; i < sides.length; i++)
+            order.push([turned[sides[i][0]][2] + turned[sides[i][1]][2] + turned[sides[i][2]][2], sides[i]]);
+        order.sort(function (a, b) { return a[0] - b[0]; });
+        for (i = 0; i < order.length; i++) {
+            q = order[i][1];
+            v = body[q[0]];
+            var a = body[q[1]], b = body[q[2]];
+            x = (a[1] - v[1]) * (b[2] - v[2]) - (a[2] - v[2]) * (b[1] - v[1]);
+            y = (a[2] - v[2]) * (b[0] - v[0]) - (a[0] - v[0]) * (b[2] - v[2]);
+            z = (a[0] - v[0]) * (b[1] - v[1]) - (a[1] - v[1]) * (b[0] - v[0]);
+            k = Math.sqrt(x * x + y * y + z * z) || 1;
+            k = [x / k, y / k, z / k];
+            v = turn(k);
+            var tone = 0.5 + 0.5 * Math.sin(k[0] * 5 + k[1] * 3 + k[2] * 4), light = Math.max(0, v[2] * 0.75 - v[1] * 0.55 - v[0] * 0.37), front = v[2] > 0.2 * (v[0] * turned[q[0]][0] + v[1] * turned[q[0]][1] + v[2] * turned[q[0]][2]);
+            tone = tone < 0.5 ? mix(deep, bright, tone * 2) : mix(bright, pale, tone * 2 - 1);
+            c.globalAlpha = front ? 0.22 + 0.28 * light : 0.14;
+            c.fillStyle = css(mix(tone, white, 0.6 * Math.pow(light, 8)));
+            c.beginPath();
+            c.moveTo(seen[q[0]][0], seen[q[0]][1]);
+            for (j = 1; j < q.length; j++)
+                c.lineTo(seen[q[j]][0], seen[q[j]][1]);
+            c.closePath();
+            c.fill();
+        }
+        lines(true);
+        c.restore();
+    }
+    // End of D12.
     // The tile of the highlighted game holds the one set of pieces. They are moved about 30 times a second, not with every picture,
     // so that a border costs the cabinet as little as possible.
     property Item borderTile: null
@@ -1153,6 +1435,33 @@ FocusScope {
         onTriggered: {
             for (var i = 0; i < gems.count; i++)
                 gems.itemAt(i).next();
+        }
+    }
+
+    // D12 wanders over the menu in front of the games, which can be seen through it. It is drawn 25 times a second, to cost less.
+    Repeater {
+        model: root.motion && root.floating === "d12" ? 1 : 0
+        Canvas {
+            id: die
+            property var shape: root.d12Shape()
+            property real time: 0
+            property var at: root.d12At(time)
+            width: Math.round(340 * root.u)
+            height: width
+            x: at[0] * (root.width - width)
+            y: at[1] * (root.height - root.barHeight - height)
+            onTimeChanged: requestPaint()
+            onPaint: {
+                var c = getContext("2d");
+                c.reset();
+                root.d12(c, width, time, shape, "" + root.lookMain, "" + root.lookHigh);
+            }
+            Timer {
+                interval: 40
+                repeat: true
+                running: !root.away && !root.resting
+                onTriggered: die.time += 0.04
+            }
         }
     }
 

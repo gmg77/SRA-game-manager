@@ -93,13 +93,17 @@ class MenuLookTest(unittest.TestCase):
         """Raise both when menu-look.qml changes in a way that sticks with an older one need."""
         self.assertEqual(re.search(r"^// version: (\d+)$", self.menu, re.M)[1], re.search(r"const LOOK_VERSION=(\d+)", self.page)[1])
 
-    def test_the_border_effects_are_the_same_in_the_page_and_the_menu(self):
-        def code(text):
-            part = text[text.index("// Border effects: from here"):text.index("// End of the border effects.")]
+    def test_the_drawn_effects_are_the_same_in_the_page_and_the_menu(self):
+        def code(text, start, end):
+            part = text[text.index(start):text.index(end)]
             return [line.strip() for line in part.splitlines() if line.strip()]
 
-        self.assertEqual(code(self.page), code(self.menu))
-        self.assertGreater(len(code(self.page)), 150)
+        for start, end, least in (("// Border effects: from here", "// End of the border effects.", 150),
+                                  ("// Cherry blossoms: from here", "// End of the cherry blossoms.", 60),
+                                  ("// D12: from here", "// End of D12.", 150)):
+            with self.subTest(start):
+                self.assertEqual(code(self.page, start, end), code(self.menu, start, end))
+                self.assertGreater(len(code(self.page, start, end)), least)
 
     def test_the_place_is_saved_after_a_rest_and_at_once_before_a_game(self):
         self.assertIn("Timer { id: placeRest; interval: 1000; onTriggered: root.rememberNow() }", self.menu)

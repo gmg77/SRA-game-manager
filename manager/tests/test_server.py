@@ -654,6 +654,118 @@ class ConsoleDataTest(Running):
                 self.assertIsInstance(g["labels"], dict, where)
 
 
+class FindPortTest(unittest.TestCase):
+    """Which port a start takes. Ports of its own, so a manager in use on 8795 is left alone."""
+
+    def setUp(self):
+        def free(port):
+            with socket.socket() as s:
+                try:
+                    s.bind(("127.0.0.1", port))
+                    return True
+                except OSError:
+                    return False
+        first = next(p for p in range(42000 + os.getpid() % 5000, 60000, 3) if all(free(p + i) for i in range(3)))
+        self.ports = range(first, first + 3)
+        for patch in (mock.patch.object(server, "PORTS", self.ports), mock.patch.object(server, "PORT", first),
+                      mock.patch.object(server.Handler, "log_message", lambda *_: None)):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def serve(self, port, handler, host="127.0.0.1"):
+        httpd = server.ThreadingHTTPServer((host, port), handler) if handler is not server.Handler else server.Server((host, port), handler)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        self.addCleanup(httpd.server_close)
+        self.addCleanup(httpd.shutdown)
+
+    def program(self, page=b"hello", about=None):
+        """Another program: its page, and its answer to /about (404 when None)."""
+        class Other(server.SimpleHTTPRequestHandler):
+            def do_GET(self):
+                body = about if self.path == "/about" else page
+                self.send_response(200 if body is not None else 404)
+                self.end_headers()
+                self.wfile.write(body or b"")
+
+            def log_message(self, *_):
+                pass
+        return Other
+
+    def found(self):
+        httpd, port, why = server.find_port()
+        if httpd:
+            httpd.server_close()
+        return bool(httpd), port, why
+
+    def test_the_usual_port_when_it_is_free(self):
+        self.assertEqual(self.found(), (True, self.ports[0], None))
+
+    def test_a_running_copy_is_found(self):
+        self.serve(self.ports[0], server.Handler)
+        self.assertEqual(self.found(), (False, self.ports[0], "same"))
+
+    def test_another_version_is_told_apart(self):
+        about = json.dumps({"app": server.NAME, "version": "older"}).encode()
+        self.serve(self.ports[0], self.program(about=about))
+        self.assertEqual(self.found(), (False, self.ports[0], "other"))
+
+    def test_a_copy_from_before_about_is_known_by_its_page(self):
+        with open(os.path.join(server.APP, "index.html"), "rb") as f:
+            page = f.read()
+        self.serve(self.ports[0], self.program(page))
+        self.assertEqual(self.found(), (False, self.ports[0], "other"))
+
+    def test_the_next_port_when_another_program_has_it(self):
+        for about in (None, b"not json", b"[1]", b'{"app":"Something else"}'):
+            with self.subTest(about=about):
+                self.assertIsNone(self.port_of(self.program(about=about)))
+
+    def port_of(self, handler):
+        httpd = server.ThreadingHTTPServer(("127.0.0.1", self.ports[0]), handler)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        try:
+            self.assertEqual(self.found(), (True, self.ports[1], None))
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+
+    def test_a_program_on_all_addresses_or_ipv6_only_counts(self):
+        self.serve(self.ports[0], self.program(), "0.0.0.0")
+        self.assertEqual(self.found(), (True, self.ports[1], None))
+        if not socket.has_ipv6:
+            return
+        six = socket.socket(socket.AF_INET6)
+        self.addCleanup(six.close)
+        try:
+            six.bind(("::1", self.ports[1]))
+        except OSError:
+            return
+        six.listen()
+        self.assertEqual(self.found(), (True, self.ports[2], None))
+
+    def test_a_program_that_never_answers(self):
+        with socket.socket() as quiet:
+            quiet.bind(("127.0.0.1", self.ports[0]))
+            quiet.listen()
+            self.assertEqual(self.found(), (True, self.ports[1], None))
+
+    def test_a_port_windows_keeps_for_itself(self):
+        real = server.Server
+
+        def refuse(address, handler):
+            if address[1] == self.ports[0]:
+                raise PermissionError(13, "not allowed")
+            return real(address, handler)
+        with mock.patch.object(server, "Server", refuse):
+            self.assertEqual(self.found(), (True, self.ports[1], None))
+
+    def test_no_port_is_free(self):
+        for p in self.ports:
+            self.serve(p, self.program())
+        self.assertEqual(self.found()[:2], (False, None))
+        self.assertTrue(self.found()[2])
+
+
 class UsbMatchTest(Running):
     """Free space of the stick: /usb/match. Nothing is written. The drives searched are temporary folders only
     (SONICRETROARCH_TEST_DRIVE_ROOTS), so no real drive is read or written."""

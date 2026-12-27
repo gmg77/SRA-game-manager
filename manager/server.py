@@ -3,12 +3,14 @@
 Most of this comes from SonicEncoder's server.py (github.com/gmg77/SonicEncoder): the host check, shutdown, the artwork relay,
 and the arcade list download. Team Encoder's Sega packages are not handled here.
 """
+import hashlib
 import http.client
 import json
 import os
 import re
 import signal
 import shutil
+import socket
 import ssl
 import subprocess
 import sys
@@ -23,6 +25,10 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 # The browser ties its storage to this address. SonicEncoder uses 8791, so both can run at once.
 PORT = 8795
+# The usual port first. The others only when another program has it, or Windows keeps it for itself.
+PORTS = range(PORT, PORT + 5)
+# How a copy that is already running tells another copy that it is this manager (GET /about).
+NAME = "SonicRetroARCH manager"
 # Only this computer can connect.
 BIND = os.environ.get("SONICRETROARCH_BIND", "127.0.0.1")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -77,7 +83,9 @@ ARCADE_LISTS = {
 ARCADE_NAMES = {"fbneo": "FinalBurn Neo", "mame2003plus": "MAME 2003-Plus", "mame2010": "MAME 2010"}
 # A download must say it is for the right MAME version, so a list for other sets is never used.
 ARCADE_VERSIONS = {"mame2010": (re.compile(r'<mame build="0\.139\b'), "MAME 0.139")}
-URL = f"http://localhost:{PORT}/"
+with open(os.path.abspath(__file__), "rb") as _f:
+    # Read at the start: a running copy keeps the code it was started with.
+    CODE = _f.read()
 # The largest picture or answer passed on from an artwork site.
 ARTWORK_LIMIT = 8 << 20
 # How a picture starts, whatever the site calls it.
@@ -224,6 +232,8 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json(names) if names else self.send_error(502, "The list of logos could not be read")
         elif m := LAUNCHBOX_LOGO.fullmatch(self.path):
             self.artwork(f"{LAUNCHBOX_IMAGES}/{m[1]}")
+        elif path == "/about":
+            self.send_json({"app": NAME, "version": version()})
         elif path == "/launchbox":
             self.send_json(launchbox_status())
         elif path == "/arcade/lists":
@@ -804,6 +814,70 @@ class Server(ThreadingHTTPServer):
     allow_reuse_address = os.name != "nt"
 
 
+def url(port):
+    return f"http://localhost:{port}/"
+
+
+def version():
+    """The same for two copies with the same server and the same page. The page is read now, as a running copy also serves the page of now."""
+    with open(os.path.join(APP, "index.html"), "rb") as f:
+        return hashlib.sha256(CODE + f.read()).hexdigest()[:16]
+
+
+def answers(port):
+    """True when a program listens on this port. On Windows a port can be taken twice without an error, when the other program
+    listens on all addresses or only on ::1, and then "localhost" in the browser may lead to that one."""
+    for host in ("127.0.0.1", "::1"):
+        try:
+            socket.create_connection((host, port), timeout=0.2).close()
+            return True
+        except OSError:
+            pass
+    return False
+
+
+def running(port):
+    """What is on a port that is in use: "same" for a copy like this one, "other" for another version of this manager, None for
+    another program."""
+    def ask(path):
+        c = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
+        try:
+            c.request("GET", path, headers={"Host": f"localhost:{port}"})
+            r = c.getresponse()
+            return r.status, r.read(1 << 16)
+        finally:
+            c.close()
+    try:
+        status, body = ask("/about")
+        if status == 200:
+            try:
+                about = json.loads(body)
+            except ValueError:
+                about = None
+            if isinstance(about, dict) and about.get("app") == NAME:
+                return "same" if about.get("version") == version() else "other"
+        # Copies from before /about are known by their page.
+        status, body = ask("/")
+        return "other" if status == 200 and b"<title>SonicRetroARCH" in body else None
+    except (OSError, http.client.HTTPException):
+        return None
+
+
+def find_port():
+    """(server, port, None) on the first free port, or (None, port, "same" or "other") when this manager runs already, or
+    (None, None, the last error) when no port is free."""
+    problem = "in use by another program"
+    for port in PORTS:
+        if not answers(port):
+            try:
+                return Server((BIND, port), Handler), port, None
+            except OSError as e:
+                problem = e
+        if found := running(port):
+            return None, port, found
+    return None, None, problem
+
+
 def use_system_certificates():
     """Python from python.org has no certificates on a Mac until an extra step is run. Use the system's."""
     context = ssl.create_default_context()
@@ -835,28 +909,39 @@ def find_browser():
     return None
 
 
-def open_browser():
+def open_browser(address):
     """The page needs Chrome or Edge, so prefer those over the default browser."""
     if command := find_browser():
         # Its own session, so Ctrl+C here does not close the browser.
-        subprocess.Popen([*command, URL], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        subprocess.Popen([*command, address], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                          start_new_session=True)
     else:
         print("Chrome, Edge or Chromium was not found. Other browsers cannot write to the USB.")
-        webbrowser.open(URL)
+        webbrowser.open(address)
 
 
 if __name__ == "__main__":
     signal.signal(signal.SIGTERM, lambda *_: sys.exit())
     use_system_certificates()
-    try:
-        server = Server((BIND, PORT), Handler)
-    except OSError as e:
-        sys.exit(f"Could not use port {PORT} ({e}).\nThe manager may already be running: try {URL}")
-    print(f"SonicRetroARCH arcade manager: {URL}")
+    server, port, found = find_port()
+    if found == "other":
+        sys.exit(f"Another version of this manager is already running: {url(port)}\n"
+                 "Click Shut down on its page, then start this one again.")
+    if found == "same":
+        print(f"The manager is already running: {url(port)}")
+        if "--no-browser" not in sys.argv:
+            open_browser(url(port))
+        sys.exit()
+    if not server:
+        sys.exit(f"Could not use any of the ports {PORTS[0]} to {PORTS[-1]} ({found}).\n"
+                 "Close programs that may use them, or restart the computer, and try again.")
+    if port != PORT:
+        print(f"Port {PORT} is in use by another program, so this uses {port}.")
+        PORT = port
+    print(f"SonicRetroARCH arcade manager: {url(port)}")
     print("Keep this window open while you use it. To stop, click Shut down on the page or press Ctrl+C here.")
     if "--no-browser" not in sys.argv:
-        open_browser()
+        open_browser(url(port))
     try:
         server.serve_forever()
     except KeyboardInterrupt:
