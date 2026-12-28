@@ -397,7 +397,7 @@ FocusScope {
     // Time for the sound before the game takes over.
     Timer { id: startDelay; interval: 400; onTriggered: root.starting.launch() }
 
-    // Animations, as chosen in the manager. floating: "rings", "embers", "stars", "snow", "blossom", "fireworks", "lightning", "speed", "gem", "d12", "toaster", "escher" or none.
+    // Animations, as chosen in the manager. floating: "rings", "embers", "stars", "snow", "blossom", "fireworks", "lightning", "speed", "gem", "d12", "toaster", "escher", "matrix" or none.
     // Everything that keeps moving stops while a game is in front.
     // It pauses while something covers the menu (a control picture, the intro) and when no button was pressed for a while,
     // so that a menu nobody uses is not drawn again and again.
@@ -595,7 +595,7 @@ FocusScope {
 
     // Rings and embers go up, snowflakes come down, stars twinkle where they are.
     Repeater {
-        model: root.motion && root.floating !== "" && root.floating !== "blossom" && root.floating !== "fireworks" && root.floating !== "lightning" && root.floating !== "speed" && root.floating !== "gem" && root.floating !== "d12" && root.floating !== "toaster" && root.floating !== "escher" ? 14 : 0
+        model: root.motion && root.floating !== "" && root.floating !== "blossom" && root.floating !== "fireworks" && root.floating !== "lightning" && root.floating !== "speed" && root.floating !== "gem" && root.floating !== "d12" && root.floating !== "toaster" && root.floating !== "escher" && root.floating !== "matrix" ? 14 : 0
         Rectangle {
             id: bit
             property bool ring: root.floating === "rings"
@@ -760,6 +760,40 @@ FocusScope {
     Repeater {
         model: root.motion && root.floating === "escher" ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : []
         delegate: polyhedron
+    }
+
+    // Matrix: streams of signs that rain down behind the games. Each has a small canvas of its own, which is drawn only when its first sign
+    // goes on to the next row, about 5 times a second.
+    property real matrixTime: Math.random() * 1000
+    property var signs: motion && floating === "matrix" ? matrixSigns() : null
+    Timer {
+        interval: 40
+        repeat: true
+        running: root.motion && root.floating === "matrix" && !root.away && !root.resting
+        onTriggered: root.matrixTime += 0.04
+    }
+    Repeater {
+        model: root.signs ? root.matrixStreams() : []
+        Canvas {
+            property var one: modelData
+            property real size: one[1] * root.u
+            property int rows: Math.ceil((root.height - root.barHeight) / size)
+            property int step: Math.floor(root.matrixTime * one[2])
+            property color tone: root.lookHigh
+            width: Math.ceil(size * 1.2)
+            height: Math.ceil(size * (one[3] + 1))
+            y: -height
+            onStepChanged: requestPaint()
+            onToneChanged: requestPaint()
+            onPaint: {
+                // It is moved here, so that its place and its picture change together.
+                var at = root.matrixAt(index, one, step, rows), c = getContext("2d");
+                x = at[2] * root.width - size * 0.6;
+                y = (at[1] - one[3] + 1) * size;
+                c.reset();
+                root.matrix(c, root.signs, one, index, at[0], at[1], rows, size, String(tone), one[4]);
+            }
+        }
     }
 
     // The systems: the open one in the middle, its neighbors beside it.
@@ -1559,6 +1593,123 @@ FocusScope {
         c.restore();
     }
     // End of ESCHER.
+    // Matrix: from here to the line "End of Matrix" the page and the cabinet's menu have the same code; a test compares them.
+    // Streams of signs that rain down. The first sign of a stream is the brightest; those left behind it stay where they are, change now and then and fade.
+    // The signs are drawn, as the cabinet may not have the letters. Each is its name and its lines on a field of 6 by 8: two digits for a corner, a space
+    // where the pen is lifted. Latin and digits, Russian, katakana, simple Chinese and Korean signs, and the signs of search patterns.
+    function matrixSigns() {
+        var all = ["A083068 1555", "B0008 004051534404 4465674808", "C6150100107185867", "D00406266480800", "E60000868 0454", "F600008 0454", "G61501001071858676434", "H0008 6068 0464",
+            "I1050 3038 1858", "J6067581807", "K0008 600468", "L000868", "M0800346068", "N08006860", "O105061675818070110", "P08005061635404", "Q105061675818070110 4668", "R08005061635404 3468",
+            "S615010010314546567581807", "T0060 3038", "U000718586760", "V003860", "W0018345860", "X0068 6008", "Y003460 3438", "Z00600868",
+            "0105061675818070110 5216", "1123038 1858", "201105061630868", "3006033536467581807", "448400666", "5600003536467581807", "650100107185867655404", "7006028",
+            "8105061635414030110 1405071858676554", "964140301105061675818",
+            "\u04116000085867655404", "\u0413600008", "\u041408066668 16205056", "\u04163038 0068 6008", "\u041701105061635424 546567581807", "\u041800086068", "\u041902086268 2040",
+            "\u041b0817206068", "\u041f08006068", "\u04243038 115162655616050211", "\u042600075750 576768", "\u042700031464 6068", "\u042800086860 3038", "\u042900075750 2027 576768",
+            "\u042a0020285867655424", "\u042b00083847453404 6068", "\u042c00085867655404", "\u042d0110506167581807 2464", "\u042e0008 0424 305061675838272130", "\u042f68601001031464 3408",
+            "\u30a2016143 333518", "\u30a4503305 3338", "\u30a63032 040262644728", "\u30a81151 3137 0767", "\u30aa0262 404838 4207", "\u30ab02625848 302508", "\u30ad0261 0564 2048",
+            "\u30af2004 21615518", "\u30b12004 1262 424528", "\u30b3016168 0767", "\u30b50262 1015 505528", "\u30b71021 0314 084662", "\u30b901514408 4568", "\u30bb036245 20273868",
+            "\u30bd0113 605528", "\u30bf2004 21615518 2345", "\u30c15011 0464 313518", "\u30c40113 3143 605528", "\u30c61050 0363 333518", "\u30c82028 2355", "\u30ca0363 303518",
+            "\u30cb1151 0767", "\u30cc01514508 1357", "\u30cd3031 025206 3438 4466", "\u30ce604508", "\u30cf2108 4168", "\u30d200071868 0452", "\u30d501615518", "\u30d8052267",
+            "\u30db0262 3038 1506 5566", "\u30de016135 2447", "\u30df1051 1354 0768", "\u30e0300767 4568", "\u30e1504508 1256", "\u30e21151 0464 31374868", "\u30e4036245 1038",
+            "\u30e6125247 0767", "\u30e8016168 0464 0868", "\u30e91050 03635518", "\u30ea1015 505528", "\u30eb202508 404865", "\u30ec101864", "\u30ed0161680801", "\u30ef0401615528",
+            "\u30f30112 084662", "\u30fc0464",
+            "\u65e51050581810 1454", "\u67080816105058 1252 1454", "\u59270363 303308 3368", "\u4e2d0262650502 3038", "\u5c7103086863 3038", "\u6c34303827 032307 6244 3368",
+            "\u706b303408 3468 0214 6254", "\u4eba303308 3368", "\u67280262 3038 3206 3266", "\u738b0161 0464 0868 3138", "\u75300161680801 3138 0464", "\u65873032 0262 524508 122568",
+            "\u59291151 0464 313408 3468",
+            "\uac00013107 5058 5464", "\uace0015154 2427 0767", "\ub098010636 5058 5464", "\ub2e431010636 5058 5464", "\ub77c013134040737 5058 5464", "\ub9ac013134040737 5058", "\uc18c3004 3164 3538 0868",
+            ".3738", "*3137 1256 5216", "+3137 0464", "?01105061623435 3738", "^033063", "$625111020314546566571706 3038", "(40222648", ")20424628", "[40202848", "]20404828",
+            "{50313314353758", "}10313354353718", "|3038", "\\1058", "/5018", "<510457", ">116417", "=0363 0565", "-1454", "_0868", "#2018 5048 0363 0666", "!3035 3738", ":3132 3637", "%6008 1112 5657"];
+        var signs = { names: [], lines: {}, words: ("SONIC START PLAYER INSERT COIN GAMEOVER HISCORE LEVEL READY \u0418\u0413PA CTAPT \u041fP\u0418BET KOCMOC \u041fO\u0411E\u0414A \u0417BE\u0417\u0414A \u30bd\u30cb\u30c4\u30af \u30b9\u30bf\u30fc\u30c8 "
+            + "\u30d2\u30fc\u30ed\u30fc \u30df\u30e9\u30a4 \u30a2\u30cb\u30e1 \u5927\u738b \u706b\u5c71 \u5929\u6587 \uace0\ub9ac \uc18c\ub9ac \ub098\ub77c ^[A-Z]+$ (.*)? [0-9]{3} \\W+ ^(A|B)*$ <[^>]+> \\S{2} .*? #[0-9A-F]").split(" ") };
+        for (var i = 0; i < all.length; i++) {
+            var parts = all[i].slice(1).split(" "), lines = [];
+            for (var j = 0; j < parts.length; j++) {
+                var line = [];
+                for (var k = 0; k < parts[j].length; k++)
+                    line.push(parseInt(parts[j].charAt(k), 10));
+                lines.push(line);
+            }
+            signs.names.push(all[i].charAt(0));
+            signs.lines[all[i].charAt(0)] = lines;
+        }
+        return signs;
+    }
+    // The streams, far, nearer and near ones by turns. Each: its place across (0 to 1), the height of a sign, signs a second, signs in all, how clear it is.
+    function matrixStreams() {
+        var list = [];
+        for (var i = 0; i < 34; i++) {
+            var far = i % 3;
+            list.push([(i + 0.5) / 34, [21, 28, 37][far], [3.4, 4.6, 6][far] + 1.6 * dice(i + 40), Math.round([20, 18, 16][far] - 5 * dice(i + 70)), [0.5, 0.75, 1][far]]);
+        }
+        return list;
+    }
+    // Stream i after so many steps on a screen of so many rows: which time it comes down, the row its first sign is in, and its place across.
+    function matrixAt(i, one, steps, rows) {
+        var span = rows + one[3] + Math.floor(dice(i + 60) * 7), at = steps + Math.floor(dice(i + 20) * span), n = Math.floor(at / span);
+        return [n, at - n * span, one[0] + (dice(i * 7 + n % 89) - 0.5) * 0.024];
+    }
+    // The sign in a row of a stream. Some rows spell a word at first. After a while, turns above 0, it is another sign.
+    function matrixSign(signs, seed, row, turns) {
+        var block = Math.floor(row / 9), own = seed + block * 3.7;
+        if (turns === 0 && dice(own) < 0.75) {
+            var word = signs.words[Math.floor(dice(own + 1.3) * signs.words.length)], p = row - block * 9 - Math.floor(dice(own + 2.1) * Math.max(1, 9 - word.length));
+            if (p >= 0 && p < word.length)
+                return word.charAt(p);
+        }
+        return signs.names[Math.floor(dice(seed + row * 1.9 + turns * 5.3) * signs.names.length)];
+    }
+    // One stream on a canvas of its own, 1.2 signs wide and one sign taller than all its signs. s: the height of a sign, clear: how clear it is.
+    function matrix(c, signs, one, i, n, head, rows, s, high, clear) {
+        var count = one[3], seed = i * 13.7 + (n % 97) * 1.7, pen = Math.max(1, s * 0.075), k = s * 0.092, last = 0, open = false, d, j, m;
+        // The streak of light behind the signs.
+        var rgb = parseInt(high.substr(1, 2), 16) + "," + parseInt(high.substr(3, 2), 16) + "," + parseInt(high.substr(5, 2), 16) + ",", light = c.createLinearGradient(0, 0, 0, count * s);
+        light.addColorStop(0, "rgba(" + rgb + "0)");
+        light.addColorStop(1, "rgba(" + rgb + "0.08)");
+        c.globalAlpha = clear;
+        c.fillStyle = light;
+        for (j = 0; j < 3; j++)
+            c.fillRect(s * (0.14 + j * 0.13), 0, s * (0.92 - j * 0.26), count * s);
+        c.lineCap = "round";
+        c.lineJoin = "round";
+        function finish() {
+            // The first signs glow: the same lines, wide and faint, under the bright ones.
+            for (j = open && last > 6 ? 0 : 2; j < 2; j++) {
+                c.globalAlpha = clear * [0.14, 0.26][j] * (last === 8 ? 1 : 0.6);
+                c.strokeStyle = high;
+                c.lineWidth = pen * [6, 3.2][j];
+                c.stroke();
+            }
+            if (open) {
+                c.globalAlpha = clear * (last > 6 ? 1 : 0.95 * Math.pow(last / 6, 1.5));
+                c.strokeStyle = last === 8 ? blend(high, "#ffffff", 0.88) : last === 7 ? blend(high, "#ffffff", 0.35) : high;
+                c.lineWidth = pen * (last === 8 ? 1.25 : 1);
+                c.stroke();
+            }
+            open = false;
+        }
+        for (d = count - 1; d >= 0; d--) {
+            var row = head - d;
+            if (row < 0 || row >= rows)
+                continue;
+            // Signs of the same brightness are drawn in one go.
+            var step = d === 0 ? 8 : d < 3 ? 7 : Math.ceil((1 - d / count) * 6);
+            if (step !== last) {
+                finish();
+                c.beginPath();
+                last = step;
+                open = true;
+            }
+            var lines = signs.lines[matrixSign(signs, seed, row, Math.floor(d / one[2] * 0.5 + dice(seed + row * 2.3)))] || [], x = s * 0.6 - 3 * k, y = (count - 1 - d) * s + s * 0.13;
+            for (j = 0; j < lines.length; j++) {
+                c.moveTo(x + lines[j][0] * k, y + lines[j][1] * k);
+                for (m = 2; m < lines[j].length; m += 2)
+                    c.lineTo(x + lines[j][m] * k, y + lines[j][m + 1] * k);
+            }
+        }
+        finish();
+        c.globalAlpha = 1;
+    }
+    // End of Matrix.
     // The tile of the highlighted game holds the one set of pieces. They are moved about 30 times a second, not with every picture,
     // so that a border costs the cabinet as little as possible.
     property Item borderTile: null
