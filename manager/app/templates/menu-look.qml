@@ -2000,10 +2000,10 @@ FocusScope {
     // 2 is a disc between four cells with a sign in each. The sides are 1 and 2 in turn.
     function lamentFace(c, s, which) {
         var gold = c.createLinearGradient(0, 0, 100, 100), dark = "#120d0a", i, j, k, p;
-        // Polished gold: bands of light with sharp edges.
-        var bands = [0, "#e9c04a", 0.2, "#e3b63c", 0.21, "#f6dd86", 0.34, "#f3d672", 0.35, "#dfae35", 0.56, "#e6b93f", 0.57, "#f8e399", 0.68, "#f1d168", 0.69, "#d9a52f", 1, "#e8bd48"];
-        for (i = 0; i < bands.length; i += 2)
-            gold.addColorStop(bands[i], bands[i + 1]);
+        // Brushed gold: nearly one color, a little lighter in one corner, without bands of light.
+        gold.addColorStop(0, "#e6bd4b");
+        gold.addColorStop(0.5, "#deb03c");
+        gold.addColorStop(1, "#d3a333");
         function disc(x, y, r, color) {
             c.beginPath();
             c.arc(x, y, r, 0, 2 * Math.PI, false);
@@ -2242,15 +2242,15 @@ FocusScope {
     // Draws a box, s wide and 1.64 s high; closed, it is in the lower part. pics: the three pictures, each size by size. at: from lamentAt.
     function lament(c, s, pics, size, at) {
         var u = s / 3.3, sa = Math.sin(at[3]), ca = Math.cos(at[3]), up = at[5] * 2, more = at[6] * Math.PI / 4, i, k;
-        // The light on something that faces this way (across, up, to us): below 0 is shade. The band is where metal shines, and it moves as the box turns.
+        // The light on something that faces this way (across, up, to us): below 0 is shade. A wide, weak gleam moves over it as the box turns.
         function shine(x, y, z, w) {
             var light = -0.5 * x + 0.62 * y + 0.6 * z, band = size * (0.5 + 1.5 * x), g;
             c.globalAlpha = Math.max(0, Math.min(0.62, 0.62 - 0.8 * light));
             c.fillStyle = "#050308";
             c.fillRect(w[0], 0, w[1], size);
-            g = c.createLinearGradient(band - size * 0.35, 0, band + size * 0.35, size * 0.25);
+            g = c.createLinearGradient(band - size, 0, band + size, size * 0.3);
             g.addColorStop(0, "rgba(255, 246, 214, 0)");
-            g.addColorStop(0.5, "rgba(255, 246, 214, 0.42)");
+            g.addColorStop(0.5, "rgba(255, 246, 214, 0.15)");
             g.addColorStop(1, "rgba(255, 246, 214, 0)");
             c.globalAlpha = Math.max(0, Math.min(1, light * 1.1));
             c.fillStyle = g;
