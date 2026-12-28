@@ -103,7 +103,9 @@ class MenuLookTest(unittest.TestCase):
                                   ("// D12: from here", "// End of D12.", 150),
                                   ("// Flying toasters: from here", "// End of the flying toasters.", 150),
                                   ("// ESCHER: from here", "// End of ESCHER.", 150),
-                                  ("// Matrix: from here", "// End of Matrix.", 100)):
+                                  ("// Matrix: from here", "// End of Matrix.", 100),
+                                  ("// Origami: from here", "// End of Origami.", 60),
+                                  ("// Invaders: from here", "// End of Invaders.", 50)):
             with self.subTest(start):
                 self.assertEqual(code(self.page, start, end), code(self.menu, start, end))
                 self.assertGreater(len(code(self.page, start, end)), least)

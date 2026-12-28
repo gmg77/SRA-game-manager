@@ -397,7 +397,7 @@ FocusScope {
     // Time for the sound before the game takes over.
     Timer { id: startDelay; interval: 400; onTriggered: root.starting.launch() }
 
-    // Animations, as chosen in the manager. floating: "rings", "embers", "stars", "snow", "blossom", "fireworks", "lightning", "speed", "gem", "d12", "toaster", "escher", "matrix" or none.
+    // Animations, as chosen in the manager. floating: "rings", "embers", "stars", "snow", "blossom", "fireworks", "lightning", "speed", "gem", "d12", "toaster", "escher", "matrix", "origami", "invaders" or none.
     // Everything that keeps moving stops while a game is in front.
     // It pauses while something covers the menu (a control picture, the intro) and when no button was pressed for a while,
     // so that a menu nobody uses is not drawn again and again.
@@ -595,7 +595,7 @@ FocusScope {
 
     // Rings and embers go up, snowflakes come down, stars twinkle where they are.
     Repeater {
-        model: root.motion && root.floating !== "" && root.floating !== "blossom" && root.floating !== "fireworks" && root.floating !== "lightning" && root.floating !== "speed" && root.floating !== "gem" && root.floating !== "d12" && root.floating !== "toaster" && root.floating !== "escher" && root.floating !== "matrix" ? 14 : 0
+        model: root.motion && root.floating !== "" && root.floating !== "blossom" && root.floating !== "fireworks" && root.floating !== "lightning" && root.floating !== "speed" && root.floating !== "gem" && root.floating !== "d12" && root.floating !== "toaster" && root.floating !== "escher" && root.floating !== "matrix" && root.floating !== "origami" && root.floating !== "invaders" ? 14 : 0
         Rectangle {
             id: bit
             property bool ring: root.floating === "rings"
@@ -679,14 +679,17 @@ FocusScope {
 
     // Flying toasters go from the upper right to the lower left, ten behind the games and three small ones in front of them.
     // Each has its six pictures beside each other, drawn once, and shows one of them at a time.
+    // Origami: paper cranes that fly in the same way, a little slower, with seven pictures each.
     Component {
         id: flyer
         Item {
             id: bird
             property bool front: modelData
+            property bool paper: root.floating === "origami"
             property int count: front ? 3 : 10
+            property int poses: paper ? 7 : 6
             property real near: Math.random()
-            property int life: 21000 - near * 8000
+            property int life: paper ? 26000 - near * 9000 : 21000 - near * 8000
             // Where it is on its way: 0 to 1. The first ones start at different heights.
             property real run: 0
             property real from: Math.random()
@@ -694,22 +697,27 @@ FocusScope {
             width: Math.round((front ? 120 + near * 30 : 130 + near * 110) * root.u)
             height: width
             clip: true
-            x: root.toasterAt(run, way, (index + 0.5) / count) * root.width
+            x: (paper ? root.craneAt(run, way, (index + 0.5) / count) : root.toasterAt(run, way, (index + 0.5) / count)) * root.width
             y: (root.height - root.barHeight + height) * run - height
             Canvas {
-                width: bird.width * 6
+                property color tone: root.lookHigh
+                width: bird.width * bird.poses
                 height: bird.height
-                x: -bird.width * root.toasterPose(bird.run * bird.life / 75 + index * 3)
+                x: -bird.width * (bird.paper ? root.cranePose(bird.run * bird.life / 95 + index * 5) : root.toasterPose(bird.run * bird.life / 75 + index * 3))
+                onToneChanged: if (bird.paper) requestPaint()
                 // Back from a game the drawing may be gone.
                 property bool here: !root.away
                 onHereChanged: if (here) requestPaint()
                 onPaint: {
                     var c = getContext("2d");
                     c.reset();
-                    for (var i = 0; i < 6; i++) {
+                    for (var i = 0; i < bird.poses; i++) {
                         c.save();
                         c.translate(i * height, 0);
-                        root.toaster(c, height, i / 5);
+                        if (bird.paper)
+                            root.crane(c, height, i / 6, root.craneColor(index + (bird.front ? 1 : 0), String(tone)));
+                        else
+                            root.toaster(c, height, i / 5);
                         c.restore();
                     }
                 }
@@ -724,7 +732,7 @@ FocusScope {
         }
     }
     Repeater {
-        model: root.motion && root.floating === "toaster" ? [false, false, false, false, false, false, false, false, false, false] : []
+        model: root.motion && (root.floating === "toaster" || root.floating === "origami") ? [false, false, false, false, false, false, false, false, false, false] : []
         delegate: flyer
     }
 
@@ -792,6 +800,52 @@ FocusScope {
                 y = (at[1] - one[3] + 1) * size;
                 c.reset();
                 root.matrix(c, root.signs, one, index, at[0], at[1], rows, size, String(tone), one[4]);
+            }
+        }
+    }
+
+    // Invaders: four rows of seven aliens behind the games. Quiet on purpose: half clear, in the color of the theme, and one row takes a small
+    // step five times a second. Each has its two poses beside each other, drawn once, so there is next to nothing to do between the steps.
+    property int invaderTick: Math.floor(Math.random() * 10000)
+    Timer {
+        interval: 200
+        repeat: true
+        running: root.motion && root.floating === "invaders" && !root.away && !root.resting
+        onTriggered: root.invaderTick += 1
+    }
+    Repeater {
+        model: root.motion && root.floating === "invaders" ? 28 : 0
+        Item {
+            id: alien
+            property int row: Math.floor(index / 7)
+            property int place: index % 7
+            property var at: root.invaderAt(row, root.invaderTick)
+            property int block: Math.max(2, Math.round(8 * root.u))
+            width: 13 * block
+            height: 10 * block
+            clip: true
+            opacity: 0.6
+            x: Math.round((root.width - width) * (place * 0.15 + at[0] * 0.1))
+            y: Math.round(at[1] * (root.height - root.barHeight + height) - height)
+            Canvas {
+                property color tone: root.lookHigh
+                width: alien.width * 2
+                height: alien.height
+                x: -alien.width * alien.at[2]
+                // Back from a game the drawing may be gone.
+                property bool here: !root.away
+                onHereChanged: if (here) requestPaint()
+                onToneChanged: requestPaint()
+                onPaint: {
+                    var c = getContext("2d");
+                    c.reset();
+                    for (var i = 0; i < 2; i++) {
+                        c.save();
+                        c.translate(i * alien.width, 0);
+                        root.invader(c, alien.block, alien.row, i, (alien.place - 3) * 0.24, String(tone));
+                        c.restore();
+                    }
+                }
             }
         }
     }
@@ -1710,6 +1764,142 @@ FocusScope {
         c.globalAlpha = 1;
     }
     // End of Matrix.
+    // Origami: from here to the line "End of Origami" the page and the cabinet's menu have the same code; a test compares them.
+    // A crane folded from one sheet of paper, in a square of s by s, flying to the left. pose: 0 is wings up, 1 is wings down. color: its paper.
+    // Its folds are flat sides in space. Each point: how far to the front, up, and to the side; the wings turn where they meet the body.
+    function crane(c, s, pose, color) {
+        // The wings are slower at the top and at the bottom.
+        var down = (1 - Math.cos(Math.PI * pose)) / 2, sides = [], up = 1.32 - 1.72 * down, tip = up - 0.36 + 0.5 * down, j, k, m;
+        function wing(front, out, way) {
+            // Out to 0.42 it turns as one piece, the rest bends after it.
+            var near = Math.min(out, 0.42), far = out - near;
+            return [front, 0.02 + near * Math.sin(up) + far * Math.sin(tip), way * (0.09 + near * Math.cos(up) + far * Math.cos(tip))];
+        }
+        for (m = -1; m < 2; m += 2) {
+            // The hump, and the two folds under it.
+            sides.push([[0, 0.34, 0], [0.21, 0, m * 0.09], [-0.21, 0, m * 0.09]]);
+            sides.push([[0.21, 0, m * 0.09], [0, 0, m * 0.1], [-0.02, -0.33, m * 0.13], [0.12, -0.46, 0]]);
+            sides.push([[-0.21, 0, m * 0.09], [0, 0, m * 0.1], [-0.02, -0.33, m * 0.13], [-0.24, -0.4, m * 0.04]]);
+            // The neck, the head and the tail: folded lengthwise, so each has two sides.
+            sides.push([[0.12, -0.46, 0], [0.4, -0.02, 0], [0.76, 0.72, 0], [0.64, 0.64, m * 0.03], [0.17, 0, m * 0.085]]);
+            sides.push([[0.76, 0.72, 0], [1.06, 0.44, 0], [0.66, 0.61, m * 0.04]]);
+            sides.push([[-0.14, -0.4, 0], [-0.38, -0.02, 0], [-0.86, 0.92, 0], [-0.17, 0.02, m * 0.085]]);
+            // A wing has a fold along its middle.
+            sides.push([wing(0.21, 0, m), wing(0.27, 0.42, m), wing(0.02, 0.42, m), wing(0, 0, m)]);
+            sides.push([wing(-0.21, 0, m), wing(-0.27, 0.42, m), wing(0.02, 0.42, m), wing(0, 0, m)]);
+            sides.push([wing(0.27, 0.42, m), wing(-0.04, 1.36, m), wing(0.02, 0.42, m)]);
+            sides.push([wing(-0.27, 0.42, m), wing(-0.04, 1.36, m), wing(0.02, 0.42, m)]);
+            // The fold stands up a little, so that the light falls on its two sides differently.
+            for (j = sides.length - 4; j < sides.length; j++)
+                sides[j][2][1] += 0.035;
+        }
+        // Seen from the front, a little to the side and from above. The nearest sides are drawn last.
+        var cy = Math.cos(0.7), sy = Math.sin(0.7), cx = Math.cos(0.36), sx = Math.sin(0.36), seen = [];
+        for (j = 0; j < sides.length; j++) {
+            var p = [], deep = 0;
+            for (k = 0; k < sides[j].length; k++) {
+                var q = sides[j][k], z = q[0] * sy + q[2] * cy;
+                p.push([q[2] * sy - q[0] * cy, z * sx - q[1] * cx, z * cx + q[1] * sx]);
+                deep += p[k][2] / sides[j].length;
+            }
+            var a = [p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]], b = [p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2]];
+            var n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], size = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) * (n[2] < 0 ? -1 : 1);
+            // The light comes from the upper left.
+            seen.push([deep, p, (-0.34 * n[0] - 0.6 * n[1] + 0.72 * n[2]) / size]);
+        }
+        seen.sort(function (a, b) { return a[0] - b[0]; });
+        c.save();
+        c.translate(s * 0.5, s * 0.615);
+        c.scale(s * 0.445, s * 0.445);
+        c.lineJoin = "round";
+        c.lineWidth = 0.012;
+        for (j = 0; j < seen.length; j++) {
+            var light = seen[j][2], tone = light > 0.7 ? blend(color, "#ffffff", Math.min(0.42, (light - 0.7) * 1.3)) : blend(color, "#101028", Math.min(0.56, (0.7 - light) * 0.8));
+            c.fillStyle = tone;
+            c.strokeStyle = blend(tone, "#ffffff", 0.22);
+            c.beginPath();
+            for (k = 0; k < seen[j][1].length; k++)
+                c.lineTo(seen[j][1][k][0], seen[j][1][k][1]);
+            c.closePath();
+            c.fill();
+            c.stroke();
+        }
+        c.restore();
+    }
+    // The paper of crane i: the color of the theme for some, bright paper for the others.
+    function craneColor(i, high) {
+        return [high, "#ef4a32", "#3f97de", "#f4cf35", high, "#dd4aa4", "#8ccb3a", "#f58d33", high, "#8d5bd8", "#f3eee2"][i % 11];
+    }
+    // Which of its seven pictures it shows: the wings go down and up again. beat: twelve to a stroke.
+    function cranePose(beat) {
+        var n = Math.floor(beat) % 12;
+        return n < 7 ? n : 12 - n;
+    }
+    // Where it is across the screen: as a toaster, but it sways a little on the air.
+    function craneAt(p, n, lane) {
+        return toasterAt(p, n, lane) + 0.014 * Math.sin(p * 20 + n);
+    }
+    // End of Origami.
+    // Invaders: from here to the line "End of Invaders" the page and the cabinet's menu have the same code; a test compares them.
+    // Four kinds of aliens built of blocks, each in two poses: first its head, the same in both, then its limbs. The left half and the middle; the right is the same.
+    function invaderShape(kind, pose) {
+        var all = [[[".#....", "..#.##", ".#####", "##.###", "######"], ["#.####", "#..#.#", "..#..."], [".#####", ".#.#.#", "#....."]],
+            [["...###", ".#####", "######", "##..##", "######"], ["..##.#", ".#..#.", "#..#.."], [".##..#", "..#..#", ".#...#"]],
+            [[".....#", "...###", "..####", ".###..", ".###.#"], [".#####", "#..#.#", "..#..."], ["######", "..#.#.", ".#..#."]],
+            [["..#...", "...###", "..##.#", ".#####"], ["#.####", "##.###", "#..#..", "..#..."], ["..####", ".#.###", "##.#..", "#...#."]]];
+        var rows = all[kind][0].concat(all[kind][1 + pose]), out = [];
+        for (var i = 0; i < rows.length; i++)
+            out.push(rows[i] + rows[i].charAt(4) + rows[i].charAt(3) + rows[i].charAt(2) + rows[i].charAt(1) + rows[i].charAt(0));
+        return out;
+    }
+    // One alien, 11 blocks of q wide and 8 high, with a block free around it. side: how far its depth is seen to the right, below 0 to the left.
+    function invader(c, q, kind, pose, side, color) {
+        var rows = invaderShape(kind, pose), dx = side * q, dy = 0.62 * q, i, j, x, y;
+        function full(j, i) {
+            return j >= 0 && j < rows.length && i >= 0 && i < 11 && rows[j].charAt(i) === "#";
+        }
+        function face(ax, ay, bx, by) {
+            c.beginPath();
+            c.moveTo(ax, ay);
+            c.lineTo(bx, by);
+            c.lineTo(bx + dx, by + dy);
+            c.lineTo(ax + dx, ay + dy);
+            c.closePath();
+            c.fill();
+        }
+        // Its depth first: the sides that can be seen, from the front to the back, and the darker ones below.
+        for (j = 0; j < rows.length; j++) {
+            for (i = 0; i < 11; i++) {
+                if (!full(j, i))
+                    continue;
+                x = (i + 1) * q;
+                y = (j + 1) * q;
+                c.fillStyle = blend(color, "#000010", 0.5);
+                if (side > 0 && !full(j, i + 1))
+                    face(x + q, y, x + q, y + q);
+                if (side < 0 && !full(j, i - 1))
+                    face(x, y, x, y + q);
+                c.fillStyle = blend(color, "#000010", 0.68);
+                if (!full(j + 1, i))
+                    face(x, y + q, x + q, y + q);
+            }
+        }
+        // The front, lighter at the top.
+        for (j = 0; j < rows.length; j++) {
+            c.fillStyle = blend(color, "#000010", 0.04 + 0.03 * j);
+            for (i = 0; i < 11; i++) {
+                if (full(j, i))
+                    c.fillRect((i + 1) * q, (j + 1) * q, q, q);
+            }
+        }
+    }
+    // Where a row of four is after so many ticks. One row moves at a tick, the lowest first: twelve steps to the right, one down, twelve to the left, one down.
+    // Gives how far it has gone to the right (0 to 1), how far down it is (0 above the screen, 1 below it) and its pose.
+    function invaderAt(row, tick) {
+        var n = Math.floor((tick + row) / 4), leg = Math.floor(n / 13), k = (n - leg * 13) / 12;
+        return [leg % 2 ? 1 - k : k, (row * 4 + leg) % 16 / 16, n % 2];
+    }
+    // End of Invaders.
     // The tile of the highlighted game holds the one set of pieces. They are moved about 30 times a second, not with every picture,
     // so that a border costs the cabinet as little as possible.
     property Item borderTile: null
@@ -1932,7 +2122,7 @@ FocusScope {
 
     // Flying toasters: the small ones in front of the games.
     Repeater {
-        model: root.motion && root.floating === "toaster" ? [true, true, true] : []
+        model: root.motion && (root.floating === "toaster" || root.floating === "origami") ? [true, true, true] : []
         delegate: flyer
     }
 

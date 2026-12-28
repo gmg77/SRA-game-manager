@@ -4566,7 +4566,7 @@ const LOOK_PACKS=[['Midnight',{main:'#12306b',high:'#5fd8ff',bar:'#0d1f45',back:
 const LOOK_BACKS=[['own','My own picture'],['stars','Stars'],['sun','Setting sun'],['diamonds','Diamonds'],['grid','Neon grid'],['city','City at night'],['waves','Waves'],['lava','Lava'],['snow','Snow'],['bubbles','Bubbles'],['carpet','Arcade carpet'],['checks','Checkered road'],['log','Curved grid'],['hole','Black hole'],['fractal','Fractal'],['hexes','Honeycomb'],['bucky','Buckyball'],
   ['bolts','Lightning'],['burst','Sunburst'],['plates','Steel plates'],['peaks','Mountains'],['clouds','Clouds'],['hearts','Hearts'],['gems','Gems'],['gears','Gears'],['moon','Moon and jewels'],['hill','Green hills'],['jungle','Jungle'],['factory','Factory'],['studio','Studio city'],['casino','Casino'],['lines','Lines'],['kit','Default picture']];
 // Animations are `anim` in the `// look:` line, left out while they are off. `intro`: true or false while the stick has an intro video, else left out.
-const LOOK_INTRO='sra-intro.mp4',MOTION=[['off','Off'],['on','On']],FLOATS=[['rings','Rings'],['embers','Embers'],['stars','Stars'],['snow','Snowflakes'],['blossom','Cherry blossoms'],['fireworks','Fireworks'],['lightning','Lightning'],['speed','Speed'],['gem','Gem'],['d12','D12'],['toaster','Flying Toasters'],['escher','ESCHER'],['matrix','Matrix'],['none','No effect']],BORDERS=[['glitter','Glitter'],['laser','Laser'],['fire','Fire'],['rainbow','Rainbow'],['pulse','Pulse'],['electric','Electric'],['neon','Neon'],['ice','Ice'],['bulbs','Light bulbs'],['none','No effect']],MOTION_OFF={level:'off',float:'rings',dim:false,drift:true};
+const LOOK_INTRO='sra-intro.mp4',MOTION=[['off','Off'],['on','On']],FLOATS=[['rings','Rings'],['embers','Embers'],['stars','Stars'],['snow','Snowflakes'],['blossom','Cherry blossoms'],['fireworks','Fireworks'],['lightning','Lightning'],['speed','Speed'],['gem','Gem'],['d12','D12'],['toaster','Flying Toasters'],['escher','ESCHER'],['matrix','Matrix'],['origami','Origami'],['invaders','Invaders'],['none','No effect']],BORDERS=[['glitter','Glitter'],['laser','Laser'],['fire','Fire'],['rainbow','Rainbow'],['pulse','Pulse'],['electric','Electric'],['neon','Neon'],['ice','Ice'],['bulbs','Light bulbs'],['none','No effect']],MOTION_OFF={level:'off',float:'rings',dim:false,drift:true};
 // "smooth" and "full" were the choices before "on".
 function motionClean(a){if(!a||typeof a!=='object')return null;const out={level:['on','smooth','full'].includes(a.level)?'on':'off',float:a.level==='smooth'?'none':FLOATS.some(([k])=>k===a.float)?a.float:'rings',dim:a.dim===true,drift:a.drift!==false&&a.level!=='smooth',...(b=>b?{border:b}:{})(a.glitter===true?'glitter':BORDERS.some(([k])=>k===a.border&&k!=='none')?a.border:''),...(a.bounce===false?{bounce:false}:{})};return JSON.stringify(out)===JSON.stringify(MOTION_OFF)?null:out}
 // What the cabinet does by itself: `more` in the `// look:` line, left out while there is none of it. attract: minutes, 0 for off. looks: menu -> the name of its theme pack.
@@ -5465,6 +5465,29 @@ function toasters(x,t,W,room,u,some,first,count,front){
     x.globalAlpha=1;x.drawImage(strip,toasterPose(p*life/75+i*3)*s,0,s,s,toasterAt(p,i*9+n*131,(i-first+.5)/count)*W,(room+s)*p-s,s,s);
   }
 }
+// The paper cranes of Origami: the same with seven pictures each, a little slower.
+function cranePicture(size,color){
+  const s=Math.max(16,Math.round(size)),key=`crane ${s} ${color}`;if(!BLOSSOMS.has(key)){if(BLOSSOMS.size>80)BLOSSOMS.clear();const c=document.createElement('canvas');c.width=s*7;c.height=s;const x=c.getContext('2d');for(let i=0;i<7;i++){x.save();x.translate(i*s,0);crane(x,s,i/6,color);x.restore()}BLOSSOMS.set(key,c)}
+  return BLOSSOMS.get(key);
+}
+function cranes(x,l,t,W,room,u,some,first,count,front){
+  for(let i=first;i<first+count;i++){
+    const near=some(i),life=26000-near*9000,run=t/life+some(i+50),n=Math.floor(run),p=run-n,s=Math.round((front?120+near*30:130+near*110)*u),strip=cranePicture(s,craneColor(i-first+(front?1:0),l.high));
+    x.globalAlpha=1;x.drawImage(strip,cranePose(p*life/95+i*5)*s,0,s,s,craneAt(p,i*9+n*131,(i-first+.5)/count)*W,(room+s)*p-s,s,s);
+  }
+}
+// Invaders: four rows of seven, behind the games. Quiet on purpose: half clear, in the color of the theme, and one row takes a small step at a time.
+function invaders(x,l,t,W,room,u){
+  const q=Math.max(2,Math.round(8*u)),w=13*q,h=10*q,wide=(W-w)*.9/6;x.save();x.globalAlpha=.6;
+  for(let row=0;row<4;row++){
+    const [across,down,pose]=invaderAt(row,Math.floor(t/200));
+    for(let i=0;i<7;i++){
+      const key=`invader ${q} ${row} ${pose} ${i} ${l.high}`;if(!BLOSSOMS.has(key)){if(BLOSSOMS.size>80)BLOSSOMS.clear();const c=document.createElement('canvas');c.width=w;c.height=h;invader(c.getContext('2d'),q,row,pose,(i-3)*.24,l.high);BLOSSOMS.set(key,c)}
+      x.drawImage(BLOSSOMS.get(key),Math.round(i*wide+across*(W-w)*.1),Math.round(down*(room+h)-h));
+    }
+  }
+  x.restore();
+}
 // The solids of ESCHER: twelve behind the games, three small ones in front. Each is drawn at every other tick of 40 milliseconds, as on the cabinet.
 const ESCHER=[];
 function escherSolids(x,t,W,room,u,front){
@@ -6347,6 +6370,142 @@ function matrix(c, signs, one, i, n, head, rows, s, high, clear) {
     c.globalAlpha = 1;
 }
 // End of Matrix.
+// Origami: from here to the line "End of Origami" the page and the cabinet's menu have the same code; a test compares them.
+// A crane folded from one sheet of paper, in a square of s by s, flying to the left. pose: 0 is wings up, 1 is wings down. color: its paper.
+// Its folds are flat sides in space. Each point: how far to the front, up, and to the side; the wings turn where they meet the body.
+function crane(c, s, pose, color) {
+    // The wings are slower at the top and at the bottom.
+    var down = (1 - Math.cos(Math.PI * pose)) / 2, sides = [], up = 1.32 - 1.72 * down, tip = up - 0.36 + 0.5 * down, j, k, m;
+    function wing(front, out, way) {
+        // Out to 0.42 it turns as one piece, the rest bends after it.
+        var near = Math.min(out, 0.42), far = out - near;
+        return [front, 0.02 + near * Math.sin(up) + far * Math.sin(tip), way * (0.09 + near * Math.cos(up) + far * Math.cos(tip))];
+    }
+    for (m = -1; m < 2; m += 2) {
+        // The hump, and the two folds under it.
+        sides.push([[0, 0.34, 0], [0.21, 0, m * 0.09], [-0.21, 0, m * 0.09]]);
+        sides.push([[0.21, 0, m * 0.09], [0, 0, m * 0.1], [-0.02, -0.33, m * 0.13], [0.12, -0.46, 0]]);
+        sides.push([[-0.21, 0, m * 0.09], [0, 0, m * 0.1], [-0.02, -0.33, m * 0.13], [-0.24, -0.4, m * 0.04]]);
+        // The neck, the head and the tail: folded lengthwise, so each has two sides.
+        sides.push([[0.12, -0.46, 0], [0.4, -0.02, 0], [0.76, 0.72, 0], [0.64, 0.64, m * 0.03], [0.17, 0, m * 0.085]]);
+        sides.push([[0.76, 0.72, 0], [1.06, 0.44, 0], [0.66, 0.61, m * 0.04]]);
+        sides.push([[-0.14, -0.4, 0], [-0.38, -0.02, 0], [-0.86, 0.92, 0], [-0.17, 0.02, m * 0.085]]);
+        // A wing has a fold along its middle.
+        sides.push([wing(0.21, 0, m), wing(0.27, 0.42, m), wing(0.02, 0.42, m), wing(0, 0, m)]);
+        sides.push([wing(-0.21, 0, m), wing(-0.27, 0.42, m), wing(0.02, 0.42, m), wing(0, 0, m)]);
+        sides.push([wing(0.27, 0.42, m), wing(-0.04, 1.36, m), wing(0.02, 0.42, m)]);
+        sides.push([wing(-0.27, 0.42, m), wing(-0.04, 1.36, m), wing(0.02, 0.42, m)]);
+        // The fold stands up a little, so that the light falls on its two sides differently.
+        for (j = sides.length - 4; j < sides.length; j++)
+            sides[j][2][1] += 0.035;
+    }
+    // Seen from the front, a little to the side and from above. The nearest sides are drawn last.
+    var cy = Math.cos(0.7), sy = Math.sin(0.7), cx = Math.cos(0.36), sx = Math.sin(0.36), seen = [];
+    for (j = 0; j < sides.length; j++) {
+        var p = [], deep = 0;
+        for (k = 0; k < sides[j].length; k++) {
+            var q = sides[j][k], z = q[0] * sy + q[2] * cy;
+            p.push([q[2] * sy - q[0] * cy, z * sx - q[1] * cx, z * cx + q[1] * sx]);
+            deep += p[k][2] / sides[j].length;
+        }
+        var a = [p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]], b = [p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2]];
+        var n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], size = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) * (n[2] < 0 ? -1 : 1);
+        // The light comes from the upper left.
+        seen.push([deep, p, (-0.34 * n[0] - 0.6 * n[1] + 0.72 * n[2]) / size]);
+    }
+    seen.sort(function (a, b) { return a[0] - b[0]; });
+    c.save();
+    c.translate(s * 0.5, s * 0.615);
+    c.scale(s * 0.445, s * 0.445);
+    c.lineJoin = "round";
+    c.lineWidth = 0.012;
+    for (j = 0; j < seen.length; j++) {
+        var light = seen[j][2], tone = light > 0.7 ? blend(color, "#ffffff", Math.min(0.42, (light - 0.7) * 1.3)) : blend(color, "#101028", Math.min(0.56, (0.7 - light) * 0.8));
+        c.fillStyle = tone;
+        c.strokeStyle = blend(tone, "#ffffff", 0.22);
+        c.beginPath();
+        for (k = 0; k < seen[j][1].length; k++)
+            c.lineTo(seen[j][1][k][0], seen[j][1][k][1]);
+        c.closePath();
+        c.fill();
+        c.stroke();
+    }
+    c.restore();
+}
+// The paper of crane i: the color of the theme for some, bright paper for the others.
+function craneColor(i, high) {
+    return [high, "#ef4a32", "#3f97de", "#f4cf35", high, "#dd4aa4", "#8ccb3a", "#f58d33", high, "#8d5bd8", "#f3eee2"][i % 11];
+}
+// Which of its seven pictures it shows: the wings go down and up again. beat: twelve to a stroke.
+function cranePose(beat) {
+    var n = Math.floor(beat) % 12;
+    return n < 7 ? n : 12 - n;
+}
+// Where it is across the screen: as a toaster, but it sways a little on the air.
+function craneAt(p, n, lane) {
+    return toasterAt(p, n, lane) + 0.014 * Math.sin(p * 20 + n);
+}
+// End of Origami.
+// Invaders: from here to the line "End of Invaders" the page and the cabinet's menu have the same code; a test compares them.
+// Four kinds of aliens built of blocks, each in two poses: first its head, the same in both, then its limbs. The left half and the middle; the right is the same.
+function invaderShape(kind, pose) {
+    var all = [[[".#....", "..#.##", ".#####", "##.###", "######"], ["#.####", "#..#.#", "..#..."], [".#####", ".#.#.#", "#....."]],
+        [["...###", ".#####", "######", "##..##", "######"], ["..##.#", ".#..#.", "#..#.."], [".##..#", "..#..#", ".#...#"]],
+        [[".....#", "...###", "..####", ".###..", ".###.#"], [".#####", "#..#.#", "..#..."], ["######", "..#.#.", ".#..#."]],
+        [["..#...", "...###", "..##.#", ".#####"], ["#.####", "##.###", "#..#..", "..#..."], ["..####", ".#.###", "##.#..", "#...#."]]];
+    var rows = all[kind][0].concat(all[kind][1 + pose]), out = [];
+    for (var i = 0; i < rows.length; i++)
+        out.push(rows[i] + rows[i].charAt(4) + rows[i].charAt(3) + rows[i].charAt(2) + rows[i].charAt(1) + rows[i].charAt(0));
+    return out;
+}
+// One alien, 11 blocks of q wide and 8 high, with a block free around it. side: how far its depth is seen to the right, below 0 to the left.
+function invader(c, q, kind, pose, side, color) {
+    var rows = invaderShape(kind, pose), dx = side * q, dy = 0.62 * q, i, j, x, y;
+    function full(j, i) {
+        return j >= 0 && j < rows.length && i >= 0 && i < 11 && rows[j].charAt(i) === "#";
+    }
+    function face(ax, ay, bx, by) {
+        c.beginPath();
+        c.moveTo(ax, ay);
+        c.lineTo(bx, by);
+        c.lineTo(bx + dx, by + dy);
+        c.lineTo(ax + dx, ay + dy);
+        c.closePath();
+        c.fill();
+    }
+    // Its depth first: the sides that can be seen, from the front to the back, and the darker ones below.
+    for (j = 0; j < rows.length; j++) {
+        for (i = 0; i < 11; i++) {
+            if (!full(j, i))
+                continue;
+            x = (i + 1) * q;
+            y = (j + 1) * q;
+            c.fillStyle = blend(color, "#000010", 0.5);
+            if (side > 0 && !full(j, i + 1))
+                face(x + q, y, x + q, y + q);
+            if (side < 0 && !full(j, i - 1))
+                face(x, y, x, y + q);
+            c.fillStyle = blend(color, "#000010", 0.68);
+            if (!full(j + 1, i))
+                face(x, y + q, x + q, y + q);
+        }
+    }
+    // The front, lighter at the top.
+    for (j = 0; j < rows.length; j++) {
+        c.fillStyle = blend(color, "#000010", 0.04 + 0.03 * j);
+        for (i = 0; i < 11; i++) {
+            if (full(j, i))
+                c.fillRect((i + 1) * q, (j + 1) * q, q, q);
+        }
+    }
+}
+// Where a row of four is after so many ticks. One row moves at a tick, the lowest first: twelve steps to the right, one down, twelve to the left, one down.
+// Gives how far it has gone to the right (0 to 1), how far down it is (0 above the screen, 1 below it) and its pose.
+function invaderAt(row, tick) {
+    var n = Math.floor((tick + row) / 4), leg = Math.floor(n / 13), k = (n - leg * 13) / 12;
+    return [leg % 2 ? 1 - k : k, (row * 4 + leg) % 16 / 16, n % 2];
+}
+// End of Invaders.
 let D12=null;
 // Each blossom is drawn once for its size, then only moved and turned.
 const BLOSSOMS=new Map();
@@ -6365,7 +6524,7 @@ function paintLook(x,k,t=null){
   const {W,H,u,l,bar,tile}=k,on=t!==null&&motionNow().level==='on',turn=Math.PI*2,bob=on&&floatOf(l)!=='gem'?Math.sin(t/2600*turn):0,come=on?1-(1-Math.min(1,Math.max(0,t-LOOK.born)/260))**3:1;
   const drift=on&&motionNow().drift,wide=drift?1.07:1,shift=drift?Math.sin(t/28000*turn)*W*.03:0;x.globalAlpha=1;x.drawImage(k.back,W*(1-wide)/2+shift,H*(1-wide)/2,W*wide,H*wide);
   const float=on?floatOf(l):'',room=H-bar,some=n=>{const v=Math.sin(n*127.1+11.7)*43758.5453;return v-Math.floor(v)};
-  if(float&&!['blossom','fireworks','lightning','speed','gem','d12','toaster','escher','matrix'].includes(float))for(let i=0;i<14;i++){
+  if(float&&!['blossom','fireworks','lightning','speed','gem','d12','toaster','escher','matrix','origami','invaders'].includes(float))for(let i=0;i<14;i++){
     const near=some(i),star=float==='stars',snow=float==='snow',life=star?2600+near*2600:17000-near*8000,run=t/life+some(i+50),n=Math.floor(run),p=run-n,s=(float==='rings'?16+near*30:star?4+near*6:snow?14+near*22:5+near*8)*u;
     const px=(some(i*7+n)+(star?0:p*(some(i+90)-.5)*.13))*W,py=star?some(i*3+n+.5)*room:snow?(room+s)*p-s:room*(1-p)-s*p;x.globalAlpha=.75*(p<.25?p*4:p<.65?1:(1-p)/.35);x.fillStyle=star||snow?'#fff':l.high;
     if(snow){x.save();x.translate(px+s/2,py+s/2);x.rotate(p*4);for(let k=0;k<3;k++){x.rotate(turn/6);x.fillRect(-s/2,-s*.045,s,s*.09);for(const e of [-.34,.34])x.fillRect(s*e-s*.045,-s*.14,s*.09,s*.28)}x.restore();continue}
@@ -6378,8 +6537,10 @@ function paintLook(x,k,t=null){
   }
   if(float==='speed')speedLines(x,l,t,W,room,u,some,0,7,false);
   if(float==='toaster')toasters(x,t,W,room,u,some,0,10,false);
+  if(float==='origami')cranes(x,l,t,W,room,u,some,0,10,false);
   if(float==='escher')escherSolids(x,t,W,room,u,false);
   if(float==='matrix')matrixRain(x,l,t,W,room,u);
+  if(float==='invaders')invaders(x,l,t,W,room,u);
   const away=(1-come)*90*u,seen=.15+.85*come;x.globalAlpha=seen*(l.anim?.dim?.5:1);x.drawImage(k.tiles,away,0);x.globalAlpha=seen;
   if(tile){if(on){x.globalAlpha=seen*(.35+.25*bob);x.strokeStyle=l.high;x.lineWidth=7*u;x.beginPath();x.roundRect(tile.x+away+.5*u,tile.y+.5*u,tile.w-u,tile.h-u,22*u);x.stroke();x.globalAlpha=seen}x.drawImage(k.frame,away,0);x.drawImage(k.logo,away,motionNow().bounce===false?0:bob*5*u);
     if(on&&motionNow().border){
@@ -6394,6 +6555,7 @@ function paintLook(x,k,t=null){
   }
   if(float==='speed')speedLines(x,l,t,W,room,u,some,7,10,true);
   if(float==='toaster')toasters(x,t,W,room,u,some,10,3,true);
+  if(float==='origami')cranes(x,l,t,W,room,u,some,10,3,true);
   if(float==='escher')escherSolids(x,t,W,room,u,true);
   // Gem: sparkles in random places in front of the games, three at most. They move in steps of 70 milliseconds, as on the cabinet.
   if(float==='gem')for(let i=0;i<3;i++){
