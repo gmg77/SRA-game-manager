@@ -171,7 +171,7 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 .slot-logo img{max-width:100%;max-height:42px;object-fit:contain}
 .slot-logo b{font-weight:800;font-size:13px;color:var(--muted2);letter-spacing:.05em}
 .slot-name{font-size:12.5px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.slot-meta{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--muted2);margin-top:auto}
+.slot-meta{display:flex;gap:4px;align-items:center;font-size:11px;color:var(--muted2);margin-top:auto}
 .slot-meta .rating{font-size:10.5px;padding:0 5px}
 .brew{display:inline-flex;vertical-align:middle}.brew .mug{width:24px;height:24px;margin:-4px 0}
 .slot-ctl{display:grid;place-items:center;width:26px;height:22px;padding:0;border:1px solid transparent;border-radius:6px;background:none;color:var(--muted);cursor:pointer}
@@ -181,6 +181,9 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 .slot-fav:hover,.slot-fav:focus-visible{border-color:#7d6144;color:var(--text)}.slot-fav.mine{color:var(--yellow)}
 .slot .sys{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#ffc46b;margin-bottom:-3px}
 .slot-ctl svg{width:17px;height:13px;display:block}
+/* Four across: the tiles are narrow, so their last row is tighter and "New" is on the logo's corner. */
+.order-pages.four .slots{gap:6px;padding:8px}.order-pages.four .slot{padding:7px 6px 6px}.order-pages.four .slot-meta{gap:2px 3px;flex-wrap:wrap}.order-pages.four .slot-meta .rating{padding:0 3px}.order-pages.four .slot-ctl{width:20px}.order-pages.four .slot-ctl svg{width:16px}
+.order-pages.four .slot-meta .new{position:absolute;top:8px;left:7px;padding:0 4px;border-radius:6px;background:rgba(16,15,14,.85);font-size:10px;line-height:15px}
 .modal.wide{width:min(1040px,100%)}
 .menu-games{height:min(340px,40vh);overflow:auto;border:1px solid var(--line2);border-radius:10px;background:var(--field)}.menu-games label{display:flex;gap:10px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--text)}.menu-games label:hover{background:var(--accent-soft)}.menu-games small{display:block;color:var(--muted);font-size:12px;line-height:1.35}.menu-games p{margin:0;padding:12px}#menuName,#menuFind{width:100%;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:#0c0b0a;color:var(--text)}
 .ctl-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -4377,7 +4380,7 @@ function renderArrange(){
   if(st.menu)$('orderHelp').textContent=n?'Your own menu, with games of any system. They stay in their own menus too. Drag to change the order, or click a game and take it out of this menu.':'No games in this menu yet. Click "Choose games" to add some. A menu without games is not shown on the cabinet.';
   const off=st===ARRANGE.team?TEAMORDER.hidden:scOwnList(st.folder)&&ARRANGE.usb.get(st.folder)?.hidden||[];$('orderHidden').classList.toggle('hidden',!off.length);$('orderHidden').textContent=off.length?`Hidden on the cabinet: ${off.join(', ')}.`:'';
   $('orderCount').textContent=`${n.toLocaleString('en-US')} game${n===1?'':'s'} · ${pages} page${pages===1?'':'s'}`;
-  const box=$('orderPages');box.innerHTML='';box.style.setProperty('--cols',cols);
+  const box=$('orderPages');box.innerHTML='';box.style.setProperty('--cols',cols);box.classList.toggle('four',cols>3);
   for(let p=0;p<shown;p++){
     const page=document.createElement('div');page.className='order-page';page.dataset.page=p+1;
     page.innerHTML=`<div class="order-page-head">Page ${p+1}<button type="button" class="btn small ghost page-logos" data-page="${p+1}" title="Find a logo online for every game on this page that has none" aria-label="Auto logos for page ${p+1}">Auto logos</button><span>${p*perPage+1}–${Math.min(n,(p+1)*perPage)}</span></div><div class="slots"></div>`;
