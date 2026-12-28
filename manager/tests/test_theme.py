@@ -122,6 +122,20 @@ class MenuLookTest(unittest.TestCase):
         self.assertEqual(self.menu.count('memory.set("sraSystem"'), 1)
         self.assertEqual(self.menu.count('memory.set("sraGame"'), 2)
 
+    def test_the_settings_menu_never_starts_a_game_or_writes_before_it_is_closed(self):
+        keys = self.menu[self.menu.index("Keys.onPressed: {"):]
+        # An open settings menu takes every button before the control card and "play" see it.
+        self.assertLess(keys.index("settingsKey(event);"), keys.index("// CONTROL-CARD-KEY"))
+        part = self.menu[self.menu.index("function settingsKey(event)"):self.menu.index("// Says for a moment where")]
+        self.assertNotRegex(part, r"\b(?:launch|play)\(")
+        # One place writes, and only closing with something changed gets there.
+        self.assertEqual(self.menu.count('memory.set("sraSettings"'), 1)
+        self.assertEqual(self.menu.count("keepSettings()"), 2)
+        self.assertIn("if (JSON.stringify(chosen) !== chosenBefore)\n            keepSettings();", self.menu)
+        # A game in front: no settings, and 1P held in it does nothing here.
+        away = self.menu[self.menu.index("onAwayChanged: {"):]
+        self.assertIn("holdTimer.stop();\n            closeSettings();", away[:400])
+
 
 if __name__ == "__main__":
     unittest.main()

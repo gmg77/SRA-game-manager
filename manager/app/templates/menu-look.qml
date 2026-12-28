@@ -42,6 +42,11 @@ FocusScope {
     property bool recents: false
     property bool starring: false
     property var systemLooks: ({})
+    // The settings menu of the cabinet: whether there is one, the look it belongs to, and what it can choose: [name, look] and [key, name].
+    property bool settings: false
+    property string lookStamp: ""
+    property var themes: []
+    property var effects: []
     // look end
 
     // The menus: those of the stick, and after them the ones the cabinet fills itself (Recently played, Favorites).
@@ -255,10 +260,11 @@ FocusScope {
     // A system's own look: colors, picture, where the games start, the picture at the left, the side panel. Without one it is the menu's.
     property var plainLook: []
     property var worn: []
-    property bool manyLooks: Object.keys(systemLooks).length > 0
+    property bool manyLooks: settings || Object.keys(systemLooks).length > 0
     onCollectionChanged: dress()
     function dress() {
-        var look = (collection && systemLooks[collection.shortName]) || plainLook;
+        // A theme chosen on the cabinet is for all systems.
+        var look = (collection && !chosen.theme && systemLooks[collection.shortName]) || plainLook;
         if (plainLook.length < 1 || look === worn)
             return;
         worn = look;
@@ -416,6 +422,8 @@ FocusScope {
     onAwayChanged: {
         if (away) {
             attract = false;
+            holdTimer.stop();
+            closeSettings();
             return;
         }
         awake();
@@ -471,6 +479,14 @@ FocusScope {
             event.accepted = true;
             return;
         }
+        if (settingsOpen) {
+            settingsKey(event);
+            event.accepted = true;
+            return;
+        }
+        // Another button while 1P is still down: 1P was meant for the systems.
+        if (holdTimer.running && !event.isAutoRepeat)
+            letGo();
         // CONTROL-CARD-KEY
         if (api.keys.isAccept(event)) {
             if (!event.isAutoRepeat)
@@ -484,9 +500,9 @@ FocusScope {
         } else if (api.keys.isCancel(event)) {
             sound(soundBack);
         } else if (api.keys.isPrevPage(event) || api.keys.isPageUp(event)) {
-            changeSystem(-1);
+            turn(event, -1);
         } else if (api.keys.isNextPage(event) || api.keys.isPageDown(event)) {
-            changeSystem(1);
+            turn(event, 1);
         } else if (event.key === Qt.Key_Left) {
             goAcross(-1);
         } else if (event.key === Qt.Key_Right) {
@@ -499,6 +515,55 @@ FocusScope {
             return;
         }
         event.accepted = true;
+    }
+
+    // 1P held for a while opens the settings menu, so a short press of it changes the system when it is let go, not before. Blue does that at
+    // once, as ever. The numbers are Pegasus's for the buttons of a pad: up to 0x100009 all but Select and Start, and 1P is Start.
+    property int heldKey: 0
+    property int heldStep: 1
+    property bool heldRepeats: false
+    property bool releases: false
+    property bool deaf: false
+    function turn(event, step) {
+        if (!settings || deaf || (event.key >= 0x100000 && event.key <= 0x100009)) {
+            changeSystem(step);
+        } else if (event.isAutoRepeat) {
+            heldRepeats = true;
+        } else {
+            heldKey = event.key;
+            heldStep = step;
+            heldRepeats = false;
+            holdTimer.restart();
+        }
+    }
+    function letGo() {
+        holdTimer.stop();
+        changeSystem(heldStep);
+    }
+    Timer {
+        id: holdTimer
+        interval: 1500
+        onTriggered: {
+            if (root.away || root.introShows || root.attract || root.cardShown)
+                return;
+            if (root.heldRepeats || root.releases) {
+                root.openSettings();
+                return;
+            }
+            // A cabinet that never says that a button was let go: this can have been a short press, and the next ones count at once.
+            root.deaf = true;
+            root.changeSystem(root.heldStep);
+        }
+    }
+    Keys.onReleased: {
+        if (event.isAutoRepeat)
+            return;
+        releases = true;
+        deaf = false;
+        if (holdTimer.running && event.key === heldKey) {
+            letGo();
+            event.accepted = true;
+        }
     }
 
     Rectangle { anchors.fill: parent; color: Qt.darker(root.lookMain, 2.5) }
@@ -2936,7 +3001,7 @@ FocusScope {
         id: attractTimer
         interval: Math.max(1000, root.attractAfter)
         running: root.attractAfter > 0
-        onTriggered: if (!root.away && !root.introShows && root.pickShown()) root.attract = true
+        onTriggered: if (!root.away && !root.introShows && !root.settingsOpen && root.pickShown()) root.attract = true
     }
 
     Loader {
@@ -3135,6 +3200,305 @@ FocusScope {
         }
     }
 
+    // The settings menu. What is chosen in it goes over the look from the manager at once, without loading anything again.
+    // chosen: motion, effect, music and theme, each only when it was chosen; stamp: the look it was chosen for, so a new look from the manager
+    // is shown as it is; count: the later of two wins. It is kept in Pegasus's own folder on the stick, the only place there where Android lets
+    // it write, and with Pegasus's settings on the cabinet when that does not work. It is written once, when the menu is closed.
+    property var chosen: ({})
+    property var wrote: ({})
+    property bool settingsOpen: false
+    property int settingsRow: 0
+    property string chosenBefore: ""
+    property int savedCount: 0
+    property bool begun: false
+
+    function settingsFile() {
+        var here = "" + Qt.resolvedUrl("."), at = here.lastIndexOf("/pegasus-frontend/themes/");
+        return at < 0 ? "" : here.slice(0, at) + "/Android/data/org.pegasus_frontend.android/files/sra-settings.json";
+    }
+
+    // Only what fits this look; anything else, or a damaged file, counts as nothing chosen.
+    function readChosen(text) {
+        try {
+            var all = JSON.parse(text), out = {};
+            if (!all || all.stamp !== lookStamp || !(all.count > 0))
+                return null;
+            if (typeof all.motion === "boolean")
+                out.motion = all.motion;
+            if (typeof all.music === "boolean")
+                out.music = all.music;
+            if (effects.some(function (e) { return e[0] === all.effect; }))
+                out.effect = all.effect;
+            if (themes.some(function (e) { return e[0] === all.theme; }))
+                out.theme = all.theme;
+            return { count: all.count, chosen: out };
+        } catch (e) {
+            return null;
+        }
+    }
+
+    // Reads a small file, or writes it when there is a text, and says what was in it.
+    function withFile(url, text, done) {
+        try {
+            var ask = new XMLHttpRequest();
+            ask.onreadystatechange = function () {
+                if (ask.readyState === XMLHttpRequest.DONE)
+                    done(ask.responseText);
+            };
+            ask.open(text ? "PUT" : "GET", url);
+            ask.send(text || undefined);
+        } catch (e) {
+            done("");
+        }
+    }
+
+    function recallSettings() {
+        wrote = { motion: motion, floating: floating, musicMode: musicMode, look: plainLook };
+        var kept = readChosen(api.memory.has("sraSettings") ? "" + api.memory.get("sraSettings") : ""), url = settingsFile();
+        function take(found) {
+            if (found && found.count > savedCount) {
+                savedCount = found.count;
+                chosen = found.chosen;
+                wear();
+            }
+        }
+        take(kept);
+        if (url === "") {
+            begin();
+            return;
+        }
+        beginAnyway.start();
+        withFile(url, "", function (text) {
+            // Too late when the player has already opened the settings.
+            if (!settingsOpen)
+                take(readChosen(text));
+            begin();
+        });
+    }
+    Timer { id: beginAnyway; interval: 1500; onTriggered: root.begin() }
+
+    function keepSettings() {
+        savedCount++;
+        var all = { stamp: lookStamp, count: savedCount }, url = settingsFile();
+        for (var k in chosen)
+            all[k] = chosen[k];
+        var text = JSON.stringify(all);
+        function onCabinet() {
+            api.memory.set("sraSettings", text);
+            savedNote.say("SAVED ON THIS CABINET");
+        }
+        if (url === "") {
+            onCabinet();
+            return;
+        }
+        withFile(url, text, function () {
+            withFile(url, "", function (now) {
+                if (now === text)
+                    savedNote.say(url.indexOf("/emulated/") < 0 ? "SAVED ON THE USB" : "SAVED ON THIS CABINET");
+                else
+                    onCabinet();
+            });
+        });
+    }
+
+    // Puts on what is chosen, and the manager's look for the rest.
+    function wear() {
+        var on = chosen.music === undefined ? wrote.musicMode !== "off" : chosen.music, mode = !on ? "off" : wrote.musicMode === "off" ? "loop" : wrote.musicMode;
+        motion = chosen.motion === undefined ? wrote.motion : chosen.motion;
+        floating = chosen.effect === undefined ? wrote.floating : chosen.effect === "none" ? "" : chosen.effect;
+        var look = wrote.look;
+        for (var i = 0; i < themes.length; i++) {
+            if (themes[i][0] === chosen.theme)
+                look = themes[i][1];
+        }
+        plainLook = look;
+        dress();
+        if (mode !== musicMode) {
+            musicMode = mode;
+            if (mode === "off")
+                bgm.stop();
+            else if (begun && !away && !introShows)
+                startMusic();
+        }
+    }
+
+    function choice(key, value) {
+        var now = {};
+        for (var k in chosen)
+            now[k] = chosen[k];
+        now[key] = value;
+        // An effect is only to be seen with the animations on.
+        if (key === "effect")
+            now.motion = true;
+        chosen = now;
+        wear();
+    }
+
+    function openSettings() {
+        settingsRow = 0;
+        chosenBefore = JSON.stringify(chosen);
+        settingsOpen = true;
+        sound(soundMove);
+    }
+    function closeSettings() {
+        if (!settingsOpen)
+            return;
+        settingsOpen = false;
+        if (JSON.stringify(chosen) !== chosenBefore)
+            keepSettings();
+    }
+
+    property var settingsRows: ["ANIMATIONS", "EFFECT", "MUSIC", "THEME", "BACK TO THE MANAGER'S LOOK", "CLOSE"]
+    function settingsValue(row) {
+        if (row === 0)
+            return motion ? "ON" : "OFF";
+        if (row === 1) {
+            for (var i = 0; i < effects.length; i++) {
+                if (effects[i][0] === (floating || "none"))
+                    return effects[i][1].toUpperCase();
+            }
+        }
+        if (row === 2)
+            return songs.length < 1 ? "NO SONGS" : musicMode === "off" ? "OFF" : "ON";
+        if (row === 3)
+            return chosen.theme ? chosen.theme.toUpperCase() : "FROM THE MANAGER";
+        return "";
+    }
+
+    // The next one in a list of [name, ...]; before the first theme stands the manager's own look.
+    function stepped(list, now, step, free) {
+        var names = free ? [undefined] : [];
+        for (var i = 0; i < list.length; i++)
+            names.push(list[i][0]);
+        return names[(Math.max(0, names.indexOf(now)) + step + names.length) % names.length];
+    }
+
+    function changeSetting(step) {
+        if (settingsRow === 0)
+            choice("motion", !motion);
+        else if (settingsRow === 1)
+            choice("effect", stepped(effects, floating || "none", step, false));
+        else if (settingsRow === 2 && songs.length > 0)
+            choice("music", musicMode === "off");
+        else if (settingsRow === 3)
+            choice("theme", stepped(themes, chosen.theme, step, true));
+        else
+            return;
+        sound(soundMove);
+    }
+
+    // Up and down choose a line, left, right and red change it. Orange, blue and 1P close the menu.
+    function settingsKey(event) {
+        if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
+            settingsRow = (settingsRow + (event.key === Qt.Key_Down ? 1 : settingsRows.length - 1)) % settingsRows.length;
+            sound(soundMove);
+        } else if (event.key === Qt.Key_Left) {
+            changeSetting(-1);
+        } else if (event.key === Qt.Key_Right) {
+            changeSetting(1);
+        } else if (event.isAutoRepeat) {
+            return;
+        } else if (!api.keys.isAccept(event)) {
+            sound(soundBack);
+            closeSettings();
+        } else if (settingsRow === 4) {
+            chosen = {};
+            wear();
+            sound(soundMove);
+        } else if (settingsRow === 5) {
+            sound(soundBack);
+            closeSettings();
+        } else {
+            changeSetting(1);
+        }
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: root.settingsOpen
+        sourceComponent: Component {
+            Item {
+                Rectangle { anchors.fill: parent; color: "#000000"; opacity: 0.35 }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 780 * root.u
+                    height: list.height + 150 * root.u
+                    radius: 18 * root.u
+                    color: Qt.darker(root.lookMain, 1.7)
+                    border { width: 4 * root.u; color: root.lookHigh }
+                    Text {
+                        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 20 * root.u }
+                        text: "SETTINGS"
+                        color: root.lookHigh
+                        font.pixelSize: 34 * root.u
+                        font.bold: true
+                    }
+                    Column {
+                        id: list
+                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 24 * root.u; topMargin: 78 * root.u }
+                        spacing: 8 * root.u
+                        Repeater {
+                            model: root.settingsRows
+                            Rectangle {
+                                property bool on: root.settingsRow === index
+                                width: list.width
+                                height: 58 * root.u
+                                radius: 10 * root.u
+                                color: on ? root.lookHigh : "#22ffffff"
+                                // Dark or light letters, whichever can be read on the highlight.
+                                property color ink: !on ? "#ffffff" : 0.3 * color.r + 0.59 * color.g + 0.11 * color.b > 0.5 ? "#111111" : "#ffffff"
+                                opacity: index === 1 && !root.motion && !on ? 0.5 : 1
+                                Text {
+                                    anchors { left: parent.left; leftMargin: 20 * root.u; verticalCenter: parent.verticalCenter }
+                                    text: modelData
+                                    color: parent.ink
+                                    font.pixelSize: 24 * root.u
+                                    font.bold: true
+                                }
+                                Text {
+                                    visible: index < 4
+                                    anchors { right: parent.right; rightMargin: 20 * root.u; verticalCenter: parent.verticalCenter }
+                                    // Read again when one of these changes.
+                                    text: (root.chosen, root.motion, root.floating, root.musicMode, "\u25c0  " + root.settingsValue(index) + "  \u25b6")
+                                    color: parent.ink
+                                    font.pixelSize: 24 * root.u
+                                }
+                            }
+                        }
+                    }
+                    Text {
+                        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 20 * root.u }
+                        text: "JOYSTICK: CHOOSE AND CHANGE  \u00b7  ORANGE: CLOSE AND SAVE"
+                        color: "#ffffff"
+                        font.pixelSize: 17 * root.u
+                        font.bold: true
+                    }
+                }
+            }
+        }
+    }
+
+    // Says for a moment where the choice was kept.
+    Rectangle {
+        id: savedNote
+        function say(words) {
+            savedWords.text = words;
+            opacity = 1;
+            savedRest.restart();
+        }
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 160 * root.u }
+        width: savedWords.width + 48 * root.u
+        height: 52 * root.u
+        radius: height / 2
+        color: "#000000"
+        border { width: 2 * root.u; color: root.lookHigh }
+        opacity: 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: 200 } }
+        Text { id: savedWords; anchors.centerIn: parent; color: "#ffffff"; font.pixelSize: 22 * root.u; font.bold: true }
+        Timer { id: savedRest; interval: 2500; onTriggered: savedNote.opacity = 0 }
+    }
+
     // The intro video: when the menu starts, but not when it was loaded again after a game. The music waits for its end.
     property bool introShows: introVideo !== ""
     property bool introPlays: false
@@ -3207,6 +3571,16 @@ FocusScope {
         plainLook = ["" + lookMain, "" + lookMainInk, "" + lookHigh, "" + lookBar, "" + lookBarInk, lookPicture, lookLeft, lookPictureLeft, lookSide];
         worn = plainLook;
         dress();
+        if (settings)
+            recallSettings();
+        else
+            begin();
+    }
+
+    function begin() {
+        if (begun)
+            return;
+        begun = true;
         if (startIntro())
             return;
         // Not over a game, should the menu be loaded again behind one.
