@@ -4566,7 +4566,7 @@ const LOOK_PACKS=[['Midnight',{main:'#12306b',high:'#5fd8ff',bar:'#0d1f45',back:
 const LOOK_BACKS=[['own','My own picture'],['stars','Stars'],['sun','Setting sun'],['diamonds','Diamonds'],['grid','Neon grid'],['city','City at night'],['waves','Waves'],['lava','Lava'],['snow','Snow'],['bubbles','Bubbles'],['carpet','Arcade carpet'],['checks','Checkered road'],['log','Curved grid'],['hole','Black hole'],['fractal','Fractal'],['hexes','Honeycomb'],['bucky','Buckyball'],
   ['bolts','Lightning'],['burst','Sunburst'],['plates','Steel plates'],['peaks','Mountains'],['clouds','Clouds'],['hearts','Hearts'],['gems','Gems'],['gears','Gears'],['moon','Moon and jewels'],['hill','Green hills'],['jungle','Jungle'],['factory','Factory'],['studio','Studio city'],['casino','Casino'],['lines','Lines'],['kit','Default picture']];
 // Animations are `anim` in the `// look:` line, left out while they are off. `intro`: true or false while the stick has an intro video, else left out.
-const LOOK_INTRO='sra-intro.mp4',MOTION=[['off','Off'],['on','On']],FLOATS=[['rings','Rings'],['embers','Embers'],['stars','Stars'],['snow','Snowflakes'],['blossom','Cherry blossoms'],['fireworks','Fireworks'],['lightning','Lightning'],['speed','Speed'],['gem','Gem'],['d12','D12'],['toaster','Flying Toasters'],['escher','ESCHER'],['matrix','Matrix'],['origami','Origami'],['invaders','Invaders'],['none','No effect']],BORDERS=[['glitter','Glitter'],['laser','Laser'],['fire','Fire'],['rainbow','Rainbow'],['pulse','Pulse'],['electric','Electric'],['neon','Neon'],['ice','Ice'],['bulbs','Light bulbs'],['none','No effect']],MOTION_OFF={level:'off',float:'rings',dim:false,drift:true};
+const LOOK_INTRO='sra-intro.mp4',MOTION=[['off','Off'],['on','On']],FLOATS=[['rings','Rings'],['embers','Embers'],['stars','Stars'],['snow','Snowflakes'],['blossom','Cherry blossoms'],['fireworks','Fireworks'],['lightning','Lightning'],['speed','Speed'],['gem','Gem'],['d12','D12'],['toaster','Flying Toasters'],['escher','ESCHER'],['matrix','Matrix'],['origami','Origami'],['invaders','Invaders'],['lament','Lament'],['none','No effect']],BORDERS=[['glitter','Glitter'],['laser','Laser'],['fire','Fire'],['rainbow','Rainbow'],['pulse','Pulse'],['electric','Electric'],['neon','Neon'],['ice','Ice'],['bulbs','Light bulbs'],['none','No effect']],MOTION_OFF={level:'off',float:'rings',dim:false,drift:true};
 // "smooth" and "full" were the choices before "on".
 function motionClean(a){if(!a||typeof a!=='object')return null;const out={level:['on','smooth','full'].includes(a.level)?'on':'off',float:a.level==='smooth'?'none':FLOATS.some(([k])=>k===a.float)?a.float:'rings',dim:a.dim===true,drift:a.drift!==false&&a.level!=='smooth',...(b=>b?{border:b}:{})(a.glitter===true?'glitter':BORDERS.some(([k])=>k===a.border&&k!=='none')?a.border:''),...(a.bounce===false?{bounce:false}:{})};return JSON.stringify(out)===JSON.stringify(MOTION_OFF)?null:out}
 // What the cabinet does by itself: `more` in the `// look:` line, left out while there is none of it. attract: minutes, 0 for off. looks: menu -> the name of its theme pack.
@@ -5487,6 +5487,14 @@ function invaders(x,l,t,W,room,u){
     }
   }
   x.restore();
+}
+// Lament: three metal boxes behind the games, a small one in front. Its top and sides are drawn once for each size.
+function laments(x,t,W,room,u,front){
+  lamentList().forEach(([size],i)=>{
+    if(i>2!==front)return;const s=Math.round(size*u),n=Math.ceil(s*.68),key=`lament ${n}`;
+    if(!BLOSSOMS.has(key)){if(BLOSSOMS.size>80)BLOSSOMS.clear();BLOSSOMS.set(key,[0,1,2].map(k=>{const c=document.createElement('canvas');c.width=c.height=n;lamentFace(c.getContext('2d'),n,k);return c}))}
+    const at=lamentAt(i,Math.floor(t/40)*.04);x.save();x.globalAlpha=1;x.translate(at[0]*W-s/2,at[1]*room-s*1.064);lament(x,s,BLOSSOMS.get(key),n,at);x.restore();
+  });
 }
 // The solids of ESCHER: twelve behind the games, three small ones in front. Each is drawn at every other tick of 40 milliseconds, as on the cabinet.
 const ESCHER=[];
@@ -6506,6 +6514,380 @@ function invaderAt(row, tick) {
     return [leg % 2 ? 1 - k : k, (row * 4 + leg) % 16 / 16, n % 2];
 }
 // End of Invaders.
+// Lament: from here to the line "End of Lament" the page and the cabinet's menu have the same code; a test compares them.
+// Metal puzzle boxes. The top and the four sides are pictures, drawn once by lamentFace; a box only turns them, so it costs little.
+// Picture number which, s by s: 0 is the top, sixteen engraved panels around a disc; 1 is a diamond between four quarter circles;
+// 2 is a disc between four cells with a sign in each. The sides are 1 and 2 in turn.
+function lamentFace(c, s, which) {
+    var gold = c.createLinearGradient(0, 0, 100, 100), dark = "#120d0a", i, j, k, p;
+    // Polished gold: bands of light with sharp edges.
+    var bands = [0, "#e9c04a", 0.2, "#e3b63c", 0.21, "#f6dd86", 0.34, "#f3d672", 0.35, "#dfae35", 0.56, "#e6b93f", 0.57, "#f8e399", 0.68, "#f1d168", 0.69, "#d9a52f", 1, "#e8bd48"];
+    for (i = 0; i < bands.length; i += 2)
+        gold.addColorStop(bands[i], bands[i + 1]);
+    function disc(x, y, r, color) {
+        c.beginPath();
+        c.arc(x, y, r, 0, 2 * Math.PI, false);
+        c.fillStyle = color;
+        c.fill();
+    }
+    function path(points, shut) {
+        c.beginPath();
+        for (var n = 0; n < points.length; n++)
+            c.lineTo(points[n][0], points[n][1]);
+        if (shut)
+            c.closePath();
+    }
+    function shape(points, color) {
+        path(points, true);
+        c.fillStyle = color;
+        c.fill();
+    }
+    function line(points, color, width, shut) {
+        path(points, shut);
+        c.strokeStyle = color;
+        c.lineWidth = width;
+        c.stroke();
+    }
+    // A row of dark beads along a line, one every gap.
+    function beads(points, gap, size) {
+        var left = gap / 2;
+        for (var n = 1; n < points.length; n++) {
+            var a = points[n - 1], b = points[n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy);
+            for (; left < l; left += gap) {
+                var x = a[0] + dx * left / l, y = a[1] + dy * left / l, h = size / 2 / l;
+                line([[x - dx * h, y - dy * h], [x + dx * h, y + dy * h]], dark, size * 0.8, false);
+            }
+            left -= l;
+        }
+    }
+    // A metal band with beads in it.
+    function band(points) {
+        line(points, gold, 2.7, false);
+        beads(points, 2.1, 1.05);
+    }
+    // Marks cut into the metal, like letters nobody can read. spots: x, y, x, y...
+    function cuts(spots, seed, size) {
+        for (var n = 0; n < spots.length; n += 2) {
+            var a = 6.283 * dice(seed + n), l = size * (0.7 + 0.5 * dice(seed + n + 1)), x = Math.cos(a) * l, y = Math.sin(a) * l, bend = dice(seed + n + 40) < 0.5 ? -0.7 : 0.7;
+            line([[spots[n] - x, spots[n + 1] - y], [spots[n] + x * 0.4, spots[n + 1] + y * 0.4], [spots[n] + x * 0.5 - y * bend, spots[n + 1] + y * 0.5 + x * bend]], dark, 0.75 + 0.5 * dice(seed + n + 80), false);
+        }
+    }
+    // Part of a circle as points, from angle a to angle b.
+    function bow(x, y, r, a, b) {
+        var out = [];
+        for (var n = 0; n <= 10; n++)
+            out.push([x + r * Math.cos(a + (b - a) * n / 10), y + r * Math.sin(a + (b - a) * n / 10)]);
+        return out;
+    }
+    // A stroke of the brush through these points, thick in the middle or where wide says so, on a dark edge.
+    function brush(points, wide) {
+        var fine = [], n, m;
+        for (n = 0; n < points.length - 1; n++) {
+            var a = points[Math.max(0, n - 1)], b = points[n], d = points[n + 1], e = points[Math.min(points.length - 1, n + 2)];
+            for (m = 0; m < 8; m++) {
+                var t = m / 8, q = [0, 1].map(function (o) {
+                    return 0.5 * (2 * b[o] + (d[o] - a[o]) * t + (2 * a[o] - 5 * b[o] + 4 * d[o] - e[o]) * t * t + (3 * b[o] - a[o] - 3 * d[o] + e[o]) * t * t * t);
+                });
+                fine.push([q[0], q[1], wide[n] + (wide[n + 1] - wide[n]) * t]);
+            }
+        }
+        for (m = 0; m < 2; m++) {
+            var left = [], right = [];
+            for (n = 1; n < fine.length; n++) {
+                var x = fine[n][0] - fine[n - 1][0], y = fine[n][1] - fine[n - 1][1], l = Math.sqrt(x * x + y * y) || 1, w = fine[n][2] / 2 + (m ? 0 : 1.1);
+                left.push([fine[n][0] - y / l * w, fine[n][1] + x / l * w]);
+                right.push([fine[n][0] + y / l * w, fine[n][1] - x / l * w]);
+            }
+            right.reverse();
+            shape(left.concat(right), m ? gold : dark);
+        }
+    }
+    function rim(seed) {
+        c.strokeStyle = gold;
+        c.lineWidth = 6;
+        c.strokeRect(4, 4, 92, 92);
+        for (var n = 0; n < 15; n++) {
+            for (var m = 0; m < 4; m++) {
+                var a = 8 + n * 6 + 2 * dice(seed + n * 4 + m), b = 2.6 + 2.6 * dice(seed + n * 4 + m + 70), h = 1.7, z = 1.9 * (dice(seed + n + m * 9) - 0.5);
+                p = [[a - h, b + z], [a - 0.3, b - 0.7], [a + h, b - z], [a + 0.4, b + 0.7]];
+                shape(p.map(function (v) { return m === 0 ? v : m === 1 ? [v[0], 100 - v[1]] : m === 2 ? [v[1], v[0]] : [100 - v[1], v[0]]; }), dark);
+            }
+        }
+        for (n = 0; n < 4; n++)
+            disc(n % 2 ? 95.8 : 4.2, n > 1 ? 95.8 : 4.2, 3.2, gold);
+        c.strokeStyle = dark;
+        c.lineWidth = 1;
+        c.strokeRect(0.5, 0.5, 99, 99);
+    }
+    c.save();
+    c.scale(s / 100, s / 100);
+    c.lineJoin = "round";
+    c.fillStyle = dark;
+    c.fillRect(0, 0, 100, 100);
+    if (which === 0) {
+        // Each panel ends where the box can come apart. A place in it: v from the disc outward, w from one edge to the other.
+        for (i = 0; i < 16; i++) {
+            var mid = (i + 0.5) * Math.PI / 8;
+            var at = function (v, w) {
+                var a = mid + w * 0.158, r = 28.5 + v * (48 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) - 28.5);
+                return [50 + r * Math.cos(a), 50 + r * Math.sin(a)];
+            };
+            // The line down its middle, for its rim.
+            var edge = [at(0.05, -0.86), at(0.05, 0.86), at(0.95, 0.9), at(0.95, -0.9), at(0.05, -0.86)];
+            line(edge, gold, 2.5, true);
+            beads(edge, 2, 0.95);
+            var kind = i % 4, to = function (v) { return at(v[0], v[1]); };
+            if (kind === 0) {
+                // A flame.
+                shape([[0.12, -0.7], [0.12, 0.7], [0.4, 0.62], [0.36, 0.34], [0.62, 0.42], [0.54, 0.06], [0.8, 0.12], [0.68, -0.22], [0.9, -0.36], [0.78, -0.72]].map(to), gold);
+                line([[0.2, 0.3], [0.38, 0.05], [0.34, -0.2], [0.62, -0.5]].map(to), dark, 0.9, false);
+                line([[0.2, -0.2], [0.4, -0.55]].map(to), dark, 0.9, false);
+            } else if (kind === 1) {
+                // Clouds and grapes.
+                for (j = 0; j < 9; j++) {
+                    p = at(0.2 + 0.085 * j, (j % 3 - 1) * 0.5 + 0.1);
+                    disc(p[0], p[1], 2.5, gold);
+                }
+                for (j = 0; j < 9; j++) {
+                    p = at(0.2 + 0.085 * j, (j % 3 - 1) * 0.5 + 0.1);
+                    disc(p[0], p[1], j % 2 ? 1.1 : 0.75, dark);
+                }
+            } else if (kind === 2) {
+                // A shell with its ribs.
+                shape([[0.14, -0.3], [0.14, 0.4], [0.4, 0.7], [0.62, 0.72], [0.7, 0.4], [0.82, 0.34], [0.8, 0], [0.88, -0.2], [0.72, -0.45], [0.62, -0.74], [0.36, -0.66]].map(to), gold);
+                for (j = 0; j < 4; j++)
+                    line([[0.24, -0.15 + j * 0.12], [0.46, -0.45 + j * 0.31], [0.66, -0.42 + j * 0.27]].map(to), dark, 0.95, false);
+            } else {
+                // A wing.
+                for (j = 0; j < 5; j++)
+                    line([[0.14 + j * 0.13, -0.66], [0.3 + j * 0.13, 0.02], [0.24 + j * 0.15, 0.6 - j * 0.05]].map(to), gold, 1.7, false);
+                line([[0.14, -0.62], [0.72, -0.66]].map(to), gold, 1.8, false);
+            }
+        }
+        disc(50, 50, 23.6, gold);
+        // Four rays of marks, smaller toward the middle.
+        for (i = 0; i < 4; i++) {
+            c.save();
+            c.translate(50, 50);
+            c.rotate(0.14 + i * Math.PI / 2);
+            c.fillStyle = dark;
+            for (j = 0; j < 7; j++)
+                c.fillRect(-1.6 + j * 0.2, -22.4 + j * 2, 3.2 - j * 0.4, 1.25);
+            shape([[-0.35, -8.4], [0.35, -8.4], [0, -3.5]], dark);
+            c.restore();
+        }
+    } else if (which === 1) {
+        for (i = 0; i < 4; i++)
+            disc(i % 2 ? 93 : 7, i > 1 ? 93 : 7, 30.4, gold);
+        for (i = 0; i < 4; i++)
+            disc(i % 2 ? 93 : 7, i > 1 ? 93 : 7, 22.6, dark);
+        shape([[50, 6], [94, 50], [50, 94], [6, 50]], gold);
+        for (i = 0; i < 4; i++) {
+            var sx = i % 2 ? 1 : -1, sy = i > 1 ? 1 : -1, spots = [];
+            beads([[50 + sx * 3, 50 + sy * 38.6], [50 + sx * 15, 50 + sy * 26.6]], 1.9, 0.95);
+            beads([[50 + sx * 26.6, 50 + sy * 15], [50 + sx * 38.6, 50 + sy * 3]], 1.9, 0.95);
+            // The quarter rings between the diamond and the corners.
+            for (j = 0; j < 5; j++) {
+                k = 0.1 + j * 0.34;
+                spots.push(50 + sx * (43 - 26.6 * Math.cos(k)), 50 + sy * (43 - 26.6 * Math.sin(k)));
+            }
+            cuts(spots, 500 + i * 20, 2.3);
+        }
+        cuts([50, 13, 47, 20, 54, 22, 39, 25, 60, 27, 45, 29, 32, 31, 67, 33, 53, 28, 35, 38, 25, 40, 72, 41, 66, 45, 20, 48, 30, 46, 79, 49, 72, 54, 25, 56, 33, 57, 82, 53, 63, 62, 69, 63, 37, 65, 30, 64, 45, 70, 55, 71, 61, 71, 40, 74, 49, 77, 55, 81, 46, 84, 51, 88], 620, 2.5);
+        // The hole, with eight thin rays.
+        for (i = 0; i < 8; i++) {
+            k = i * Math.PI / 4;
+            j = i % 2 ? 16 : 18.5;
+            shape([[50 + 9 * Math.sin(k - 0.14), 50 - 9 * Math.cos(k - 0.14)], [50 + j * Math.sin(k), 50 - j * Math.cos(k)], [50 + 9 * Math.sin(k + 0.14), 50 - 9 * Math.cos(k + 0.14)]], dark);
+        }
+        disc(50, 50, 10, dark);
+        rim(700);
+    } else {
+        // Metal in the corners and in the middle of each edge.
+        for (i = 0; i < 4; i++) {
+            p = [[50, 5], [95, 50], [50, 95], [5, 50]][i];
+            disc(p[0], p[1], 15, gold);
+            disc(i % 2 ? 94 : 6, i > 1 ? 94 : 6, 15, gold);
+            cuts([p[0], p[1], p[0] + 6, p[1] + 4, p[0] - 6, p[1] + 4, p[0] + 5, p[1] - 6, p[0] - 5, p[1] - 5, p[0], p[1] + 9, p[0] + 9, p[1], p[0] - 9, p[1] - 1, p[0], p[1] - 10], 800 + i * 30, 2.4);
+            j = i % 2 ? 90 : 10;
+            k = i > 1 ? 90 : 10;
+            cuts([j, k, j + 4, k - 3, j - 3, k + 4, j + 3, k + 5, j - 4, k - 4, j + 6, k + 1, j, k - 6], 930 + i * 30, 2.3);
+        }
+        for (i = 0; i < 4; i++) {
+            // A cell and its struts, drawn for the upper left and flipped for the others.
+            var flip = function (v) { return [i % 2 ? 100 - v[0] : v[0], i > 1 ? 100 - v[1] : v[1]]; };
+            var cell = bow(50, 50, 19, -1.76, -2.95).concat(bow(5, 50, 19, -0.19, -1.24), bow(6, 6, 19, 1.4, 0.17), bow(50, 5, 19, 2.81, 1.76)).map(flip);
+            cell.push(cell[0]);
+            band([[36.5, 36.5], [28, 28], [28, 11.5]].map(flip));
+            band([[28, 28], [11.5, 28]].map(flip));
+            if (i % 3 === 0)
+                band([[28, 19], [33, 23.5], [33, 32]].map(flip));
+            else
+                band([[19, 28], [23.5, 33], [32, 33]].map(flip));
+            band(cell);
+        }
+        disc(50, 50, 16.6, dark);
+        disc(50, 50, 13.8, gold);
+        // The four signs.
+        brush([[40, 17], [34.5, 21.5], [38, 25], [33, 33], [23.5, 40]], [0.4, 3, 3.4, 2.4, 0.3]);
+        brush([[55, 18], [62, 24.5], [72, 22], [84, 27]], [0.4, 2.8, 2.4, 0.4]);
+        brush([[69, 12], [68.5, 24], [69, 35], [68, 46]], [2.6, 2.4, 1.8, 0.3]);
+        brush([[28.5, 52], [22, 62], [17, 76]], [1, 2.6, 0.4]);
+        brush([[28.5, 52], [33, 63], [43.5, 74]], [1, 2.8, 3]);
+        brush([[43.5, 74], [34, 74.5], [24, 82]], [2.4, 2.4, 0.3]);
+        brush([[64, 58], [75, 61], [81, 70], [76, 77], [70, 77], [69, 82], [74, 84]], [0.4, 2.2, 3.4, 2.8, 2.2, 2.6, 0.6]);
+        rim(860);
+    }
+    c.restore();
+}
+// How far a box is open, t seconds after its start: how high every other part of it has gone up (0 to 1) and how far these are turned (0 to 1).
+// For most of the 160 seconds it is a closed cube. Then the parts go up, turn and come down as a jagged star; later all of it goes back.
+function lamentOpen(t) {
+    function part(from, to) {
+        var p = Math.max(0, Math.min(1, (t - from) / (to - from)));
+        return p * p * (3 - 2 * p);
+    }
+    t = t - Math.floor(t / 160) * 160;
+    return [part(136, 138.6) - part(141, 143) + part(150, 152) - part(154.4, 157), part(138.7, 140.9) - part(152.1, 154.3)];
+}
+// The four boxes: size, where they are at home (0 to 1 across and down). The last one is in front of the games. One opens every 40 seconds.
+function lamentList() {
+    return [[300, 0.22, 0.6], [230, 0.72, 0.36], [180, 0.58, 0.8], [120, 0.81, 0.68]];
+}
+// Where box i is after t seconds (0 to 1 across and down), how it is turned, how far it leans to us and to the side, and how far it is open.
+function lamentAt(i, t) {
+    var one = lamentList()[i], open = lamentOpen(t + i * 40);
+    return [one[1] + 0.13 * Math.sin(t * 0.043 + i * 2.1), one[2] + 0.12 * Math.sin(t * 0.057 + i * 1.3), (i % 2 ? -1 : 1) * t * (0.3 + 0.04 * i) + i, 0.55 + 0.17 * Math.sin(t * 0.13 + i * 1.7), 0.07 * Math.sin(t * 0.17 + i), open[0], open[1]];
+}
+// Draws a box, s wide and 1.64 s high; closed, it is in the lower part. pics: the three pictures, each size by size. at: from lamentAt.
+function lament(c, s, pics, size, at) {
+    var u = s / 3.3, sa = Math.sin(at[3]), ca = Math.cos(at[3]), up = at[5] * 2, more = at[6] * Math.PI / 4, i, k;
+    // The light on something that faces this way (across, up, to us): below 0 is shade. The band is where metal shines, and it moves as the box turns.
+    function shine(x, y, z, w) {
+        var light = -0.5 * x + 0.62 * y + 0.6 * z, band = size * (0.5 + 1.5 * x), g;
+        c.globalAlpha = Math.max(0, Math.min(0.62, 0.62 - 0.8 * light));
+        c.fillStyle = "#050308";
+        c.fillRect(w[0], 0, w[1], size);
+        g = c.createLinearGradient(band - size * 0.35, 0, band + size * 0.35, size * 0.25);
+        g.addColorStop(0, "rgba(255, 246, 214, 0)");
+        g.addColorStop(0.5, "rgba(255, 246, 214, 0.42)");
+        g.addColorStop(1, "rgba(255, 246, 214, 0)");
+        c.globalAlpha = Math.max(0, Math.min(1, light * 1.1));
+        c.fillStyle = g;
+        c.fillRect(w[0], 0, w[1], size);
+        c.globalAlpha = 1;
+    }
+    // What transform(a, b, d, e, x, y) does. Qt 5.15 does that one in the wrong order after a turn, so this is a turn, a scale and a turn.
+    function place(a, b, d, e, x, y) {
+        var p = (a + e) / 2, q = (a - e) / 2, v = (b + d) / 2, w = (b - d) / 2, big = Math.sqrt(p * p + w * w), small = Math.sqrt(q * q + v * v), one = Math.atan2(v, q), two = Math.atan2(w, p);
+        c.translate(x, y);
+        c.rotate((two + one) / 2);
+        c.scale(big + small, big - small);
+        c.rotate((two - one) / 2);
+    }
+    // A side or a part of it: side 0 to 3, from and to in parts of its width, turned by a, as high as y.
+    function wall(side, from, to, a, y) {
+        var b = a + side * Math.PI / 2, nx = Math.sin(b), nz = Math.cos(b), w = [from * size, (to - from) * size];
+        if (nz <= 0.01)
+            return;
+        c.save();
+        // Its upper left corner, then one step across and one down.
+        place(2 * nz * u / size, -2 * nx * sa * u / size, 0, 2 * ca * u / size, (nx - nz) * u, ((nz + nx) * sa - (1 + y) * ca) * u);
+        c.drawImage(pics[1 + side % 2], w[0], 0, w[1], size, w[0], 0, w[1], size);
+        shine(nx, 0, nz, w);
+        c.restore();
+    }
+    // The point at r and angle b on the ground plan, as high as y.
+    function spot(r, b, y) {
+        return [r * Math.sin(b) * u, (r * Math.cos(b) * sa - y * ca) * u];
+    }
+    function flat(points, color) {
+        c.fillStyle = color;
+        c.beginPath();
+        for (var k = 0; k < points.length; k++)
+            c.lineTo(points[k][0], points[k][1]);
+        c.closePath();
+        c.fill();
+    }
+    // The top, as high as y, turned by a; only what is in the clip.
+    function top(a, y) {
+        var sn = Math.sin(a), cs = Math.cos(a), f = 2 * u / size;
+        place(cs * f, -sn * sa * f, sn * f, cs * sa * f, (-cs - sn) * u, ((sn - cs) * sa - y * ca) * u);
+        c.drawImage(pics[0], 0, 0, size, size, 0, 0, size, size);
+        shine(0.25 * Math.sin(2 * a), ca, sa, [0, size]);
+    }
+    function round(y, color) {
+        c.beginPath();
+        for (var k = 0; k < 24; k++) {
+            var p = spot(0.49, k * Math.PI / 12, y);
+            c.lineTo(p[0], p[1]);
+        }
+        c.closePath();
+        if (color) {
+            c.fillStyle = color;
+            c.fill();
+        }
+    }
+    c.save();
+    c.translate(s / 2, s * 1.64 - 1.9 * u);
+    c.rotate(at[4]);
+    if (up < 0.001 && more < 0.001) {
+        for (i = 0; i < 4; i++)
+            wall(i, 0, 1, at[2], 0);
+        top(at[2], 1);
+        c.restore();
+        return;
+    }
+    // Open: sixteen parts, the ones farthest from us first. When the moving ones are all the way up, the others are below them.
+    var parts = [], lost = up > 1.999;
+    for (i = 0; i < 16; i++) {
+        var moves = i % 2 === 0, turned = at[2] + (moves ? more : 0), mid = turned + (i + 0.5) * Math.PI / 8;
+        parts.push([Math.cos(mid) + (moves && lost ? 10 : 0), i, turned, moves ? up : 0, mid]);
+    }
+    // The core goes up with the moving parts.
+    parts.push([lost ? 10 : 0, -1]);
+    parts.sort(function (a, b) { return a[0] - b[0]; });
+    if (lost)
+        parts.splice(8, 0, [0, -2]);
+    for (k = 0; k < parts.length; k++) {
+        var one = parts[k], n = one[1], y = one[3];
+        if (n === -2) {
+            round(1, "#070508");
+            continue;
+        }
+        if (n < 0) {
+            flat([spot(0.4, -Math.PI / 2, 1 + up), spot(0.4, Math.PI / 2, 1 + up), spot(0.4, Math.PI / 2, up - 1), spot(0.4, -Math.PI / 2, up - 1)], "#1c1410");
+            continue;
+        }
+        var b0 = one[2] + n * Math.PI / 8, b1 = b0 + Math.PI / 8;
+        // How far out its two edges are: 1 in the middle of a side, more between, the most in a corner.
+        var r0 = [1, 1.08239, 1.41421, 1.08239][n % 4], r1 = [1.08239, 1.41421, 1.08239, 1][n % 4];
+        // Its two cut sides: dark wood, lighter when it faces the light.
+        if (Math.sin(b0) > 0.01)
+            flat([spot(0.49, b0, 1 + y), spot(r0, b0, 1 + y), spot(r0, b0, y - 1), spot(0.49, b0, y - 1)], blend("#1a120e", "#5a4030", Math.max(0, 0.5 + 0.5 * Math.cos(b0))));
+        if (Math.sin(b1) < -0.01)
+            flat([spot(0.49, b1, 1 + y), spot(r1, b1, 1 + y), spot(r1, b1, y - 1), spot(0.49, b1, y - 1)], blend("#1a120e", "#5a4030", Math.max(0, 0.5 - 0.5 * Math.cos(b1))));
+        // Which side it has a part of, and which part.
+        var side = Math.floor((n + 2) / 4) % 4, piece = (n + 2) % 4, edge = [0, 0.29289, 0.5, 0.70711, 1];
+        wall(side, edge[piece], edge[piece + 1], one[2], y);
+        c.save();
+        c.beginPath();
+        var ends = [spot(0.47, b0, 1 + y), spot(r0, b0, 1 + y), spot(r1, b1, 1 + y), spot(0.47, b1, 1 + y)];
+        for (i = 0; i < 4; i++)
+            c.lineTo(ends[i][0], ends[i][1]);
+        c.closePath();
+        c.clip();
+        top(one[2], 1 + y);
+        c.restore();
+    }
+    c.save();
+    round(1 + up, "");
+    c.clip();
+    top(at[2] + more, 1 + up);
+    c.restore();
+    c.restore();
+}
+// End of Lament.
 let D12=null;
 // Each blossom is drawn once for its size, then only moved and turned.
 const BLOSSOMS=new Map();
@@ -6524,7 +6906,7 @@ function paintLook(x,k,t=null){
   const {W,H,u,l,bar,tile}=k,on=t!==null&&motionNow().level==='on',turn=Math.PI*2,bob=on&&floatOf(l)!=='gem'?Math.sin(t/2600*turn):0,come=on?1-(1-Math.min(1,Math.max(0,t-LOOK.born)/260))**3:1;
   const drift=on&&motionNow().drift,wide=drift?1.07:1,shift=drift?Math.sin(t/28000*turn)*W*.03:0;x.globalAlpha=1;x.drawImage(k.back,W*(1-wide)/2+shift,H*(1-wide)/2,W*wide,H*wide);
   const float=on?floatOf(l):'',room=H-bar,some=n=>{const v=Math.sin(n*127.1+11.7)*43758.5453;return v-Math.floor(v)};
-  if(float&&!['blossom','fireworks','lightning','speed','gem','d12','toaster','escher','matrix','origami','invaders'].includes(float))for(let i=0;i<14;i++){
+  if(float&&!['blossom','fireworks','lightning','speed','gem','d12','toaster','escher','matrix','origami','invaders','lament'].includes(float))for(let i=0;i<14;i++){
     const near=some(i),star=float==='stars',snow=float==='snow',life=star?2600+near*2600:17000-near*8000,run=t/life+some(i+50),n=Math.floor(run),p=run-n,s=(float==='rings'?16+near*30:star?4+near*6:snow?14+near*22:5+near*8)*u;
     const px=(some(i*7+n)+(star?0:p*(some(i+90)-.5)*.13))*W,py=star?some(i*3+n+.5)*room:snow?(room+s)*p-s:room*(1-p)-s*p;x.globalAlpha=.75*(p<.25?p*4:p<.65?1:(1-p)/.35);x.fillStyle=star||snow?'#fff':l.high;
     if(snow){x.save();x.translate(px+s/2,py+s/2);x.rotate(p*4);for(let k=0;k<3;k++){x.rotate(turn/6);x.fillRect(-s/2,-s*.045,s,s*.09);for(const e of [-.34,.34])x.fillRect(s*e-s*.045,-s*.14,s*.09,s*.28)}x.restore();continue}
@@ -6541,6 +6923,7 @@ function paintLook(x,k,t=null){
   if(float==='escher')escherSolids(x,t,W,room,u,false);
   if(float==='matrix')matrixRain(x,l,t,W,room,u);
   if(float==='invaders')invaders(x,l,t,W,room,u);
+  if(float==='lament')laments(x,t,W,room,u,false);
   const away=(1-come)*90*u,seen=.15+.85*come;x.globalAlpha=seen*(l.anim?.dim?.5:1);x.drawImage(k.tiles,away,0);x.globalAlpha=seen;
   if(tile){if(on){x.globalAlpha=seen*(.35+.25*bob);x.strokeStyle=l.high;x.lineWidth=7*u;x.beginPath();x.roundRect(tile.x+away+.5*u,tile.y+.5*u,tile.w-u,tile.h-u,22*u);x.stroke();x.globalAlpha=seen}x.drawImage(k.frame,away,0);x.drawImage(k.logo,away,motionNow().bounce===false?0:bob*5*u);
     if(on&&motionNow().border){
@@ -6556,6 +6939,7 @@ function paintLook(x,k,t=null){
   if(float==='speed')speedLines(x,l,t,W,room,u,some,7,10,true);
   if(float==='toaster')toasters(x,t,W,room,u,some,10,3,true);
   if(float==='origami')cranes(x,l,t,W,room,u,some,10,3,true);
+  if(float==='lament')laments(x,t,W,room,u,true);
   if(float==='escher')escherSolids(x,t,W,room,u,true);
   // Gem: sparkles in random places in front of the games, three at most. They move in steps of 70 milliseconds, as on the cabinet.
   if(float==='gem')for(let i=0;i<3;i++){
