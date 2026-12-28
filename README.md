@@ -57,7 +57,7 @@ Choose your cabinet's size and click **Write to USB**. Then click **Check this s
 |---|---|
 | **2P** | Add a coin (arcade games) |
 | **1P** | Start |
-| **1P + red** | Open the game menu |
+| **1P + red** | Open RetroArch menu |
 | **Hold 1P + 2P** for 3 seconds | Quit |
 
 Step 6 can keep the kit's own buttons instead. Arcade games start fresh each time; console games go on where you left them.
