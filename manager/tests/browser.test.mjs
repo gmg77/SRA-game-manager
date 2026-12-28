@@ -1255,6 +1255,23 @@ test('arrange: the order of the systems can be changed; it is saved in each menu
   assert.equal(r.nes,'collection: NES\r\nshortname: nes\r\nsort-by: 03\r\nextensions: nes\r\n','CRLF kept');
   assert.deepEqual(r.back,['Sonic Arcade (built-in)','GBA','NES'],'the saved order was not read back');assert.ok(!r.backDirty);
 });
+test('arrange: Sonic Arcade can be hidden from the menu and shown again; its file comes back as it was, Favorites stay',async()=>{
+  const SONIC='collection: Sonic Arcade\r\nshortname: sonic\r\nsort-by: 01\r\nextensions: 1up\r\nlaunch: am start -n com.arcade/.X\r\n\r\ngame: Sonic Arcade (2 players)\r\nfile: Sonic Arcade.1up\r\n';
+  await usb('SonicUpdate.state',RATED);const r=await run(`$('arcadePanels').checked=false;${mkfiles}${ARRANGE_HELPERS}const M='ROMs/sonic/metadata.pegasus.txt',out={off:$('sonicBtn').classList.contains('hidden')};
+    await mk(drive,M,${JSON.stringify(SONIC)});await mk(drive,'ROMs/sonic/Sonic Arcade.1up','');await mk(drive,'ROMs/nes/metadata.pegasus.txt',${JSON.stringify(NES_HEAD)});await mk(drive,'ROMs/nes/Mario Test (USA).nes','M');
+    await mk(drive,'ROMs/gba/metadata.pegasus.txt','collection: Game Boy Advance\\nshortname: gba\\nsort-by: 03\\nextensions: gba\\n');await mk(drive,'ROMs/gba/Some.gba','G');
+    $('usbBtn').click();await until(()=>document.querySelector('#order-gba'));await wait(200);const btn=$('sonicBtn'),store=async()=>{const stop=answer([]),x=await write();stop();return x},look=()=>[btn.textContent,sys(),!!$('order-sonic'),$('writeBtn').disabled];
+    out.first=[btn.classList.contains('hidden'),...look()];$('order-sonic').click();btn.click();out.hidden=[...look(),$('orderArea').classList.contains('hidden'),$('writeSummary').textContent];btn.click();out.undone=look();btn.click();
+    $('order-nes').click();slot('Mario Test (USA)').querySelector('.slot-fav').click();const before=await snapshot();out.result=await store();const after=await snapshot();out.text=after[M];out.changed=Object.keys({...before,...after}).filter(k=>before[k]!==after[k]).sort();
+    await reread();out.reread=look();out.stars=Object.keys(await snapshot()).some(k=>k.endsWith('sra-favorites.metadata.pegasus.txt'))&&sys().includes('Favorites');
+    sysDrag('gba','nes');out.result2=await store();out.moved=(await snapshot())[M];await reread();out.still=look();btn.click();out.wait=$('writeSummary').textContent;out.result3=await store();out.back=(await snapshot())[M];await reread();out.end=look();return out`);
+  const S='Sonic Arcade (built-in)';assert.equal(r.off,true,'the button is there without a stick');assert.equal(r.first[0],false);assert.equal(r.first[1],'Hide Sonic Arcade');assert.ok(r.first[2].includes(S)&&r.first[3]&&r.first[4]);
+  assert.equal(r.hidden[0],'Show Sonic Arcade');assert.ok(!r.hidden[1].includes(S));assert.deepEqual(r.hidden.slice(2,5),[false,false,false],'no tab, something to write, another menu open');assert.match(r.hidden[5],/Sonic Arcade hidden/);assert.deepEqual(r.undone,r.first.slice(1));
+  assert.match(r.result[1],/Sonic Arcade is hidden from the menu\. Nothing was deleted\./);assert.ok(r.text.split('\r\n').every(l=>!l||l.startsWith('# ')),'Pegasus still reads a line: '+r.text);assert.ok(!r.changed.some(k=>/1up$/.test(k)));
+  assert.deepEqual([r.reread[0],r.reread[1].includes(S),r.reread[2],r.reread[3]],['Show Sonic Arcade',false,false,true]);assert.ok(r.stars,'Favorites went with it');
+  assert.ok(r.moved.split('\r\n').every(l=>!l||l.startsWith('# ')),'moving the systems showed it again');assert.equal(r.still[0],'Show Sonic Arcade');assert.match(r.wait,/Sonic Arcade shown again/);assert.match(r.result3[1],/Sonic Arcade is in the menu again\./);
+  assert.equal(r.back.replace(/sort-by: \d+/,''),SONIC.replace(/sort-by: \d+/,''),'the file did not come back as it was');assert.equal(r.end[0],'Hide Sonic Arcade');assert.ok(r.end[1].includes(S)&&r.end[2]&&r.end[3]);
+});
 test('favorites: games of several systems in one menu, with its own order; stand-ins start the real games; read back, changed and removed',async()=>{
   const SONIC='collection: Sonic Arcade\nshortname: sonic\nsort-by: 00\nextensions: 1up\n\ngame: Sonic Arcade\nfile: Sonic Arcade.1up\n';
   const PICO='\ngame: Pico Game\nfile: Pico\'s Game.md\nlaunch: am start\n  -n com.retroarch/.X\n  -e ROM "{file.path}"\n  -e LIBRETRO pico.so\n';
