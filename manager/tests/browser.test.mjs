@@ -1844,7 +1844,7 @@ test('menu look: songs, tunes and sounds are chosen, written beside the kit\'s o
     pack('Midnight');out.pack=[state(),names().length,$('soundMode').value];await write();out.files2=await assets();out.qml2=(await snapshot())[at+'theme.qml'];
     does(tile('My song'),'drop');does(tile('Morning'),'drop');set(effect('move'),'kit');$('lookUndo').click();out.undo=[names().length,effect('move').value];does(tile('My song'),'drop');does(tile('Morning'),'drop');set(effect('move'),'kit');$('toast').textContent='';await give('soundFile',[['Later.mp3',new Blob([mp3])]]);await write();out.files3=await assets();
     $('lookKit').click();out.locked=[$('soundBox').disabled];await write();out.end=await assets();out.same=(await snapshot())[at+'theme.qml']===start[at+'theme.qml'];return out`);
-  assert.deepEqual(r.off,[true,false]);assert.deepEqual(r.on,[false,'once',['1. Default song']]);assert.deepEqual(r.tune,['order',['1. Default song','2. Morning Run (happy)'],false]);
+  assert.deepEqual(r.off,[true,false]);assert.deepEqual(r.on,[false,'off',['1. Default song']],'a new look is not quiet');assert.deepEqual(r.tune,['order',['1. Default song','2. Morning Run (happy)'],false]);
   assert.equal(r.added[0],'Added 2 songs.');assert.deepEqual(r.added[1],['1. My song','2. Beep','3. Default song','4. Morning Run (happy)'],'my own songs are not on top');assert.deepEqual(r.bad,['Not added, as they could not be read as music: Not music.mp3, Nor this.ogg',4]);assert.ok(r.free,'choosing sounds changed the stick before Write');
   assert.deepEqual(r.order,['1. Default song','2. Beep','3. Morning Run (happy)','4. My song']);assert.deepEqual(r.systems,[['nes',0]]);assert.equal(r.ask,'kit','an own sound without a file');assert.deepEqual(r.tops,['own','own','own'],'my own is not the first choice');assert.equal(r.kit,false,'Menu look still says kit');
   assert.equal(r.summary,'Menu look: Sunsetonly how the menu looks and sounds changes');assert.equal(r.write[0],'Menu look saved',r.write[1]);
@@ -1856,6 +1856,14 @@ test('menu look: songs, tunes and sounds are chosen, written beside the kit\'s o
   assert.deepEqual(r.undo,[4,'blip']);assert.deepEqual(r.files3,[...kit,pic,'sra-music-1.wav','sra-music-3.mp3','sra-sound-play.wav']);
   assert.deepEqual(r.locked,[true]);assert.deepEqual(r.end,kit);assert.ok(r.same);
 });
+test('menu look: a new look has no music; a look from before that plays the default song keeps it',async()=>{
+  await usb();const r=await run(`${mkfiles}${ARRANGE_HELPERS}${LOOK_HELPERS}${SOUND_HELPERS}const out={},qml=async()=>(await snapshot())[at+'theme.qml'],mode=q=>/string musicMode: "(\\w+)"/.exec(q)[1],told=q=>JSON.parse(/^\\/\\/ look: (.*)$/m.exec(q)[1]).sound;
+    out.kit=$('soundMode').value;pack('Sunset');out.start=[$('soundMode').value,$('soundMode').selectedOptions[0].textContent,$('soundSongs').classList.contains('hidden')];await write();const quiet=await qml();out.quiet=[mode(quiet),told(quiet)];await reread();out.again=[$('soundMode').value,state()];
+    for(const q of [quiet.replace('musicMode: "off"','musicMode: "once"'),quiet.replace(/    property string musicMode.*\\n/,'')]){await theme(q);await reread();const one=[$('soundMode').value,state()];pack('Midnight');await write();const now=await qml();(out.old||=[]).push([...one,mode(now),told(now)?.mode])}
+    set('soundMode','off');await write();const end=await qml();out.end=[mode(end),told(end)];return out`);
+  assert.equal(r.kit,'once');assert.deepEqual(r.start,['off','No music (default)',true]);assert.deepEqual(r.quiet,['off',null]);assert.deepEqual(r.again,['off','Sunset']);
+  assert.deepEqual(r.old,[['once','Sunset','once','once'],['once','Sunset','once','once']],'an older look lost its song');assert.deepEqual(r.end,['off',null]);
+});
 test('menu look: a song that does not fit leaves the menu as it was and can be written again; damaged choices are the kit\'s',async()=>{
   await usb();const r=await run(`$('arcadePanels').checked=false;${mkfiles}${ARRANGE_HELPERS}${LOOK_HELPERS}${SOUND_HELPERS}const out={},before=(await snapshot())[at+'theme.qml'],real=FileSystemFileHandle.prototype.createWritable;pack('Emerald');
     set('soundTune','all');out.all=[names().length,$('soundMode').value];while(names().length>1)does(1,'drop');out.one=$('soundMode').value;does(0,'drop');out.none=names();await give('soundFile',[['Big.mp3',new Blob([mp3])]]);out.add=$('soundMode').value;
@@ -1865,7 +1873,7 @@ test('menu look: a song that does not fit leaves the menu as it was and can be w
     await theme(q.replace('"mode":"loop"','"mode":"??"'));await reread();out.mode=$('soundMode').value;await (await (await drive.getDirectoryHandle('pegasus-frontend')).getDirectoryHandle('themes')).getDirectoryHandle('oneup').then(d=>d.getDirectoryHandle('assets')).then(d=>d.removeEntry(out.files[0]));await reread();out.gone=names();return out`);
   assert.deepEqual(r.all,[7,'shuffle']);assert.equal(r.one,'loop');assert.deepEqual(r.none,['No songs: the menu is quiet.']);assert.equal(r.add,'loop');
   assert.deepEqual(r.full,['The menu look could not be written','disk full']);assert.ok(r.same);assert.deepEqual(r.waits,['Emerald · changed',['1. Big']]);assert.equal(r.again[0],'Menu look saved');assert.equal(r.files.length,1);
-  assert.deepEqual(r.look,[null,{mode:'once',vol:100,songs:[{name:'a b',file:'sra-music-4.mp3'}],sys:{},move:'kit',play:'kit',back:'kit',fx:100},null]);assert.equal(r.mode,'once');assert.deepEqual(r.gone,['1. Big (not on this stick)']);
+  assert.deepEqual(r.look,[null,{mode:'off',vol:100,songs:[{name:'a b',file:'sra-music-4.mp3'}],sys:{},move:'kit',play:'kit',back:'kit',fx:100},null]);assert.equal(r.mode,'off');assert.deepEqual(r.gone,['1. Big (not on this stick)']);
 });
 test('menu look: the built-in tunes and sounds can be heard, do not clip, and are the same each time',async()=>{
   await usb();const r=await run(`${SOUND_CODE}const {TUNES,EFFECTS,SOUND_FX,makeTune,makeEffect}=S,look=async b=>{const v=new Int16Array((await b.arrayBuffer()).slice(44));let top=0,sum=0,still=0,run=0;for(const x of v){const a=Math.abs(x);top=Math.max(top,a);sum+=x*x;run=a<30?run+1:0;still=Math.max(still,run)}return {top:top/32767,rms:Math.sqrt(sum/v.length)/32767,n:v.length,still}};

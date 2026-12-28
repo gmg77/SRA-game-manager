@@ -19,7 +19,7 @@ FocusScope {
     property real lookLeft: 0.028
     property bool lookPictureLeft: false
     property bool lookSide: false
-    property string musicMode: "once"
+    property string musicMode: "off"
     property var songs: ["assets/menu_bg_music.mp3"]
     property var systemSongs: ({})
     property real musicVolume: 0.6
@@ -3057,7 +3057,7 @@ FocusScope {
         }
     }
 
-    // Music and sounds, as chosen in the manager; without a choice the kit's own.
+    // Music and sounds, as chosen in the manager; without a choice no music and the kit's own sounds.
     // musicMode: "once" (the first song, as the kit does), "loop", "order", "shuffle", "system" (systemSongs: short name -> song) or "off".
     property int songIndex: 0
     property int songErrors: 0

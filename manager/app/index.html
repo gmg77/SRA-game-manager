@@ -4580,16 +4580,16 @@ function lookOf(l,folder){const p=packNamed(l.more?.looks?.[folder]);if(!p)retur
 // The menu's music and sounds are part of the look: `sound` in the `// look:` line, left out while everything is the kit's own.
 // Songs and sounds are files of ours beside the kit's, which stay: assets/sra-music-*.mp3 or .wav, and sra-sound-<move|play|back>.wav.
 const KIT_SONG='menu_bg_music.mp3',SONG_FILE=/^sra-music-[a-z0-9-]+\.(?:mp3|wav)$/,OUR_SOUNDS=/^sra-(?:music|sound)-/,SOUND_KEYS=['move','play','back'],KIT_SOUND={move:'navigation.wav',play:'accept.wav',back:'back.wav'};
-const SOUND_MODES=[['once','The first song, once (default)'],['loop','The first song, on repeat'],['order','All songs, in order'],['shuffle','All songs, shuffled'],['system','A song for each system'],['off','No music']];
+const SOUND_MODES=[['off','No music (default)'],['once','The first song, once'],['loop','The first song, on repeat'],['order','All songs, in order'],['shuffle','All songs, shuffled'],['system','A song for each system']];
 const SOUND_FX=[['own','My own sound…'],['kit','Default sound'],['blip','Blip'],['click','Click'],['ding','Ding'],['chime','Chime'],['whoosh','Whoosh'],['zap','Zap'],['thump','Thump'],['none','No sound']];
-const SOUND_KIT={mode:'once',vol:60,songs:[{name:'Default song',file:KIT_SONG}],sys:{},move:'kit',play:'kit',back:'kit',fx:100};
+const SOUND_KIT={mode:'off',vol:60,songs:[{name:'Default song',file:KIT_SONG}],sys:{},move:'kit',play:'kit',back:'kit',fx:100};
 // files: what the stick's assets folder has. songs: new songs of the user, not on the stick yet ("new-1" -> blob). own: new sounds of the user.
 const SOUND={files:new Set(),songs:new Map(),own:{},made:new Map(),seq:0,last:0,audio:null,playing:'',busy:false};
 function soundClean(s){
   if(!s||typeof s!=='object')return null;const part=(v,d)=>Number.isFinite(v)?Math.max(0,Math.min(100,Math.round(v))):d,seen=new Set();
   const songs=(Array.isArray(s.songs)?s.songs:SOUND_KIT.songs).filter(x=>x&&typeof x.file==='string'&&(x.file===KIT_SONG||SONG_FILE.test(x.file)||/^new-\d+$/.test(x.file))&&!seen.has(x.file)&&seen.add(x.file)).map(x=>({name:x.file===KIT_SONG?SOUND_KIT.songs[0].name:String(x.name||x.file).replace(/[\p{C}\u2028\u2029]/gu,' ').trim().slice(0,60)||x.file,file:x.file}));
   const was=s.sys||{},split=['fbneo','mame','mame2010'],arc=split.find(f=>was[f]),sys=Object.fromEntries(Object.entries({...(arc&&!was.arcade?{arcade:was[arc]}:{}),...was}).filter(([k])=>!split.includes(k)).filter(([k,f])=>/^[\w.-]+$/.test(k)&&seen.has(f)&&f!==songs[0]?.file).sort(([a],[b])=>a<b?-1:1));
-  const out={mode:SOUND_MODES.some(([k])=>k===s.mode)?s.mode:'once',vol:part(s.vol,60),songs,sys};for(const k of SOUND_KEYS)out[k]=SOUND_FX.some(([f])=>f===s[k])?s[k]:'kit';out.fx=part(s.fx,100);
+  const out={mode:SOUND_MODES.some(([k])=>k===s.mode)?s.mode:SOUND_KIT.mode,vol:part(s.vol,60),songs,sys};for(const k of SOUND_KEYS)out[k]=SOUND_FX.some(([f])=>f===s[k])?s[k]:'kit';out.fx=part(s.fx,100);
   return JSON.stringify(out)===JSON.stringify(SOUND_KIT)?null:out;
 }
 // The same choices as lines for menu-look.qml.
@@ -4605,7 +4605,8 @@ const lookDirty=()=>!!LOOK.dir&&(!lookSame(LOOK.saved,LOOK.now)||!!LOOK.fresh&&L
 // Something to write for the look: a change of the user's, or this manager's newer menu file.
 const lookWaits=()=>lookDirty()||LOOK.old&&!!LOOK.dir;
 function lookClean(l){const c=x=>/^#[0-9a-f]{6}$/i.test(x);return l&&c(l.main)&&c(l.high)&&c(l.bar)&&LOOK_BACKS.some(([k])=>k===l.back)?{main:l.main.toLowerCase(),high:l.high.toLowerCase(),bar:l.bar.toLowerCase(),back:l.back,...(l.side===true&&l.back!=='kit'?{side:true}:{}),...(soundClean(l.sound)?{sound:soundClean(l.sound)}:{}),...(motionClean(l.anim)?{anim:motionClean(l.anim)}:{}),...(typeof l.intro==='boolean'?{intro:l.intro}:{}),...(moreClean(l.more)?{more:moreClean(l.more)}:{}),...(l.grid===2||l.grid===4?{grid:l.grid}:{})}:null}
-function parseLook(text){if(!text.includes(LOOK_MARK))return null;let l=null;try{l=lookClean(JSON.parse(/^\/\/ look: (\{.*\})\r?$/m.exec(text)?.[1]||'null'))}catch{}return l||{...LOOK_PACKS[0][1]}}
+// A look from before "No music" was the default says nothing about its music, but plays the default song: it keeps it.
+function parseLook(text){if(!text.includes(LOOK_MARK))return null;let l=null;try{const was=JSON.parse(/^\/\/ look: (\{.*\})\r?$/m.exec(text)?.[1]||'null');if(was&&!was.sound&&!/property string musicMode: "off"/.test(text))was.sound={...SOUND_KIT,mode:'once'};l=lookClean(was)}catch{}return l||{...LOOK_PACKS[0][1]}}
 const lookRgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 // What floats over the background, if anything.
 const floatOf=l=>l.anim?.level==='on'&&l.anim.float!=='none'?l.anim.float:'';
@@ -5373,7 +5374,8 @@ async function soundToWav(file,seconds,rate,fade){
   s.buffer=all;if(fade){g.gain.setValueAtTime(1,Math.max(0,len-.05));g.gain.linearRampToValueAtTime(0,len)}s.connect(g);g.connect(c.destination);s.start();return wavBlob((await c.startRendering()).getChannelData(0),rate);
 }
 const mp3Plays=file=>new Promise(ok=>{const a=new Audio(),url=URL.createObjectURL(file),end=v=>{URL.revokeObjectURL(url);ok(v)};a.preload='metadata';a.onloadedmetadata=()=>end(a.duration>0);a.onerror=()=>end(false);a.src=url});
-const soundNow=()=>LOOK.now?.sound||SOUND_KIT;
+// The default look plays its song once, as it always did.
+const soundNow=()=>LOOK.now?LOOK.now.sound||SOUND_KIT:{...SOUND_KIT,mode:'once'};
 function setSound(change){if(!LOOK.now)return;LOOK.sound=soundClean({...soundNow(),...change});setLook({...LOOK.now})}
 // More than one song needs a way to play them all.
 function addSongs(songs){
