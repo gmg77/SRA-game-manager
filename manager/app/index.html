@@ -422,8 +422,8 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
               <label class="check" style="margin-top:8px"><input id="lookStars" type="checkbox"> Star games on the cabinet, too</label>
               <p class="muted tiny" style="margin:8px 0 0">The orange button then puts the highlighted game in Favorites or takes it out. The cabinet remembers this itself; it does not come back to this page.</p>
               <h3 class="order-sub" style="margin-top:22px">Settings on the cabinet</h3>
-              <label class="check"><input id="lookSettings" type="checkbox"> Settings menu: hold 1P in the menu</label>
-              <p class="muted tiny" style="margin:8px 0 0">Turns animations and music on or off and changes the effect or the theme, right on the cabinet. A short press of 1P still changes the system. Puts all theme backgrounds on the USB, about 4 MB. A new look written here takes the place of what was chosen there.</p>
+              <label class="check"><input id="lookSettings" type="checkbox"> Settings menu: press 2P and Player 2's blue button together in the menu</label>
+              <p class="muted tiny" style="margin:8px 0 0">Turns animations, the border and music on or off and changes the effect, the border or the theme, right on the cabinet. Puts all theme backgrounds on the USB, about 4 MB. A new look written here takes the place of what was chosen there.</p>
             </div>
             <div class="look-panel hidden" data-part="sound">
             <p id="soundKit" class="muted small" style="margin:0 0 12px">The default look keeps its own music and sounds. Click a theme pack to choose others.</p>
@@ -4631,9 +4631,9 @@ const settingsPacks=()=>LOOK_PACKS.filter(([,p])=>p.back!=='kit'||LOOK.kit);
 // A short name for a look: a choice made on the cabinet counts only for the look it was made with.
 const lookStamp=l=>{let h=2166136261;for(const c of JSON.stringify(l))h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
 function settingsLines(l){
-  if(!l.more?.settings)return '    property bool settings: false\n    property string lookStamp: ""\n    property var themes: []\n    property var effects: []\n';
+  if(!l.more?.settings)return '    property bool settings: false\n    property string lookStamp: ""\n    property var themes: []\n    property var effects: []\n    property var borders: []\n';
   const themes=settingsPacks().map(([n,p])=>{const o={...l,...p};if(p.back==='kit')delete o.side;return [n,lookRow(o,n)]});
-  return `    property bool settings: true\n    property string lookStamp: "${lookStamp(l)}"\n    property var themes: (${JSON.stringify(themes)})\n    property var effects: (${JSON.stringify(FLOATS)})\n`;
+  return `    property bool settings: true\n    property string lookStamp: "${lookStamp(l)}"\n    property var themes: (${JSON.stringify(themes)})\n    property var effects: (${JSON.stringify(FLOATS)})\n    property var borders: (${JSON.stringify([['none','Off'],...BORDERS.filter(([k])=>k!=='none')])})\n`;
 }
 // theme.qml for a look. The template's settings and the control card's lines are filled in; everything else stays.
 function lookTheme(template,look){

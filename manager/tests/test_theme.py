@@ -132,9 +132,9 @@ class MenuLookTest(unittest.TestCase):
         self.assertEqual(self.menu.count('memory.set("sraSettings"'), 1)
         self.assertEqual(self.menu.count("keepSettings()"), 2)
         self.assertIn("if (JSON.stringify(chosen) !== chosenBefore)\n            keepSettings();", self.menu)
-        # A game in front: no settings, and 1P held in it does nothing here.
+        # A game in front: no settings, and buttons held when it started do not count after it.
         away = self.menu[self.menu.index("onAwayChanged: {"):]
-        self.assertIn("holdTimer.stop();\n            closeSettings();", away[:400])
+        self.assertIn("startDown = false;\n            blueDown = false;\n            closeSettings();", away[:400])
 
 
 if __name__ == "__main__":

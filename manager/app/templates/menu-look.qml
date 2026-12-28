@@ -47,6 +47,7 @@ FocusScope {
     property string lookStamp: ""
     property var themes: []
     property var effects: []
+    property var borders: []
     // look end
 
     // The menus: those of the stick, and after them the ones the cabinet fills itself (Recently played, Favorites).
@@ -422,7 +423,8 @@ FocusScope {
     onAwayChanged: {
         if (away) {
             attract = false;
-            holdTimer.stop();
+            startDown = false;
+            blueDown = false;
             closeSettings();
             return;
         }
@@ -465,6 +467,10 @@ FocusScope {
     Timer { id: zoomOut; interval: 1800; onTriggered: root.zoom = 0 }
 
     Keys.onPressed: {
+        if (event.key === Qt.Key_8)
+            startDown = true;
+        else if (event.key === Qt.Key_5)
+            blueDown = true;
         // Any button ends the attract mode, and does nothing else.
         var showing = attract;
         awake();
@@ -484,9 +490,11 @@ FocusScope {
             event.accepted = true;
             return;
         }
-        // Another button while 1P is still down: 1P was meant for the systems.
-        if (holdTimer.running && !event.isAutoRepeat)
-            letGo();
+        if (settings && startDown && blueDown && !away && !cardShown && (event.key === Qt.Key_8 || event.key === Qt.Key_5)) {
+            openSettings();
+            event.accepted = true;
+            return;
+        }
         // CONTROL-CARD-KEY
         if (api.keys.isAccept(event)) {
             if (!event.isAutoRepeat)
@@ -500,9 +508,9 @@ FocusScope {
         } else if (api.keys.isCancel(event)) {
             sound(soundBack);
         } else if (api.keys.isPrevPage(event) || api.keys.isPageUp(event)) {
-            turn(event, -1);
+            changeSystem(-1);
         } else if (api.keys.isNextPage(event) || api.keys.isPageDown(event)) {
-            turn(event, 1);
+            changeSystem(1);
         } else if (event.key === Qt.Key_Left) {
             goAcross(-1);
         } else if (event.key === Qt.Key_Right) {
@@ -517,53 +525,18 @@ FocusScope {
         event.accepted = true;
     }
 
-    // 1P held for a while opens the settings menu, so a short press of it changes the system when it is let go, not before. Blue does that at
-    // once, as ever. The numbers are Pegasus's for the buttons of a pad: up to 0x100009 all but Select and Start, and 1P is Start.
-    property int heldKey: 0
-    property int heldStep: 1
-    property bool heldRepeats: false
-    property bool releases: false
-    property bool deaf: false
-    function turn(event, step) {
-        if (!settings || deaf || (event.key >= 0x100000 && event.key <= 0x100009)) {
-            changeSystem(step);
-        } else if (event.isAutoRepeat) {
-            heldRepeats = true;
-        } else {
-            heldKey = event.key;
-            heldStep = step;
-            heldRepeats = false;
-            holdTimer.restart();
-        }
-    }
-    function letGo() {
-        holdTimer.stop();
-        changeSystem(heldStep);
-    }
-    Timer {
-        id: holdTimer
-        interval: 1500
-        onTriggered: {
-            if (root.away || root.introShows || root.attract || root.cardShown)
-                return;
-            if (root.heldRepeats || root.releases) {
-                root.openSettings();
-                return;
-            }
-            // A cabinet that never says that a button was let go: this can have been a short press, and the next ones count at once.
-            root.deaf = true;
-            root.changeSystem(root.heldStep);
-        }
-    }
+    // 2P and player 2's blue button together open the settings menu; neither does anything else here. The kit sends the buttons of player 2 as
+    // keys: 1 to 4 for the joystick, 5 blue, 6 orange, 7 red and 8 for 2P. Not a button of player 1 held: a pad's button that is held arrives as
+    // new presses again and again, so the menu cannot tell it from short ones.
+    property bool startDown: false
+    property bool blueDown: false
     Keys.onReleased: {
         if (event.isAutoRepeat)
             return;
-        releases = true;
-        deaf = false;
-        if (holdTimer.running && event.key === heldKey) {
-            letGo();
-            event.accepted = true;
-        }
+        if (event.key === Qt.Key_8)
+            startDown = false;
+        else if (event.key === Qt.Key_5)
+            blueDown = false;
     }
 
     Rectangle { anchors.fill: parent; color: Qt.darker(root.lookMain, 2.5) }
@@ -3201,7 +3174,7 @@ FocusScope {
     }
 
     // The settings menu. What is chosen in it goes over the look from the manager at once, without loading anything again.
-    // chosen: motion, effect, music and theme, each only when it was chosen; stamp: the look it was chosen for, so a new look from the manager
+    // chosen: motion, effect, border, music and theme, each only when it was chosen; stamp: the look it was chosen for, so a new look from the manager
     // is shown as it is; count: the later of two wins. It is kept in Pegasus's own folder on the stick, the only place there where Android lets
     // it write, and with Pegasus's settings on the cabinet when that does not work. It is written once, when the menu is closed.
     property var chosen: ({})
@@ -3229,6 +3202,8 @@ FocusScope {
                 out.music = all.music;
             if (effects.some(function (e) { return e[0] === all.effect; }))
                 out.effect = all.effect;
+            if (borders.some(function (e) { return e[0] === all.border; }))
+                out.border = all.border;
             if (themes.some(function (e) { return e[0] === all.theme; }))
                 out.theme = all.theme;
             return { count: all.count, chosen: out };
@@ -3253,7 +3228,7 @@ FocusScope {
     }
 
     function recallSettings() {
-        wrote = { motion: motion, floating: floating, musicMode: musicMode, look: plainLook };
+        wrote = { motion: motion, floating: floating, border: border, musicMode: musicMode, look: plainLook };
         var kept = readChosen(api.memory.has("sraSettings") ? "" + api.memory.get("sraSettings") : ""), url = settingsFile();
         function take(found) {
             if (found && found.count > savedCount) {
@@ -3306,6 +3281,7 @@ FocusScope {
         var on = chosen.music === undefined ? wrote.musicMode !== "off" : chosen.music, mode = !on ? "off" : wrote.musicMode === "off" ? "loop" : wrote.musicMode;
         motion = chosen.motion === undefined ? wrote.motion : chosen.motion;
         floating = chosen.effect === undefined ? wrote.floating : chosen.effect === "none" ? "" : chosen.effect;
+        border = chosen.border === undefined ? wrote.border : chosen.border === "none" ? "" : chosen.border;
         var look = wrote.look;
         for (var i = 0; i < themes.length; i++) {
             if (themes[i][0] === chosen.theme)
@@ -3327,8 +3303,8 @@ FocusScope {
         for (var k in chosen)
             now[k] = chosen[k];
         now[key] = value;
-        // An effect is only to be seen with the animations on.
-        if (key === "effect")
+        // An effect or a border is only to be seen with the animations on.
+        if ((key === "effect" || key === "border") && value !== "none")
             now.motion = true;
         chosen = now;
         wear();
@@ -3348,19 +3324,20 @@ FocusScope {
             keepSettings();
     }
 
-    property var settingsRows: ["ANIMATIONS", "EFFECT", "MUSIC", "THEME", "BACK TO THE MANAGER'S LOOK", "CLOSE"]
+    property var settingsRows: ["ANIMATIONS", "EFFECT", "BORDER", "MUSIC", "THEME", "BACK TO THE MANAGER'S LOOK", "CLOSE"]
     function settingsValue(row) {
         if (row === 0)
             return motion ? "ON" : "OFF";
-        if (row === 1) {
-            for (var i = 0; i < effects.length; i++) {
-                if (effects[i][0] === (floating || "none"))
-                    return effects[i][1].toUpperCase();
+        if (row === 1 || row === 2) {
+            var list = row === 1 ? effects : borders, now = (row === 1 ? floating : border) || "none";
+            for (var i = 0; i < list.length; i++) {
+                if (list[i][0] === now)
+                    return list[i][1].toUpperCase();
             }
         }
-        if (row === 2)
-            return songs.length < 1 ? "NO SONGS" : musicMode === "off" ? "OFF" : "ON";
         if (row === 3)
+            return songs.length < 1 ? "NO SONGS" : musicMode === "off" ? "OFF" : "ON";
+        if (row === 4)
             return chosen.theme ? chosen.theme.toUpperCase() : "FROM THE MANAGER";
         return "";
     }
@@ -3378,34 +3355,38 @@ FocusScope {
             choice("motion", !motion);
         else if (settingsRow === 1)
             choice("effect", stepped(effects, floating || "none", step, false));
-        else if (settingsRow === 2 && songs.length > 0)
+        else if (settingsRow === 2)
+            choice("border", stepped(borders, border || "none", step, false));
+        else if (settingsRow === 3 && songs.length > 0)
             choice("music", musicMode === "off");
-        else if (settingsRow === 3)
+        else if (settingsRow === 4)
             choice("theme", stepped(themes, chosen.theme, step, true));
         else
             return;
         sound(soundMove);
     }
 
-    // Up and down choose a line, left, right and red change it. Orange, blue and 1P close the menu.
+    // Up and down choose a line, left, right and red change it. Orange, blue, 1P and 2P close the menu. Both players can do it: the joystick of
+    // player 2 is 1, 2, 3 and 4, and the red button 7.
     function settingsKey(event) {
-        if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
-            settingsRow = (settingsRow + (event.key === Qt.Key_Down ? 1 : settingsRows.length - 1)) % settingsRows.length;
+        var up = event.key === Qt.Key_Up || event.key === Qt.Key_1, down = event.key === Qt.Key_Down || event.key === Qt.Key_2;
+        if (up || down) {
+            settingsRow = (settingsRow + (down ? 1 : settingsRows.length - 1)) % settingsRows.length;
             sound(soundMove);
-        } else if (event.key === Qt.Key_Left) {
+        } else if (event.key === Qt.Key_Left || event.key === Qt.Key_3) {
             changeSetting(-1);
-        } else if (event.key === Qt.Key_Right) {
+        } else if (event.key === Qt.Key_Right || event.key === Qt.Key_4) {
             changeSetting(1);
         } else if (event.isAutoRepeat) {
             return;
-        } else if (!api.keys.isAccept(event)) {
+        } else if (!api.keys.isAccept(event) && event.key !== Qt.Key_7) {
             sound(soundBack);
             closeSettings();
-        } else if (settingsRow === 4) {
+        } else if (settingsRow === 5) {
             chosen = {};
             wear();
             sound(soundMove);
-        } else if (settingsRow === 5) {
+        } else if (settingsRow === 6) {
             sound(soundBack);
             closeSettings();
         } else {
@@ -3447,7 +3428,7 @@ FocusScope {
                                 color: on ? root.lookHigh : "#22ffffff"
                                 // Dark or light letters, whichever can be read on the highlight.
                                 property color ink: !on ? "#ffffff" : 0.3 * color.r + 0.59 * color.g + 0.11 * color.b > 0.5 ? "#111111" : "#ffffff"
-                                opacity: index === 1 && !root.motion && !on ? 0.5 : 1
+                                opacity: (index === 1 || index === 2) && !root.motion && !on ? 0.5 : 1
                                 Text {
                                     anchors { left: parent.left; leftMargin: 20 * root.u; verticalCenter: parent.verticalCenter }
                                     text: modelData
@@ -3456,10 +3437,10 @@ FocusScope {
                                     font.bold: true
                                 }
                                 Text {
-                                    visible: index < 4
+                                    visible: index < 5
                                     anchors { right: parent.right; rightMargin: 20 * root.u; verticalCenter: parent.verticalCenter }
                                     // Read again when one of these changes.
-                                    text: (root.chosen, root.motion, root.floating, root.musicMode, "\u25c0  " + root.settingsValue(index) + "  \u25b6")
+                                    text: (root.chosen, root.motion, root.floating, root.border, root.musicMode, "\u25c0  " + root.settingsValue(index) + "  \u25b6")
                                     color: parent.ink
                                     font.pixelSize: 24 * root.u
                                 }
