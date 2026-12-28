@@ -776,7 +776,7 @@ test('buttons in a game: ours by default, the kit\'s own on request, and the hin
   assert.match(r.failed.join(' '),/could not be changed: disk full/);assert.deepEqual(r.kept,[true,true],'hints of settings that were not written');
   assert.match(r.ours.join(' '),/1P \+ red opens the game menu/);assert.match(r.ours.join(' '),/1 control picture drawn again for the new button hints\./);assert.deepEqual(r.sent,['ours19']);assert.deepEqual(r.hint,['2P: COIN, 1P: START','1P + RED: GAME MENU']);assert.deepEqual(r.changed,[true,true]);
   assert.equal(r.theme,'text: "HOLD 1P + 2P IN GAME = EXIT"');assert.equal(r.older,r.theme,'the words from before are brought up to date');assert.match(r.marker,/^ours2:/);assert.equal(r.after,true);
-  assert.equal(r.unsaved,true);assert.match(r.asked,/the kit's own \(hold 1P/);assert.match(r.back.join(' '),/kit's own again/);assert.deepEqual(r.end,['kit',true,true,true]);assert.deepEqual(r.stays,['kit',true]);
+  assert.equal(r.unsaved,true);assert.match(r.asked,/Buttons in a game: old \(hold 1P/);assert.match(r.back.join(' '),/the old ones again/);assert.deepEqual(r.end,['kit',true,true,true]);assert.deepEqual(r.stays,['kit',true]);
   // A stick from before arcade games started fresh: the write button offers that, and the buttons stay as they were chosen.
   assert.deepEqual([r.fresh[0],r.fresh[1]],['kit',false]);assert.match(r.fresh[2],/Arcade games start fresh each time.*only settings change/);assert.match(r.fresh2.join(' '),/^Buttons saved Arcade games start fresh each time now\.$/);assert.deepEqual(r.fresh3,['kit',true]);
 });
