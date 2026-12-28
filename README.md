@@ -53,8 +53,6 @@ Choose your cabinet's size and click **Write to USB**. Then click **Check this s
 
 ## Buttons in a game
 
-With RetroArch kit 1.3 or newer:
-
 | Press | To |
 |---|---|
 | **2P** | Add a coin (arcade games) |
