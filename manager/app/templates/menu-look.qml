@@ -35,15 +35,14 @@ FocusScope {
     property bool bounce: true
     property string floating: ""
     property string introVideo: ""
+    // The games across, and on a page. Step 4 of the manager reads these two lines to show the same pages.
+    property int cols: 3
+    property int perPage: 9
     property int attractAfter: 0
     property bool recents: false
     property bool starring: false
     property var systemLooks: ({})
     // look end
-
-    // Step 4 of the manager reads these two lines to show the same pages.
-    property int cols: 3
-    property int perPage: 9
 
     // The menus: those of the stick, and after them the ones the cabinet fills itself (Recently played, Favorites).
     property int menuVersion: 0
@@ -64,6 +63,8 @@ FocusScope {
     property real barHeight: height * 0.13
     property real leftEdge: width * lookLeft
     property real areaWidth: width - leftEdge - 36 * u
+    // Letters and stars: as they are with 3 games across, larger with 2 and smaller with 4.
+    property real tileU: u * 3 / cols
 
     // The side panel's texts, in a file of their own: "folder/file" -> [maker and year, text]. Without it the menu list's own words are shown.
     property var infos: infoFile.item ? infoFile.item.games : ({})
@@ -218,7 +219,7 @@ FocusScope {
             return;
         var old = recorded("sraRecent", []);
         var list = [[key, collection.shortName, gameIndex]];
-        for (var i = 0; i < old.length && list.length < perPage; i++) {
+        for (var i = 0; i < old.length && list.length < 9; i++) {
             if (old[i][0] !== key)
                 list.push(old[i]);
             else if (collection.shortName === "sra-recent")
@@ -1678,7 +1679,7 @@ FocusScope {
                     visible: place.item !== null && (logo.source == "" || logo.status === Image.Error)
                     text: place.item ? place.item.title : ""
                     color: root.lookMainInk
-                    font.pixelSize: 34 * root.u
+                    font.pixelSize: 34 * root.tileU
                     font.bold: true
                     wrapMode: Text.WordWrap
                     horizontalAlignment: Text.AlignHCenter
@@ -1693,7 +1694,7 @@ FocusScope {
                     sourceComponent: Component {
                         Canvas {
                             property color tone: root.lookHigh
-                            width: 34 * root.u
+                            width: 34 * root.tileU
                             height: width
                             onToneChanged: requestPaint()
                             onPaint: {

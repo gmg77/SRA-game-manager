@@ -214,6 +214,7 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 .look [aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
 /* Nothing here changes its size with the choice, so the Random look button stays under the mouse. */
 .look-own{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 28px;margin-top:16px}.look-own.hidden{display:none}.look-own>div:nth-child(2){display:flex;flex-direction:column}.look-own>div:nth-child(2) .row-line{margin-top:auto}.look-own>div:last-child{grid-column:1/-1}.look-own .sel{width:170px;max-width:100%}@media(max-width:480px){.look-own{grid-template-columns:minmax(0,1fr)}}
+.look-tiles{display:flex;flex-wrap:wrap;gap:8px}.look-tiles .btn{display:flex;align-items:center;gap:9px}.look-tiles i{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2px;width:22px;height:18px}.look-tiles i u{background:currentColor;border-radius:1px;opacity:.75}
 .look-colors{display:flex;gap:18px;font-size:13px}.look-colors label{display:flex;flex-direction:column;align-items:center;gap:6px}
 .look-colors input{width:52px;height:34px;padding:2px;border:1px solid var(--line2);border-radius:7px;background:var(--field);cursor:pointer}.look-colors input:disabled{opacity:.35}
 /* step 6 */
@@ -393,6 +394,8 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
               <div><h3 class="order-sub">Background</h3>
                 <div class="row-line"><select id="lookBack" class="sel" aria-label="Background"></select><input id="lookFile" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" aria-label="Background picture"></div></div>
               <div class="row-line"><button id="lookRandom" class="btn small" type="button" title="New colors and another background. Click again for the next one.">Random look</button><button id="lookOwnBtn" class="btn small hidden" type="button">Choose another picture…</button></div>
+              <div><h3 class="order-sub">Menu grid</h3>
+                <div id="lookTiles" class="look-tiles" role="group" aria-label="Menu grid"></div><p id="lookTilesNote" class="muted tiny" style="margin:8px 0 0"></p></div>
             </div>
           </div>
           <div>
@@ -3479,8 +3482,11 @@ async function autoLogo(folder,title,item=null){
 // sonic.exposed has the same file for its Sega games.
 const TEAM='sonicmenu',TEAM_PAGE=4,TEAM_BUILT_IN=['Sonic The Hedgehog (USA, Europe)','Sonic The Hedgehog 2 (World)','Sonic 3D Blast (USA, Europe, Korea) (En)',"Dr. Robotnik's Mean Bean Machine (USA)"];
 const TEAMORDER={saved:[],hidden:[],order:null};
-// How many games a page of this menu has, and how many across.
-function menuGrid(st){return st&&scOwnList(st.folder)?{cols:3,perPage:SC_PAGE}:ARRANGE.grid}
+// How many games a page of this menu has, and how many across. A menu grid chosen in step 5 counts at once; without a look of ours the default menu comes back.
+function menuGrid(st){
+  if(st&&scOwnList(st.folder))return {cols:3,perPage:SC_PAGE};if(!LOOK.dir||!LOOK.now&&!LOOK.saved)return ARRANGE.grid;
+  const n=gridOf(LOOK.now);return {cols:n,perPage:n*n};
+}
 function parseTeamOrder(text){
   const saved=[],hidden=[],seen=new Set();
   for(const raw of text.split(/\r?\n/)){const l=raw.trim();if(!l||l.startsWith('#'))continue;const off=l.startsWith('-'),name=(off?l.slice(1):l).trim(),id=`${off}/${name.toLowerCase()}`;if(!name||seen.has(id))continue;seen.add(id);(off?hidden:saved).push(name)}
@@ -4590,16 +4596,18 @@ function soundLines(sound){
     +SOUND_KEYS.map(k=>`    property string ${k}Sound: "${s[k]==='none'?'':at(s[k]==='kit'?KIT_SOUND[k]:`sra-sound-${k}.wav`)}"\n`).join('');
 }
 // saved: the look on the stick (null: another theme, so the kit's). now: the look shown here. picture: the user's own background, new (blob) or from the stick.
-const LOOK={root:null,framed:null,first:null,grid:null,old:false,more:null,demo:null,demoTimer:0,anim:null,intro:null,video:null,film:false,introNote:'',layers:null,frame:0,last:0,born:0,moves:0,moving:'',from:null,bucky:null,dir:null,saved:null,now:null,picture:null,fresh:null,kit:null,shape:'5:4',side:false,sound:null,sel:0,seq:0,images:new Map(),card:null,cardSeq:0,timer:0};
+const LOOK={root:null,framed:null,first:null,grid:null,across:3,old:false,more:null,demo:null,demoTimer:0,anim:null,intro:null,video:null,film:false,introNote:'',layers:null,frame:0,last:0,born:0,moves:0,moving:'',from:null,bucky:null,dir:null,saved:null,now:null,picture:null,fresh:null,kit:null,shape:'5:4',side:false,sound:null,sel:0,seq:0,images:new Map(),card:null,cardSeq:0,timer:0};
 const lookSame=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const lookDirty=()=>!!LOOK.dir&&(!lookSame(LOOK.saved,LOOK.now)||!!LOOK.fresh&&LOOK.now?.back==='own'||!!LOOK.video&&LOOK.now?.intro!=null||SOUND_KEYS.some(k=>SOUND.own[k]&&LOOK.now?.sound?.[k]==='own'));
 // Something to write for the look: a change of the user's, or this manager's newer menu file.
 const lookWaits=()=>lookDirty()||LOOK.old&&!!LOOK.dir;
-function lookClean(l){const c=x=>/^#[0-9a-f]{6}$/i.test(x);return l&&c(l.main)&&c(l.high)&&c(l.bar)&&LOOK_BACKS.some(([k])=>k===l.back)?{main:l.main.toLowerCase(),high:l.high.toLowerCase(),bar:l.bar.toLowerCase(),back:l.back,...(l.side===true&&l.back!=='kit'?{side:true}:{}),...(soundClean(l.sound)?{sound:soundClean(l.sound)}:{}),...(motionClean(l.anim)?{anim:motionClean(l.anim)}:{}),...(typeof l.intro==='boolean'?{intro:l.intro}:{}),...(moreClean(l.more)?{more:moreClean(l.more)}:{})}:null}
+function lookClean(l){const c=x=>/^#[0-9a-f]{6}$/i.test(x);return l&&c(l.main)&&c(l.high)&&c(l.bar)&&LOOK_BACKS.some(([k])=>k===l.back)?{main:l.main.toLowerCase(),high:l.high.toLowerCase(),bar:l.bar.toLowerCase(),back:l.back,...(l.side===true&&l.back!=='kit'?{side:true}:{}),...(soundClean(l.sound)?{sound:soundClean(l.sound)}:{}),...(motionClean(l.anim)?{anim:motionClean(l.anim)}:{}),...(typeof l.intro==='boolean'?{intro:l.intro}:{}),...(moreClean(l.more)?{more:moreClean(l.more)}:{}),...(l.grid===2||l.grid===4?{grid:l.grid}:{})}:null}
 function parseLook(text){if(!text.includes(LOOK_MARK))return null;let l=null;try{l=lookClean(JSON.parse(/^\/\/ look: (\{.*\})\r?$/m.exec(text)?.[1]||'null'))}catch{}return l||{...LOOK_PACKS[0][1]}}
 const lookRgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 // What floats over the background, if anything.
 const floatOf=l=>l.anim?.level==='on'&&l.anim.float!=='none'?l.anim.float:'';
+// How the games stand on a page: `grid` in the `// look:` line, games across and down; left out for the usual 3.
+const LOOK_GRIDS=[[2,'Simple'],[3,'Default'],[4,'Expanded']],gridOf=l=>l?.grid||3;
 // k below 0 goes to black, above 0 to white.
 const lookMix=(a,b,t)=>{const p=lookRgb(a),q=lookRgb(b);return `#${p.map((v,i)=>Math.round(v+(q[i]-v)*t).toString(16).padStart(2,'0')).join('')}`};
 const lookShade=(c,k)=>`#${lookRgb(c).map(v=>Math.round(k<0?v*(1+k):v+(255-v)*k).toString(16).padStart(2,'0')).join('')}`;
@@ -4613,6 +4621,7 @@ function lookTheme(template,look){
   const mine=['main','mainInk','high','bar','barInk'].map(k=>[`look${k[0].toUpperCase()}${k.slice(1)}`,{mainInk:lookInk(l.main),barInk:lookInk(l.bar)}[k]||l[k]]).map(([n,v])=>`    property color ${n}: "${v}"\n`).join('')
     +`    property string lookPicture: "assets/${l.back==='kit'?KIT_PICTURE:LOOK_PICTURE}"\n    property real lookLeft: ${lookLeft(l)}\n    property bool lookPictureLeft: ${l.back==='kit'}\n    property bool lookSide: ${!!l.side}\n`+soundLines(l.sound)
     +`    property bool motion: ${l.anim?.level==='on'}\n    property bool dimOthers: ${!!l.anim?.dim}\n    property bool drift: ${l.anim?.drift!==false}\n    property string border: "${l.anim?.border||''}"\n    property bool bounce: ${l.anim?.bounce!==false}\n    property string floating: "${floatOf(l)}"\n    property string introVideo: "${l.intro?`assets/${LOOK_INTRO}`:''}"\n`
+    +`    property int cols: ${gridOf(l)}\n    property int perPage: ${gridOf(l)**2}\n`
     +`    property int attractAfter: ${(l.more?.attract||0)*60000}\n    property bool recents: ${!!l.more?.recent}\n    property bool starring: ${!!l.more?.stars}\n    property var systemLooks: (${JSON.stringify(Object.fromEntries(Object.entries(l.more?.looks||{}).map(([k,n])=>{const o=lookOf(l,k),kit=o.back==='kit';return [k,[o.main,lookInk(o.main),o.high,o.bar,lookInk(o.bar),`assets/${kit?KIT_PICTURE:packFile(n)}`,lookLeft(o),kit,!!o.side]]})))})\n`;
   if(!t.startsWith(LOOK_MARK)||a<0||b<a||!t.includes('\n// look: {}\n')||!t.includes('    // CONTROL-CARD\n')||!t.includes('        // CONTROL-CARD-KEY\n'))throw new Error('The menu look file of this manager is damaged. Download the manager again.');
   return (t.slice(0,a)+'    // look start\n'+mine+t.slice(b)).replace('\n// look: {}\n',()=>`\n// look: ${JSON.stringify(l)}\n`)
@@ -5030,12 +5039,12 @@ async function readLook(root){
   // The default menu can be shown when the stick has the one that is known here, with its pictures. Beside a look of ours it is the kept file.
   const before=LOOK.saved?await tryFile(dir,LOOK_BEFORE):null,first=LOOK.saved?before?await (await before.getFile()).text():'':theme,ring=/"assets\/local_icon_select_border\.png"/.test(first)&&first.includes(`"assets/${KIT_PICTURE}"`)?await image('local_icon_select_border.png'):null;
   LOOK.first=LOOK.kit&&ring?{ring,on:await image('page_dot_on.png'),off:await image('page_dot_off.png')}:null;LOOK.picture=LOOK.saved?.back==='own'?await image(LOOK_PICTURE):null;
-  if(!keep||!LOOK.dir){LOOK.now=LOOK.saved&&{...LOOK.saved};LOOK.fresh=null;LOOK.side=!!LOOK.saved?.side;LOOK.sound=LOOK.saved?.sound||null;LOOK.anim=LOOK.saved?.anim||null;LOOK.more=LOOK.saved?.more||null;LOOK.intro=LOOK.saved?.intro??null;LOOK.video=null;SOUND.songs.clear();SOUND.own={};stopSound()}
+  if(!keep||!LOOK.dir){LOOK.now=LOOK.saved&&{...LOOK.saved};LOOK.fresh=null;LOOK.side=!!LOOK.saved?.side;LOOK.sound=LOOK.saved?.sound||null;LOOK.anim=LOOK.saved?.anim||null;LOOK.more=LOOK.saved?.more||null;LOOK.intro=LOOK.saved?.intro??null;LOOK.across=gridOf(LOOK.saved);LOOK.video=null;SOUND.songs.clear();SOUND.own={};stopSound()}
   SOUND.files=new Set();if(at)for await(const n of at.keys())SOUND.files.add(n);LOOK.film=SOUND.files.has(LOOK_INTRO);
   const texts=LOOK.dir&&await tryFile(LOOK.dir,SIDE_FILE);SIDE.saved=texts?parseSide(await (await texts.getFile()).text()):new Map();if(!keep){SIDE.seq++;SIDE.fresh.clear();SIDE.message=''}
 }
-// The side panel, sounds, animations and intro are choices of their own: another pack or background keeps them. The panel is not shown beside the kit's Sonic, which has its place.
-function setLook(change){if(change){const {side,sound,anim,intro,more,...rest}=change;change={...rest,...(LOOK.side&&rest.back!=='kit'?{side:true}:{}),...(LOOK.sound?{sound:LOOK.sound}:{}),...(LOOK.anim?{anim:LOOK.anim}:{}),...(LOOK.intro!=null?{intro:LOOK.intro}:{}),...(LOOK.more?{more:LOOK.more}:{})}}LOOK.now=change;renderArrange();renderSummary()}
+// The side panel, sounds, animations, intro and menu grid are choices of their own: another pack or background keeps them. The panel is not shown beside the kit's Sonic, which has its place.
+function setLook(change){if(change){const {side,sound,anim,intro,more,grid,...rest}=change;change={...rest,...(LOOK.side&&rest.back!=='kit'?{side:true}:{}),...(LOOK.sound?{sound:LOOK.sound}:{}),...(LOOK.anim?{anim:LOOK.anim}:{}),...(LOOK.intro!=null?{intro:LOOK.intro}:{}),...(LOOK.more?{more:LOOK.more}:{}),...(LOOK.across!==3?{grid:LOOK.across}:{})}}LOOK.now=change;renderArrange();renderSummary()}
 function renderLook(){
   const box=$('lookBox');for(const id of ['lookBox','lookState'])$(id).classList.toggle('hidden',!LOOK.dir);$('lookEmpty').classList.toggle('hidden',!!LOOK.dir);$('step5').classList.toggle('done',!!LOOK.dir&&(lookDirty()||sideWaits()||wrote()));
   $('lookEmpty').textContent=LOOK.root?'This stick has no Pegasus menu whose look can be changed.':'Choose the USB stick in step 1 first.';if(!LOOK.dir)return;
@@ -5048,7 +5057,11 @@ function renderLook(){
   $('lookPreview').classList.toggle('hidden',!l&&!LOOK.first);$('lookNone').classList.toggle('hidden',!!l||!!LOOK.first);
   for(const b of $('lookShapes').children)b.setAttribute('aria-pressed',String(b.dataset.shape===LOOK.shape));
   $('lookOwnBtn').classList.toggle('hidden',l?.back!=='own');
-  showSide();showSound();showMotion();showMore();if((l||LOOK.first)&&box.open)drawLook();
+  showTiles();showSide();showSound();showMotion();showMore();if((l||LOOK.first)&&box.open)drawLook();
+}
+function showTiles(){
+  const l=LOOK.now,n=gridOf(l);for(const b of $('lookTiles').children){b.disabled=!l;b.setAttribute('aria-pressed',String(+b.dataset.grid===n))}
+  $('lookTilesNote').textContent=l?`${LOOK_GRIDS.find(([k])=>k===n)[1]}: ${n*n} games on a page${n===2?', with large logos':n===4?', with small logos':''}.`:'Click a theme pack to choose another grid.';
 }
 // The games of the menu that is open in step 4, as the cabinet will show them.
 function lookGames(){
@@ -5218,7 +5231,7 @@ async function drawFirst(){
   x.font=font(26*u);const pill=Math.min(wide-40*u,full(show.name)+64*u),py=38*u,room=wide/2-pill/2-20*u;x.beginPath();x.roundRect(mid-pill/2+1.5*u,15.5*u,pill-3*u,45*u,22.5*u);x.fillStyle=BLUE;x.fill();x.lineWidth=3*u;x.strokeStyle=GOLD;x.stroke();
   text(show.name,mid,py,26*u,GOLD,{align:'center',max:pill-40*u,least:14*u});x.globalAlpha=.8;
   text(show.before,mid-pill/2-20*u,py,18*u,'#fff',{align:'right',max:room,least:13*u,edge:BLUE});text(show.after,mid+pill/2+20*u,py,18*u,'#fff',{max:room,least:13*u,edge:BLUE});x.globalAlpha=1;
-  const top=72*u,stage=H-bar-156*u,cw=wide/3,ch=stage/3;LOOK.grid={left,top,cw,ch};
+  const top=72*u,stage=H-bar-156*u,cw=wide/3,ch=stage/3;LOOK.grid={left,top,cw,ch,n:3};
   page.forEach((g,i)=>{
     const cx=left+(i%3+.5)*cw,cy=top+(Math.floor(i/3)+.5)*ch,on=i===LOOK.sel,w=cw*.86*(on?1.12:1),h=ch*.6*(on?1.12:1),p=pics[i];
     if(on){const s=Math.min(cw,ch)*.98,y=cy-s/2+s*.117;x.drawImage(first.ring,cx-s/2,cy-s/2,s,s);x.fillStyle='#fff';x.beginPath();x.roundRect(cx-15*u,y-2*u,30*u,4*u,2*u);x.roundRect(cx-2*u,y-15*u,4*u,30*u,2*u);x.fill()}
@@ -5240,7 +5253,7 @@ async function drawFirst(){
 // The preview: the same sizes as menu-look.qml.
 async function drawLook(){
   if(!LOOK.now)return drawFirst();
-  const l=lookHere(),seq=++LOOK.seq,show=lookGames(),page=show.games.slice(0,9);LOOK.sel=Math.max(0,Math.min(LOOK.sel,page.length-1));
+  const l=lookHere(),seq=++LOOK.seq,show=lookGames(),n=gridOf(l),per=n*n,k3=3/n,page=show.games.slice(0,per);LOOK.sel=Math.max(0,Math.min(LOOK.sel,page.length-1));
   const pics=await Promise.all(page.map(lookLogo)),about=l?.side&&page.length?await lookSide(page[LOOK.sel],pics[LOOK.sel]).catch(()=>null):null;if(seq!==LOOK.seq||!LOOK.now)return;
   const c=$('lookCanvas'),W=1280,H=LOOK.shape==='5:4'?1024:960;c.width=W;c.height=H;
   let x;const layer=()=>{const k=document.createElement('canvas');k.width=W;k.height=H;x=k.getContext('2d');return k},u=Math.min(1,H/1024),back=layer(),bar=H*.13,left=W*lookLeft(l),wide=W-left-36*u,ink=lookInk(l.main),sans='Roboto, Arial, sans-serif';
@@ -5254,17 +5267,17 @@ async function drawLook(){
   const rest=layer();x.font=`700 ${26*u}px ${sans}`;const nw=Math.min(wide*.6,x.measureText(show.name).width+56*u),mid=left+wide/2,ny=45*u;
   round(mid-nw/2,18*u,nw,54*u,12*u,l.main,l.high,3*u);text(show.name,mid,ny,26*u,ink,{align:'center',max:nw-40*u});
   const side=wide/2-nw/2-18*u;text(show.before,mid-nw/2-18*u,ny,17*u,'#fff',{align:'right',max:side,line:true});text(show.after,mid+nw/2+18*u,ny,17*u,'#fff',{max:side,line:true});
-  const gy=88*u,cw=wide/3,ch=(H-bar-74*u-gy)/3;LOOK.grid={left,top:gy,cw,ch};const on=LOOK.sel,tile=page.length?{x:left+on%3*cw,y:gy+Math.floor(on/3)*ch,w:cw,h:ch}:null,tiles=layer(),frame=layer(),logo=layer();
+  const gy=88*u,cw=wide/n,ch=(H-bar-74*u-gy)/n;LOOK.grid={left,top:gy,cw,ch,n};const on=LOOK.sel,tile=page.length?{x:left+on%n*cw,y:gy+Math.floor(on/n)*ch,w:cw,h:ch}:null,tiles=layer(),frame=layer(),logo=layer();
   page.forEach((g,i)=>{
-    const on=i===LOOK.sel,m=(on?4:9)*u,px=left+i%3*cw,py=gy+Math.floor(i/3)*ch,w=cw*(on?.84:.76),h=ch*(on?.76:.68),lx=px+(cw-w)/2,ly=py+(ch-h)/2;
+    const on=i===LOOK.sel,m=(on?4:9)*u,px=left+i%n*cw,py=gy+Math.floor(i/n)*ch,w=cw*(on?.84:.76),h=ch*(on?.76:.68),lx=px+(cw-w)/2,ly=py+(ch-h)/2;
     x=(on?frame:tiles).getContext('2d');round(px+m,py+m,cw-2*m,ch-2*m,16*u,l.main,on?l.high:'rgba(255,255,255,.33)',(on?6:1.5)*u,on?.95:.72);if(on)x=logo.getContext('2d');
     const p=pics[i];if(p){const k=Math.min(w/p.width,h/p.height);x.drawImage(p,lx+(w-p.width*k)/2,ly+(h-p.height*k)/2,p.width*k,p.height*k);return}
-    let size=34*u,lines;for(;;size-=2){x.font=`700 ${size}px ${sans}`;lines=[];let now='';for(const word of g.item.title.split(/\s+/)){const next=now?`${now} ${word}`:word;if(now&&x.measureText(next).width>w){lines.push(now);now=word}else now=next}lines.push(now);
+    let size=34*k3*u,lines;for(;;size-=2){x.font=`700 ${size}px ${sans}`;lines=[];let now='';for(const word of g.item.title.split(/\s+/)){const next=now?`${now} ${word}`:word;if(now&&x.measureText(next).width>w){lines.push(now);now=word}else now=next}lines.push(now);
       if(size<=14*u||lines.length*size*1.17<=h&&lines.every(t=>x.measureText(t).width<=w))break}
     lines.forEach((t,k)=>text(t,lx+w/2,ly+h/2+(k-(lines.length-1)/2)*size*1.17,size,ink,{align:'center',max:w}));
   });
   if(l.more?.stars)page.forEach((g,i)=>{
-    if(!FAVS.list.includes(`${g.home}/${g.item.key}`))return;x=(i===LOOK.sel?frame:tiles).getContext('2d');const r=17*u,cx=left+(i%3+1)*cw-16*u-r,cy=gy+Math.floor(i/3)*ch+16*u+r;
+    if(!FAVS.list.includes(`${g.home}/${g.item.key}`))return;x=(i===LOOK.sel?frame:tiles).getContext('2d');const r=17*k3*u,cx=left+(i%n+1)*cw-16*u-r,cy=gy+Math.floor(i/n)*ch+16*u+r;
     x.beginPath();for(let k=0;k<10;k++){const far=k%2?r*.42:r*.9;x.lineTo(cx+far*Math.sin(k*Math.PI/5),cy-far*Math.cos(k*Math.PI/5))}x.closePath();x.lineWidth=r*.2;x.strokeStyle='#000';x.stroke();x.fillStyle=l.high;x.fill();
   });
   x=rest.getContext('2d');
@@ -5281,7 +5294,7 @@ async function drawLook(){
       if(about.text)block(about.text,y+16*u,19*u,ink,Math.max(0,Math.floor((py+h-m-y-16*u)/(19*u*1.17))),{});
     }
   }
-  const ty=H-bar-38*u,pages=Math.ceil(show.total/9),count=show.total?`GAME ${LOOK.sel+1} / ${show.total}${pages>1?`   PAGE 1 / ${pages}`:''}`:'NO GAMES HERE YET';
+  const ty=H-bar-38*u,pages=Math.ceil(show.total/per),count=show.total?`GAME ${LOOK.sel+1} / ${show.total}${pages>1?`   PAGE 1 / ${pages}`:''}`:'NO GAMES HERE YET';
   text(count,W-45*u,ty,18*u,'#fff',{align:'right',line:true});const cwid=x.measureText(count).width;if(page.length)text(page[LOOK.sel].item.title,left+9*u,ty,30*u,l.high,{max:wide-cwid-40*u,line:true});
   x.fillStyle=l.bar;x.fillRect(0,H-bar,W,bar);x.fillStyle=l.high;x.fillRect(0,H-bar,W,5*u);
   const star=page[LOOK.sel]&&FAVS.list.includes(`${page[LOOK.sel].home}/${page[LOOK.sel].item.key}`);
@@ -6405,11 +6418,15 @@ function randomLook(now){
     if([main,bar].every(c=>lookContrast('#ffffff',c)>=4.5&&lookContrast(high,c)>=4.5))return {main,high,bar,back};
   }
 }
+for(const [n,name] of LOOK_GRIDS){
+  const b=document.createElement('button');b.type='button';b.className='btn small';b.dataset.grid=n;b.title=`${name}: ${n*n} games on a page`;b.setAttribute('aria-label',`${name}, ${n} by ${n}`);b.innerHTML=`<i aria-hidden="true" style="--n:${n}">${'<u></u>'.repeat(n*n)}</i><span>${n} × ${n} ${name}</span>`;
+  b.addEventListener('click',()=>{LOOK.across=n;if(LOOK.now)setLook({...LOOK.now})});$('lookTiles').appendChild(b);
+}
 $('lookRandom').addEventListener('click',()=>setLook(randomLook(LOOK.now)));
 $('lookOwnBtn').addEventListener('click',()=>$('lookFile').click());
 $('lookFile').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f||!LOOK.now)return;try{LOOK.fresh=await createImageBitmap(f);setLook({...LOOK.now,back:'own'})}catch{toast('That file could not be read as a picture. Try a PNG or JPG.')}});
 $('lookKit').addEventListener('click',()=>setLook(null));
-$('lookUndo').addEventListener('click',()=>{LOOK.fresh=null;LOOK.side=!!LOOK.saved?.side;LOOK.sound=LOOK.saved?.sound||null;LOOK.anim=LOOK.saved?.anim||null;LOOK.more=LOOK.saved?.more||null;LOOK.intro=LOOK.saved?.intro??null;LOOK.video=null;SOUND.songs.clear();SOUND.own={};stopSound();setLook(LOOK.saved&&{...LOOK.saved})});
+$('lookUndo').addEventListener('click',()=>{LOOK.fresh=null;LOOK.side=!!LOOK.saved?.side;LOOK.sound=LOOK.saved?.sound||null;LOOK.anim=LOOK.saved?.anim||null;LOOK.more=LOOK.saved?.more||null;LOOK.intro=LOOK.saved?.intro??null;LOOK.across=gridOf(LOOK.saved);LOOK.video=null;SOUND.songs.clear();SOUND.own={};stopSound();setLook(LOOK.saved&&{...LOOK.saved})});
 $('lookSide').addEventListener('change',e=>{LOOK.side=e.target.checked;if(LOOK.now)setLook({...LOOK.now})});
 $('sideUsbBtn').addEventListener('click',async()=>{const root=arcadeUsb();importSide(root&&await tryDir(root,'ROMs'),[])});
 $('sideFolderBtn').addEventListener('click',async()=>{let dir;try{dir=await window.showDirectoryPicker({id:'sonicretroarch-skraper',mode:'read'})}catch(e){if(e?.name!=='AbortError')toast(errorText(e));return}importSide(dir,[dir.name.toLowerCase()])});
@@ -6417,8 +6434,8 @@ $('sideClearBtn').addEventListener('click',()=>{SIDE.seq++;SIDE.fresh.clear();SI
 $('lookBox').addEventListener('toggle',()=>renderLook());
 for(const b of $('lookShapes').children)b.addEventListener('click',()=>{LOOK.shape=b.dataset.shape;renderLook()});
 $('lookCardBtn').addEventListener('click',()=>{if(LOOK.card){hideLookCard();drawLook()}else{clearTimeout(LOOK.timer);showLookCard(true)}});
-$('lookCanvas').addEventListener('click',e=>{const c=e.target,r=c.getBoundingClientRect(),{left,top,cw,ch}=LOOK.grid||{left:0,top:0,cw:1,ch:1},px=(e.clientX-r.left)*c.width/r.width-left,py=(e.clientY-r.top)*c.height/r.height-top;
-  const shown=!!LOOK.card;hideLookCard();const i=Math.floor(px/cw)+3*Math.floor(py/ch);if(!shown&&px>=0&&px<3*cw&&py>=0&&py<3*ch&&i>=0&&i<Math.min(9,lookGames().games.length)){if(LOOK.sel===i)showLookCard(true);LOOK.sel=i}drawLook()});
+$('lookCanvas').addEventListener('click',e=>{const c=e.target,r=c.getBoundingClientRect(),{left,top,cw,ch,n}=LOOK.grid||{left:0,top:0,cw:1,ch:1,n:3},px=(e.clientX-r.left)*c.width/r.width-left,py=(e.clientY-r.top)*c.height/r.height-top;
+  const shown=!!LOOK.card;hideLookCard();const i=Math.floor(px/cw)+n*Math.floor(py/ch);if(!shown&&px>=0&&px<n*cw&&py>=0&&py<n*ch&&i>=0&&i<Math.min(n*n,lookGames().games.length)){if(LOOK.sel===i)showLookCard(true);LOOK.sel=i}drawLook()});
 
 // Step 6: what will be written, and the one Write button.
 function chosenConsoles(){return offeredFiles().filter(f=>CONSOLE.chosen.has(f.id))}
