@@ -52,6 +52,7 @@ a{color:var(--info)}img{max-width:100%}
 .num{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--accent-soft);color:var(--accent);border:1px solid #7a4e10}
 .step.done .num{background:#123323;color:var(--green);border-color:#25603f}
 .step-head h2{font-size:18px;margin:0;line-height:1.25}.step-head p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.step-head p.skip{color:var(--text);font-size:15.5px;margin-top:5px}.skip b{color:#ffcf7a;background:#3a2a0c;border:1px solid #7a5a24;border-radius:6px;padding:1px 8px;margin-right:4px}
 .step-head .right{margin-left:auto;display:flex;gap:8px;align-items:center}.step-head .right .btn{white-space:nowrap}
 .step-body{padding:0 22px 22px 70px}
 .step.locked .step-body{opacity:.55}
@@ -382,7 +383,7 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
 
   <!-- Step 5: how the menu looks. Only for Pegasus; without it, writing is step 5 (setKind). -->
   <section id="step5" class="step" aria-labelledby="step5Title">
-    <div class="step-head"><div class="num" aria-hidden="true">5</div><div><h2 id="step5Title">Choose the menu look</h2><p>Optional. Skip this to keep the look that is on the stick.</p><p id="lookWait" class="wait-note">Choose the USB stick in step 1 first.</p></div>
+    <div class="step-head"><div class="num" aria-hidden="true">5</div><div><h2 id="step5Title">Choose the menu look</h2><p class="skip"><b>Optional.</b> Skip this to keep the current menu setup</p><p id="lookWait" class="wait-note">Choose the USB stick in step 1 first.</p></div>
       <div class="right"><span id="lookState" class="chip hidden"></span></div></div>
     <div class="step-body">
       <p id="lookEmpty" class="muted small" style="margin:0"></p>
