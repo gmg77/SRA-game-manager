@@ -35,6 +35,8 @@ Required Notice: The Sonic cabinet mod and menu app are by Team Encoder (https:/
 - zip.js (BSD-3-Clause), in `manager/app/vendor/zipjs`, and [libarchive.js](https://github.com/nika-begiashvili/libarchivejs) (MIT), in `manager/app/vendor/libarchive`
 - RetroArch (GPLv3): https://github.com/libretro/RetroArch
 - Pegasus (GPLv3): https://github.com/mmatyas/pegasus-frontend
+- Logos of the systems (`manager/app/systems`, made into PNG pictures; the five `sra-` signs are our own): [pegasus-theme-grid](https://github.com/mmatyas/pegasus-theme-grid) by Mátyás Mustoha, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+- Icons of the systems (`manager/app/systems/pad-*.png`, from `xmb/monochrome/png`, cut to size and made white): [retroarch-assets](https://github.com/libretro/retroarch-assets) by the libretro team, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - Emulator cores (libretro: FinalBurn Neo, MAME 2003-Plus, MAME 2010, Genesis Plus GX, PicoDrive and others): their own licenses, some non-commercial
 
 ---

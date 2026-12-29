@@ -1,6 +1,6 @@
 // SonicRetroARCH menu look: written by the game manager (step 4, Menu look). Change it there: this file is replaced each time.
 // look: {}
-// version: 6
+// version: 10
 // The menu file that was here before is kept beside this one as theme-before-look.txt.
 import QtQuick 2.12
 import QtMultimedia 5.9
@@ -42,6 +42,13 @@ FocusScope {
     property bool recents: false
     property bool starring: false
     property var systemLooks: ({})
+    // The systems in a band along the top. Of each: [name, color, highlight or "", logo or "", whether its name stands beside that logo, icon or "", whether the open one shows the icon alone].
+    // "menu-" is for the menus of the player's own and "" for a system the manager does not know; without a name it is the menu's own.
+    property bool band: false
+    property var bandRows: ({})
+    property color bandInk: "#ffffff"
+    // "slant", "plain", "narrow", or the file of a font.
+    property string bandFont: "slant"
     // The settings menu of the cabinet: whether there is one, the look it belongs to, and what it can choose: [name, look] and [key, name].
     property bool settings: false
     property string lookStamp: ""
@@ -266,12 +273,16 @@ FocusScope {
     function dress() {
         // A theme chosen on the cabinet is for all systems.
         var look = (collection && !chosen.theme && systemLooks[collection.shortName]) || plainLook;
-        if (plainLook.length < 1 || look === worn)
+        if (plainLook.length < 1)
+            return;
+        // With the band the border and the title can take the color of the system.
+        var mark = band ? bandRow(collection)[2] : "";
+        lookHigh = mark || look[2];
+        if (look === worn)
             return;
         worn = look;
         lookMain = look[0];
         lookMainInk = look[1];
-        lookHigh = look[2];
         lookBar = look[3];
         lookBarInk = look[4];
         lookLeft = look[6];
@@ -372,8 +383,18 @@ FocusScope {
         remember();
         systemRest.restart();
         arrive(step || 1);
+        if (band && step !== 0 && systemCount > 1) {
+            bandShift = step;
+            bandSlide.restart();
+        }
         if (motion)
             namePop.restart();
+    }
+
+    function bandRow(which) {
+        var name = which ? which.shortName : "";
+        var row = bandRows[name] || bandRows[name.indexOf("homebrew") >= 0 ? "homebrew" : name.indexOf("menu-") === 0 ? "menu-" : ""] || ["", "" + lookMain, "", "", false, "", false];
+        return row[0] !== "" || !which ? row : [which.name.toUpperCase(), row[1], row[2], row[3], row[4], row[5], row[6]];
     }
 
     function systemName(step) {
@@ -944,9 +965,156 @@ FocusScope {
         delegate: puzzle
     }
 
+    // The band: the open system is wide at the left, those that follow stand behind it, slanted and darker. It moves along by one
+    // when another system opens: bandShift goes from 1 (or -1) to 0. The open one also reaches a little lower than the others.
+    // The manager's preview draws it with the same numbers.
+    property real bandShift: 0
+    NumberAnimation { id: bandSlide; target: root; property: "bandShift"; to: 0; duration: 420; easing.type: Easing.InOutCubic }
+    FontLoader { id: bandLetters; source: root.band && root.bandFont.indexOf("/") > 0 ? root.bandFont : "" }
+    property bool bandOwnFont: bandLetters.status === FontLoader.Ready
+    property string bandFamily: bandOwnFont ? bandLetters.name : bandFont === "narrow" && typeof globalFonts !== "undefined" ? globalFonts.condensed : Qt.application.font.family
+    Item {
+        id: bandBox
+        visible: root.band
+        width: root.width
+        height: 78 * root.u
+        property real drop: 18 * root.u
+        property int count: root.systemCount
+        property real first: width * 0.373
+        property real each: (width - first) / Math.max(3, Math.min(5, count - 1))
+        property real lean: 30 * root.u
+        property real slope: 30 / 92
+        function edge(place) {
+            return place <= 1 ? first * place : first + (place - 1) * each;
+        }
+
+        Rectangle { anchors.fill: parent; color: "#0c0d12"; opacity: 0.94 }
+        Rectangle {
+            y: parent.height
+            width: parent.width
+            height: 12 * root.u
+            gradient: Gradient {
+                GradientStop { position: 0; color: "#80000000" }
+                GradientStop { position: 1; color: "#00000000" }
+            }
+        }
+        Repeater {
+            model: root.band && bandBox.count > 0 ? Math.min(bandBox.count, 6) + 2 : 0
+            Item {
+                id: slot
+                property int step: index - 1
+                property real place: step + root.bandShift
+                property real near: Math.max(0, 1 - Math.abs(place))
+                property real from: bandBox.edge(place)
+                property real wide: bandBox.edge(place + 1) - from
+                property var row: root.bandRow(root.systems[(root.systemIndex + step + bandBox.count) % bandBox.count])
+                property bool pictured: row[3] !== ""
+                visible: place > -1 && place < bandBox.count && from < bandBox.width + bandBox.lean
+                opacity: Math.min(1, bandBox.count - place)
+                z: 20 - step
+                x: from
+                width: wide
+                height: bandBox.height + bandBox.drop * near
+
+                // How far it reaches below the one before it: far at the edge of the screen, else only so that no gap shows.
+                property real under: Math.max(2, 44 - 130 * Math.max(0, place)) * root.u
+                property color tone: Qt.darker(row[1], 1.75 - 0.75 * near)
+                Rectangle {
+                    x: -slot.under
+                    width: slot.wide + slot.under
+                    height: parent.height
+                    antialiasing: true
+                    transform: Matrix4x4 { matrix: Qt.matrix4x4(1, -bandBox.slope, 0, bandBox.lean, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: Qt.tint(slot.tone, Qt.rgba(1, 1, 1, 0.05 + 0.16 * slot.near)) }
+                        GradientStop { position: 1; color: Qt.tint(slot.tone, "#29000000") }
+                    }
+                    Rectangle { anchors.right: parent.right; width: 2 * root.u; height: parent.height; color: "#66ffffff"; antialiasing: true }
+                }
+                // Open: the logo, or its sign with the name beside it, or the name alone; then the icon. All of it stands in the middle.
+                Item {
+                    id: open
+                    x: 34 * root.u + Math.max(0, (room - signWide - nameWide - iconWide) / 2)
+                    width: room
+                    property real room: bandBox.first - 60 * root.u
+                    property real iconWide: bandIcon.status === Image.Ready ? bandIcon.paintedWidth + gap : 0
+                    property real gap: slot.row[6] ? 0 : 20 * root.u
+                    property real signWide: slot.pictured && bandLogo.status !== Image.Error ? bandLogo.paintedWidth : 0
+                    property real nameFrom: signWide > 0 ? signWide + 18 * root.u : 0
+                    property real nameWide: bandName.visible ? nameFrom - signWide + bandName.contentWidth : 0
+                    height: parent.height
+                    opacity: Math.max(0, slot.near * 2 - 1)
+                    visible: opacity > 0
+                    Image {
+                        id: bandLogo
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: slot.row[4] ? 60 * root.u : open.room - open.iconWide
+                        height: 60 * root.u
+                        source: slot.row[3]
+                        horizontalAlignment: Image.AlignLeft
+                        fillMode: Image.PreserveAspectFit
+                        mipmap: true
+                    }
+                    Image {
+                        id: bandIcon
+                        x: open.signWide + open.nameWide + open.gap
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 84 * root.u
+                        height: 62 * root.u
+                        source: slot.row[5]
+                        horizontalAlignment: Image.AlignLeft
+                        fillMode: Image.PreserveAspectFit
+                        mipmap: true
+                    }
+                    Text {
+                        id: bandName
+                        x: open.nameFrom
+                        width: open.room - open.iconWide - x
+                        height: parent.height
+                        visible: !slot.row[6] && (!slot.pictured || slot.row[4] || bandLogo.status === Image.Error)
+                        text: slot.row[0]
+                        textFormat: Text.PlainText
+                        color: root.bandInk
+                        font.family: root.bandFamily
+                        font.pixelSize: 44 * root.u
+                        font.bold: !root.bandOwnFont
+                        font.italic: root.bandFont === "slant"
+                        verticalAlignment: Text.AlignVCenter
+                        fontSizeMode: Text.HorizontalFit
+                        minimumPixelSize: 20 * root.u
+                        elide: Text.ElideRight
+                    }
+                }
+                // Behind it: the name.
+                Text {
+                    x: 32 * root.u
+                    width: slot.wide - 34 * root.u
+                    height: parent.height
+                    opacity: Math.max(0, 1 - slot.near * 2) * 0.8
+                    visible: opacity > 0
+                    text: slot.row[0]
+                    textFormat: Text.PlainText
+                    color: root.bandInk
+                    font.family: root.bandFamily
+                    font.pixelSize: 23 * root.u
+                    font.bold: !root.bandOwnFont
+                    font.italic: root.bandFont === "slant"
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    wrapMode: Text.WordWrap
+                    maximumLineCount: 2
+                    fontSizeMode: Text.Fit
+                    minimumPixelSize: 12 * root.u
+                    elide: Text.ElideRight
+                }
+            }
+        }
+    }
+
     // The systems: the open one in the middle, its neighbors beside it.
     Item {
         id: top
+        visible: !root.band
         x: root.leftEdge
         y: 18 * root.u
         width: root.areaWidth
@@ -2428,7 +2596,7 @@ FocusScope {
     Grid {
         id: tiles
         x: root.leftEdge
-        y: 88 * root.u
+        y: (root.band ? 107 : 88) * root.u
         width: root.areaWidth
         height: root.height - root.barHeight - 74 * root.u - y
         columns: root.cols

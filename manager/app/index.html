@@ -205,12 +205,15 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 .look-part{margin-top:20px;padding-top:20px;border-top:1px solid var(--line2)}.sound{border:0;margin:0;padding:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:20px 32px;align-items:start}.sound .row-line{min-height:40px}.sound:disabled{opacity:.45}.sound label{display:inline-flex;align-items:center;gap:8px;font-size:13px}.sound input[type=range]{accent-color:var(--accent);width:130px}.sound .sel{max-width:100%;min-width:0}
 .song-list{margin:10px 0;padding:0;list-style:none;display:grid;gap:6px}.song-list li{display:flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card2);font-size:13px;min-width:0}.song-list span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sound-effects select{min-width:150px}.sound-effects,#soundSystems,#looksList{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:12px 0}#soundSystems.hidden{display:none}.sound-effects b,#soundSystems b,#looksList b{flex:0 0 130px;font-weight:600}
-#looksList label{display:flex;align-items:center;gap:12px}#looksList .sel{color:var(--text)}.look-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:18px 24px;margin-top:22px}
+.band-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.band-face{display:block;width:100%;padding:0;border:1px solid var(--line2);border-radius:9px;overflow:hidden;background:none;cursor:pointer;line-height:0;transition:border-color .15s,box-shadow .15s}.band-face canvas{width:100%;height:auto}.band-face:hover,.band-face:focus-visible{border-color:var(--accent)}.band-face[aria-expanded=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.band-pop{position:absolute;inset:auto;margin:0;width:min(380px,calc(100vw - 24px));padding:16px;border:1px solid var(--line2);border-radius:14px;background:#1b1917;color:var(--text);box-shadow:0 18px 50px rgba(0,0,0,.6)}.band-pop h4{margin:0 0 10px;font-size:15px}.band-pop canvas{display:block;width:100%;height:auto;border-radius:6px 6px 0 0;margin-bottom:12px}.band-set{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 12px;font-size:13px}.band-set .wide{grid-column:2/-1}.band-set .sel{width:100%;min-width:0;max-width:100%;white-space:nowrap;color:var(--text)}#bandPopText{padding:0 12px}.band-pick{flex:none;padding:7px 9px}.band-pick svg{width:16px;height:16px;display:block}.band-set input[type=color],.band-ink input{width:38px;height:32px;padding:2px;border:1px solid var(--line2);border-radius:8px;background:var(--card2);cursor:pointer}.band-set input[type=color]{width:100%}.band-ink{display:inline-flex;align-items:center;gap:8px;font-size:13px}
+.look-sys{display:flex;align-items:center;gap:10px}#looksList label{display:flex;align-items:center;gap:12px}#looksList .sel{color:var(--text);width:210px;max-width:100%}.look-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:18px 24px;margin-top:22px}
 .popup-screen{display:block;width:100%;height:auto;border:1px solid var(--line2);border-radius:10px;background:#0c0b0a;margin-bottom:14px}video.popup-screen{max-height:46vh}.popup-screen.hidden{display:none}.popup-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}.popup-row .sel{color:var(--text)}.popup-row>label{display:inline-flex;align-items:center;gap:9px;color:var(--text)}
 /* The lists that open: Chrome and Edge let a page draw them; other browsers keep their own. */
 @supports (appearance:base-select){
 .look select,.modal select{appearance:base-select;display:inline-flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;cursor:pointer}.look select:hover:not(:disabled),.modal select:hover:not(:disabled){border-color:#94734f}.look select:disabled,.modal select:disabled{opacity:.4;cursor:not-allowed}
 .look select::picker-icon,.modal select::picker-icon{content:'';width:7px;height:7px;margin:-4px 2px 0 0;border:solid var(--accent);border-width:0 2px 2px 0;rotate:45deg;transition:rotate .15s}.look select:open::picker-icon,.modal select:open::picker-icon{rotate:225deg;margin-top:3px}
+.band-set selectedcontent{flex:1;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left}.band-set select>button{display:contents}.band-set select::picker-icon{flex:none}
 .look select::picker(select),.modal select::picker(select){appearance:base-select;margin:5px 0;padding:6px;border:1px solid var(--line2);border-radius:12px;background:#1b1917;color:var(--text);box-shadow:0 18px 50px rgba(0,0,0,.6);max-height:340px;font-size:14px;scrollbar-color:var(--line2) transparent}
 .look option,.modal option{padding:8px 14px 8px 10px;border-radius:8px;min-height:0;gap:8px;cursor:pointer}.look option:hover,.look option:focus,.modal option:hover,.modal option:focus{background:var(--accent-soft);outline:0}.look option:checked,.modal option:checked{color:var(--accent);font-weight:650}.look option:disabled,.modal option:disabled{opacity:.4}.look option::checkmark,.modal option::checkmark{color:var(--accent)}
 }
@@ -383,9 +386,9 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
     <div class="step-body">
       <p id="lookEmpty" class="muted small" style="margin:0"></p>
       <details id="lookBox" class="look hidden">
-        <summary><b>Change the look</b> <span class="muted">Theme packs, colors, background, side panel, animations, attract mode, music and sounds</span></summary>
+        <summary><b>Change the look</b> <span class="muted">Theme packs, colors, background, side panel, animations, attract mode, music and sounds, systems on top</span></summary>
         <p class="muted small">How the Pegasus menu looks on the cabinet. Your games, logos, order and Favorites stay as they are. Nothing goes on the stick until you click Write to USB in step 6.</p>
-        <div id="lookTabs" class="tabs" role="tablist" aria-label="Parts of the look"><button class="tab" type="button" role="tab" data-part="look" aria-selected="true">Look</button><button class="tab" type="button" role="tab" data-part="extras" aria-selected="false">Extras</button><button class="tab" type="button" role="tab" data-part="sound" aria-selected="false">Music and sounds</button></div>
+        <div id="lookTabs" class="tabs" role="tablist" aria-label="Parts of the look"><button class="tab" type="button" role="tab" data-part="look" aria-selected="true">Look</button><button class="tab" type="button" role="tab" data-part="extras" aria-selected="false">Extras</button><button class="tab" type="button" role="tab" data-part="sound" aria-selected="false">Music and sounds</button><button class="tab" type="button" role="tab" data-part="band" aria-selected="false">Systems</button></div>
         <div class="look-grid">
           <div class="look-stay">
             <div id="lookNone" class="look-none">The default look is chosen. This stick's menu file or its pictures are not known here, so there is no preview of it. Click a theme pack to see your games in that.</div>
@@ -442,6 +445,37 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
                 <p class="muted tiny" style="margin:10px 0 0">Your own sounds use the first 1.5 seconds of the file.</p></div>
             </fieldset>
             </div>
+            <div class="look-panel hidden" data-part="band">
+              <h3 class="order-sub">System band</h3>
+              <p id="bandNone" class="muted small" style="margin:0 0 12px">The default look has no band. Click a theme pack under Look first.</p>
+              <label class="check"><input id="bandOn" type="checkbox"> Show the systems in a band along the top</label>
+              <p class="muted tiny" style="margin:8px 0 0">The band moves along when you change the system. The panel is at the left, the games at the right.</p>
+              <p id="bandKit" class="muted small hidden" style="margin:8px 0 0">With the default picture Sonic is in the panel's place. Choose another background for the panel.</p>
+              <div id="bandTools" class="hidden">
+                <h3 class="order-sub" style="margin-top:22px">Letters</h3>
+                <div class="row-line"><select id="bandFont" class="sel" aria-label="Font"></select><button id="bandFontBtn" class="btn small" type="button">Choose a font file…</button><label class="band-ink">Color <input id="bandInk" type="color"></label></div>
+                <p class="muted tiny" style="margin:8px 0 0">The font is for the names. The color is for the names, the default logos and the icons, not for your own pictures.</p>
+                <label class="check" style="margin-top:12px"><input id="bandTint" type="checkbox"> The border and title take the color of the system</label>
+                <h3 class="order-sub" style="margin-top:22px">Logos, icons and colors</h3>
+                <label class="check" style="margin-bottom:14px"><input id="bandIcons" type="checkbox"> Show an icon beside the logo</label>
+                <p class="muted small" style="margin:0 0 12px">Click a system to change its color, logo, text, icon and background.</p>
+                <div id="bandList" class="band-list"></div>
+                <div id="bandPop" class="band-pop" popover role="dialog" aria-labelledby="bandPopName">
+                  <h4 id="bandPopName"></h4><canvas width="776" height="96" role="img" aria-label="How it looks when it is open, and beside that when another system is"></canvas>
+                  <div class="band-set">
+                    <label for="bandPopColor">Color</label><input id="bandPopColor" class="wide" type="color">
+                    <label for="bandPopLogo">Logo</label><select id="bandPopLogo" class="sel" data-kind="logo"></select><button class="btn small band-pick" type="button" data-pick="logo" title="Upload your own logo…" aria-label="Upload your own logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 16V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg></button>
+                    <label for="bandPopText">Text</label><input id="bandPopText" class="sel wide" type="text" maxlength="30" autocomplete="off" spellcheck="false">
+                    <label for="bandPopIcon">Icon</label><select id="bandPopIcon" class="sel" data-kind="icon"></select><button class="btn small band-pick" type="button" data-pick="icon" title="Upload your own icon…" aria-label="Upload your own icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 16V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg></button>
+                    <label for="bandPopBack">Background</label><select id="bandPopBack" class="sel"></select><button class="btn small band-pick" type="button" data-back title="Upload your own background…" aria-label="Upload your own background"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 16V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg></button>
+                  </div>
+                  <p class="muted tiny" style="margin:12px 0 0">The text is the name on the small blades, and on the open one when it has no logo. No logo leaves only the icon there. A theme pack brings its colors along. Uploads: PNG, SVG, JPG or WebP.</p>
+                  <div class="row-line" style="margin-top:14px"><button id="bandPopDone" class="btn small" type="button">Done</button><button id="bandPopReset" class="btn small ghost" type="button">Default for this system</button></div>
+                </div>
+                <div class="row-line" style="margin-top:14px"><button id="bandNext" class="btn small" type="button">Show the next system</button><button id="bandClear" class="btn small ghost" type="button">Default for all systems and letters</button></div>
+              </div>
+              <input id="bandFile" type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp" class="hidden" aria-label="Logo or icon of a system"><input id="bandFontFile" type="file" accept=".ttf,.otf,font/ttf,font/otf" class="hidden" aria-label="Font">
+            </div>
           </div>
         </div>
         <div class="look-part row-line"><button id="lookKit" class="btn small" type="button">Put the default look back</button><button id="lookUndo" class="btn small ghost" type="button">Undo changes</button></div>
@@ -481,6 +515,8 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
     <dt>Cabinet mod</dt><dd><a href="https://team-encoder.com/sonic" target="_blank" rel="noopener">Mystery Meets Sonic</a> by <a href="https://team-encoder.com/" target="_blank" rel="noopener">Team Encoder</a>: the original Sonic cabinet mod that everything here starts from.</dd>
     <dt>Ratings</dt><dd id="ratingCredit"></dd>
     <dt>Logos and game info</dt><dd>REG-Vault, libretro-thumbnails and the <a href="https://gamesdb.launchbox-app.com/" target="_blank" rel="noopener">LaunchBox Games Database</a> (list of <span id="lbDate">unknown date</span>). This manager is not made or approved by LaunchBox.</dd>
+    <dt>System logos</dt><dd><a href="https://github.com/mmatyas/pegasus-theme-grid" target="_blank" rel="noopener">pegasus-theme-grid</a> by Mátyás Mustoha, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, made into PNG pictures</dd>
+    <dt>System icons</dt><dd><a href="https://github.com/libretro/retroarch-assets" target="_blank" rel="noopener">retroarch-assets</a> by the libretro team, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, cut to size and made white</dd>
     <dt>SNES / GBA buttons</dt><dd id="consoleCredit"><a href="https://strategywiki.org" target="_blank" rel="noopener">StrategyWiki</a> and <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a> contributors, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. The button names shown and written to the menu keep that licence (ShareAlike).<br>Some facts come from the games' manuals. Titles are matched with <a href="https://github.com/libretro/libretro-database" target="_blank" rel="noopener">libretro-database</a>.</dd>
     <dt>Arcade lists</dt><dd>FinalBurn Neo, MAME 2003-Plus and MAME 2010 (libretro)</dd>
     <dt>Pegasus setup</dt><dd><a href="https://github.com/craftedbycindydo/sonic-cabinet-kit" target="_blank" rel="noopener">craftedbycindydo/sonic-cabinet-kit</a></dd>
@@ -533,8 +569,8 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
 </div><div class="modal-foot"><button id="motionCloseBtn" class="btn primary" type="button">Done</button></div></div></div>
 
 <div id="looksOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="looksTitle"><div class="modal"><div class="modal-head"><h2 id="looksTitle">Looks by system</h2></div><div class="modal-body">
-  <p class="muted small" style="margin:0 0 12px">Give a menu its own theme pack. Open that menu in step 4 to see it in the preview.</p>
-  <div id="looksList"></div>
+  <p class="muted small" style="margin:0 0 12px">Give a menu its own theme pack, or a background picture of your own; that keeps the colors of the rest. Open the menu in step 4 to see it in the preview.</p>
+  <div id="looksList"></div><input id="backFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" aria-label="Background picture of a system">
 </div><div class="modal-foot"><button id="looksClearBtn" class="btn ghost" type="button">Same for all</button><button id="looksCloseBtn" class="btn primary" type="button">Done</button></div></div></div>
 
 <div id="introOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="introTitle"><div class="modal"><div class="modal-head"><h2 id="introTitle">Intro video</h2></div><div class="modal-body">
@@ -3491,7 +3527,7 @@ const TEAMORDER={saved:[],hidden:[],order:null};
 // How many games a page of this menu has, and how many across. A menu grid chosen in step 5 counts at once; without a look of ours the default menu comes back.
 function menuGrid(st){
   if(st&&scOwnList(st.folder))return {cols:3,perPage:SC_PAGE};if(!LOOK.dir||!LOOK.now&&!LOOK.saved)return ARRANGE.grid;
-  const n=gridOf(LOOK.now);return {cols:n,perPage:n*n};
+  const n=gridOf(LOOK.now);return {cols:n,perPage:n*rowsOf(LOOK.now)};
 }
 function parseTeamOrder(text){
   const saved=[],hidden=[],seen=new Set();
@@ -4554,7 +4590,7 @@ async function writeOrderPart(root,folders){
 // theme-before-look.txt and put back by "Put the default look back". The look itself is a line in theme.qml, so there is one thing to read.
 const LOOK_MARK='// SonicRetroARCH menu look:',LOOK_BEFORE='theme-before-look.txt',LOOK_PICTURE='sra-background.jpg',KIT_PICTURE='local_sonic_bg.png';
 // The "// version:" line of menu-look.qml. A stick with a lower one gets the new file at the next write, with the same look.
-const LOOK_VERSION=6,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
+const LOOK_VERSION=10,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
 const LOOK_SONIC=[['Sonic',{main:'#0e4aa3',high:'#ffd21f',bar:'#f5a81c',back:'kit'}],
   ['Shadow',{main:'#1d1518',high:'#ff4338',bar:'#8f1414',back:'bolts'}],
   ['Super',{main:'#6b4300',high:'#ffe45c',bar:'#c98a00',back:'burst'}],
@@ -4594,13 +4630,15 @@ const LOOK_INTRO='sra-intro.mp4',MOTION=[['off','Off'],['on','On']],FLOATS=[['ri
 // "smooth" and "full" were the choices before "on".
 function motionClean(a){if(!a||typeof a!=='object')return null;const out={level:['on','smooth','full'].includes(a.level)?'on':'off',float:a.level==='smooth'?'none':FLOATS.some(([k])=>k===a.float)?a.float:'rings',dim:a.dim===true,drift:a.drift!==false&&a.level!=='smooth',...(b=>b?{border:b}:{})(a.glitter===true?'glitter':BORDERS.some(([k])=>k===a.border&&k!=='none')?a.border:''),...(a.bounce===false?{bounce:false}:{})};return JSON.stringify(out)===JSON.stringify(MOTION_OFF)?null:out}
 // What the cabinet does by itself: `more` in the `// look:` line, left out while there is none of it. attract: minutes, 0 for off. looks: menu -> the name of its theme pack.
+// A look by system is the name of a theme pack, or "own-<number>": a background picture of the user's, with the colors of the main look.
+const LOOK_OWN=/^own-[0-9a-f]{8}$/;
 const ATTRACT=[[0,'Off'],[2,'After 2 minutes'],[5,'After 5 minutes'],[10,'After 10 minutes']],LOOK_PACK_FILE=/^sra-look-[a-z0-9-]+\.jpg$/,packFile=name=>`sra-look-${name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.jpg`,packNamed=name=>LOOK_PACKS.find(([n])=>n===name)?.[1];
 function moreClean(m){
-  if(!m||typeof m!=='object')return null;const looks=Object.fromEntries(Object.entries(m.looks||{}).filter(([k,n])=>/^[\w.-]+$/.test(k)&&packNamed(n)).sort(([a],[b])=>a<b?-1:1)),out={...(ATTRACT.some(([v])=>v&&v===m.attract)?{attract:m.attract}:{}),...(m.recent===true?{recent:true}:{}),...(m.stars===true?{stars:true}:{}),...(m.settings===true?{settings:true}:{}),...(Object.keys(looks).length?{looks}:{})};
+  if(!m||typeof m!=='object')return null;const looks=Object.fromEntries(Object.entries(m.looks||{}).filter(([k,n])=>/^[\w.-]+$/.test(k)&&(packNamed(n)||LOOK_OWN.test(n))).sort(([a],[b])=>a<b?-1:1)),out={...(ATTRACT.some(([v])=>v&&v===m.attract)?{attract:m.attract}:{}),...(m.recent===true?{recent:true}:{}),...(m.stars===true?{stars:true}:{}),...(m.settings===true?{settings:true}:{}),...(Object.keys(looks).length?{looks}:{})};
   return Object.keys(out).length?out:null;
 }
 // The look a menu of the cabinet has: its own theme pack, or the one for all. The side panel has no room beside the kit's Sonic.
-function lookOf(l,folder){const p=packNamed(l.more?.looks?.[folder]);if(!p)return l;const out={...l,...p};if(p.back==='kit')delete out.side;return out}
+function lookOf(l,folder){const name=l.more?.looks?.[folder],p=LOOK_OWN.test(name)?{back:'own',picture:name}:packNamed(name);if(!p)return l;const out={...l,...p};if(p.back==='kit')delete out.side;return out}
 // The menu's music and sounds are part of the look: `sound` in the `// look:` line, left out while everything is the kit's own.
 // Songs and sounds are files of ours beside the kit's, which stay: assets/sra-music-*.mp3 or .wav, and sra-sound-<move|play|back>.wav.
 const KIT_SONG='menu_bg_music.mp3',SONG_FILE=/^sra-music-[a-z0-9-]+\.(?:mp3|wav)$/,OUR_SOUNDS=/^sra-(?:music|sound)-/,SOUND_KEYS=['move','play','back'],KIT_SOUND={move:'navigation.wav',play:'accept.wav',back:'back.wav'};
@@ -4623,12 +4661,12 @@ function soundLines(sound){
     +SOUND_KEYS.map(k=>`    property string ${k}Sound: "${s[k]==='none'?'':at(s[k]==='kit'?KIT_SOUND[k]:`sra-sound-${k}.wav`)}"\n`).join('');
 }
 // saved: the look on the stick (null: another theme, so the kit's). now: the look shown here. picture: the user's own background, new (blob) or from the stick.
-const LOOK={root:null,framed:null,first:null,grid:null,across:3,old:false,more:null,demo:null,demoTimer:0,anim:null,intro:null,video:null,film:false,introNote:'',layers:null,frame:0,last:0,born:0,moves:0,moving:'',from:null,bucky:null,dir:null,saved:null,now:null,picture:null,fresh:null,kit:null,shape:'5:4',side:false,sound:null,sel:0,seq:0,images:new Map(),card:null,cardSeq:0,timer:0};
+const LOOK={root:null,band:null,framed:null,first:null,grid:null,across:3,old:false,more:null,demo:null,demoTimer:0,anim:null,intro:null,video:null,film:false,introNote:'',layers:null,frame:0,last:0,born:0,moves:0,moving:'',from:null,bucky:null,dir:null,saved:null,now:null,picture:null,fresh:null,kit:null,shape:'5:4',side:false,sound:null,sel:0,seq:0,images:new Map(),card:null,cardSeq:0,timer:0};
 const lookSame=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const lookDirty=()=>!!LOOK.dir&&(!lookSame(LOOK.saved,LOOK.now)||!!LOOK.fresh&&LOOK.now?.back==='own'||!!LOOK.video&&LOOK.now?.intro!=null||SOUND_KEYS.some(k=>SOUND.own[k]&&LOOK.now?.sound?.[k]==='own'));
 // Something to write for the look: a change of the user's, or this manager's newer menu file.
 const lookWaits=()=>lookDirty()||LOOK.old&&!!LOOK.dir;
-function lookClean(l){const c=x=>/^#[0-9a-f]{6}$/i.test(x);return l&&c(l.main)&&c(l.high)&&c(l.bar)&&LOOK_BACKS.some(([k])=>k===l.back)?{main:l.main.toLowerCase(),high:l.high.toLowerCase(),bar:l.bar.toLowerCase(),back:l.back,...(l.side===true&&l.back!=='kit'?{side:true}:{}),...(soundClean(l.sound)?{sound:soundClean(l.sound)}:{}),...(motionClean(l.anim)?{anim:motionClean(l.anim)}:{}),...(typeof l.intro==='boolean'?{intro:l.intro}:{}),...(moreClean(l.more)?{more:moreClean(l.more)}:{}),...(l.grid===2||l.grid===4?{grid:l.grid}:{})}:null}
+function lookClean(l){const c=x=>/^#[0-9a-f]{6}$/i.test(x);return l&&c(l.main)&&c(l.high)&&c(l.bar)&&LOOK_BACKS.some(([k])=>k===l.back)?{main:l.main.toLowerCase(),high:l.high.toLowerCase(),bar:l.bar.toLowerCase(),back:l.back,...(l.side===true&&l.back!=='kit'?{side:true}:{}),...(soundClean(l.sound)?{sound:soundClean(l.sound)}:{}),...(motionClean(l.anim)?{anim:motionClean(l.anim)}:{}),...(typeof l.intro==='boolean'?{intro:l.intro}:{}),...(moreClean(l.more)?{more:moreClean(l.more)}:{}),...(l.grid===2||l.grid===4?{grid:l.grid}:{}),...(bandClean(l.band)?{band:bandClean(l.band)}:{})}:null}
 // A look from before "No music" was the default says nothing about its music, but plays the default song: it keeps it.
 function parseLook(text){if(!text.includes(LOOK_MARK))return null;let l=null;try{const was=JSON.parse(/^\/\/ look: (\{.*\})\r?$/m.exec(text)?.[1]||'null');if(was&&!was.sound&&!/property string musicMode: "off"/.test(text))was.sound={...SOUND_KIT,mode:'once'};l=lookClean(was)}catch{}return l||{...LOOK_PACKS[0][1]}}
 const lookRgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
@@ -4638,6 +4676,48 @@ const floatChosen=l=>(f=>f==='none'?'':f)(l.anim?.float||'rings');
 const floatOf=l=>l.anim?.level==='on'&&l.anim.float!=='none'?l.anim.float:'';
 // How the games stand on a page: `grid` in the `// look:` line, games across and down; left out for the usual 3.
 const LOOK_GRIDS=[[2,'Simple'],[3,'Default'],[4,'Expanded']],gridOf=l=>l?.grid||3;
+// The systems in a band along the top of the menu: `band` in the `// look:` line, left out while nothing about it was chosen. own: menu -> {color, logo, icon, text},
+// where logo is "name" (its name only), "none" (neither logo nor name while it is open, just the icon), a logo of this manager, or "own-<number>" for a picture of the user's, with an i at the end for a sign that has the name beside it.
+// icon is the smaller picture after the logo: "none", "pad-" and a system, one of BAND_SIGNS, or a picture of the user's. icons:false leaves all of them out.
+// text: what the band calls the menu, in the user's own words.
+const SYSTEM_LOGOS=Object.fromEntries('amiga:Amiga,amstradcpc:Amstrad CPC,arcade:Arcade,atari2600:Atari 2600,atari5200:Atari 5200,atari7800:Atari 7800,atari800:Atari 800,atarilynx:Atari Lynx,atarist:Atari ST,c64:Commodore 64,colecovision:ColecoVision,dreamcast:Dreamcast,fba:FinalBurn,fds:Famicom Disk System,gamegear:Game Gear,gb:Game Boy,gba:Game Boy Advance,gbc:Game Boy Color,genesis:Genesis,intellivision:Intellivision,mame:MAME,mastersystem:Master System,megadrive:Mega Drive,msx:MSX,neogeo:Neo Geo,neogeocd:Neo Geo CD,nes:NES,ngp:Neo Geo Pocket,ngpc:Neo Geo Pocket Color,odyssey2:Odyssey 2,pcengine-cd:PC Engine CD,pcengine:PC Engine,psx:PlayStation,sega32x:32X,segacd:Sega CD,sg-1000:SG-1000,snes:Super Nintendo,turbografx16:TurboGrafx-16,vectrex:Vectrex,virtualboy:Virtual Boy,wonderswan:WonderSwan,wonderswancolor:WonderSwan Color,zxspectrum:ZX Spectrum'.split(',').map(x=>x.split(':')));
+// The logos are those of systems with a RetroArch core for 32-bit Android that is light enough for the cabinet; the Dreamcast is the highest (its core is in the kit).
+// Their icons, by the logo they belong to. Some systems share one.
+const BAND_SAME={fba:'arcade',mame:'arcade',megadrive:'genesis',turbografx16:'pcengine'},padOf=logo=>Object.hasOwn(SYSTEM_LOGOS,logo)?`pad-${BAND_SAME[logo]||logo}`:'',BAND_ICONS=Object.keys(SYSTEM_LOGOS).filter(k=>!Object.hasOwn(BAND_SAME,k));
+// Signs of our own, for menus that are no system. The mug is the one of the Homebrew switch.
+const BAND_SIGNS={'sra-beer':'Beer mug','sra-clock':'Clock','sra-game':'Gamepad','sra-list':'List','sra-star':'Star'};
+// Name, color, logo and, where the logo gives none, icon of the menus the manager knows. The name of the others is what the cabinet's menu calls them.
+// "menu-": menus of the user's own; "homebrew": any menu with that in its name; "": every other. menu-look.qml looks them up in the same way.
+const BAND_KNOWN={favorites:['FAVORITES','#d99a12','','sra-star'],'sra-recent':['RECENT','#47617f','','sra-clock'],arcade:['ARCADE','#e0322a','arcade'],megadrive:['GENESIS','#1f66d6','genesis'],sega32x:['32X','#0f7f93','sega32x'],snes:['SNES','#7d5bd0','snes'],nes:['NES','#a3262f','nes'],gb:['GAME BOY','#5f8f2d','gb'],gba:['GBA','#4a3fb5','gba'],
+  mastersystem:['MASTER SYSTEM','#b8480f','mastersystem'],gamegear:['GAME GEAR','#16806a','gamegear'],atari2600:['ATARI 2600','#8f5a1e','atari2600'],pce:['TURBOGRAFX-16','#c2571a','turbografx16'],psx:['PLAYSTATION','#5b6470','psx'],dreamcast:['DREAMCAST','#2d7fb8','dreamcast'],sonic:['SONIC ARCADE','#1747b5','','pad-arcade'],homebrew:['','#7a4a9e','','sra-beer'],'menu-':['','#7a4a9e','','sra-game'],'':['','#4a5568','','sra-game']};
+const BAND_FONTS=[['slant','Slanted (default)'],['plain','Upright'],['narrow','Narrow'],['own','My own font…']],BAND_PICTURE=/^own-[0-9a-f]{8}i?$/,BAND_FONT=/^sra-font-[0-9a-f]{8}\.(?:ttf|otf)$/,BAND_FILE=/^sra-(?:system|font)-/;
+const bandKnown=folder=>BAND_KNOWN[folder]||(folder.includes('homebrew')?BAND_KNOWN.homebrew:folder.startsWith('menu-')?BAND_KNOWN['menu-']:/^(?:mame|fbneo|fba)/.test(folder)?['',BAND_KNOWN.arcade[1],'arcade']:['',BAND_KNOWN[''][1],Object.hasOwn(SYSTEM_LOGOS,folder)?folder:'','sra-game']);
+// One line without control characters: this goes into the menu's own file.
+const bandWords=t=>typeof t==='string'?[...t.replace(/[\p{C}\p{Z}\s]+/gu,' ').trim()].slice(0,30).join('').trim():'';
+function bandClean(b){
+  if(!b||typeof b!=='object')return null;const c=x=>/^#[0-9a-f]{6}$/i.test(x)&&x.toLowerCase(),own={};
+  for(const k of Object.keys(b.own||{}).sort()){const o=b.own[k];if(!/^[\w.-]+$/.test(k)||!o)continue;const color=c(o.color),known=bandKnown(k),words=bandWords(o.text),logo=o.logo==='name'||o.logo==='none'||BAND_PICTURE.test(o.logo)||Object.hasOwn(SYSTEM_LOGOS,o.logo)?o.logo:'',v={...(color&&color!==known[1]?{color}:{}),...(logo&&logo!==known[2]?{logo}:{}),...(o.icon==='none'||Object.hasOwn(BAND_SIGNS,o.icon)||BAND_PICTURE.test(o.icon)||BAND_ICONS.some(k=>`pad-${k}`===o.icon)?{icon:o.icon}:{}),...(words&&words!==known[0]?{text:words}:{})};if(Object.keys(v).length)own[k]=v}
+  const file=BAND_FONT.test(b.file)?b.file:'',ink=c(b.ink),out={...(b.on===true?{on:true}:{}),...(Object.keys(own).length?{own}:{}),...(ink&&ink!=='#ffffff'?{ink}:{}),...(b.font==='own'?file?{font:'own'}:{}:BAND_FONTS.some(([k])=>k===b.font&&k!=='slant')?{font:b.font}:{}),...(file?{file,name:String(b.name||'My font').replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,40)}:{}),...(b.tint===false?{tint:false}:{}),...(b.icons===false?{icons:false}:{})};
+  return Object.keys(out).length?out:null;
+}
+const bandOf=l=>l?.band?.on?l.band:null;
+// The highlight a system's color gives: the color itself, lighter until it shows well on dark.
+const bandHigh=c=>{for(let k=0;k<1;k+=.06){const m=lookMix(c,'#ffffff',k);if(lookInk(m)==='#111111')return m}return '#ffffff'};
+// Which logo a menu has in the band: "" for none.
+const bandLogo=(l,folder)=>{const own=l.band?.own?.[folder]?.logo;return own==='name'||own==='none'?'':own||bandKnown(folder)[2]};
+// Its icon: that of the logo it shows, or else of the menu itself.
+const bandIcon=(l,folder)=>{if(l.band?.icons===false)return '';const own=l.band?.own?.[folder]?.icon;return own==='none'?'':own||padOf(bandLogo(l,folder))||padOf(bandKnown(folder)[2])||bandKnown(folder)[3]||''};
+const bandFile=(l,logo)=>!logo?'':BAND_PICTURE.test(logo)?`sra-system-${logo}.png`:`sra-system-${logo}-${(l.band?.ink||'#ffffff').slice(1)}.png`;
+// A menu as menu-look.qml wants it: name, color, highlight, logo, whether the name stands beside that, the icon, and whether the open one shows that alone.
+function bandRow(l,folder){const known=bandKnown(folder),color=l.band?.own?.[folder]?.color||known[1],logo=bandLogo(l,folder),icon=bandIcon(l,folder);return [l.band?.own?.[folder]?.text||known[0],color,l.band?.tint===false?'':bandHigh(color),logo&&`assets/${bandFile(l,logo)}`,/^own-.*i$/.test(logo),icon&&`assets/${bandFile(l,icon)}`,l.band?.own?.[folder]?.logo==='none']}
+// more: menus on the stick, for those that are not known by their name.
+const bandMenus=(l,more=[])=>[...new Set([...Object.keys(BAND_KNOWN),...Object.keys(l.band?.own||{}),...more])];
+function bandLines(l,more){
+  const b=bandOf(l);if(!b)return '    property bool band: false\n    property var bandRows: ({})\n    property color bandInk: "#ffffff"\n    property string bandFont: "slant"\n';
+  return `    property bool band: true\n    property var bandRows: (${JSON.stringify(Object.fromEntries(bandMenus(l,more).map(k=>[k,bandRow(l,k)])))})\n    property color bandInk: "${b.ink||'#ffffff'}"\n    property string bandFont: "${b.font==='own'?`assets/${b.file}`:b.font||'slant'}"\n`;
+}
+// How many games stand below each other: as many as across, and one more in the 3 across below the band, where the tiles are wide.
+const rowsOf=l=>bandOf(l)&&gridOf(l)===3?4:gridOf(l);
 // k below 0 goes to black, above 0 to white.
 const lookMix=(a,b,t)=>{const p=lookRgb(a),q=lookRgb(b);return `#${p.map((v,i)=>Math.round(v+(q[i]-v)*t).toString(16).padStart(2,'0')).join('')}`};
 const lookShade=(c,k)=>`#${lookRgb(c).map(v=>Math.round(k<0?v*(1+k):v+(255-v)*k).toString(16).padStart(2,'0')).join('')}`;
@@ -4657,12 +4737,12 @@ function settingsLines(l){
   return `    property bool settings: true\n    property string lookStamp: "${lookStamp(l)}"\n    property var themes: (${JSON.stringify(themes)})\n    property var effects: (${JSON.stringify(FLOATS)})\n    property var borders: (${JSON.stringify([['none','Off'],...BORDERS.filter(([k])=>k!=='none')])})\n`;
 }
 // theme.qml for a look. The template's settings and the control card's lines are filled in; everything else stays.
-function lookTheme(template,look){
+function lookTheme(template,look,more){
   const l=lookClean(look),t=template.replace(/\r\n/g,'\n'),a=t.indexOf('    // look start\n'),b=t.indexOf('    // look end\n');
   const mine=['main','mainInk','high','bar','barInk'].map(k=>[`look${k[0].toUpperCase()}${k.slice(1)}`,{mainInk:lookInk(l.main),barInk:lookInk(l.bar)}[k]||l[k]]).map(([n,v])=>`    property color ${n}: "${v}"\n`).join('')
     +`    property string lookPicture: "assets/${l.back==='kit'?KIT_PICTURE:LOOK_PICTURE}"\n    property real lookLeft: ${lookLeft(l)}\n    property bool lookPictureLeft: ${l.back==='kit'}\n    property bool lookSide: ${!!l.side}\n`+soundLines(l.sound)
     +`    property bool motion: ${l.anim?.level==='on'}\n    property bool dimOthers: ${!!l.anim?.dim}\n    property bool drift: ${l.anim?.drift!==false}\n    property string border: "${l.anim?.border||''}"\n    property bool bounce: ${l.anim?.bounce!==false}\n    property string floating: "${l.more?.settings?floatChosen(l):floatOf(l)}"\n    property string introVideo: "${l.intro?`assets/${LOOK_INTRO}`:''}"\n`
-    +`    property int cols: ${gridOf(l)}\n    property int perPage: ${gridOf(l)**2}\n`
+    +`    property int cols: ${gridOf(l)}\n    property int perPage: ${gridOf(l)*rowsOf(l)}\n`+bandLines(l,more)
     +`    property int attractAfter: ${(l.more?.attract||0)*60000}\n    property bool recents: ${!!l.more?.recent}\n    property bool starring: ${!!l.more?.stars}\n    property var systemLooks: (${JSON.stringify(Object.fromEntries(Object.entries(l.more?.looks||{}).map(([k,n])=>[k,lookRow(lookOf(l,k),n)])))})\n`+settingsLines(l);
   if(!t.startsWith(LOOK_MARK)||a<0||b<a||!t.includes('\n// look: {}\n')||!t.includes('    // CONTROL-CARD\n')||!t.includes('        // CONTROL-CARD-KEY\n'))throw new Error('The menu look file of this manager is damaged. Download the manager again.');
   return (t.slice(0,a)+'    // look start\n'+mine+t.slice(b)).replace('\n// look: {}\n',()=>`\n// look: ${JSON.stringify(l)}\n`)
@@ -5065,6 +5145,16 @@ function drawLookBack(x,W,H,l){
 }
 // The user's own picture: fills the screen, a little darker so the logos stand out.
 function drawOwnBack(x,W,H,image){const k=Math.max(W/image.width,H/image.height);x.drawImage(image,(W-image.width*k)/2,(H-image.height*k)/2,image.width*k,image.height*k);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,0,W,H)}
+// Pictures of the user's for one system: pics are not on the stick yet, by their name; folder: the menu the next chosen file is for.
+const BACKS={pics:new Map(),images:new Map(),folder:''};
+function backPicture(name){
+  if(!BACKS.images.has(name))BACKS.images.set(name,(async()=>{const b=BACKS.pics.get(name)||await usbAsset(packFile(name));if(!b)throw new Error('gone');return createImageBitmap(b)})().catch(()=>{BACKS.images.delete(name);return null}));return BACKS.images.get(name);
+}
+async function takeBack(folder,file){
+  const url=URL.createObjectURL(file);let i;try{i=await readPicture(url)}finally{URL.revokeObjectURL(url)}
+  if(!i.width||!i.height)throw new Error('empty');const c=document.createElement('canvas');c.width=1280;c.height=1024;const x=c.getContext('2d');x.fillStyle='#0c0d12';x.fillRect(0,0,1280,1024);drawOwnBack(x,1280,1024,i);
+  const blob=await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('empty')),'image/jpeg',.9)),name=`own-${shortHash(new Uint8Array(await blob.arrayBuffer()))}`;BACKS.pics.set(name,blob);BACKS.images.delete(name);setSystemLook(folder,name);
+}
 async function lookBackground(l){
   const c=document.createElement('canvas');c.width=1280;c.height=1024;const x=c.getContext('2d');
   if(l.back==='own')drawOwnBack(x,1280,1024,LOOK.fresh);else drawLookBack(x,1280,1024,l);
@@ -5080,12 +5170,12 @@ async function readLook(root){
   // The default menu can be shown when the stick has the one that is known here, with its pictures. Beside a look of ours it is the kept file.
   const before=LOOK.saved?await tryFile(dir,LOOK_BEFORE):null,first=LOOK.saved?before?await (await before.getFile()).text():'':theme,ring=/"assets\/local_icon_select_border\.png"/.test(first)&&first.includes(`"assets/${KIT_PICTURE}"`)?await image('local_icon_select_border.png'):null;
   LOOK.first=LOOK.kit&&ring?{ring,on:await image('page_dot_on.png'),off:await image('page_dot_off.png')}:null;LOOK.picture=LOOK.saved?.back==='own'?await image(LOOK_PICTURE):null;
-  if(!keep||!LOOK.dir){LOOK.now=LOOK.saved&&{...LOOK.saved};LOOK.fresh=null;LOOK.side=!!LOOK.saved?.side;LOOK.sound=LOOK.saved?.sound||null;LOOK.anim=LOOK.saved?.anim||null;LOOK.more=LOOK.saved?.more||null;LOOK.intro=LOOK.saved?.intro??null;LOOK.across=gridOf(LOOK.saved);LOOK.video=null;SOUND.songs.clear();SOUND.own={};stopSound()}
+  if(!keep||!LOOK.dir){LOOK.now=LOOK.saved&&{...LOOK.saved};LOOK.fresh=null;LOOK.side=!!LOOK.saved?.side;LOOK.sound=LOOK.saved?.sound||null;LOOK.anim=LOOK.saved?.anim||null;LOOK.more=LOOK.saved?.more||null;LOOK.intro=LOOK.saved?.intro??null;LOOK.across=gridOf(LOOK.saved);LOOK.band=LOOK.saved?.band||null;LOOK.video=null;SOUND.songs.clear();SOUND.own={};stopSound()}
   SOUND.files=new Set();if(at)for await(const n of at.keys())SOUND.files.add(n);LOOK.film=SOUND.files.has(LOOK_INTRO);
   const texts=LOOK.dir&&await tryFile(LOOK.dir,SIDE_FILE);SIDE.saved=texts?parseSide(await (await texts.getFile()).text()):new Map();if(!keep){SIDE.seq++;SIDE.fresh.clear();SIDE.message=''}
 }
 // The side panel, sounds, animations, intro and menu grid are choices of their own: another pack or background keeps them. The panel is not shown beside the kit's Sonic, which has its place.
-function setLook(change){if(change){const {side,sound,anim,intro,more,grid,...rest}=change;change={...rest,...(LOOK.side&&rest.back!=='kit'?{side:true}:{}),...(LOOK.sound?{sound:LOOK.sound}:{}),...(LOOK.anim?{anim:LOOK.anim}:{}),...(LOOK.intro!=null?{intro:LOOK.intro}:{}),...(LOOK.more?{more:LOOK.more}:{}),...(LOOK.across!==3?{grid:LOOK.across}:{})}}LOOK.now=change;renderArrange();renderSummary()}
+function setLook(change){if(change){const {side,sound,anim,intro,more,grid,band,...rest}=change;change={...rest,...(LOOK.side&&rest.back!=='kit'?{side:true}:{}),...(LOOK.sound?{sound:LOOK.sound}:{}),...(LOOK.anim?{anim:LOOK.anim}:{}),...(LOOK.intro!=null?{intro:LOOK.intro}:{}),...(LOOK.more?{more:LOOK.more}:{}),...(LOOK.across!==3?{grid:LOOK.across}:{}),...(LOOK.band?{band:LOOK.band}:{})}}LOOK.now=change;renderArrange();renderSummary()}
 function renderLook(){
   const box=$('lookBox');for(const id of ['lookBox','lookState'])$(id).classList.toggle('hidden',!LOOK.dir);$('lookEmpty').classList.toggle('hidden',!!LOOK.dir);$('step5').classList.toggle('done',!!LOOK.dir&&(lookDirty()||sideWaits()||wrote()));
   $('lookEmpty').textContent=LOOK.root?'This stick has no Pegasus menu whose look can be changed.':'Choose the USB stick in step 1 first.';if(!LOOK.dir)return;
@@ -5098,11 +5188,15 @@ function renderLook(){
   $('lookPreview').classList.toggle('hidden',!l&&!LOOK.first);$('lookNone').classList.toggle('hidden',!!l||!!LOOK.first);
   for(const b of $('lookShapes').children)b.setAttribute('aria-pressed',String(b.dataset.shape===LOOK.shape));
   $('lookOwnBtn').classList.toggle('hidden',l?.back!=='own');
-  showTiles();showSide();showSound();showMotion();showMore();if((l||LOOK.first)&&box.open)drawLook();
+  showTiles();showSide();showSound();showMotion();showMore();showBand();if((l||LOOK.first)&&box.open)drawLook();
+}
+function tileFace(b,n,rows){
+  const name=LOOK_GRIDS.find(([k])=>k===n)[1];rows||=n;if(b.dataset.rows===String(rows))return;b.dataset.rows=rows;b.title=`${name}: ${n*rows} games on a page`;b.setAttribute('aria-label',`${name}, ${n} by ${rows}`);
+  b.innerHTML=`<i aria-hidden="true" style="--n:${n}">${'<u></u>'.repeat(n*rows)}</i><span>${n} × ${rows} ${name}</span>`;
 }
 function showTiles(){
-  const l=LOOK.now,n=gridOf(l);for(const b of $('lookTiles').children){b.disabled=!l;b.setAttribute('aria-pressed',String(+b.dataset.grid===n))}
-  $('lookTilesNote').textContent=l?`${LOOK_GRIDS.find(([k])=>k===n)[1]}: ${n*n} games on a page${n===2?', with large logos':n===4?', with small logos':''}.`:'Click a theme pack to choose another grid.';
+  const l=LOOK.now,n=gridOf(l);for(const b of $('lookTiles').children){b.disabled=!l;b.setAttribute('aria-pressed',String(+b.dataset.grid===n));tileFace(b,+b.dataset.grid,l&&rowsOf({...l,grid:+b.dataset.grid}))}
+  $('lookTilesNote').textContent=l?`${LOOK_GRIDS.find(([k])=>k===n)[1]}: ${n*rowsOf(l)} games on a page${n===2?', with large logos':n===4?', with small logos':''}.`:'Click a theme pack to choose another grid.';
 }
 // The games of the menu that is open in step 4, as the cabinet will show them.
 function lookGames(){
@@ -5294,21 +5388,23 @@ async function drawFirst(){
 // The preview: the same sizes as menu-look.qml.
 async function drawLook(){
   if(!LOOK.now)return drawFirst();
-  const l=lookHere(),seq=++LOOK.seq,show=lookGames(),n=gridOf(l),per=n*n,k3=3/n,page=show.games.slice(0,per);LOOK.sel=Math.max(0,Math.min(LOOK.sel,page.length-1));
-  const pics=await Promise.all(page.map(lookLogo)),about=l?.side&&page.length?await lookSide(page[LOOK.sel],pics[LOOK.sel]).catch(()=>null):null;if(seq!==LOOK.seq||!LOOK.now)return;
+  let l=lookHere();const seq=++LOOK.seq,show=lookGames(),n=gridOf(l),rows=rowsOf(l),per=n*rows,k3=3/n,page=show.games.slice(0,per);LOOK.sel=Math.max(0,Math.min(LOOK.sel,page.length-1));
+  const pics=await Promise.all(page.map(lookLogo)),about=l?.side&&page.length?await lookSide(page[LOOK.sel],pics[LOOK.sel]).catch(()=>null):null,band=bandOf(l)?await bandShown(l):null,systemBack=l.picture?await backPicture(l.picture):null;if(seq!==LOOK.seq||!LOOK.now)return;
+  if(l.picture&&!systemBack)l=LOOK.now;
+  if(band&&band.rows[band.at].high)l={...l,high:band.rows[band.at].high};
   const c=$('lookCanvas'),W=1280,H=LOOK.shape==='5:4'?1024:960;c.width=W;c.height=H;
   let x;const layer=()=>{const k=document.createElement('canvas');k.width=W;k.height=H;x=k.getContext('2d');return k},u=Math.min(1,H/1024),back=layer(),bar=H*.13,left=W*lookLeft(l),wide=W-left-36*u,ink=lookInk(l.main),sans='Roboto, Arial, sans-serif';
   const own=LOOK.fresh||LOOK.picture;
   // The background is made for 5:4 and cut to the screen's shape, as the menu does.
   if(l.back==='kit'&&LOOK.kit){const k=Math.max(W/LOOK.kit.width,H/LOOK.kit.height);x.drawImage(LOOK.kit,0,0,LOOK.kit.width*k,LOOK.kit.height*k)}
-  else{x.save();x.translate(0,(H-1024)/2);if(l.back==='own'&&own){if(LOOK.fresh)drawOwnBack(x,1280,1024,own);else x.drawImage(own,0,0,1280,1024)}else drawLookBack(x,1280,1024,l);x.restore()}
+  else{x.save();x.translate(0,(H-1024)/2);if(systemBack)x.drawImage(systemBack,0,0,1280,1024);else if(l.back==='own'&&own){if(LOOK.fresh)drawOwnBack(x,1280,1024,own);else x.drawImage(own,0,0,1280,1024)}else drawLookBack(x,1280,1024,l);x.restore()}
   const text=(t,px,py,size,color,{align='left',max=Infinity,line=false}={})=>{x.font=`700 ${size}px ${sans}`;x.textAlign=align;x.textBaseline='middle';
     if(x.measureText(t).width>max){while(t&&x.measureText(`${t}…`).width>max)t=t.slice(0,-1);t+='…'}if(line){x.lineJoin='round';x.lineWidth=3;x.strokeStyle='#000';x.strokeText(t,px,py)}x.fillStyle=color;x.fillText(t,px,py)};
   const round=(px,py,w,h,r,fill,edge,line,alpha=1)=>{x.beginPath();x.roundRect(px+line/2,py+line/2,w-line,h-line,r);x.globalAlpha=alpha;x.fillStyle=fill;x.fill();x.strokeStyle=edge;x.lineWidth=line;x.stroke();x.globalAlpha=1};
-  const rest=layer();x.font=`700 ${26*u}px ${sans}`;const nw=Math.min(wide*.6,x.measureText(show.name).width+56*u),mid=left+wide/2,ny=45*u;
+  const rest=layer();if(!band){x.font=`700 ${26*u}px ${sans}`;const nw=Math.min(wide*.6,x.measureText(show.name).width+56*u),mid=left+wide/2,ny=45*u;
   round(mid-nw/2,18*u,nw,54*u,12*u,l.main,l.high,3*u);text(show.name,mid,ny,26*u,ink,{align:'center',max:nw-40*u});
-  const side=wide/2-nw/2-18*u;text(show.before,mid-nw/2-18*u,ny,17*u,'#fff',{align:'right',max:side,line:true});text(show.after,mid+nw/2+18*u,ny,17*u,'#fff',{max:side,line:true});
-  const gy=88*u,cw=wide/n,ch=(H-bar-74*u-gy)/n;LOOK.grid={left,top:gy,cw,ch,n};const on=LOOK.sel,tile=page.length?{x:left+on%n*cw,y:gy+Math.floor(on/n)*ch,w:cw,h:ch}:null,tiles=layer(),frame=layer(),logo=layer();
+  const side=wide/2-nw/2-18*u;text(show.before,mid-nw/2-18*u,ny,17*u,'#fff',{align:'right',max:side,line:true});text(show.after,mid+nw/2+18*u,ny,17*u,'#fff',{max:side,line:true});}
+  const gy=(band?107:88)*u,cw=wide/n,ch=(H-bar-74*u-gy)/rows;LOOK.grid={left,top:gy,cw,ch,n,rows};const on=LOOK.sel,tile=page.length?{x:left+on%n*cw,y:gy+Math.floor(on/n)*ch,w:cw,h:ch}:null,tiles=layer(),frame=layer(),logo=layer();
   page.forEach((g,i)=>{
     const on=i===LOOK.sel,m=(on?4:9)*u,px=left+i%n*cw,py=gy+Math.floor(i/n)*ch,w=cw*(on?.84:.76),h=ch*(on?.76:.68),lx=px+(cw-w)/2,ly=py+(ch-h)/2;
     x=(on?frame:tiles).getContext('2d');round(px+m,py+m,cw-2*m,ch-2*m,16*u,l.main,on?l.high:'rgba(255,255,255,.33)',(on?6:1.5)*u,on?.95:.72);if(on)x=logo.getContext('2d');
@@ -5343,10 +5439,10 @@ async function drawLook(){
   const ws=parts.map(([c,t])=>c?38*u:x.measureText(t).width+10*u);let bx=(W-ws.reduce((a,b)=>a+b,0)-12*u*(parts.length-1))/2;
   parts.forEach(([col,t],i)=>{if(col)round(bx,by-19*u,38*u,38*u,19*u,col,'#fff',3*u);if(t)text(t,bx+ws[i]/2,by,(col?16:24)*u,col?'#111':bi,{align:'center'});bx+=ws[i]+12*u});
   text(`IN A GAME: ${ourButtons()?'HOLD 1P + 2P TO EXIT':'HOLD 1P FOR THE MENU'}`,W/2,H-bar/2+30*u,17*u,bi,{align:'center'});
-  LOOK.layers={W,H,u,l,bar,tile,back,rest,tiles,frame,logo};x=c.getContext('2d');paintLook(x,LOOK.layers);
+  LOOK.layers={W,H,u,l,bar,tile,back,rest,tiles,frame,logo,band};if(band&&BAND.next){BAND.step=BAND.next;BAND.next=0;BAND.born=performance.now();requestAnimationFrame(slideBand)}x=c.getContext('2d');paintLook(x,LOOK.layers);
   drawLookCard(x,W,H);
   if(LOOK.demo){await drawDemo(x,W,H,u,l,back,show);if(seq!==LOOK.seq)return}
-  c.dataset.card=LOOK.card?'1':'';c.dataset.demo=LOOK.demo?'1':'';c.dataset.first='';c.dataset.drawn=seq;startMotion();
+  c.dataset.card=LOOK.card?'1':'';c.dataset.demo=LOOK.demo?'1':'';c.dataset.first='';c.dataset.band=band?band.rows[band.at].folder:'';c.dataset.drawn=seq;startMotion();
 }
 // Attract mode in the preview: a game of the menu that is open, as menu-look.qml shows it. It changes every few seconds.
 async function drawDemo(x,W,H,u,l,back,show){
@@ -6999,7 +7095,7 @@ function paintLook(x,k,t=null){
       x.lineCap='butt';
     }
   }
-  x.globalAlpha=1;x.drawImage(k.rest,0,0);
+  x.globalAlpha=1;x.drawImage(k.rest,0,0);if(k.band)drawBand(x,k.W,k.u,k.band,bandShift());
 }
 // One loop for both previews, about 30 pictures a second, only while one of them is on the screen.
 function moveLook(t){
@@ -7059,20 +7155,175 @@ for(const [id,b] of [['motionOverlay','motionCloseBtn'],['introOverlay','introCl
 // Attract mode, Recently played, stars and looks by system: choices of their own, too.
 const moreNow=()=>LOOK.now?.more||{};
 function setMore(change){if(!LOOK.now)return;LOOK.more=moreClean({...moreNow(),...change});setLook({...LOOK.now})}
-const lookSystems=()=>SYSORDER.list.filter(sysListed);
+// The systems that have games.
+const lookSystems=()=>SYSORDER.list.filter(x=>sysListed(x)&&bandOpens(x.folder));
+function setSystemLook(folder,name){const looks={...moreNow().looks};if(name)looks[folder]=name;else delete looks[folder];setMore({looks})}
+const systemLookOptions=folder=>{const now=moreNow().looks?.[folder]||'',mine=LOOK_OWN.test(now);return `<option value="">Same as the rest</option><option value="${mine?now:'own'}"${mine?' selected':' hidden'}>My own picture</option>${LOOK_PACKS.map(([n,p])=>`<option value="${esc(n)}"${now===n?' selected':''}${p.back==='kit'&&!LOOK.kit?' disabled':''}>${esc(n)}</option>`).join('')}`};
+const UPLOAD_ICON=$('bandPop').querySelector('.band-pick svg').outerHTML;
 function showMore(){
   const l=LOOK.now,m=moreNow(),systems=lookSystems(),own=systems.filter(x=>m.looks?.[x.folder]),mine=m.looks?.[lookFolder()];
   $('lookAttract').value=String(m.attract||0);$('lookRecent').checked=!!m.recent;$('lookStars').checked=!!m.stars;$('lookSettings').checked=!!m.settings;for(const id of ['lookAttract','lookRecent','lookStars','lookSettings'])$(id).disabled=!l;$('attractBtn').disabled=!l||!m.attract;$('looksBtn').disabled=!l||!systems.length;
-  $('looksCount').textContent=own.length?`${own.length} with ${own.length===1?'its':'their'} own look`:'The same for all';$('lookOwnNote').classList.toggle('hidden',!mine);$('lookOwnNote').textContent=mine?`This menu has its own look: ${mine}. Change it under Looks by system.`:'';
-  $('looksList').innerHTML=systems.map(x=>`<label><b>${esc(x.label)}</b><select class="sel" data-system="${esc(x.folder)}"><option value="">Same as the rest</option>${LOOK_PACKS.map(([n,p])=>`<option${m.looks?.[x.folder]===n?' selected':''}${p.back==='kit'&&!LOOK.kit?' disabled':''}>${esc(n)}</option>`).join('')}</select></label>`).join('');
+  $('looksCount').textContent=own.length?`${own.length} with ${own.length===1?'its':'their'} own look`:'The same for all';$('lookOwnNote').classList.toggle('hidden',!mine);$('lookOwnNote').textContent=mine?`This menu has its own look: ${LOOK_OWN.test(mine)?'your own picture':mine}. Change it under Looks by system.`:'';
+  $('looksList').innerHTML=systems.map(x=>`<div class="look-sys"><label><b>${esc(x.label)}</b><select class="sel" data-system="${esc(x.folder)}">${systemLookOptions(x.folder)}</select></label><button class="btn small band-pick" type="button" data-back="${esc(x.folder)}" title="Upload your own background for ${esc(x.label)}…" aria-label="Upload your own background for ${esc(x.label)}">${UPLOAD_ICON}</button></div>`).join('');
 }
 $('lookAttract').innerHTML=ATTRACT.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
 $('lookAttract').addEventListener('change',e=>setMore({attract:+e.target.value}));$('lookRecent').addEventListener('change',e=>setMore({recent:e.target.checked}));$('lookStars').addEventListener('change',e=>setMore({stars:e.target.checked}));$('lookSettings').addEventListener('change',e=>setMore({settings:e.target.checked}));
-// The three parts of the look: one is open, the preview stays beside it.
+// The band with the systems along the top: made in step 5, Systems. pics: pictures of the user's that are not on the stick yet, by their name; fonts the same. kind: what the next chosen file is for, the logo or the icon.
+const BAND={kind:'logo',open:'',shut:'',pics:new Map(),fonts:new Map(),faces:new Map(),images:new Map(),next:0,step:0,born:-1e9,side:null,key:'',folder:''};
+const bandNow=()=>LOOK.now?.band||{};
+function setBand(change){if(!LOOK.now)return;LOOK.band=bandClean({...bandNow(),...change});setLook({...LOOK.now})}
+function setBandOwn(folder,change){setBand({own:{...bandNow().own,[folder]:{...bandNow().own?.[folder],...change}}})}
+// The menus in the order of the cabinet, which leaves out a system without games. Recently played is filled by the cabinet itself and comes last.
+const bandOpens=f=>isList(f)||f==='sonic'||[...ARRANGE.folders.keys()].some(k=>menuOf(k)===f);
+const bandSystems=()=>[...SYSORDER.list.filter(x=>sysListed(x)&&bandOpens(x.folder)).map(x=>({folder:x.folder,name:x.name||orderLabel(x.folder),label:x.label||orderLabel(x.folder)})),...(LOOK.now?.more?.recent?[{folder:'sra-recent',name:'Recently played',label:'Recently played'}]:[])];
+const bandFolders=()=>bandSystems().map(s=>s.folder);
+const usbAsset=async name=>{const at=LOOK.dir&&await tryDir(LOOK.dir,'assets'),f=at&&await tryFile(at,name);return f?f.getFile():null};
+const readPicture=async url=>{const i=new Image();i.src=url;await i.decode();return i};
+// A logo as a picture. This manager's are white and take the color of the letters.
+function bandPicture(l,logo){
+  if(!logo)return null;const own=BAND_PICTURE.test(logo),key=own?logo:bandFile(l,logo);
+  if(!BAND.images.has(key))BAND.images.set(key,(async()=>{
+    if(own){const b=BAND.pics.get(logo)||await usbAsset(bandFile(l,logo));if(!b)throw new Error('gone');const url=URL.createObjectURL(b);try{return await readPicture(url)}finally{URL.revokeObjectURL(url)}}
+    const i=await readPicture(`systems/${logo}.png`),c=document.createElement('canvas'),x=c.getContext('2d');c.width=i.naturalWidth;c.height=i.naturalHeight;x.drawImage(i,0,0);x.globalCompositeOperation='source-in';x.fillStyle=l.band?.ink||'#ffffff';x.fillRect(0,0,c.width,c.height);return c;
+  })().catch(()=>{BAND.images.delete(key);return null}));return BAND.images.get(key);
+}
+async function bandFace(l){
+  const b=l.band||{},sans='Roboto, Arial, sans-serif';if(b.font!=='own')return s=>b.font==='narrow'?`700 ${s}px "Roboto Condensed", "Arial Narrow", ${sans}`:`${b.font==='plain'?'':'italic '}700 ${s}px ${sans}`;
+  if(!BAND.faces.has(b.file))BAND.faces.set(b.file,(async()=>{const f=BAND.fonts.get(b.file)||await usbAsset(b.file);if(!f)throw new Error('gone');const face=new FontFace(b.file.slice(0,17),await f.arrayBuffer());await face.load();document.fonts.add(face);return true})().catch(()=>{BAND.faces.delete(b.file);return false}));
+  return await BAND.faces.get(b.file)?s=>`400 ${s}px "${b.file.slice(0,17)}", ${sans}`:s=>`700 ${s}px ${sans}`;
+}
+async function bandShown(l){
+  const list=bandSystems(),here=lookFolder(),font=await bandFace(l),rows=await Promise.all((list.length?list:[{folder:'',name:'Your system'}]).map(async s=>{const [name,color,high,,beside,,bare]=bandRow(l,s.folder);return {folder:s.folder,bare,name:name||s.name.toUpperCase(),color,high,beside,pic:await bandPicture(l,bandLogo(l,s.folder)),icon:await bandPicture(l,bandIcon(l,s.folder))}}));
+  return {rows,at:Math.max(0,rows.findIndex(r=>r.folder===here)),font,ink:l.band?.ink||'#ffffff'};
+}
+// From here to its end the same numbers as "The band" in menu-look.qml.
+const bandEdge=(W,n)=>{const first=W*.373,each=(W-first)/Math.max(3,Math.min(5,n-1));return d=>d<=1?first*d:first+(d-1)*each};
+const bandAt=(W,n,px)=>{const edge=bandEdge(W,n);for(let d=0;d<n;d++)if(px<edge(d+1)+15)return d;return 0};
+// How far down the band goes: the others, and the open one.
+const BAND_LOW=78,BAND_DROP=18;
+// The name in one line, or in two at most, as large as it fits. px: where it starts, or what tells that from its width.
+function bandText(x,b,t,px,py,w,h,size,least,lines){
+  const words=t.split(/\s+/);let out;for(;;size--){x.font=b.font(size);out=[];for(const s of words){const next=out.length?`${out.at(-1)} ${s}`:s;if(out.length&&lines>1&&x.measureText(next).width>w)out.push(s);else out[Math.max(0,out.length-1)]=next}if(size<=least||out.length<=lines&&out.length*size*1.17<=h&&out.every(s=>x.measureText(s).width<=w))break}
+  out=out.slice(0,lines).map(s=>{if(x.measureText(s).width<=w)return s;while(s&&x.measureText(`${s}…`).width>w)s=s.slice(0,-1);return `${s}…`});if(typeof px==='function')px=px(Math.max(...out.map(s=>x.measureText(s).width)));x.textAlign=lines>1?'center':'left';x.textBaseline='middle';x.fillStyle=b.ink;out.forEach((s,i)=>x.fillText(s,lines>1?px+w/2:px,py+(i-(out.length-1)/2)*size*1.17));
+}
+function bandOpen(x,b,row,px,mid,w,h,u){
+  // The logo, or its sign with the name beside it, or the name alone; then the icon. All of it stands in the middle.
+  const p=row.pic,i=row.icon,ik=i?Math.min(84*u/i.width,62*u/i.height):0,gap=row.bare?0:20*u,iw=i?i.width*ik+gap:0,room=w-iw,k=p?Math.min((row.beside?h:room)/p.width,h/p.height):0,sign=p?p.width*k:0,from=p?sign+18*u:0;
+  const put=wide=>{const at=px+Math.max(0,(w-wide-iw)/2);if(p)x.drawImage(p,at,mid-p.height*k/2,sign,p.height*k);if(i)x.drawImage(i,at+wide+gap,mid-i.height*ik/2,i.width*ik,i.height*ik);return at};
+  if(row.bare)put(0);else if(!p||row.beside)bandText(x,b,row.name,wide=>put(from+wide)+from,mid,room-from,h*1.5,44*u,20*u,1);else put(sign);
+}
+function drawBand(x,W,u,b,shift){
+  const low=BAND_LOW*u,n=b.rows.length,edge=bandEdge(W,n),slope=30/92;x.save();x.globalAlpha=.94;x.fillStyle='#0c0d12';x.fillRect(0,0,W,low);x.globalAlpha=1;
+  const dim=x.createLinearGradient(0,low,0,low+12*u);dim.addColorStop(0,'rgba(0,0,0,.5)');dim.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=dim;x.fillRect(0,low,W,12*u);
+  for(let s=Math.min(n,6);s>=-1;s--){
+    const d=s+shift,from=edge(d),to=edge(d+1);if(d<=-1||d>=n||from>=W+30*u)continue;
+    const row=b.rows[(b.at+s+n)%n],near=Math.max(0,1-Math.abs(d)),H=low+BAND_DROP*u*near,lean=30*u,foot=lean-slope*H,under=Math.max(2,44-130*Math.max(0,d))*u,tone=lookRgb(row.color).map(v=>v/(1.75-.75*near)),mix=(c,k)=>`rgb(${tone.map(v=>Math.round(v+(c-v)*k)).join(',')})`,g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,mix(255,.05+.16*near));g.addColorStop(1,mix(0,.16));
+    x.globalAlpha=Math.min(1,n-d);x.fillStyle=g;x.beginPath();x.moveTo(from-under+lean,0);x.lineTo(to+lean,0);x.lineTo(to+foot,H);x.lineTo(from-under+foot,H);x.fill();x.fillStyle='rgba(255,255,255,.4)';x.beginPath();x.moveTo(to+lean-2*u,0);x.lineTo(to+lean,0);x.lineTo(to+foot,H);x.lineTo(to+foot-2*u,H);x.fill();
+    const fade=x.globalAlpha,open=near*2-1;if(open>0){x.globalAlpha=fade*open;bandOpen(x,b,row,from+34*u,H/2,W*.373-60*u,60*u,u)}else{x.globalAlpha=fade*-open*.8;bandText(x,b,row.name,from+32*u,H/2,to-from-34*u,H,23*u,12*u,2)}
+  }
+  x.restore();
+}
+function bandShift(){const p=(performance.now()-BAND.born)/420;return p>=1||stillLook.matches?0:BAND.step*(1-(p<.5?4*p**3:1-(2-2*p)**3/2))}
+// Moves the band while the preview itself stands still.
+function slideBand(){const k=LOOK.layers,c=$('lookCanvas');if(!k?.band||LOOK.card||LOOK.demo||c.width!==k.W||c.height!==k.H)return;paintLook(c.getContext('2d'),k,motionNow().level==='on'&&!stillLook.matches?performance.now():null);if(performance.now()-BAND.born<460)requestAnimationFrame(slideBand)}
+// Opens another menu in step 4, and the band goes there. The cabinet's own Recently played has no games here, so it is passed.
+function bandGo(by){
+  const list=bandSystems(),n=list.length,here=Math.max(0,list.findIndex(s=>s.folder===lookFolder())),way=by<0?-1:1;let to=(here+by+n)%n;if(!n||!by)return;if(list[to].folder==='sra-recent')to=(to+way+n)%n;if(to===here)return;
+  hideLookCard();ARRANGE.tab=list[to].folder;ARRANGE.sel=null;ARRANGE.pages=ORDER_PAGES;LOOK.sel=0;BAND.next=way;renderArrange();
+}
+function showBand(){
+  const l=LOOK.now,b=bandNow(),on=!!b.on,list=l?bandSystems():[];$('bandOn').checked=on;$('bandOn').disabled=!l;$('bandNone').classList.toggle('hidden',!!l);$('bandTools').classList.toggle('hidden',!on);$('bandKit').classList.toggle('hidden',!on||l?.back!=='kit');if(!on){closeBandPop();return}
+  $('bandFont').value=b.font||'slant';$('bandFont').querySelector('[value=own]').textContent=b.file?`My own: ${b.name}`:'My own font…';$('bandFontBtn').classList.toggle('hidden',b.font!=='own');$('bandInk').value=b.ink||'#ffffff';$('bandTint').checked=b.tint!==false;$('bandIcons').checked=b.icons!==false;$('bandClear').disabled=!b.own&&!b.ink&&!b.font&&b.tint!==false&&b.icons!==false;$('bandNext').disabled=list.length<2;
+  // The blades stay while their menus do, so that the open one keeps its popout.
+  const box=$('bandList'),key=JSON.stringify(list);if(BAND.key!==key){
+    closeBandPop();BAND.key=key;box.innerHTML=list.map(({folder,label})=>`<button class="band-face" type="button" data-folder="${esc(folder)}" title="Change ${esc(label)}…" aria-label="Change ${esc(label)}" aria-haspopup="dialog" aria-expanded="false"><canvas width="380" height="92"></canvas></button>`).join('');
+  }
+  fillBandPop();
+  paintBandRows(l,list);
+}
+async function paintBandRows(l,list){
+  const seq=BAND.painted=(BAND.painted||0)+1,b={font:await bandFace(l),ink:l.band?.ink||'#ffffff'};
+  for(const face of [...$('bandList').children]){
+    const f=face.dataset.folder,[name,color,,,beside,,bare]=bandRow(l,f),row={color,beside,bare,name:name||(list.find(s=>s.folder===f)?.name||f).toUpperCase(),pic:await bandPicture(l,bandLogo(l,f)),icon:await bandPicture(l,bandIcon(l,f))};if(seq!==BAND.painted)return;
+    const x=face.querySelector('canvas').getContext('2d');x.fillStyle=color;x.fillRect(0,0,380,92);bandOpen(x,b,row,20,46,340,60,1);
+    if(f===BAND.open){const y=$('bandPop').querySelector('canvas').getContext('2d');y.clearRect(0,0,776,96);drawBand(y,1280,1,{...b,rows:[row,row],at:0},0)}
+  }
+}
+// The popout of one system: its color, logo, text and icon. BAND.open is its menu.
+const bandPopOpen=()=>$('bandPop').matches(':popover-open');
+function closeBandPop(){if(bandPopOpen())$('bandPop').hidePopover()}
+function fillBandPop(){
+  const f=BAND.open;if(!f)return;const b=bandNow(),own=b.own?.[f]||{},known=bandKnown(f),say=$('bandPopText');$('bandPopColor').value=own.color||known[1];$('bandPopReset').disabled=!b.own?.[f]&&!moreNow().looks?.[f];
+  if(document.activeElement!==say)say.value=own.text||'';
+  {const s=$('bandPopBack'),v=moreNow().looks?.[f]||'',html=`<button type="button"><selectedcontent></selectedcontent></button>${systemLookOptions(f)}`;if(s.dataset.now!==`${f} ${v}`){s.innerHTML=html;s.dataset.now=`${f} ${v}`}s.value=v}
+  for(const s of $('bandPop').querySelectorAll('[data-kind]')){const v=own[s.dataset.kind],mine=BAND_PICTURE.test(v);s.querySelector('[value=own]').hidden=!mine;s.value=mine?'own':v||''}
+  for(const e of $('bandPop').querySelectorAll('[data-kind=icon],[data-pick=icon]'))e.disabled=b.icons===false;
+}
+function openBandPop(face){
+  const p=$('bandPop'),f=face.dataset.folder,at=bandSystems().find(s=>s.folder===f),known=bandKnown(f),byName=(a,b)=>a[1].localeCompare(b[1]),options=(first,rest)=>`<button type="button"><selectedcontent></selectedcontent></button>${first.map(([k,t])=>`<option value="${k}"${k==='own'?' hidden':''}>${t}</option>`).join('')}${rest.sort(byName).map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('')}`;
+  $('bandPopName').textContent=at?.label||f;$('bandPopText').placeholder=known[0]||(at?.name||f).toUpperCase();
+  $('bandPopLogo').innerHTML=options([['',known[2]?'Default logo':'Text only (default)'],...(known[2]?[['name','Text only']]:[]),['none','No logo'],['own','My own picture']],Object.entries(SYSTEM_LOGOS).filter(([k])=>k!==known[2]));
+  $('bandPopIcon').innerHTML=options([['','Default icon'],['none','No icon'],['own','My own picture'],...Object.entries(BAND_SIGNS)],BAND_ICONS.map(k=>[`pad-${k}`,SYSTEM_LOGOS[k]]));
+  BAND.open=f;p.showPopover();face.setAttribute('aria-expanded','true');
+  // Below its blade, or above it when there is no room.
+  const r=face.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight,wide=document.documentElement.clientWidth,up=r.bottom+8+h>innerHeight&&r.top-8-h>0;p.style.left=`${Math.max(12,Math.min(r.left,wide-w-12))+scrollX}px`;p.style.top=`${(up?r.top-8-h:r.bottom+8)+scrollY}px`;
+  showBand();
+}
+const shortHash=bytes=>{let h=2166136261;for(const v of bytes)h=Math.imul(h^v,16777619)>>>0;return h.toString(16).padStart(8,'0')};
+// A picture of the user's: the empty edge is cut off, and it is made as large as the band shows it on a big screen. One that is about as wide as high is a sign.
+async function takeBandPicture(folder,file,kind='logo'){
+  const url=URL.createObjectURL(file);let i;try{i=await readPicture(url)}finally{URL.revokeObjectURL(url)}
+  const w=i.naturalWidth||512,h=i.naturalHeight||512,k=Math.min(1,1600/Math.max(w,h)),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));x.drawImage(i,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height).data;let l=c.width,r=-1,o=c.height,u=-1;for(let y=0;y<c.height;y++)for(let q=0;q<c.width;q++)if(d[(y*c.width+q)*4+3]>8){if(q<l)l=q;if(q>r)r=q;if(y<o)o=y;if(y>u)u=y}
+  if(r<0)throw new Error('empty');const cw=r-l+1,ch=u-o+1,s=Math.min(1,760/cw,128/ch),out=document.createElement('canvas'),z=out.getContext('2d');out.width=Math.max(1,Math.round(cw*s));out.height=Math.max(1,Math.round(ch*s));z.imageSmoothingQuality='high';z.drawImage(c,l,o,cw,ch,0,0,out.width,out.height);
+  const blob=await new Promise(ok=>out.toBlob(ok,'image/png')),name=`own-${shortHash(new Uint8Array(await blob.arrayBuffer()))}${cw/ch<1.5?'i':''}`;BAND.pics.set(name,blob);BAND.images.delete(name);if(LOOK.now)setBandOwn(folder,{[kind]:name});
+}
+async function takeBandFont(file){
+  const bytes=new Uint8Array(await file.arrayBuffer()),head=[...bytes.subarray(0,4)].join(),kind={'0,1,0,0':'ttf','116,114,117,101':'ttf','79,84,84,79':'otf'}[head];if(!kind)return 'The cabinet needs a font as a TTF or OTF file.';if(file.size>5e6)return 'That font is larger than 5 MB. Choose a smaller one.';
+  try{await new FontFace('test',bytes.buffer.slice(0)).load()}catch{return 'That font could not be read.'}
+  const name=`sra-font-${shortHash(bytes)}.${kind}`;BAND.fonts.set(name,file);BAND.faces.delete(name);if(LOOK.now)setBand({font:'own',file:name,name:file.name.replace(/\.[^.]+$/,'')});return '';
+}
+// The files of the band on the stick. Their names say what is in them; one that is there already is not written again.
+async function writeBand(l,assets,put){
+  if(!l.band)return l;const own={...l.band.own},there=async n=>assets&&await tryFile(assets,n);
+  for(const k of Object.keys(own))for(const kind of ['logo','icon']){const v=own[k][kind];if(BAND_PICTURE.test(v)&&!BAND.pics.has(v)&&!await there(bandFile(l,v)))own[k]={...own[k],[kind]:''}}
+  const font=l.band.file,lost=font&&!BAND.fonts.has(font)&&!await there(font);l=lookClean({...l,band:{...l.band,own,...(lost?{font:'slant',file:''}:{})}});LOOK.band=l.band||null;if(!l.band)return l;
+  const files=new Map(),all=[...(bandOf(l)?bandMenus(l,bandFolders()).flatMap(k=>[bandLogo(l,k),bandIcon(l,k)]):[]),...Object.values(l.band.own||{}).flatMap(o=>[o.logo,o.icon]).filter(v=>BAND_PICTURE.test(v))];for(const v of all)if(v)files.set(bandFile(l,v),v);
+  for(const [name,logo] of files){
+    let blob=BAND.pics.get(logo);if(!blob){if(BAND_PICTURE.test(logo))continue;const c=await bandPicture(l,logo);if(!c)throw new Error('A logo of this manager is missing. Download the manager again.');blob=await new Promise(ok=>c.toBlob(ok,'image/png'))}
+    writeProgress(100,'Logos of the systems');const old=await there(name);if(!old||!await sameBytes(await old.getFile(),blob))await put(name,blob,'logo');
+  }
+  if(l.band.file&&BAND.fonts.has(l.band.file)&&!await there(l.band.file))await put(l.band.file,BAND.fonts.get(l.band.file),'font');
+  BAND.keep=[...files.keys(),l.band.file];return l;
+}
+async function dropBand(at,keep){const old=[];for await(const n of at.keys())if(BAND_FILE.test(n)&&!keep.includes(n))old.push(n);for(const n of old)await removeIfExists(at,n)}
+$('bandFont').innerHTML=BAND_FONTS.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('');
+// The band comes with the panel at the left; without it the panel is as it was before.
+$('bandOn').addEventListener('change',e=>{if(!LOOK.now)return;if(e.target.checked){BAND.side=LOOK.side;LOOK.side=LOOK.now.back!=='kit'}else if(BAND.side!=null){LOOK.side=BAND.side;BAND.side=null}setBand({on:e.target.checked})});
+$('bandFont').addEventListener('change',e=>{if(e.target.value==='own'&&!bandNow().file){e.target.value=bandNow().font||'slant';$('bandFontFile').click();return}setBand({font:e.target.value})});$('bandFontBtn').addEventListener('click',()=>$('bandFontFile').click());
+$('bandFontFile').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f||!LOOK.now)return;const bad=await takeBandFont(f).catch(()=>'That font could not be read.');if(bad)toast(bad)});
+$('bandInk').addEventListener('input',e=>setBand({ink:e.target.value}));$('bandTint').addEventListener('change',e=>setBand({tint:e.target.checked}));$('bandIcons').addEventListener('change',e=>setBand({icons:e.target.checked}));$('bandNext').addEventListener('click',()=>bandGo(1));
+$('bandClear').addEventListener('click',()=>{if(LOOK.now){LOOK.band=null;setBand({own:{},ink:'',font:'',file:'',tint:true,icons:true,on:true})}});
+// A click on a blade opens its popout and shows that system in the preview. A click on the blade that is open closes it; the browser
+// may have done that by then, so what was open is noted when the button goes down.
+$('bandList').addEventListener('pointerdown',()=>{BAND.shut=BAND.open});
+$('bandList').addEventListener('click',e=>{const face=e.target.closest('.band-face');if(!face)return;const f=face.dataset.folder,was=BAND.open||BAND.shut;BAND.shut='';closeBandPop();if(was===f)return;
+  const list=bandSystems();if(f!=='sra-recent'&&f!==lookFolder())bandGo(list.findIndex(s=>s.folder===f)-Math.max(0,list.findIndex(s=>s.folder===lookFolder())));openBandPop(face)});
+$('bandPop').addEventListener('beforetoggle',e=>{if(e.newState!=='closed')return;BAND.open='';for(const x of $('bandList').children)x.setAttribute('aria-expanded','false')});
+$('bandPopColor').addEventListener('input',e=>setBandOwn(BAND.open,{color:e.target.value}));
+$('bandPopText').addEventListener('input',e=>setBandOwn(BAND.open,{text:e.target.value}));$('bandPopText').addEventListener('change',e=>{e.target.value=bandNow().own?.[BAND.open]?.text||''});$('bandPopText').addEventListener('keydown',e=>{if(e.key==='Enter')closeBandPop()});
+$('bandPop').addEventListener('change',e=>{if(e.target===$('bandPopBack'))setSystemLook(BAND.open,e.target.value);else if(e.target.tagName==='SELECT'&&e.target.value!=='own')setBandOwn(BAND.open,{[e.target.dataset.kind]:e.target.value})});
+$('bandPop').addEventListener('click',e=>{const pick=e.target.closest('[data-pick]');if(pick){BAND.folder=BAND.open;BAND.kind=pick.dataset.pick;$('bandFile').click()}});
+$('bandPopDone').addEventListener('click',closeBandPop);$('bandPopReset').addEventListener('click',()=>{const f=BAND.open;$('bandPopText').value='';setSystemLook(f,'');setBand({own:{...bandNow().own,[f]:null}})});
+$('bandFile').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f||!LOOK.now)return;try{await takeBandPicture(BAND.folder,f,BAND.kind)}catch{toast('That file could not be read as a picture. Try a PNG, SVG or JPG.')}});
+
+// The parts of the look: one is open, the preview stays beside it.
 $('lookTabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;for(const x of $('lookTabs').children)x.setAttribute('aria-selected',String(x===b));for(const p of $('lookBox').querySelectorAll('.look-panel'))p.classList.toggle('hidden',p.dataset.part!==b.dataset.part)});
 $('attractBtn').addEventListener('click',()=>{const on=!!LOOK.demo;hideLookCard();if(on){drawLook();return}if(!nextDemo()){toast('This menu has no games to show. Open another one in step 4.');return}$('attractBtn').setAttribute('aria-pressed','true');LOOK.demoTimer=setInterval(nextDemo,4000);$('lookCanvas').scrollIntoView?.({block:'nearest'})});
 $('looksBtn').addEventListener('click',()=>openPopup('looksOverlay','looksCloseBtn'));
-$('looksList').addEventListener('change',e=>{const k=e.target.dataset.system,looks={...moreNow().looks};if(e.target.value)looks[k]=e.target.value;else delete looks[k];setMore({looks});for(const s of $('looksList').querySelectorAll('select'))if(s.dataset.system===k)s.focus()});
+$('looksList').addEventListener('change',e=>{const k=e.target.dataset.system;setSystemLook(k,e.target.value);for(const s of $('looksList').querySelectorAll('select'))if(s.dataset.system===k)s.focus()});
+for(const id of ['looksList','bandPop'])$(id).addEventListener('click',e=>{const pick=e.target.closest('[data-back]');if(pick){BACKS.folder=pick.dataset.back||BAND.open;$('backFile').click()}});
+$('backFile').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f||!LOOK.now)return;try{await takeBack(BACKS.folder,f)}catch{toast('That file could not be read as a picture. Try a PNG, SVG or JPG.')}});
 $('looksClearBtn').addEventListener('click',()=>{setMore({looks:{}});$('looksCloseBtn').focus()});
 
 // Whether a game on the stick has a control picture made by this manager.
@@ -7092,7 +7343,7 @@ async function writeLook(root){
     if(!l){
       if(!ours){LOOK.saved=null;return {text:'The default menu look is on the stick already.',problem:false}}
       const before=await read(dir,LOOK_BEFORE)||await read(dir,'theme.qml.original');if(!before)return {text:`The default look could not be put back: ${LOOK_BEFORE} is missing. Copy pegasus-frontend from sonic-cabinet-kit.zip to the stick again.`,problem:true};
-      await save(before);const at=await tryDir(dir,'assets');if(at){await removeIfExists(at,LOOK_PICTURE);await removeIfExists(at,LOOK_INTRO);await dropSounds(at,[]);await dropPacks(at,[])}await removeIfExists(dir,LOOK_BEFORE);LOOK.saved=null;LOOK.old=false;
+      await save(before);const at=await tryDir(dir,'assets');if(at){await removeIfExists(at,LOOK_PICTURE);await removeIfExists(at,LOOK_INTRO);await dropSounds(at,[]);await dropPacks(at,[]);await dropBand(at,[])}await removeIfExists(dir,LOOK_BEFORE);LOOK.saved=null;LOOK.old=false;
       // That file can be older than the stick's control pictures, and then does not show them.
       const card=['added','updated'].includes(patchKitTheme(before).state)&&await hasOurPanels(root)?await applyArcadeTheme(root):'';
       return card==='refused'?{text:'The default menu look is back, but Chrome would not write the copy of the menu theme, so it does not show the control pictures.',problem:true}:{text:'The default menu look is back.',problem:false};
@@ -7102,15 +7353,20 @@ async function writeLook(root){
       if(await fileSize(await tryFile(at,name))!==blob.size)throw new Error(`The menu ${what} was not saved correctly. The menu itself was not changed. Run it again.`)};
     if(l.back==='kit'){if(!LOOK.kit)return {text:'The menu look was not saved: the default picture is not on this stick. Choose another background.',problem:true}}
     else if(l.back!=='own'||LOOK.fresh)await put(LOOK_PICTURE,await lookBackground(l),'background');
-    if(l.more?.looks&&!LOOK.kit){const looks=Object.fromEntries(Object.entries(l.more.looks).filter(([,n])=>packNamed(n).back!=='kit'));l=lookClean({...l,more:{...l.more,looks}});LOOK.more=l.more||null}
+    if(l.more?.looks&&!LOOK.kit){const looks=Object.fromEntries(Object.entries(l.more.looks).filter(([,n])=>packNamed(n)?.back!=='kit'));l=lookClean({...l,more:{...l.more,looks}});LOOK.more=l.more||null}
+    BAND.keep=[];l=await writeBand(l,await tryDir(dir,'assets'),put);
+    // Backgrounds of the user's for one system. One whose picture is gone gets the look of the rest again.
+    const backs=[...new Set(Object.values(l.more?.looks||{}).filter(n=>LOOK_OWN.test(n)))],lost=[];
+    for(const n of backs){const at=await tryDir(dir,'assets'),there=at&&await tryFile(at,packFile(n)),b=BACKS.pics.get(n);if(b){if(!there||!await sameBytes(await there.getFile(),b)){writeProgress(100,'Backgrounds of the systems');await put(packFile(n),b,'background')}}else if(!there)lost.push(n)}
+    if(lost.length){l=lookClean({...l,more:{...l.more,looks:Object.fromEntries(Object.entries(l.more.looks).filter(([,n])=>!lost.includes(n)))}});LOOK.more=l.more||null}
     // The backgrounds are the same each time, so one that is on the stick already is not written again.
-    const packs=[...new Set([...Object.values(l.more?.looks||{}),...(l.more?.settings?settingsPacks().map(([n])=>n):[])])].filter(n=>packNamed(n).back!=='kit'),assets=await tryDir(dir,'assets');
+    const packs=[...new Set([...Object.values(l.more?.looks||{}),...(l.more?.settings?settingsPacks().map(([n])=>n):[])])].filter(n=>!LOOK_OWN.test(n)&&packNamed(n).back!=='kit'),assets=await tryDir(dir,'assets');
     for(const [i,n] of packs.entries()){writeProgress(100,`Theme backgrounds: ${n} (${i+1} of ${packs.length})`);const picture=await lookBackground(packNamed(n)),there=assets&&await tryFile(assets,packFile(n));if(!there||!await sameBytes(await there.getFile(),picture))await put(packFile(n),picture,'background')}
     if(l.intro!=null&&LOOK.video){writeProgress(100,'Intro video');await put(LOOK_INTRO,LOOK.video,'intro video')}
-    if(l.sound)l={...l,sound:await writeSounds(l.sound,put)};const text=lookTheme(template,l);
+    if(l.sound)l={...l,sound:await writeSounds(l.sound,put)};const text=lookTheme(template,l,bandFolders());
     if(!ours){await writeText(dir,LOOK_BEFORE,old);ARCADE.written.push([dir,LOOK_BEFORE]);if(await read(dir,LOOK_BEFORE)!==old)throw new Error('The copy of the old menu file was not saved correctly. The menu itself was not changed. Run it again.')}
     if(text!==old)await save(text);LOOK.now={...l};LOOK.saved={...l};LOOK.old=false;LOOK.sound=l.sound||null;LOOK.fresh=null;LOOK.video=null;SOUND.songs.clear();SOUND.own={};
-    const at=await tryDir(dir,'assets');if(at&&l.intro==null)await removeIfExists(at,LOOK_INTRO);if(at)await dropPacks(at,packs.map(packFile));if(at)await dropSounds(at,l.sound?[...l.sound.songs.map(x=>x.file),...SOUND_KEYS.filter(k=>!['kit','none'].includes(l.sound[k])).map(k=>`sra-sound-${k}.wav`)]:[]);
+    const at=await tryDir(dir,'assets');if(at&&l.intro==null)await removeIfExists(at,LOOK_INTRO);if(at){await dropPacks(at,[...packs,...backs].map(packFile));await dropBand(at,BAND.keep)}if(at)await dropSounds(at,l.sound?[...l.sound.songs.map(x=>x.file),...SOUND_KEYS.filter(k=>!['kit','none'].includes(l.sound[k])).map(k=>`sra-sound-${k}.wav`)]:[]);
     SOUND.files=new Set();if(at)for await(const n of at.keys())SOUND.files.add(n);LOOK.film=SOUND.files.has(LOOK_INTRO);
     return {text:'Menu look saved. The old menu file is kept on the stick, and "Put the default look back" restores it.',problem:false};
   }catch(e){if(nameRefused(e))return {text:'Chrome would not write the menu look to this stick, so the menu was left as it is.',problem:true};throw e}
@@ -7135,15 +7391,15 @@ function randomLook(now){
     if([main,bar].every(c=>lookContrast('#ffffff',c)>=4.5&&lookContrast(high,c)>=4.5))return {main,high,bar,back};
   }
 }
-for(const [n,name] of LOOK_GRIDS){
-  const b=document.createElement('button');b.type='button';b.className='btn small';b.dataset.grid=n;b.title=`${name}: ${n*n} games on a page`;b.setAttribute('aria-label',`${name}, ${n} by ${n}`);b.innerHTML=`<i aria-hidden="true" style="--n:${n}">${'<u></u>'.repeat(n*n)}</i><span>${n} × ${n} ${name}</span>`;
+for(const [n] of LOOK_GRIDS){
+  const b=document.createElement('button');b.type='button';b.className='btn small';b.dataset.grid=n;tileFace(b,n,n);
   b.addEventListener('click',()=>{LOOK.across=n;if(LOOK.now)setLook({...LOOK.now})});$('lookTiles').appendChild(b);
 }
 $('lookRandom').addEventListener('click',()=>setLook(randomLook(LOOK.now)));
 $('lookOwnBtn').addEventListener('click',()=>$('lookFile').click());
 $('lookFile').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f||!LOOK.now)return;try{LOOK.fresh=await createImageBitmap(f);setLook({...LOOK.now,back:'own'})}catch{toast('That file could not be read as a picture. Try a PNG or JPG.')}});
 $('lookKit').addEventListener('click',()=>setLook(null));
-$('lookUndo').addEventListener('click',()=>{LOOK.fresh=null;LOOK.side=!!LOOK.saved?.side;LOOK.sound=LOOK.saved?.sound||null;LOOK.anim=LOOK.saved?.anim||null;LOOK.more=LOOK.saved?.more||null;LOOK.intro=LOOK.saved?.intro??null;LOOK.across=gridOf(LOOK.saved);LOOK.video=null;SOUND.songs.clear();SOUND.own={};stopSound();setLook(LOOK.saved&&{...LOOK.saved})});
+$('lookUndo').addEventListener('click',()=>{LOOK.fresh=null;LOOK.side=!!LOOK.saved?.side;LOOK.sound=LOOK.saved?.sound||null;LOOK.anim=LOOK.saved?.anim||null;LOOK.more=LOOK.saved?.more||null;LOOK.intro=LOOK.saved?.intro??null;LOOK.across=gridOf(LOOK.saved);LOOK.band=LOOK.saved?.band||null;LOOK.video=null;SOUND.songs.clear();SOUND.own={};stopSound();setLook(LOOK.saved&&{...LOOK.saved})});
 $('lookSide').addEventListener('change',e=>{LOOK.side=e.target.checked;if(LOOK.now)setLook({...LOOK.now})});
 $('sideUsbBtn').addEventListener('click',async()=>{const root=arcadeUsb();importSide(root&&await tryDir(root,'ROMs'),[])});
 $('sideFolderBtn').addEventListener('click',async()=>{let dir;try{dir=await window.showDirectoryPicker({id:'sonicretroarch-skraper',mode:'read'})}catch(e){if(e?.name!=='AbortError')toast(errorText(e));return}importSide(dir,[dir.name.toLowerCase()])});
@@ -7151,8 +7407,8 @@ $('sideClearBtn').addEventListener('click',()=>{SIDE.seq++;SIDE.fresh.clear();SI
 $('lookBox').addEventListener('toggle',()=>renderLook());
 for(const b of $('lookShapes').children)b.addEventListener('click',()=>{LOOK.shape=b.dataset.shape;renderLook()});
 $('lookCardBtn').addEventListener('click',()=>{if(LOOK.card){hideLookCard();drawLook()}else{clearTimeout(LOOK.timer);showLookCard(true)}});
-$('lookCanvas').addEventListener('click',e=>{const c=e.target,r=c.getBoundingClientRect(),{left,top,cw,ch,n}=LOOK.grid||{left:0,top:0,cw:1,ch:1,n:3},px=(e.clientX-r.left)*c.width/r.width-left,py=(e.clientY-r.top)*c.height/r.height-top;
-  const shown=!!LOOK.card;hideLookCard();const i=Math.floor(px/cw)+n*Math.floor(py/ch);if(!shown&&px>=0&&px<n*cw&&py>=0&&py<n*ch&&i>=0&&i<Math.min(n*n,lookGames().games.length)){if(LOOK.sel===i)showLookCard(true);LOOK.sel=i}drawLook()});
+$('lookCanvas').addEventListener('click',e=>{const c=e.target,r=c.getBoundingClientRect(),{left,top,cw,ch,n,rows=n}=LOOK.grid||{left:0,top:0,cw:1,ch:1,n:3},px=(e.clientX-r.left)*c.width/r.width-left,py=(e.clientY-r.top)*c.height/r.height-top;
+  const shown=!!LOOK.card,band=LOOK.layers?.band;if(!shown&&!LOOK.demo&&band){const to=bandAt(c.width,band.rows.length,px+left);if(py+top<(to?BAND_LOW:BAND_LOW+BAND_DROP)*LOOK.layers.u){bandGo(to);return}}hideLookCard();const i=Math.floor(px/cw)+n*Math.floor(py/ch);if(!shown&&px>=0&&px<n*cw&&py>=0&&py<rows*ch&&i>=0&&i<Math.min(n*rows,lookGames().games.length)){if(LOOK.sel===i)showLookCard(true);LOOK.sel=i}drawLook()});
 
 // Step 6: what will be written, and the one Write button.
 function chosenConsoles(){return offeredFiles().filter(f=>CONSOLE.chosen.has(f.id))}
@@ -7166,7 +7422,7 @@ function extraSpace(games,cons){
   if($('arcadeLogos').checked)n+=LOGO_SIZE*games.length;
   for(const c of [...ARRANGE.custom.values(),...ARRANGE.controls.values()])n+=c.blob?.size||PANEL_SIZE;
   if(sideWaits())for(const c of SIDE.fresh.values())n+=c.pic?.size||0;
-  if(lookDirty()&&LOOK.now){n+=BACK_SIZE*(1+Object.keys(LOOK.now.more?.looks||{}).length);if(LOOK.now.intro!=null)n+=LOOK.video?.size||0;for(const b of [...SOUND.songs.values(),...Object.values(SOUND.own)])n+=b?.size||0}
+  if(lookDirty()&&LOOK.now){n+=BACK_SIZE*(1+Object.keys(LOOK.now.more?.looks||{}).length);for(const v of new Set(Object.values(LOOK.now.more?.looks||{})))n+=BACKS.pics.get(v)?.size||0;if(LOOK.now.intro!=null)n+=LOOK.video?.size||0;if(bandOf(LOOK.now))n+=5e5+(BAND.fonts.get(LOOK.now.band.file)?.size||0);for(const b of [...SOUND.songs.values(),...Object.values(SOUND.own)])n+=b?.size||0}
   return n;
 }
 function renderSummary(){
