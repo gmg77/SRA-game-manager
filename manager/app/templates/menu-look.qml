@@ -1,6 +1,6 @@
 // SonicRetroARCH menu look: written by the game manager (step 4, Menu look). Change it there: this file is replaced each time.
 // look: {}
-// version: 10
+// version: 11
 // The menu file that was here before is kept beside this one as theme-before-look.txt.
 import QtQuick 2.12
 import QtMultimedia 5.9
@@ -39,6 +39,7 @@ FocusScope {
     property int cols: 3
     property int perPage: 9
     property int attractAfter: 0
+    property bool attractMoves: false
     property bool recents: false
     property bool starring: false
     property var systemLooks: ({})
@@ -428,10 +429,13 @@ FocusScope {
     // Animations, as chosen in the manager. floating: "rings", "embers", "stars", "snow", "blossom", "fireworks", "lightning", "speed", "gem", "d12", "toaster", "escher", "matrix", "origami", "invaders", "lament" or none.
     // Everything that keeps moving stops while a game is in front.
     // It pauses while something covers the menu (a control picture, the intro) and when no button was pressed for a while,
-    // so that a menu nobody uses is not drawn again and again.
+    // so that a menu nobody uses is not drawn again and again. Only the floating effect can go on in the attract mode, when the player wants that:
+    // "showing". The menu is hidden then, and its background is as dark as the still picture of the attract mode.
     property bool idle: false
     property int idleAfter: 120000
-    property bool resting: motion && !away && (cardShown || idle || introShows || attract)
+    property bool showing: attract && attractMoves && motion && floating !== "" && !cardShown && !introShows
+    property bool still: motion && !away && (cardShown || idle || introShows || attract)
+    property bool resting: still && !showing
     Timer { id: idleTimer; interval: root.idleAfter; running: root.motion; onTriggered: root.idle = true }
     function awake() {
         idle = false;
@@ -472,7 +476,7 @@ FocusScope {
     SequentialAnimation {
         // Gem keeps the rest of the menu still, see there.
         running: root.motion && !root.away && root.floating !== "gem"
-        paused: running && root.resting
+        paused: running && root.still
         loops: Animation.Infinite
         NumberAnimation { target: root; property: "bob"; to: 1; duration: 1300; easing.type: Easing.InOutSine }
         NumberAnimation { target: root; property: "bob"; to: -1; duration: 1300; easing.type: Easing.InOutSine }
@@ -567,9 +571,11 @@ FocusScope {
         width: root.width
         height: root.height
         scale: root.motion && root.drift ? 1.07 : 1
+        opacity: root.showing ? 0.45 : 1
+        Behavior on opacity { NumberAnimation { duration: 400 } }
         SequentialAnimation {
             running: root.motion && root.drift && !root.away
-            paused: root.drift && root.resting
+            paused: root.drift && root.still
             loops: Animation.Infinite
             NumberAnimation { target: backdrop; property: "x"; to: root.width * 0.03; duration: 14000; easing.type: Easing.InOutSine }
             NumberAnimation { target: backdrop; property: "x"; to: root.width * -0.03; duration: 14000; easing.type: Easing.InOutSine }
@@ -975,7 +981,7 @@ FocusScope {
     property string bandFamily: bandOwnFont ? bandLetters.name : bandFont === "narrow" && typeof globalFonts !== "undefined" ? globalFonts.condensed : Qt.application.font.family
     Item {
         id: bandBox
-        visible: root.band
+        visible: root.band && !root.showing
         width: root.width
         height: 78 * root.u
         property real drop: 18 * root.u
@@ -1114,7 +1120,7 @@ FocusScope {
     // The systems: the open one in the middle, its neighbors beside it.
     Item {
         id: top
-        visible: !root.band
+        visible: !root.band && !root.showing
         x: root.leftEdge
         y: 18 * root.u
         width: root.areaWidth
@@ -2582,7 +2588,7 @@ FocusScope {
             interval: 33
             repeat: true
             triggeredOnStart: true
-            running: ring.on && !root.away && !root.resting
+            running: ring.on && !root.away && !root.still
             onRunningChanged: ring.last = Date.now()
             onTriggered: {
                 var now = Date.now();
@@ -2595,6 +2601,7 @@ FocusScope {
 
     Grid {
         id: tiles
+        opacity: root.showing ? 0 : 1
         x: root.leftEdge
         y: (root.band ? 107 : 88) * root.u
         width: root.areaWidth
@@ -2949,7 +2956,7 @@ FocusScope {
     // The side panel: the highlighted game's picture, or its logo, and what is known about it.
     Item {
         id: side
-        visible: root.lookSide
+        visible: root.lookSide && !root.showing
         x: root.width * 0.028
         y: tiles.y + 9 * root.u
         width: root.leftEdge - x - 9 * root.u
@@ -3037,6 +3044,7 @@ FocusScope {
 
     Text {
         id: title
+        visible: !root.showing
         onTextChanged: if (root.motion) titleFade.restart()
         anchors { left: tiles.left; leftMargin: 9 * root.u; right: counter.left; rightMargin: 20 * root.u; verticalCenter: counter.verticalCenter }
         text: root.game ? root.game.title : ""
@@ -3049,6 +3057,7 @@ FocusScope {
     }
     Text {
         id: counter
+        visible: !root.showing
         anchors { right: parent.right; rightMargin: 45 * root.u; verticalCenter: bar.top; verticalCenterOffset: -38 * root.u }
         text: root.gameCount > 0 ? "GAME " + (root.gameIndex + 1) + " / " + root.gameCount + (root.pageCount > 1 ? "   PAGE " + (root.page + 1) + " / " + root.pageCount : "") : "NO GAMES HERE YET"
         color: "#ffffff"
@@ -3060,6 +3069,7 @@ FocusScope {
 
     Rectangle {
         id: bar
+        opacity: root.showing ? 0 : 1
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         height: root.barHeight
         color: root.lookBar
@@ -3154,7 +3164,7 @@ FocusScope {
                 property string picture: root.shown ? root.shown.assets.screenshot || root.shown.assets.boxFront || "" : ""
                 property bool pictured: picture !== ""
                 property real side: stage.width * 0.4
-                color: Qt.darker(root.lookMain, 2.5)
+                color: root.showing ? "transparent" : Qt.darker(root.lookMain, 2.5)
                 opacity: 0
                 NumberAnimation on opacity { to: 1; duration: 500 }
 
@@ -3162,6 +3172,7 @@ FocusScope {
                     anchors.fill: parent
                     source: root.lookPicture
                     asynchronous: root.manyLooks
+                    visible: !root.showing
                     opacity: 0.45
                     fillMode: Image.PreserveAspectCrop
                     horizontalAlignment: root.lookPictureLeft ? Image.AlignLeft : Image.AlignHCenter

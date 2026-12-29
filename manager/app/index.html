@@ -108,6 +108,7 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 .game-row .st{font-size:12.5px;text-align:right;white-space:nowrap}
 .game-row .st.ok{color:var(--green)}.game-row .st.bad{color:var(--bad)}
 .game-row select{display:block;margin:6px 0 0 auto;max-width:280px;background:var(--card2);border:1px solid var(--line2);border-radius:7px;font-size:12.5px;padding:3px 6px}
+.too-many{color:#ffcf7a;background:#3a2a0c;border:1px solid #7a5a24;border-radius:5px;padding:0 5px;font-weight:700;white-space:nowrap}
 .game-row .st .btn{margin:6px 0 0 auto;display:block}
 .emu-note{color:var(--yellow)}
 .rating{white-space:nowrap;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;background:#1d2a10;color:#c9ea7a;border:1px solid #3b5420}
@@ -417,7 +418,7 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
               <div class="look-pair">
                 <div><h3 class="order-sub">Animations</h3><div class="row-line"><select id="lookMotion" class="sel" aria-label="Animations"></select><button id="motionBtn" class="btn small" type="button">Options…</button></div></div>
                 <div><h3 class="order-sub">Intro video</h3><div class="row-line" style="min-height:40px"><label class="check"><input id="lookIntro" type="checkbox"> Play at start</label><button id="introBtn" class="btn small" type="button">Choose video…</button></div></div>
-                <div><h3 class="order-sub">Attract mode</h3><div class="row-line"><select id="lookAttract" class="sel" aria-label="Attract mode"></select><button id="attractBtn" class="btn small" type="button" aria-pressed="false">Preview</button></div><p class="muted tiny" style="margin:8px 0 0">Shows your games one by one when nobody plays.</p></div>
+                <div><h3 class="order-sub">Attract mode</h3><div class="row-line"><select id="lookAttract" class="sel" aria-label="Attract mode"></select><button id="attractBtn" class="btn small" type="button" aria-pressed="false">Preview</button></div><label class="check" style="margin-top:10px"><input id="lookAttractMove" type="checkbox"> Keep the background animation playing</label><p id="attractNote" class="muted tiny" style="margin:8px 0 0"></p></div>
                 <div><h3 class="order-sub">Looks by system</h3><div class="row-line" style="min-height:40px"><span id="looksCount">The same for all</span><button id="looksBtn" class="btn small" type="button">Choose…</button></div></div>
               </div>
               <h3 class="order-sub" style="margin-top:22px">Favorites and last games</h3>
@@ -1159,6 +1160,7 @@ function showReadyCount(){
   }
   const n=families.size;$('readyCount').textContent=n?`Cabinet Ready: ${n.toLocaleString('en-US')} ARCADE Game${n===1?'':'s'}!`:'';
 }
+const arcadeMark=name=>`arcade:${name}`,arcadeAllowed=name=>CONSOLE.marks.get(arcadeMark(name))?.fits===true;
 function evaluateArcade(){
   if(ARCADE.zips.size)for(const [n,z] of ARCADE.added)if(!ARCADE.zips.has(n))ARCADE.zips.set(n,z);
   ARCADE.games=[];const keys=Object.keys(ARCADE_EMU),label=k=>ARCADE_EMU[k].label;
@@ -1179,8 +1181,9 @@ function evaluateArcade(){
     const bare=!g.emu&&keys.find(k=>res[k].onlyBios&&ARCADE.emus[k]&&lg[k].w&&(!g.ctl?.dual||k==='mame2003plus'));
     if(bare){
       const own=lg[bare],c=ARCADE_EMU[bare].last?arcadeControls(name,parentsOf,bare):g.ctl;
-      if(c&&!controlProblems(c).length){
-        Object.assign(g,{ctl:c,emu:bare,auto:bare,missing:res[bare].needs,parents:res[bare].parents,there:res[bare].there,disks:res[bare].disks,title:own.t||g.title,year:own.y||g.year,maker:own.m||g.maker,group:'need',status:`will not start without ${res[bare].needs.map(n=>`${n}.zip`).join(', ')}`});
+      const wrong=c?controlProblems(c):['controls unknown'];g.canAllow=wrong.length>0;
+      if(!wrong.length||arcadeAllowed(name)){
+        Object.assign(g,{allowed:wrong,ctl:c,emu:bare,auto:bare,missing:res[bare].needs,parents:res[bare].parents,there:res[bare].there,disks:res[bare].disks,title:own.t||g.title,year:own.y||g.year,maker:own.m||g.maker,group:'need',status:`will not start without ${res[bare].needs.map(n=>`${n}.zip`).join(', ')}`});
         ARCADE.games.push(g);continue;
       }
     }
@@ -1213,6 +1216,8 @@ function evaluateArcade(){
       else if(c.dual&&g.emu==='fbneo')g.reasons.push('two sticks: only MAME 2003-Plus can use Player 2\'s stick, and this zip only fits FinalBurn Neo');
       if(c.dual&&g.emu&&ARCADE_EMU[g.emu].last)g.reasons.push(`two sticks: ${label(g.emu)} has not been checked with Player 2's stick, so two-stick games use MAME 2003-Plus only`);
     }
+    // The user can allow a game that starts but is left out for its controls: the lists are not always right.
+    if(g.emu){g.canAllow=g.reasons.length>0;if(arcadeAllowed(name))g.allowed=g.reasons.splice(0)}
     g.group=g.reasons.length?'out':c?.dual?'dual':'ready';
     ARCADE.games.push(g);
   }
@@ -2003,7 +2008,7 @@ const menuEntry=f=>CONSOLE_ENTRY_SYS.has(f.sys)||!!f.homebrew;
 const CONSOLE_START='# SonicRetroARCH console start: the arcade manager writes this part and replaces it each time',CONSOLE_END='# SonicRetroARCH console end';
 const CONSOLE_START_RE=/^# SonicRetroARCH console start/,CONSOLE_END_RE=/^# SonicRetroARCH console end/;
 // A folder of this manager's own at the top of the USB, so kit copies and updates never meet it and the cabinet ignores it.
-const CONSOLE_MARKS_PATH=['SonicRetroARCH-manager','console-marks.json'],CONSOLE_MARKS_ABOUT='SonicRetroARCH manager: your own SNES/GBA marks (true = fits 3 buttons, false = does not). They win over console-button-usage.json.';
+const CONSOLE_MARKS_PATH=['SonicRetroARCH-manager','console-marks.json'],CONSOLE_MARKS_ABOUT='SonicRetroARCH manager: your own marks for SNES, GBA and arcade games (true = fits the cabinet, false = does not). They win over the button lists.';
 // files: every console game found in step 2 (local folders + online catalogs). localFiles holds local folder entries so
 // adding/removing online collections never requires rescanning local folders. chosen / allowed / mdPick are keyed by id.
 const CONSOLE={data:null,byCrc:new Map(),byName:new Map(),localFiles:[],homebrew:[],files:[],skipped:[],chosen:new Set(),allowed:new Set(),mdPick:new Map(),marks:new Map(),dirty:new Set(),marksFrom:null,marksError:''};
@@ -2235,7 +2240,9 @@ function consoleStatus(f){
   return `needs ${g.buttons_used} buttons`;
 }
 function showConsoleMarks(){
-  const n=CONSOLE.marks.size,where=CONSOLE_MARKS_PATH.join('/');
+  // The arcade games allowed in step 3 are in the same file, and counted on their own tab.
+  const arcade=VIEW.tab==='arcade',n=[...CONSOLE.marks.keys()].filter(k=>k.startsWith('arcade:')===arcade).length,where=CONSOLE_MARKS_PATH.join('/');
+  if(arcade){$('marksInfo').textContent=CONSOLE.marksError||`${n} game${n===1?'':'s'} allowed by you, ${arcadeUsb()?`kept on the USB in ${where}${CONSOLE.dirty.size?' (not saved yet)':''}`:'saved when you choose the USB'}.`;return n}
   $('marksInfo').textContent=CONSOLE.marksError||(arcadeUsb()?`${n} mark${n===1?'':'s'} of your own${CONSOLE.dirty.size?' (not saved yet)':''}, kept on the USB in ${where}.`:`Your own marks ("fits" / "doesn't fit") are kept on the USB in ${where} and used again next time.${n?` ${n} mark${n===1?'':'s'} waiting for a USB.`:''}`);
 }
 // Reads the marks file. Marks changed on this page and not saved yet win over the file.
@@ -2257,7 +2264,7 @@ async function saveConsoleMarks(root){
 async function consoleUsbChanged(){
   const root=arcadeUsb();if(!root)return;
   await loadConsoleMarks(root);if(CONSOLE.dirty.size&&!CONSOLE.marksError)await saveConsoleMarks(root);
-  if(CONSOLE.files.length)evaluateConsole();showConsoleMarks();
+  if(CONSOLE.files.length)evaluateConsole();if(ARCADE.zips.size)evaluateArcade();showConsoleMarks();
 }
 function consoleEntry(f){
   if(f.homebrew){
@@ -3293,9 +3300,10 @@ function biosButtons(){
 $('biosFile').addEventListener('change',async e=>{const files=[...e.target.files];e.target.value='';if(files.length)await addBios(files,missingBios())});
 function arcadeRow(g){
   const pick=arcadePick(g),row=document.createElement('div');row.className=`game-row arcade-row${pick?'':' out'}`;row.dataset.name=g.name;row.dataset.sys='arcade';row.dataset.group=g.group;
-  const detail=g.group==='bios'?formatBytes(g.size):`${esc(g.name)}.zip · ${formatBytes(g.size)}${g.disks?.length?` + ${esc(g.disks.map(d=>`${d.dir}/${d.name}`).join(', '))} · ${formatBytes(g.disks.reduce((t,d)=>t+d.size,0))}`:''} · ${esc(arcadeCtlText(g.ctl))}${g.ctl?.override?' (Neo Geo button list)':''}${g.year?` · ${esc(g.year)}`:''}${g.maker?` · ${esc(g.maker)}`:''}`;
+  const detail=g.group==='bios'?formatBytes(g.size):`${esc(g.name)}.zip · ${formatBytes(g.size)}${g.disks?.length?` + ${esc(g.disks.map(d=>`${d.dir}/${d.name}`).join(', '))} · ${formatBytes(g.disks.reduce((t,d)=>t+d.size,0))}`:''} · ${esc(arcadeCtlText(g.ctl)).replace(/\d+ buttons$/,t=>g.ctl.buttons>3?`<span class="too-many">${t}</span>`:t).replace(/\d+ players/,t=>g.ctl.players>2?`<span class="too-many">${t}</span>`:t)}${g.ctl?.override?' (Neo Geo button list)':''}${g.year?` · ${esc(g.year)}`:''}${g.maker?` · ${esc(g.maker)}`:''}`;
   const choice=arcadeFits(g)?`<select class="emu-pick" aria-label="Emulator for ${esc(g.title)}" title="Emulator for this game"><option value="">Automatic (${esc(ARCADE_EMU[g.auto].label)})</option>${g.options.map(o=>`<option value="${o.key}" ${o.why?'disabled':''} ${g.picked&&g.emu===o.key?'selected':''}>${esc(ARCADE_EMU[o.key].label)}${o.why?` (${esc(o.why)})`:''}</option>`).join('')}</select>`:'';
-  row.innerHTML=`<label><input type="checkbox" class="pick" ${pick?'':'disabled'} ${ARCADE.chosen.has(g.name)?'checked':''} aria-label="${esc(g.title)}"><div><div class="game-title">${esc(g.title)}${ratingBadge(g.rating)}${g.group==='dual'?'<span class="tagx">two sticks · 1 player</span>':''}</div><small>${detail}${g.group==='out'?`<br>Left out: ${esc(g.reasons.join('; '))}`:''}${g.note?`<br><span class="emu-note">${esc(g.note)}</span>`:''}</small></div></label><div class="st ${g.emu&&g.group!=='need'?'ok':'bad'}">${esc(g.status)}${choice}</div>`;
+  row.innerHTML=`<label><input type="checkbox" class="pick" ${pick?'':'disabled'} ${ARCADE.chosen.has(g.name)?'checked':''} aria-label="${esc(g.title)}"><div><div class="game-title">${esc(g.title)}${ratingBadge(g.rating)}${g.group==='dual'?'<span class="tagx">two sticks · 1 player</span>':''}</div><small>${detail}${g.group==='out'?`<br>Left out: <span class="warn-text">${esc(g.reasons.join('; '))}</span>`:''}${g.allowed?.length?`<br><span class="allowed">Allowed by you. The list says: ${esc(g.allowed.join('; '))}.</span>`:''}${g.note?`<br><span class="emu-note">${esc(g.note)}</span>`:''}</small></div></label><div class="st ${g.emu&&g.group!=='need'?'ok':'bad'}">${esc(g.status)}${choice}${g.canAllow?`<button class="btn small allow" type="button" title="${g.allowed?'Leave this game out again':'The list can be wrong. Show and tick this game anyway; kept on the USB'}">${g.allowed?'Undo allow':'Allow anyway'}</button>`:''}</div>`;
+  row.querySelector('.allow')?.addEventListener('click',()=>allowArcade(g,!g.allowed));
   if(pick){row.querySelector('input').addEventListener('change',e=>{if(e.target.checked)ARCADE.chosen.add(g.name);else ARCADE.chosen.delete(g.name);selectionChanged()});
     row.querySelector('select')?.addEventListener('change',e=>{pickArcadeEmu(g.name,e.target.value)})}
   return row;
@@ -3341,7 +3349,7 @@ function renderTabInfo(){
     if(usa&&hiddenNonUsa)info.push(`${hiddenNonUsa.toLocaleString('en-US')} Europe, Japan, prototype, hack or re-release file${hiddenNonUsa===1?' is':'s are'} hidden: untick "USA retail only" to see ${hiddenNonUsa===1?'it':'them'}.`);
   }
   $('tabInfo').textContent=info.join(' ');
-  const marks=['snes','gba'].includes(tab)&&hasButtonData(tab);$('marksInfo').classList.toggle('hidden',!marks);if(marks)showConsoleMarks();
+  const marks=tab==='arcade'?showConsoleMarks()>0||!!CONSOLE.marksError:['snes','gba'].includes(tab)&&hasButtonData(tab);$('marksInfo').classList.toggle('hidden',!marks);if(marks)showConsoleMarks();
   tabCount();
 }
 function tabCount(){
@@ -3393,10 +3401,19 @@ async function allowConsole(f){
 async function markConsole(f,value){
   CONSOLE.marks.delete(f.oldKey);CONSOLE.dirty.add(f.oldKey);
   if(value)CONSOLE.marks.set(f.key,{fits:value==='fits',title:f.title,file:f.name});else CONSOLE.marks.delete(f.key);
-  CONSOLE.dirty.add(f.key);evaluateConsole();renderAll();
-  const root=arcadeUsb();
-  if(!root){toast('Mark kept. It is saved on the USB when you choose the USB or write to it.');return}
-  try{await saveConsoleMarks(root);toast('Mark saved on the USB.')}catch(e){toast(errorText(e))}
+  CONSOLE.dirty.add(f.key);evaluateConsole();renderAll();await keepMark();
+}
+// Allows an arcade game that is left out for its controls, and ticks it; or takes that back.
+async function allowArcade(g,on){
+  const key=arcadeMark(g.name);if(on){CONSOLE.marks.set(key,{fits:true,title:g.title,file:`${g.name}.zip`});}else CONSOLE.marks.delete(key);
+  CONSOLE.dirty.add(key);evaluateArcade();if(on&&ARCADE.games.some(x=>x.name===g.name&&arcadePick(x)))ARCADE.chosen.add(g.name);renderAll();
+  const row=document.querySelector(`.arcade-row[data-name="${CSS.escape(g.name)}"]`);row?.scrollIntoView({block:'nearest'});row?.querySelector('.allow')?.focus({preventScroll:true});
+  await keepMark(on?`${g.title}: allowed and ticked.`:`${g.title}: left out again.`);
+}
+async function keepMark(say=''){
+  const root=arcadeUsb(),done=t=>toast(say?`${say} ${t}`:t);
+  if(!root){done(say?'Saved on the USB when you choose it.':'Mark kept. It is saved on the USB when you choose the USB or write to it.');return}
+  try{await saveConsoleMarks(root);done(say?'Saved on the USB.':'Mark saved on the USB.')}catch(e){toast(errorText(e))}
 }
 
 // Step 4: the order of each menu. Pegasus sorts a collection's games itself: Collection::setGames sorts them with model::sort_games,
@@ -4590,7 +4607,7 @@ async function writeOrderPart(root,folders){
 // theme-before-look.txt and put back by "Put the default look back". The look itself is a line in theme.qml, so there is one thing to read.
 const LOOK_MARK='// SonicRetroARCH menu look:',LOOK_BEFORE='theme-before-look.txt',LOOK_PICTURE='sra-background.jpg',KIT_PICTURE='local_sonic_bg.png';
 // The "// version:" line of menu-look.qml. A stick with a lower one gets the new file at the next write, with the same look.
-const LOOK_VERSION=10,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
+const LOOK_VERSION=11,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
 const LOOK_SONIC=[['Sonic',{main:'#0e4aa3',high:'#ffd21f',bar:'#f5a81c',back:'kit'}],
   ['Shadow',{main:'#1d1518',high:'#ff4338',bar:'#8f1414',back:'bolts'}],
   ['Super',{main:'#6b4300',high:'#ffe45c',bar:'#c98a00',back:'burst'}],
@@ -4634,7 +4651,7 @@ function motionClean(a){if(!a||typeof a!=='object')return null;const out={level:
 const LOOK_OWN=/^own-[0-9a-f]{8}$/;
 const ATTRACT=[[0,'Off'],[2,'After 2 minutes'],[5,'After 5 minutes'],[10,'After 10 minutes']],LOOK_PACK_FILE=/^sra-look-[a-z0-9-]+\.jpg$/,packFile=name=>`sra-look-${name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.jpg`,packNamed=name=>LOOK_PACKS.find(([n])=>n===name)?.[1];
 function moreClean(m){
-  if(!m||typeof m!=='object')return null;const looks=Object.fromEntries(Object.entries(m.looks||{}).filter(([k,n])=>/^[\w.-]+$/.test(k)&&(packNamed(n)||LOOK_OWN.test(n))).sort(([a],[b])=>a<b?-1:1)),out={...(ATTRACT.some(([v])=>v&&v===m.attract)?{attract:m.attract}:{}),...(m.recent===true?{recent:true}:{}),...(m.stars===true?{stars:true}:{}),...(m.settings===true?{settings:true}:{}),...(Object.keys(looks).length?{looks}:{})};
+  if(!m||typeof m!=='object')return null;const looks=Object.fromEntries(Object.entries(m.looks||{}).filter(([k,n])=>/^[\w.-]+$/.test(k)&&(packNamed(n)||LOOK_OWN.test(n))).sort(([a],[b])=>a<b?-1:1)),out={...(ATTRACT.some(([v])=>v&&v===m.attract)?{attract:m.attract,...(m.move===true?{move:true}:{})}:{}),...(m.recent===true?{recent:true}:{}),...(m.stars===true?{stars:true}:{}),...(m.settings===true?{settings:true}:{}),...(Object.keys(looks).length?{looks}:{})};
   return Object.keys(out).length?out:null;
 }
 // The look a menu of the cabinet has: its own theme pack, or the one for all. The side panel has no room beside the kit's Sonic.
@@ -4743,7 +4760,7 @@ function lookTheme(template,look,more){
     +`    property string lookPicture: "assets/${l.back==='kit'?KIT_PICTURE:LOOK_PICTURE}"\n    property real lookLeft: ${lookLeft(l)}\n    property bool lookPictureLeft: ${l.back==='kit'}\n    property bool lookSide: ${!!l.side}\n`+soundLines(l.sound)
     +`    property bool motion: ${l.anim?.level==='on'}\n    property bool dimOthers: ${!!l.anim?.dim}\n    property bool drift: ${l.anim?.drift!==false}\n    property string border: "${l.anim?.border||''}"\n    property bool bounce: ${l.anim?.bounce!==false}\n    property string floating: "${l.more?.settings?floatChosen(l):floatOf(l)}"\n    property string introVideo: "${l.intro?`assets/${LOOK_INTRO}`:''}"\n`
     +`    property int cols: ${gridOf(l)}\n    property int perPage: ${gridOf(l)*rowsOf(l)}\n`+bandLines(l,more)
-    +`    property int attractAfter: ${(l.more?.attract||0)*60000}\n    property bool recents: ${!!l.more?.recent}\n    property bool starring: ${!!l.more?.stars}\n    property var systemLooks: (${JSON.stringify(Object.fromEntries(Object.entries(l.more?.looks||{}).map(([k,n])=>[k,lookRow(lookOf(l,k),n)])))})\n`+settingsLines(l);
+    +`    property int attractAfter: ${(l.more?.attract||0)*60000}\n    property bool attractMoves: ${!!l.more?.move}\n    property bool recents: ${!!l.more?.recent}\n    property bool starring: ${!!l.more?.stars}\n    property var systemLooks: (${JSON.stringify(Object.fromEntries(Object.entries(l.more?.looks||{}).map(([k,n])=>[k,lookRow(lookOf(l,k),n)])))})\n`+settingsLines(l);
   if(!t.startsWith(LOOK_MARK)||a<0||b<a||!t.includes('\n// look: {}\n')||!t.includes('    // CONTROL-CARD\n')||!t.includes('        // CONTROL-CARD-KEY\n'))throw new Error('The menu look file of this manager is damaged. Download the manager again.');
   return (t.slice(0,a)+'    // look start\n'+mine+t.slice(b)).replace('\n// look: {}\n',()=>`\n// look: ${JSON.stringify(l)}\n`)
     .replace('        // CONTROL-CARD-KEY\n',()=>`${THEME_KEY_LINE}\n`).replace('    // CONTROL-CARD\n',()=>`${THEME_BLOCK.join('\n')}\n`);
@@ -5441,15 +5458,20 @@ async function drawLook(){
   text(`IN A GAME: ${ourButtons()?'HOLD 1P + 2P TO EXIT':'HOLD 1P FOR THE MENU'}`,W/2,H-bar/2+30*u,17*u,bi,{align:'center'});
   LOOK.layers={W,H,u,l,bar,tile,back,rest,tiles,frame,logo,band};if(band&&BAND.next){BAND.step=BAND.next;BAND.next=0;BAND.born=performance.now();requestAnimationFrame(slideBand)}x=c.getContext('2d');paintLook(x,LOOK.layers);
   drawLookCard(x,W,H);
-  if(LOOK.demo){await drawDemo(x,W,H,u,l,back,show);if(seq!==LOOK.seq)return}
+  if(LOOK.demo){
+    // With the animation the game is one layer over a darker background, and the effect moves between them.
+    const moves=l.more?.move&&floatOf(l),on=moves?layer().getContext('2d'):c.getContext('2d');await drawDemo(on,W,H,u,l,moves?null:back,show);if(seq!==LOOK.seq||!LOOK.demo)return;
+    if(moves){const dark=layer();demoBack(x,W,H,l,back);LOOK.layers={...LOOK.layers,show:true,tile:null,band:null,back:dark,tiles:layer(),rest:on.canvas};paintLook(c.getContext('2d'),LOOK.layers,stillLook.matches?null:performance.now())}
+  }
   c.dataset.card=LOOK.card?'1':'';c.dataset.demo=LOOK.demo?'1':'';c.dataset.first='';c.dataset.band=band?band.rows[band.at].folder:'';c.dataset.drawn=seq;startMotion();
 }
+const demoBack=(x,W,H,l,back)=>{x.globalAlpha=1;x.fillStyle=lookShade(l.main,-.6);x.fillRect(0,0,W,H);x.globalAlpha=.45;x.drawImage(back,0,0);x.globalAlpha=1};
 // Attract mode in the preview: a game of the menu that is open, as menu-look.qml shows it. It changes every few seconds.
 async function drawDemo(x,W,H,u,l,back,show){
   const {game,right}=LOOK.demo,logo=await lookLogo(game).catch(()=>null),info=await lookSide(game,null).catch(()=>null);if(!LOOK.demo)return;
   const sans='Roboto, Arial, sans-serif',pic=info?.pic,side=W*.4,bx=pic?W*(right?.06:.54):W*(right?.18:.12),bw=pic?side:W*.7,fit=(p,px,py,w,h)=>{const k=Math.min(w/p.width,h/p.height);x.drawImage(p,px+(w-p.width*k)/2,py+(h-p.height*k)/2,p.width*k,p.height*k)};
   const line=(t,cx,top,size,color,max)=>{if(!t)return;x.font=`700 ${size}px ${sans}`;x.textAlign='center';x.textBaseline='top';if(x.measureText(t).width>max){while(t&&x.measureText(`${t}…`).width>max)t=t.slice(0,-1);t+='…'}x.lineJoin='round';x.lineWidth=3;x.strokeStyle='#000';x.strokeText(t,cx,top);x.fillStyle=color;x.fillText(t,cx,top)};
-  x.globalAlpha=1;x.fillStyle=lookShade(l.main,-.6);x.fillRect(0,0,W,H);x.globalAlpha=.45;x.drawImage(back,0,0);x.globalAlpha=1;
+  if(back)demoBack(x,W,H,l,back);
   if(pic)fit(pic,right?W*.54:W*.06,H*.14,side,H*.58);if(logo)fit(logo,bx,H*(pic?.14:.08),bw,H*(pic?.3:.42));else{
     // The title in as many lines as it needs, smaller when it is long.
     let lines,size=58*u;for(;;size-=4*u){x.font=`700 ${size}px ${sans}`;lines=[];for(const w of game.item.title.split(/\s+/)){const t=lines.length?`${lines.at(-1)} ${w}`:w;if(lines.length&&x.measureText(t).width<=bw)lines[lines.length-1]=t;else lines.push(w)}if(size<=22*u||lines.length*size*1.17<=H*(pic?.3:.42)&&lines.every(t=>x.measureText(t).width<=bw))break}
@@ -7039,7 +7061,7 @@ function paintBorder(x,list,left,top,u,seen){
 // k: the layers drawLook made. t: milliseconds, or null for a picture that stands still.
 function paintLook(x,k,t=null){
   const {W,H,u,l,bar,tile}=k,on=t!==null&&motionNow().level==='on',turn=Math.PI*2,bob=on&&floatOf(l)!=='gem'?Math.sin(t/2600*turn):0,come=on?1-(1-Math.min(1,Math.max(0,t-LOOK.born)/260))**3:1;
-  const drift=on&&motionNow().drift,wide=drift?1.07:1,shift=drift?Math.sin(t/28000*turn)*W*.03:0;x.globalAlpha=1;x.drawImage(k.back,W*(1-wide)/2+shift,H*(1-wide)/2,W*wide,H*wide);
+  const drift=on&&motionNow().drift&&!k.show,wide=drift?1.07:1,shift=drift?Math.sin(t/28000*turn)*W*.03:0;x.globalAlpha=1;x.drawImage(k.back,W*(1-wide)/2+shift,H*(1-wide)/2,W*wide,H*wide);
   const float=on?floatOf(l):'',room=H-bar,some=n=>{const v=Math.sin(n*127.1+11.7)*43758.5453;return v-Math.floor(v)};
   if(float&&!['blossom','fireworks','lightning','speed','gem','d12','toaster','escher','matrix','origami','invaders','lament'].includes(float))for(let i=0;i<14;i++){
     const near=some(i),star=float==='stars',snow=float==='snow',life=star?2600+near*2600:17000-near*8000,run=t/life+some(i+50),n=Math.floor(run),p=run-n,s=(float==='rings'?16+near*30:star?4+near*6:snow?14+near*22:5+near*8)*u;
@@ -7100,7 +7122,7 @@ function paintLook(x,k,t=null){
 // One loop for both previews, about 30 pictures a second, only while one of them is on the screen.
 function moveLook(t){
   LOOK.frame=0;const k=LOOK.layers;if(!k||!$('lookBox').open||!LOOK.now||motionNow().level==='off'||stillLook.matches)return;LOOK.frame=requestAnimationFrame(moveLook);if(t-LOOK.last<30)return;LOOK.last=t;
-  const c=popupOpen('motionOverlay')?$('motionCanvas'):LOOK.card||LOOK.demo?null:$('lookCanvas'),r=c?.getBoundingClientRect();if(!c||c.width!==k.W||c.height!==k.H||r.bottom<0||r.top>innerHeight)return;
+  const c=popupOpen('motionOverlay')?$('motionCanvas'):LOOK.card||LOOK.demo&&!k.show?null:$('lookCanvas'),r=c?.getBoundingClientRect();if(!c||c.width!==k.W||c.height!==k.H||r.bottom<0||r.top>innerHeight)return;
   paintLook(c.getContext('2d'),k,t);c.dataset.moves=++LOOK.moves;
 }
 function startMotion(){
@@ -7162,12 +7184,12 @@ const systemLookOptions=folder=>{const now=moreNow().looks?.[folder]||'',mine=LO
 const UPLOAD_ICON=$('bandPop').querySelector('.band-pick svg').outerHTML;
 function showMore(){
   const l=LOOK.now,m=moreNow(),systems=lookSystems(),own=systems.filter(x=>m.looks?.[x.folder]),mine=m.looks?.[lookFolder()];
-  $('lookAttract').value=String(m.attract||0);$('lookRecent').checked=!!m.recent;$('lookStars').checked=!!m.stars;$('lookSettings').checked=!!m.settings;for(const id of ['lookAttract','lookRecent','lookStars','lookSettings'])$(id).disabled=!l;$('attractBtn').disabled=!l||!m.attract;$('looksBtn').disabled=!l||!systems.length;
+  $('lookAttract').value=String(m.attract||0);$('lookAttractMove').checked=!!m.move;$('lookAttractMove').disabled=!l||!m.attract;$('attractNote').textContent=`Shows your games one by one when nobody plays.${!m.move?'':!l||!floatOf(l)?' No background animation is on: turn one on under Animations.':' The animation keeps the cabinet busy the whole time.'}`;$('lookRecent').checked=!!m.recent;$('lookStars').checked=!!m.stars;$('lookSettings').checked=!!m.settings;for(const id of ['lookAttract','lookRecent','lookStars','lookSettings'])$(id).disabled=!l;$('attractBtn').disabled=!l||!m.attract;$('looksBtn').disabled=!l||!systems.length;
   $('looksCount').textContent=own.length?`${own.length} with ${own.length===1?'its':'their'} own look`:'The same for all';$('lookOwnNote').classList.toggle('hidden',!mine);$('lookOwnNote').textContent=mine?`This menu has its own look: ${LOOK_OWN.test(mine)?'your own picture':mine}. Change it under Looks by system.`:'';
   $('looksList').innerHTML=systems.map(x=>`<div class="look-sys"><label><b>${esc(x.label)}</b><select class="sel" data-system="${esc(x.folder)}">${systemLookOptions(x.folder)}</select></label><button class="btn small band-pick" type="button" data-back="${esc(x.folder)}" title="Upload your own background for ${esc(x.label)}…" aria-label="Upload your own background for ${esc(x.label)}">${UPLOAD_ICON}</button></div>`).join('');
 }
 $('lookAttract').innerHTML=ATTRACT.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
-$('lookAttract').addEventListener('change',e=>setMore({attract:+e.target.value}));$('lookRecent').addEventListener('change',e=>setMore({recent:e.target.checked}));$('lookStars').addEventListener('change',e=>setMore({stars:e.target.checked}));$('lookSettings').addEventListener('change',e=>setMore({settings:e.target.checked}));
+$('lookAttract').addEventListener('change',e=>setMore({attract:+e.target.value}));$('lookAttractMove').addEventListener('change',e=>setMore({move:e.target.checked}));$('lookRecent').addEventListener('change',e=>setMore({recent:e.target.checked}));$('lookStars').addEventListener('change',e=>setMore({stars:e.target.checked}));$('lookSettings').addEventListener('change',e=>setMore({settings:e.target.checked}));
 // The band with the systems along the top: made in step 5, Systems. pics: pictures of the user's that are not on the stick yet, by their name; fonts the same. kind: what the next chosen file is for, the logo or the icon.
 const BAND={kind:'logo',open:'',shut:'',pics:new Map(),fonts:new Map(),faces:new Map(),images:new Map(),next:0,step:0,born:-1e9,side:null,key:'',folder:''};
 const bandNow=()=>LOOK.now?.band||{};
