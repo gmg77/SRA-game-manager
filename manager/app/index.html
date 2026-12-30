@@ -199,7 +199,11 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 .order-foot{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:13px;color:var(--muted)}
 .look{font-size:14px}.look>summary b{color:var(--text);font-size:15px}
 .look-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}@media(max-width:760px){.look-grid{grid-template-columns:minmax(0,1fr)}}
-#lookTabs{margin:14px 0}.look-stay{position:sticky;top:78px}@media(max-width:760px),(max-height:740px){.look-stay{position:static}}
+#lookTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:16px 0;padding:4px;border:1px solid var(--line2);border-radius:14px;background:var(--field)}#lookTabs .tab{display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 6px;border-color:transparent;background:none}#lookTabs .tab:hover{color:var(--text);background:var(--card2)}#lookTabs .tab[aria-selected=true]{background:var(--accent-soft);border-color:#a86a10;color:var(--text)}#lookTabs svg{flex:none;width:18px;height:18px}#lookTabs .tab[aria-selected=true] svg{color:var(--accent)}@media(max-width:620px){#lookTabs .tab{flex-direction:column;gap:4px;padding:8px 2px;font-size:11.5px}}
+/* One group of choices on a tab of the look. */
+.lk{padding:14px 16px 16px;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.022);min-width:0}.look-panel:not(.hidden):has(>.lk),#bandTools:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.lk>p{margin:10px 0 0}.lk>.order-sub{margin-bottom:12px}.lk .order-sub+.small{margin:0 0 12px}
+.lk-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin-bottom:12px}.lk-head .order-sub{margin:0}.lk-two{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 28px}@media(max-width:480px){.lk-two{grid-template-columns:minmax(0,1fr)}}
+.lk-set{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px 14px;font-size:14px}.lk-set .sel{width:100%;min-width:0}.lk-checks{display:grid;gap:9px;margin-top:14px}.lk .sel{color:var(--text)}.look-stay{position:sticky;top:78px}@media(max-width:760px),(max-height:740px){.look-stay{position:static}}
 .look-grid #lookCanvas{width:100%;height:auto;display:block;border:1px solid var(--line2);border-radius:10px;background:#0c0b0a;cursor:pointer}
 .look-none{display:grid;place-items:center;min-height:240px;padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:10px}
 .look-packs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
@@ -209,7 +213,7 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 .sound-effects select{min-width:150px}.sound-effects,#soundSystems,#looksList{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:12px 0}#soundSystems.hidden{display:none}.sound-effects b,#soundSystems b,#looksList b{flex:0 0 130px;font-weight:600}
 .band-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.band-face{display:block;width:100%;padding:0;border:1px solid var(--line2);border-radius:9px;overflow:hidden;background:none;cursor:pointer;line-height:0;transition:border-color .15s,box-shadow .15s}.band-face canvas{width:100%;height:auto}.band-face:hover,.band-face:focus-visible{border-color:var(--accent)}.band-face[aria-expanded=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .band-pop{position:absolute;inset:auto;margin:0;width:min(380px,calc(100vw - 24px));padding:16px;border:1px solid var(--line2);border-radius:14px;background:#1b1917;color:var(--text);box-shadow:0 18px 50px rgba(0,0,0,.6)}.band-pop h4{margin:0 0 10px;font-size:15px}.band-pop canvas{display:block;width:100%;height:auto;border-radius:6px 6px 0 0;margin-bottom:12px}.band-set{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 12px;font-size:13px}.band-set .wide{grid-column:2/-1}.band-set .sel{width:100%;min-width:0;max-width:100%;white-space:nowrap;color:var(--text)}#bandPopText{padding:0 12px}.band-pick{flex:none;padding:7px 9px}.band-pick svg{width:16px;height:16px;display:block}.band-set input[type=color],.band-ink input{width:38px;height:32px;padding:2px;border:1px solid var(--line2);border-radius:8px;background:var(--card2);cursor:pointer}.band-set input[type=color]{width:100%}.band-ink{display:inline-flex;align-items:center;gap:8px;font-size:13px}
-.look-sys{display:flex;align-items:center;gap:10px}#looksList label{display:flex;align-items:center;gap:12px}#looksList .sel{color:var(--text);width:210px;max-width:100%}.look-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:18px 24px;margin-top:22px}
+.look-sys{display:flex;align-items:center;gap:10px}.look-sys+.look-sys{margin-top:8px}#looksList label{display:flex;flex:1;align-items:center;justify-content:space-between;gap:12px;min-width:0;font-size:14px}#looksList .sel{flex:none;width:184px;max-width:68%;white-space:nowrap}#looksList b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .popup-screen{display:block;width:100%;height:auto;border:1px solid var(--line2);border-radius:10px;background:#0c0b0a;margin-bottom:14px}video.popup-screen{max-height:46vh}.popup-screen.hidden{display:none}.popup-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}.popup-row .sel{color:var(--text)}.popup-row>label{display:inline-flex;align-items:center;gap:9px;color:var(--text)}
 /* The lists that open: Chrome and Edge let a page draw them; other browsers keep their own. */
 @supports (appearance:base-select){
@@ -221,7 +225,7 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 }
 .look [aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
 /* Nothing here changes its size with the choice, so the Random look button stays under the mouse. */
-.look-own{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 28px;margin-top:16px}.look-own.hidden{display:none}.look-own>div:nth-child(2){display:flex;flex-direction:column}.look-own>div:nth-child(2) .row-line{margin-top:auto}.look-own>div:last-child{grid-column:1/-1}.look-own .sel{width:170px;max-width:100%}@media(max-width:480px){.look-own{grid-template-columns:minmax(0,1fr)}}
+.look-own{margin-top:16px}.look-own .sel{width:170px;max-width:100%}.lk-two>div:last-child{display:flex;flex-direction:column}.lk-two>div:last-child .row-line{margin-top:auto}
 .look-tiles{display:flex;flex-wrap:wrap;gap:8px}.look-tiles .btn{display:flex;align-items:center;gap:9px}.look-tiles i{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2px;width:22px;height:18px}.look-tiles i u{background:currentColor;border-radius:1px;opacity:.75}
 .look-colors{display:flex;gap:18px;font-size:13px}.look-colors label{display:flex;flex-direction:column;align-items:center;gap:6px}
 .look-colors input{width:52px;height:34px;padding:2px;border:1px solid var(--line2);border-radius:7px;background:var(--field);cursor:pointer}.look-colors input:disabled{opacity:.35}
@@ -388,22 +392,26 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
     <div class="step-body">
       <p id="lookEmpty" class="muted small" style="margin:0"></p>
       <details id="lookBox" class="look hidden">
-        <summary><b>Change the look</b> <span class="muted">Theme packs, colors, background, side panel, animations, attract mode, music and sounds, systems on top</span></summary>
+        <summary><b>Change the look</b> <span class="muted">Theme packs, colors, side panel, systems along the top, animations, music and more</span></summary>
         <p class="muted small">How the Pegasus menu looks on the cabinet. Your games, logos, order and Favorites stay as they are. Nothing goes on the stick until you click Write to USB in step 6.</p>
-        <div id="lookTabs" class="tabs" role="tablist" aria-label="Parts of the look"><button class="tab" type="button" role="tab" data-part="look" aria-selected="true">Look</button><button class="tab" type="button" role="tab" data-part="extras" aria-selected="false">Extras</button><button class="tab" type="button" role="tab" data-part="sound" aria-selected="false">Music and sounds</button><button class="tab" type="button" role="tab" data-part="band" aria-selected="false">Systems</button></div>
+        <div id="lookTabs" class="tabs" role="tablist" aria-label="Parts of the look"><button id="lookTab-look" class="tab" type="button" role="tab" data-part="look" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.6-2.2-.5-1.5.4-2.8 2-2.8H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10z"/><path d="M7.500 12.500h.01M9.500 8h.01M14.500 8h.01"/></g></svg>Look</button><button id="lookTab-band" class="tab" type="button" role="tab" data-part="band" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a5 5 0 0 1 5 5v1a3 3 0 0 1-5.500 1.700L15.500 14h-7l-1 1.700A3 3 0 0 1 2 14v-1a5 5 0 0 1 5-5zM7 10.500v2M6 11.500h2M16.500 11.500h.01"/></g></svg>Systems</button><button id="lookTab-motion" class="tab" type="button" role="tab" data-part="motion" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4l1.800 5.200L17 11l-5.200 1.800L10 18l-1.800-5.200L3 11l5.200-1.800zM18.500 3.500v4M16.500 5.500h4M18.500 16.500v4M16.500 18.500h4"/></g></svg>Animations</button><button id="lookTab-sound" class="tab" type="button" role="tab" data-part="sound" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2.500V15.500"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="15.500" r="2.500"/></g></svg>Sound</button><button id="lookTab-extras" class="tab" type="button" role="tab" data-part="extras" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.500l2.600 5.300 5.900.9-4.300 4.100 1 5.800-5.200-2.700-5.200 2.700 1-5.800L3.500 9.700l5.900-.9z"/></g></svg>Extras</button></div>
         <div class="look-grid">
           <div class="look-stay">
             <div id="lookNone" class="look-none">The default look is chosen. This stick's menu file or its pictures are not known here, so there is no preview of it. Click a theme pack to see your games in that.</div>
             <div id="lookPreview"><canvas id="lookCanvas" width="1280" height="1024" role="img" aria-label="Preview of the cabinet's menu"></canvas>
               <div class="row-line" style="margin-top:8px"><span id="lookShapes" class="row-line"><button class="btn small" type="button" data-shape="5:4">5:4 screen (19-inch)</button><button class="btn small" type="button" data-shape="4:3">4:3 screen</button></span><button id="lookCardBtn" class="btn small" type="button" aria-pressed="false">Control picture</button><span class="muted tiny">Shows the menu that is open in step 4. Click a game to highlight it, and click it again to see its control picture, as on the cabinet. The next click takes it away. Letters can look a little different on the cabinet.</span></div><p id="lookOwnNote" class="small hidden" style="margin:8px 0 0;color:var(--info)"></p></div>
             <div class="look-panel look-own" data-part="look">
-              <div><h3 class="order-sub">Colors</h3>
+              <section class="lk"><div class="lk-two"><div><h3 class="order-sub">Colors</h3>
                 <div class="look-colors"><label>Main <input id="look-main" type="color"></label><label>Highlight <input id="look-high" type="color"></label><label>Bottom bar <input id="look-bar" type="color"></label></div></div>
-              <div><h3 class="order-sub">Background</h3>
-                <div class="row-line"><select id="lookBack" class="sel" aria-label="Background"></select><input id="lookFile" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" aria-label="Background picture"></div></div>
-              <div class="row-line"><button id="lookRandom" class="btn small" type="button" title="New colors and another background. Click again for the next one.">Random look</button><button id="lookOwnBtn" class="btn small hidden" type="button">Choose another picture…</button></div>
-              <div><h3 class="order-sub">Menu grid</h3>
-                <div id="lookTiles" class="look-tiles" role="group" aria-label="Menu grid"></div><p id="lookTilesNote" class="muted tiny" style="margin:8px 0 0"></p></div>
+                <div><h3 class="order-sub">Background</h3>
+                <div class="row-line"><select id="lookBack" class="sel" aria-label="Background"></select><input id="lookFile" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" aria-label="Background picture"></div></div></div>
+                <div class="row-line" style="margin-top:14px"><button id="lookRandom" class="btn small" type="button" title="New colors and another background. Click again for the next one.">Random look</button><button id="lookOwnBtn" class="btn small hidden" type="button">Choose another picture…</button></div></section>
+              <section class="lk"><h3 class="order-sub">Menu grid</h3>
+                <div id="lookTiles" class="look-tiles" role="group" aria-label="Menu grid"></div><p id="lookTilesNote" class="muted tiny" style="margin:8px 0 0"></p></section>
+              <section class="lk"><h3 class="order-sub">Side panel</h3>
+              <label class="check"><input id="lookSide" type="checkbox"> Show a panel about the highlighted game</label><p id="sideKit" class="muted small hidden" style="margin:6px 0 0">Not with the default picture: Sonic is in its place.</p>
+              <div id="sideTools" class="hidden" style="margin-top:8px"><div class="row-line"><b class="small">Pictures and texts from Skraper</b><button id="sideFolderBtn" class="btn small" type="button">Choose a folder…</button><button id="sideUsbBtn" class="btn small" type="button">Look on this USB</button><button id="sideLbBtn" class="btn small hidden" type="button" title="For every game without a text. Skraper's stay.">Add LaunchBox texts</button><button id="sideClearBtn" class="btn small ghost hidden" type="button">Don't add them</button></div>
+                <p id="sideStatus" class="muted small" style="margin:8px 0 0" role="status"></p></div></section>
             </div>
           </div>
           <div>
@@ -411,57 +419,52 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
               <h3 class="order-sub">Theme packs</h3><div id="lookPacks" class="look-packs"></div>
               <h3 class="order-sub">Sonic colors</h3><div id="lookSonic" class="look-packs"></div>
             </div>
+            <div class="look-panel hidden" data-part="motion">
+              <p class="look-first muted small hidden" style="margin:0">The default look has no animations. Click a theme pack under Look first.</p>
+              <section class="lk"><div class="lk-head"><h3 class="order-sub">Animations</h3><select id="lookMotion" class="sel" aria-label="Animations"></select></div>
+                <div class="lk-set"><label for="motionFloat">Effect</label><select id="motionFloat" class="sel" title="What floats over the background"></select><label for="motionBorder">Border</label><select id="motionBorder" class="sel" title="The frame of the highlighted game"></select></div>
+                <div class="lk-checks"><label class="check"><input id="motionDrift" type="checkbox"> Moving background</label><label class="check" title="The logo of the highlighted game goes slowly up and down. It stands still with Gem."><input id="motionBounce" type="checkbox"> Bouncing logo</label><label class="check"><input id="motionDim" type="checkbox"> Dim the other games</label></div>
+                <p id="motionNote" class="muted tiny">Animations may affect menu performance.</p>
+                <p id="motionStill" class="muted tiny hidden">The preview stands still because animations are turned off in Windows.</p></section>
+              <section class="lk"><div class="lk-head"><h3 class="order-sub">Intro video</h3><button id="introBtn" class="btn small" type="button">Choose video…</button></div><label class="check"><input id="lookIntro" type="checkbox"> Play at start</label></section>
+              <section class="lk"><div class="lk-head"><h3 class="order-sub">Attract mode</h3><div class="row-line"><select id="lookAttract" class="sel" aria-label="Attract mode"></select><button id="attractBtn" class="btn small" type="button" aria-pressed="false">Preview</button></div></div>
+                <label class="check"><input id="lookAttractMove" type="checkbox"> Keep the background animation playing</label><p id="attractNote" class="muted tiny"></p></section>
+            </div>
             <div class="look-panel hidden" data-part="extras">
-              <h3 class="order-sub">Side panel</h3>
-              <label class="check"><input id="lookSide" type="checkbox"> Show a panel about the highlighted game</label><p id="sideKit" class="muted small hidden" style="margin:6px 0 0">Not with the default picture: Sonic is in its place.</p>
-              <div id="sideTools" class="hidden" style="margin-top:8px"><div class="row-line"><b class="small">Pictures and texts from Skraper</b><button id="sideFolderBtn" class="btn small" type="button">Choose a folder…</button><button id="sideUsbBtn" class="btn small" type="button">Look on this USB</button><button id="sideLbBtn" class="btn small hidden" type="button" title="For every game without a text. Skraper's stay.">Add LaunchBox texts</button><button id="sideClearBtn" class="btn small ghost hidden" type="button">Don't add them</button></div>
-                <p id="sideStatus" class="muted small" style="margin:8px 0 0" role="status"></p></div>
-              <div class="look-pair">
-                <div><h3 class="order-sub">Animations</h3><div class="row-line"><select id="lookMotion" class="sel" aria-label="Animations"></select><button id="motionBtn" class="btn small" type="button">Options…</button></div></div>
-                <div><h3 class="order-sub">Intro video</h3><div class="row-line" style="min-height:40px"><label class="check"><input id="lookIntro" type="checkbox"> Play at start</label><button id="introBtn" class="btn small" type="button">Choose video…</button></div></div>
-                <div><h3 class="order-sub">Attract mode</h3><div class="row-line"><select id="lookAttract" class="sel" aria-label="Attract mode"></select><button id="attractBtn" class="btn small" type="button" aria-pressed="false">Preview</button></div><label class="check" style="margin-top:10px"><input id="lookAttractMove" type="checkbox"> Keep the background animation playing</label><p id="attractNote" class="muted tiny" style="margin:8px 0 0"></p></div>
-                <div><h3 class="order-sub">Looks by system</h3><div class="row-line" style="min-height:40px"><span id="looksCount">The same for all</span><button id="looksBtn" class="btn small" type="button">Choose…</button></div></div>
-              </div>
-              <h3 class="order-sub" style="margin-top:22px">Favorites and last games</h3>
-              <label class="check"><input id="lookRecent" type="checkbox"> Recently played: a menu with the last 9 games</label>
-              <label class="check" style="margin-top:8px"><input id="lookStars" type="checkbox"> Star games on the cabinet, too</label>
-              <p class="muted tiny" style="margin:8px 0 0">The orange button then puts the highlighted game in Favorites or takes it out. The cabinet remembers this itself; it does not come back to this page.</p>
-              <h3 class="order-sub" style="margin-top:22px">Settings on the cabinet</h3>
-              <label class="check"><input id="lookSettings" type="checkbox"> Settings menu: press 2P and Player 2's blue button together in the menu</label>
-              <p class="muted tiny" style="margin:8px 0 0">Turns animations, the border and music on or off and changes the effect, the border or the theme, right on the cabinet. Puts all theme backgrounds on the USB, about 4 MB. A new look written here takes the place of what was chosen there.</p>
+              <p class="look-first muted small hidden" style="margin:0">The default look has no extras. Click a theme pack under Look first.</p>
+              <section class="lk"><h3 class="order-sub">Recently played</h3><label class="check"><input id="lookRecent" type="checkbox"> Add a menu with the last 9 games</label></section>
+              <section class="lk"><h3 class="order-sub">Favorites</h3><label class="check"><input id="lookStars" type="checkbox"> Star games on the cabinet, too</label>
+                <p class="muted tiny">The orange button then puts the highlighted game in Favorites or takes it out. The cabinet remembers this itself; it does not come back to this page.</p></section>
+              <section class="lk"><h3 class="order-sub">Settings menu on the cabinet</h3><label class="check"><input id="lookSettings" type="checkbox"> Open it with 2P and Player 2's blue button together, in the menu</label>
+                <p class="muted tiny">Turns animations, the border and music on or off and changes the effect, the border or the theme, right on the cabinet. Puts all theme backgrounds on the USB, about 4 MB. A new look written here takes the place of what was chosen there.</p></section>
             </div>
             <div class="look-panel hidden" data-part="sound">
             <p id="soundKit" class="muted small" style="margin:0 0 12px">The default look keeps its own music and sounds. Click a theme pack to choose others.</p>
             <fieldset id="soundBox" class="sound">
-              <div><h3 class="order-sub">Music</h3>
-                <div class="row-line"><label>Volume <input id="soundVol" type="range" min="0" max="100" step="5" aria-label="Music volume"></label></div>
-                <select id="soundMode" class="sel" style="margin-top:12px" aria-label="What to play"></select>
+              <div class="lk"><div class="lk-head"><h3 class="order-sub">Music</h3><label>Volume <input id="soundVol" type="range" min="0" max="100" step="5" aria-label="Music volume"></label></div>
+                <select id="soundMode" class="sel" aria-label="What to play"></select>
                 <div id="soundSongs"><ol id="soundList" class="song-list"></ol>
                   <select id="soundTune" class="sel" aria-label="Add a song"></select><input id="soundFile" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.opus" multiple class="hidden" aria-label="Songs">
                   <div id="soundSystems" class="hidden"></div>
                   <p class="muted tiny" style="margin:10px 0 0">MP3 songs are copied as they are. Other songs are turned into WAV: mono, up to 4 minutes.</p></div></div>
-              <div><h3 class="order-sub">Sounds</h3>
-                <div class="row-line"><label>Volume <input id="soundFx" type="range" min="0" max="100" step="5" aria-label="Sound volume"></label></div>
+              <div class="lk"><div class="lk-head"><h3 class="order-sub">Button sounds</h3><label>Volume <input id="soundFx" type="range" min="0" max="100" step="5" aria-label="Sound volume"></label></div>
                 <div id="soundEffects" class="sound-effects"></div>
                 <input id="soundOwn" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.opus" class="hidden" aria-label="Sound">
                 <p class="muted tiny" style="margin:10px 0 0">Your own sounds use the first 1.5 seconds of the file.</p></div>
             </fieldset>
             </div>
             <div class="look-panel hidden" data-part="band">
-              <h3 class="order-sub">System band</h3>
-              <p id="bandNone" class="muted small" style="margin:0 0 12px">The default look has no band. Click a theme pack under Look first.</p>
-              <label class="check"><input id="bandOn" type="checkbox"> Show the systems in a band along the top</label>
-              <p class="muted tiny" style="margin:8px 0 0">The band moves along when you change the system. The panel is at the left, the games at the right.</p>
-              <p id="bandKit" class="muted small hidden" style="margin:8px 0 0">With the default picture Sonic is in the panel's place. Choose another background for the panel.</p>
+              <p id="bandNone" class="muted small" style="margin:0">The default look has no band. Click a theme pack under Look first.</p>
+              <section class="lk"><h3 class="order-sub">System band</h3>
+                <label class="check"><input id="bandOn" type="checkbox"> Show the systems in a band along the top</label>
+                <p class="muted tiny">The band moves along when you change the system. The panel is at the left, the games at the right.</p>
+                <p id="bandKit" class="muted small hidden">With the default picture Sonic is in the panel's place. Choose another background for the panel.</p></section>
               <div id="bandTools" class="hidden">
-                <h3 class="order-sub" style="margin-top:22px">Letters</h3>
-                <div class="row-line"><select id="bandFont" class="sel" aria-label="Font"></select><button id="bandFontBtn" class="btn small" type="button">Choose a font file…</button><label class="band-ink">Color <input id="bandInk" type="color"></label></div>
-                <p class="muted tiny" style="margin:8px 0 0">The font is for the names. The color is for the names, the default logos and the icons, not for your own pictures.</p>
-                <label class="check" style="margin-top:12px"><input id="bandTint" type="checkbox"> The border and title take the color of the system</label>
-                <h3 class="order-sub" style="margin-top:22px">Logos, icons and colors</h3>
-                <label class="check" style="margin-bottom:14px"><input id="bandIcons" type="checkbox"> Show an icon beside the logo</label>
-                <p class="muted small" style="margin:0 0 12px">Click a system to change its color, logo, text, icon and background.</p>
-                <div id="bandList" class="band-list"></div>
+                <section class="lk"><h3 class="order-sub">Each system</h3>
+                  <p class="small">Click a system to change its color, logo, text, icon and background.</p>
+                  <div id="bandList" class="band-list"></div>
+                  <label class="check" style="margin-top:14px"><input id="bandIcons" type="checkbox"> Show an icon beside the logo</label>
+                  <div class="row-line" style="margin-top:12px"><button id="bandNext" class="btn small" type="button">Show the next system</button></div></section>
                 <div id="bandPop" class="band-pop" popover role="dialog" aria-labelledby="bandPopName">
                   <h4 id="bandPopName"></h4><canvas width="776" height="96" role="img" aria-label="How it looks when it is open, and beside that when another system is"></canvas>
                   <div class="band-set">
@@ -474,8 +477,15 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
                   <p class="muted tiny" style="margin:12px 0 0">The text is the name on the small blades, and on the open one when it has no logo. No logo leaves only the icon there. A theme pack brings its colors along. Uploads: PNG, SVG, JPG or WebP.</p>
                   <div class="row-line" style="margin-top:14px"><button id="bandPopDone" class="btn small" type="button">Done</button><button id="bandPopReset" class="btn small ghost" type="button">Default for this system</button></div>
                 </div>
-                <div class="row-line" style="margin-top:14px"><button id="bandNext" class="btn small" type="button">Show the next system</button><button id="bandClear" class="btn small ghost" type="button">Default for all systems and letters</button></div>
+                <section class="lk"><h3 class="order-sub">Letters</h3>
+                  <div class="row-line"><select id="bandFont" class="sel" aria-label="Font"></select><button id="bandFontBtn" class="btn small" type="button">Choose a font file…</button><label class="band-ink">Color <input id="bandInk" type="color"></label></div>
+                  <p class="muted tiny">The font is for the names. The color is for the names, the default logos and the icons, not for your own pictures.</p>
+                  <label class="check" style="margin-top:12px"><input id="bandTint" type="checkbox"> The border and title take the color of the system</label>
+                  <div class="row-line" style="margin-top:12px"><button id="bandClear" class="btn small ghost" type="button">Default for all systems and letters</button></div></section>
               </div>
+              <section id="ownLooks" class="lk"><div class="lk-head"><h3 class="order-sub">Backgrounds by system</h3><button id="looksClearBtn" class="btn small ghost" type="button">Same for all</button></div>
+                <p class="small"><span id="looksCount">The same for all</span><span id="looksHow"></span></p>
+                <div id="looksList"></div><input id="backFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" aria-label="Background picture of a system"></section>
               <input id="bandFile" type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp" class="hidden" aria-label="Logo or icon of a system"><input id="bandFontFile" type="file" accept=".ttf,.otf,font/ttf,font/otf" class="hidden" aria-label="Font">
             </div>
           </div>
@@ -563,17 +573,7 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
   </div></div>
 </div><div class="modal-foot"><button id="ctlResetBtn" class="btn ghost" type="button">Back to automatic</button><button id="ctlCancelBtn" class="btn" type="button">Cancel</button><button id="ctlSaveBtn" class="btn primary" type="button">Use these controls</button></div></div></div>
 
-<div id="motionOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="motionTitle"><div class="modal"><div class="modal-head"><h2 id="motionTitle">Animations</h2></div><div class="modal-body">
-  <canvas id="motionCanvas" class="popup-screen" width="1280" height="1024" role="img" aria-label="Preview of the animations"></canvas>
-  <div class="popup-row"><label class="check"><input id="motionDim" type="checkbox"> Dim the other games</label><label class="check"><input id="motionDrift" type="checkbox"> Moving background</label><label class="check" title="The logo of the highlighted game goes slowly up and down. It stands still with Gem."><input id="motionBounce" type="checkbox"> Bouncing logo</label><label class="check">Effect <select id="motionFloat" class="sel" title="What floats over the background"></select></label><label class="check">Border <select id="motionBorder" class="sel" title="The frame of the highlighted game"></select></label></div>
-  <p id="motionNote" class="muted small" style="margin:12px 0 0">Animations may affect menu performance.</p>
-  <p id="motionStill" class="muted small hidden" style="margin:8px 0 0">The preview stands still because animations are turned off in Windows.</p>
-</div><div class="modal-foot"><button id="motionCloseBtn" class="btn primary" type="button">Done</button></div></div></div>
 
-<div id="looksOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="looksTitle"><div class="modal"><div class="modal-head"><h2 id="looksTitle">Looks by system</h2></div><div class="modal-body">
-  <p class="muted small" style="margin:0 0 12px">Give a menu its own theme pack, or a background picture of your own; that keeps the colors of the rest. Open the menu in step 4 to see it in the preview.</p>
-  <div id="looksList"></div><input id="backFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" aria-label="Background picture of a system">
-</div><div class="modal-foot"><button id="looksClearBtn" class="btn ghost" type="button">Same for all</button><button id="looksCloseBtn" class="btn primary" type="button">Done</button></div></div></div>
 
 <div id="introOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="introTitle"><div class="modal"><div class="modal-head"><h2 id="introTitle">Intro video</h2></div><div class="modal-body">
   <video id="introFilm" class="popup-screen hidden" controls muted playsinline preload="metadata" aria-label="The intro video"></video><div id="introNone" class="look-none" style="min-height:150px;margin-bottom:14px">No video yet</div>
@@ -7123,19 +7123,18 @@ function paintLook(x,k,t=null){
 // One loop for both previews, about 30 pictures a second, only while one of them is on the screen.
 function moveLook(t){
   LOOK.frame=0;const k=LOOK.layers;if(!k||!$('lookBox').open||!LOOK.now||motionNow().level==='off'||stillLook.matches)return;LOOK.frame=requestAnimationFrame(moveLook);if(t-LOOK.last<30)return;LOOK.last=t;
-  const c=popupOpen('motionOverlay')?$('motionCanvas'):LOOK.card||LOOK.demo&&!k.show?null:$('lookCanvas'),r=c?.getBoundingClientRect();if(!c||c.width!==k.W||c.height!==k.H||r.bottom<0||r.top>innerHeight)return;
+  const c=LOOK.card||LOOK.demo&&!k.show?null:$('lookCanvas'),r=c?.getBoundingClientRect();if(!c||c.width!==k.W||c.height!==k.H||r.bottom<0||r.top>innerHeight)return;
   paintLook(c.getContext('2d'),k,t);c.dataset.moves=++LOOK.moves;
 }
 function startMotion(){
   const key=`${motionNow().level} ${ARRANGE.tab||''}`;if(LOOK.moving!==key){LOOK.moving=key;LOOK.born=performance.now()}
-  if(popupOpen('motionOverlay')&&LOOK.layers){const c=$('motionCanvas');c.width=LOOK.layers.W;c.height=LOOK.layers.H;paintLook(c.getContext('2d'),LOOK.layers)}
   if(!LOOK.frame&&motionNow().level!=='off')LOOK.frame=requestAnimationFrame(moveLook);
 }
-function setMotion(change){if(!LOOK.now)return;LOOK.anim=motionClean({...motionNow(),...change});setLook({...LOOK.now})}
+function setMotion(change){if(!LOOK.now)return;if(LOOK.card)hideLookCard();LOOK.anim=motionClean({...motionNow(),...change});setLook({...LOOK.now})}
 // The intro video. LOOK.video: a new one, not written yet. LOOK.film: the stick has one.
 const introHave=()=>!!LOOK.video||LOOK.film&&LOOK.now?.intro!=null;
 function showMotion(){
-  const l=LOOK.now,a=motionNow(),have=!!l&&introHave();$('lookMotion').value=a.level;$('lookMotion').disabled=$('motionBtn').disabled=$('lookIntro').disabled=$('introBtn').disabled=!l;$('motionFloat').value=a.float;$('motionFloat').disabled=$('motionDrift').disabled=$('motionBorder').disabled=a.level==='off';$('motionBorder').value=a.border||'none';$('motionBounce').disabled=a.level==='off'||a.float==='gem';$('motionBounce').checked=a.bounce!==false;$('motionDim').checked=a.dim;$('motionDrift').checked=a.drift;$('motionNote').textContent=a.float!=='gem'?'Animations may affect menu performance. Gem is the lightest one.':a.drift||a.border?`Gem is light only without the ${[a.drift&&'moving background',a.border&&'border effect'].filter(Boolean).join(' and the ')}.`:'Gem is the lightest animation: only the sparkles move.';
+  const l=LOOK.now,a=motionNow(),have=!!l&&introHave();$('lookMotion').value=a.level;$('lookMotion').disabled=$('lookIntro').disabled=$('introBtn').disabled=!l;$('motionFloat').value=a.float;$('motionDim').disabled=!l;$('motionFloat').disabled=$('motionDrift').disabled=$('motionBorder').disabled=!l||a.level==='off';$('motionBorder').value=a.border||'none';$('motionBounce').disabled=!l||a.level==='off'||a.float==='gem';$('motionBounce').checked=a.bounce!==false;$('motionDim').checked=a.dim;$('motionDrift').checked=a.drift;$('motionNote').textContent=a.float!=='gem'?'Animations may affect menu performance. Gem is the lightest one.':a.drift||a.border?`Gem is light only without the ${[a.drift&&'moving background',a.border&&'border effect'].filter(Boolean).join(' and the ')}.`:'Gem is the lightest animation: only the sparkles move.';
   $('motionStill').classList.toggle('hidden',!stillLook.matches);$('lookIntro').checked=l?.intro===true;$('introBtn').textContent=have?'Video…':'Choose video…';$('introRemoveBtn').classList.toggle('hidden',!have);$('introPickBtn').textContent=have?'Choose another video…':'Choose a video…';
   $('introFilm').classList.toggle('hidden',!have);$('introNone').classList.toggle('hidden',have);
 }
@@ -7168,12 +7167,12 @@ $('lookMotion').innerHTML=MOTION.map(([k,t])=>`<option value="${k}">${esc(t)}</o
 $('lookMotion').addEventListener('change',e=>setMotion({level:e.target.value}));// Gem is light only while nothing else moves: it turns the moving background off, and another choice turns it on again.
 $('motionFloat').addEventListener('change',e=>{const v=e.target.value,was=motionNow(),off=v==='gem'&&was.drift,back=was.float==='gem'&&v!=='gem'&&LOOK.stilled;LOOK.stilled=off;setMotion({float:v,...(off?{drift:false}:back?{drift:true}:{})})});$('motionDim').addEventListener('change',e=>setMotion({dim:e.target.checked}));$('motionDrift').addEventListener('change',e=>{LOOK.stilled=false;setMotion({drift:e.target.checked})});
 $('motionBorder').innerHTML=BORDERS.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('');$('motionBorder').addEventListener('change',e=>setMotion({border:e.target.value}));$('motionBounce').addEventListener('change',e=>setMotion({bounce:e.target.checked}));
-$('motionBtn').addEventListener('click',()=>{hideLookCard();openPopup('motionOverlay','motionDim');startMotion()});stillLook.addEventListener('change',()=>{showMotion();drawLook()});
+stillLook.addEventListener('change',()=>{showMotion();drawLook()});
 $('lookIntro').addEventListener('change',e=>{if(e.target.checked&&!introHave()){e.target.checked=false;openIntro();return}setIntro(e.target.checked)});
 $('introBtn').addEventListener('click',openIntro);$('introPickBtn').addEventListener('click',()=>$('introFile').click());
 $('introFile').addEventListener('change',e=>{const f=e.target.files?.[0];e.target.value='';if(f&&LOOK.now)takeFilm(f)});
 $('introRemoveBtn').addEventListener('click',()=>{LOOK.video=null;LOOK.introNote='';setIntro(null);showFilm();$('introPickBtn').focus()});
-for(const [id,b] of [['motionOverlay','motionCloseBtn'],['introOverlay','introCloseBtn'],['looksOverlay','looksCloseBtn']]){$(b).addEventListener('click',()=>closePopup(id));$(id).addEventListener('keydown',e=>{if(e.key==='Escape')closePopup(id)})}
+for(const [id,b] of [['introOverlay','introCloseBtn']]){$(b).addEventListener('click',()=>closePopup(id));$(id).addEventListener('keydown',e=>{if(e.key==='Escape')closePopup(id)})}
 
 // Attract mode, Recently played, stars and looks by system: choices of their own, too.
 const moreNow=()=>LOOK.now?.more||{};
@@ -7185,8 +7184,10 @@ const systemLookOptions=folder=>{const now=moreNow().looks?.[folder]||'',mine=LO
 const UPLOAD_ICON=$('bandPop').querySelector('.band-pick svg').outerHTML;
 function showMore(){
   const l=LOOK.now,m=moreNow(),systems=lookSystems(),own=systems.filter(x=>m.looks?.[x.folder]),mine=m.looks?.[lookFolder()];
-  $('lookAttract').value=String(m.attract||0);$('lookAttractMove').checked=!!m.move;$('lookAttractMove').disabled=!l||!m.attract;$('attractNote').textContent=`Shows your games one by one when nobody plays.${!m.move?'':!l||!floatOf(l)?' No background animation is on: turn one on under Animations.':' The animation keeps the cabinet busy the whole time.'}`;$('lookRecent').checked=!!m.recent;$('lookStars').checked=!!m.stars;$('lookSettings').checked=!!m.settings;for(const id of ['lookAttract','lookRecent','lookStars','lookSettings'])$(id).disabled=!l;$('attractBtn').disabled=!l||!m.attract;$('looksBtn').disabled=!l||!systems.length;
-  $('looksCount').textContent=own.length?`${own.length} with ${own.length===1?'its':'their'} own look`:'The same for all';$('lookOwnNote').classList.toggle('hidden',!mine);$('lookOwnNote').textContent=mine?`This menu has its own look: ${LOOK_OWN.test(mine)?'your own picture':mine}. Change it under Looks by system.`:'';
+  $('lookAttract').value=String(m.attract||0);$('lookAttractMove').checked=!!m.move;$('lookAttractMove').disabled=!l||!m.attract;$('attractNote').textContent=`Shows your games one by one when nobody plays.${!m.move?'':!l||!floatOf(l)?' No background animation is on: choose an effect above.':' The animation keeps the cabinet busy the whole time.'}`;$('lookRecent').checked=!!m.recent;$('lookStars').checked=!!m.stars;$('lookSettings').checked=!!m.settings;for(const id of ['lookAttract','lookRecent','lookStars','lookSettings'])$(id).disabled=!l;$('attractBtn').disabled=!l||!m.attract;for(const p of $('lookBox').querySelectorAll('.look-first'))p.classList.toggle('hidden',!!l);
+  $('looksCount').textContent=own.length?`${own.length} with ${own.length===1?'its':'their'} own look`:'The same for all';$('lookOwnNote').classList.toggle('hidden',!mine);$('lookOwnNote').textContent=mine?`This menu has its own look: ${LOOK_OWN.test(mine)?'your own picture':mine}. Change it under Systems.`:'';
+  // With the band on, the background is one of the choices of a system in the band; without it every system has its line here.
+  const inBand=!!bandNow().on;$('ownLooks').classList.toggle('hidden',!l||inBand&&!own.length);$('looksClearBtn').classList.toggle('hidden',!own.length);$('looksClearBtn').disabled=!l;$('looksList').classList.toggle('hidden',inBand);$('looksHow').textContent=!systems.length?'. No menu has games yet.':inBand?'. Click a system above to give it its own.':'. Give a menu its own theme pack, or a picture of yours; that keeps the colors of the rest.';
   $('looksList').innerHTML=systems.map(x=>`<div class="look-sys"><label><b>${esc(x.label)}</b><select class="sel" data-system="${esc(x.folder)}">${systemLookOptions(x.folder)}</select></label><button class="btn small band-pick" type="button" data-back="${esc(x.folder)}" title="Upload your own background for ${esc(x.label)}…" aria-label="Upload your own background for ${esc(x.label)}">${UPLOAD_ICON}</button></div>`).join('');
 }
 $('lookAttract').innerHTML=ATTRACT.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
@@ -7341,13 +7342,14 @@ $('bandPopDone').addEventListener('click',closeBandPop);$('bandPopReset').addEve
 $('bandFile').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f||!LOOK.now)return;try{await takeBandPicture(BAND.folder,f,BAND.kind)}catch{toast('That file could not be read as a picture. Try a PNG, SVG or JPG.')}});
 
 // The parts of the look: one is open, the preview stays beside it.
-$('lookTabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;for(const x of $('lookTabs').children)x.setAttribute('aria-selected',String(x===b));for(const p of $('lookBox').querySelectorAll('.look-panel'))p.classList.toggle('hidden',p.dataset.part!==b.dataset.part)});
+function showLookTab(b){for(const x of $('lookTabs').children){x.setAttribute('aria-selected',String(x===b));x.tabIndex=x===b?0:-1}for(const p of $('lookBox').querySelectorAll('.look-panel'))p.classList.toggle('hidden',p.dataset.part!==b.dataset.part)}
+$('lookTabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)showLookTab(b)});
+$('lookTabs').addEventListener('keydown',e=>{const step={ArrowRight:1,ArrowLeft:-1}[e.key],b=[...$('lookTabs').children],i=b.indexOf(e.target.closest('.tab'));if(!step||i<0)return;e.preventDefault();const n=b[(i+step+b.length)%b.length];showLookTab(n);n.focus()});
 $('attractBtn').addEventListener('click',()=>{const on=!!LOOK.demo;hideLookCard();if(on){drawLook();return}if(!nextDemo()){toast('This menu has no games to show. Open another one in step 4.');return}$('attractBtn').setAttribute('aria-pressed','true');LOOK.demoTimer=setInterval(nextDemo,4000);$('lookCanvas').scrollIntoView?.({block:'nearest'})});
-$('looksBtn').addEventListener('click',()=>openPopup('looksOverlay','looksCloseBtn'));
 $('looksList').addEventListener('change',e=>{const k=e.target.dataset.system;setSystemLook(k,e.target.value);for(const s of $('looksList').querySelectorAll('select'))if(s.dataset.system===k)s.focus()});
 for(const id of ['looksList','bandPop'])$(id).addEventListener('click',e=>{const pick=e.target.closest('[data-back]');if(pick){BACKS.folder=pick.dataset.back||BAND.open;$('backFile').click()}});
 $('backFile').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f||!LOOK.now)return;try{await takeBack(BACKS.folder,f)}catch{toast('That file could not be read as a picture. Try a PNG, SVG or JPG.')}});
-$('looksClearBtn').addEventListener('click',()=>{setMore({looks:{}});$('looksCloseBtn').focus()});
+$('looksClearBtn').addEventListener('click',()=>{setMore({looks:{}});($('looksList').querySelector('select:not(:disabled)')?.checkVisibility()?$('looksList').querySelector('select'):$('lookTab-band')).focus()});
 
 // Whether a game on the stick has a control picture made by this manager.
 async function hasOurPanels(root){
