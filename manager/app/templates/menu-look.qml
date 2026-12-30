@@ -1,6 +1,6 @@
 // SonicRetroARCH menu look: written by the game manager (step 4, Menu look). Change it there: this file is replaced each time.
 // look: {}
-// version: 11
+// version: 12
 // The menu file that was here before is kept beside this one as theme-before-look.txt.
 import QtQuick 2.12
 import QtMultimedia 5.9
@@ -233,7 +233,7 @@ FocusScope {
             return;
         var old = recorded("sraRecent", []);
         var list = [[key, collection.shortName, gameIndex]];
-        for (var i = 0; i < old.length && list.length < 9; i++) {
+        for (var i = 0; i < old.length && list.length < 16; i++) {
             if (old[i][0] !== key)
                 list.push(old[i]);
             else if (collection.shortName === "sra-recent")

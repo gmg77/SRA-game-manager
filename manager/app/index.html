@@ -432,7 +432,7 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
             </div>
             <div class="look-panel hidden" data-part="extras">
               <p class="look-first muted small hidden" style="margin:0">The default look has no extras. Click a theme pack under Look first.</p>
-              <section class="lk"><h3 class="order-sub">Recently played</h3><label class="check"><input id="lookRecent" type="checkbox"> Add a menu with the last 9 games</label></section>
+              <section class="lk"><h3 class="order-sub">Recently played</h3><label class="check"><input id="lookRecent" type="checkbox"> Add a menu with the last 16 games</label></section>
               <section class="lk"><h3 class="order-sub">Favorites</h3><label class="check"><input id="lookStars" type="checkbox"> Star games on the cabinet, too</label>
                 <p class="muted tiny">The orange button then puts the highlighted game in Favorites or takes it out. The cabinet remembers this itself; it does not come back to this page.</p></section>
               <section class="lk"><h3 class="order-sub">Settings menu on the cabinet</h3><label class="check"><input id="lookSettings" type="checkbox"> Open it with 2P and Player 2's blue button together, in the menu</label>
@@ -4608,7 +4608,7 @@ async function writeOrderPart(root,folders){
 // theme-before-look.txt and put back by "Put the default look back". The look itself is a line in theme.qml, so there is one thing to read.
 const LOOK_MARK='// SonicRetroARCH menu look:',LOOK_BEFORE='theme-before-look.txt',LOOK_PICTURE='sra-background.jpg',KIT_PICTURE='local_sonic_bg.png';
 // The "// version:" line of menu-look.qml. A stick with a lower one gets the new file at the next write, with the same look.
-const LOOK_VERSION=11,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
+const LOOK_VERSION=12,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
 const LOOK_SONIC=[['Sonic',{main:'#0e4aa3',high:'#ffd21f',bar:'#f5a81c',back:'kit'}],
   ['Shadow',{main:'#1d1518',high:'#ff4338',bar:'#8f1414',back:'bolts'}],
   ['Super',{main:'#6b4300',high:'#ffe45c',bar:'#c98a00',back:'burst'}],

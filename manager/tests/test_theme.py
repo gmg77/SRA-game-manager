@@ -92,6 +92,8 @@ class MenuLookTest(unittest.TestCase):
     def test_the_page_knows_the_version_of_the_menu_file(self):
         """Raise both when menu-look.qml changes in a way that sticks with an older one need."""
         self.assertEqual(re.search(r"^// version: (\d+)$", self.menu, re.M)[1], re.search(r"const LOOK_VERSION=(\d+)", self.page)[1])
+        # Recently played: the page says how many games it has.
+        self.assertEqual(re.search(r"old\.length && list\.length < (\d+)", self.menu)[1], re.search(r"Add a menu with the last (\d+) games", self.page)[1])
 
     def test_the_drawn_effects_are_the_same_in_the_page_and_the_menu(self):
         def code(text, start, end):
