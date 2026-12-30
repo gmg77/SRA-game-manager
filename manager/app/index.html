@@ -433,6 +433,8 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
             <div class="look-panel hidden" data-part="extras">
               <p class="look-first muted small hidden" style="margin:0">The default look has no extras. Click a theme pack under Theme first.</p>
               <section class="lk"><h3 class="order-sub">Recently played</h3><label class="check"><input id="lookRecent" type="checkbox"> Add a menu with the last 16 games</label></section>
+              <section class="lk"><h3 class="order-sub">Game stats</h3><div class="lk-checks" id="lookStats"><label class="check"><input id="statPlays" type="checkbox" data-stat="plays"> Play count</label><label class="check"><input id="statTime" type="checkbox" data-stat="time"> Play time</label><label class="check"><input id="statLast" type="checkbox" data-stat="last"> Last played</label></div>
+                <p id="statsNote" class="muted tiny"></p><button id="statsZeroBtn" class="btn small" type="button" style="margin-top:10px">Start again at zero</button></section>
               <section class="lk"><h3 class="order-sub">Favorites</h3><label class="check"><input id="lookStars" type="checkbox"> Star games on the cabinet, too</label>
                 <p class="muted tiny">The orange button then puts the highlighted game in Favorites or takes it out. The cabinet remembers this itself; it does not come back to this page.</p></section>
               <section class="lk"><h3 class="order-sub">Settings menu on the cabinet</h3><label class="check"><input id="lookSettings" type="checkbox"> Open it with 2P and Player 2's blue button together, in the menu</label>
@@ -4608,7 +4610,7 @@ async function writeOrderPart(root,folders){
 // theme-before-look.txt and put back by "Put the default look back". The look itself is a line in theme.qml, so there is one thing to read.
 const LOOK_MARK='// SonicRetroARCH menu look:',LOOK_BEFORE='theme-before-look.txt',LOOK_PICTURE='sra-background.jpg',KIT_PICTURE='local_sonic_bg.png';
 // The "// version:" line of menu-look.qml. A stick with a lower one gets the new file at the next write, with the same look.
-const LOOK_VERSION=14,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
+const LOOK_VERSION=15,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
 const LOOK_SONIC=[['Sonic',{main:'#0e4aa3',high:'#ffd21f',bar:'#f5a81c',back:'kit'}],
   ['Shadow',{main:'#1d1518',high:'#ff4338',bar:'#8f1414',back:'bolts'}],
   ['Super',{main:'#6b4300',high:'#ffe45c',bar:'#c98a00',back:'burst'}],
@@ -4651,8 +4653,10 @@ function motionClean(a){if(!a||typeof a!=='object')return null;const out={level:
 // A look by system is the name of a theme pack, or "own-<number>": a background picture of the user's, with the colors of the main look.
 const LOOK_OWN=/^own-[0-9a-f]{8}$/;
 const ATTRACT=[[0,'Off'],[2,'After 2 minutes'],[5,'After 5 minutes'],[10,'After 10 minutes']],LOOK_PACK_FILE=/^sra-look-[a-z0-9-]+\.jpg$/,packFile=name=>`sra-look-${name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.jpg`,packNamed=name=>LOOK_PACKS.find(([n])=>n===name)?.[1];
+// Game stats below the side panel. from: written new by "Start again at zero", so that the cabinet drops what it has counted.
+const STATS=['plays','time','last'];
 function moreClean(m){
-  if(!m||typeof m!=='object')return null;const looks=Object.fromEntries(Object.entries(m.looks||{}).filter(([k,n])=>/^[\w.-]+$/.test(k)&&(packNamed(n)||LOOK_OWN.test(n))).sort(([a],[b])=>a<b?-1:1)),out={...(ATTRACT.some(([v])=>v&&v===m.attract)?{attract:m.attract,...(m.move===true?{move:true}:{})}:{}),...(m.recent===true?{recent:true}:{}),...(m.stars===true?{stars:true}:{}),...(m.settings===true?{settings:true}:{}),...(Object.keys(looks).length?{looks}:{})};
+  if(!m||typeof m!=='object')return null;const looks=Object.fromEntries(Object.entries(m.looks||{}).filter(([k,n])=>/^[\w.-]+$/.test(k)&&(packNamed(n)||LOOK_OWN.test(n))).sort(([a],[b])=>a<b?-1:1)),stats=STATS.filter(k=>Array.isArray(m.stats)&&m.stats.includes(k)),out={...(ATTRACT.some(([v])=>v&&v===m.attract)?{attract:m.attract,...(m.move===true?{move:true}:{})}:{}),...(m.recent===true?{recent:true}:{}),...(m.stars===true?{stars:true}:{}),...(m.settings===true?{settings:true}:{}),...(stats.length?{stats,...(/^[a-z0-9]{1,12}$/.test(m.from)?{from:m.from}:{})}:{}),...(Object.keys(looks).length?{looks}:{})};
   return Object.keys(out).length?out:null;
 }
 // The look a menu of the cabinet has: its own theme pack, or the one for all. The side panel has no room beside the kit's Sonic.
@@ -4760,7 +4764,7 @@ function lookTheme(template,look,more){
     +`    property string lookPicture: "assets/${l.back==='kit'?KIT_PICTURE:LOOK_PICTURE}"\n    property real lookLeft: ${lookLeft(l)}\n    property bool lookPictureLeft: ${l.back==='kit'}\n    property bool lookSide: ${!!l.side}\n`+soundLines(l.sound)
     +`    property bool motion: ${l.anim?.level==='on'}\n    property bool dimOthers: ${!!l.anim?.dim}\n    property bool drift: ${l.anim?.drift!==false}\n    property string border: "${l.anim?.border||''}"\n    property bool bounce: ${l.anim?.bounce!==false}\n    property string floating: "${l.more?.settings?floatChosen(l):floatOf(l)}"\n    property string introVideo: "${l.intro?`assets/${LOOK_INTRO}`:''}"\n`
     +`    property int cols: ${colsOf(gridOf(l))}\n    property int perPage: ${colsOf(gridOf(l))*rowsOf(gridOf(l))}\n`+bandLines(l,more)
-    +`    property int attractAfter: ${(l.more?.attract||0)*60000}\n    property bool attractMoves: ${!!l.more?.move}\n    property bool recents: ${!!l.more?.recent}\n    property bool starring: ${!!l.more?.stars}\n    property var systemLooks: (${JSON.stringify(Object.fromEntries(Object.entries(l.more?.looks||{}).map(([k,n])=>[k,lookRow(lookOf(l,k),n)])))})\n`+settingsLines(l);
+    +`    property int attractAfter: ${(l.more?.attract||0)*60000}\n    property bool attractMoves: ${!!l.more?.move}\n    property bool recents: ${!!l.more?.recent}\n    property bool starring: ${!!l.more?.stars}\n    property var gameStats: (${JSON.stringify(l.more?.stats||[])})\n    property string statsFrom: "${l.more?.from||''}"\n    property var systemLooks: (${JSON.stringify(Object.fromEntries(Object.entries(l.more?.looks||{}).map(([k,n])=>[k,lookRow(lookOf(l,k),n)])))})\n`+settingsLines(l);
   if(!t.startsWith(LOOK_MARK)||a<0||b<a||!t.includes('\n// look: {}\n')||!t.includes('    // CONTROL-CARD\n')||!t.includes('        // CONTROL-CARD-KEY\n'))throw new Error('The menu look file of this manager is damaged. Download the manager again.');
   return (t.slice(0,a)+'    // look start\n'+mine+t.slice(b)).replace('\n// look: {}\n',()=>`\n// look: ${JSON.stringify(l)}\n`)
     .replace('        // CONTROL-CARD-KEY\n',()=>`${THEME_KEY_LINE}\n`).replace('    // CONTROL-CARD\n',()=>`${THEME_BLOCK.join('\n')}\n`);
@@ -5448,6 +5452,11 @@ async function drawLook(){
       if(about.text)block(about.text,y+16*u,19*u,ink,Math.max(0,Math.floor((py+h-m-y-16*u)/(19*u*1.17))),{});
     }
   }
+  // The game stats, with example numbers.
+  if(l.side&&l.more?.stats&&page.length){
+    const px=W*.028,w=W*.335-px-9*u,h=62*u,py=H-bar-7*u-h,wide=(t,size)=>{x.font=`700 ${size}px ${sans}`;return x.measureText(t).width},cells=l.more.stats.map(k=>{const t=statText(k,[12,12000,4],5),low=statName(k),a=28*u+wide(t,21*u);return {k,t,low,a,w:Math.max(a,wide(low,13*u)+low.length*.6*u)}}),gap=(w-cells.reduce((n,c)=>n+c.w,0))/cells.length;round(px,py,w,h,14*u,l.main,l.high,2*u,.86);let cx=px;
+    for(const [i,c] of cells.entries()){const mid=cx+(c.w+gap)/2;if(i){x.globalAlpha=.45;x.fillStyle=l.high;x.fillRect(cx,py+h*.22,1.5*u,h*.56);x.globalAlpha=1}x.save();x.translate(mid-c.a/2,py+9*u);statSign(x,22*u,c.k,l.high);x.restore();text(c.t,mid-c.a/2+28*u,py+20*u,21*u,ink);x.letterSpacing=`${.6*u}px`;text(c.low,mid,py+h-15*u,13*u,l.high,{align:'center'});x.letterSpacing='0px';cx+=c.w+gap}
+  }
   const ty=H-bar-38*u,pages=Math.ceil(show.total/per),count=show.total?`GAME ${LOOK.sel+1} / ${show.total}${pages>1?`   PAGE 1 / ${pages}`:''}`:'NO GAMES HERE YET';
   text(count,W-45*u,ty,18*u,'#fff',{align:'right',line:true});const cwid=x.measureText(count).width;if(page.length)text(page[LOOK.sel].item.title,left+9*u,ty,30*u,l.high,{max:wide-cwid-40*u,line:true});
   x.fillStyle=l.bar;x.fillRect(0,H-bar,W,bar);x.fillStyle=l.high;x.fillRect(0,H-bar,W,5*u);
@@ -5680,6 +5689,73 @@ function speedLines(x,l,t,W,room,u,some,from,to,front){
   }
   x.globalAlpha=1;
 }
+// Game stats: from here to the line "End of the game stats" the page and the cabinet's menu have the same code; a test compares them.
+// The signs: "plays" is a joystick, "time" a clock and "last" a calendar with a tick. s: how wide.
+function statSign(c, s, kind, color) {
+    c.save();
+    c.scale(s / 24, s / 24);
+    c.strokeStyle = color;
+    c.fillStyle = color;
+    c.lineWidth = 2.2;
+    c.lineCap = "round";
+    c.lineJoin = "round";
+    c.beginPath();
+    if (kind === "plays") {
+        c.arc(12, 5.6, 4, 0, 2 * Math.PI);
+        c.fill();
+        c.beginPath();
+        c.moveTo(12, 9);
+        c.lineTo(12, 15.5);
+        c.moveTo(4, 20.6);
+        c.lineTo(4, 18.4);
+        c.quadraticCurveTo(4, 15.8, 6.6, 15.8);
+        c.lineTo(17.4, 15.8);
+        c.quadraticCurveTo(20, 15.8, 20, 18.4);
+        c.lineTo(20, 20.6);
+        c.closePath();
+    } else if (kind === "time") {
+        c.arc(12, 12, 9, 0, 2 * Math.PI);
+        c.moveTo(12, 6.8);
+        c.lineTo(12, 12);
+        c.lineTo(15.6, 14.2);
+    } else {
+        c.moveTo(6, 5);
+        c.lineTo(18, 5);
+        c.quadraticCurveTo(20.5, 5, 20.5, 7.5);
+        c.lineTo(20.5, 18);
+        c.quadraticCurveTo(20.5, 20.5, 18, 20.5);
+        c.lineTo(6, 20.5);
+        c.quadraticCurveTo(3.5, 20.5, 3.5, 18);
+        c.lineTo(3.5, 7.5);
+        c.quadraticCurveTo(3.5, 5, 6, 5);
+        c.moveTo(8, 2.8);
+        c.lineTo(8, 6.6);
+        c.moveTo(16, 2.8);
+        c.lineTo(16, 6.6);
+        c.moveTo(8.2, 13.2);
+        c.lineTo(11, 16);
+        c.lineTo(16, 10.6);
+    }
+    c.stroke();
+    c.restore();
+}
+// What stands beside a sign. one: [plays, seconds, visit]. A visit is one time the cabinet was switched on: its clock starts at the same day each
+// time, so there are no dates.
+function statText(kind, one, visit) {
+    if (kind === "plays")
+        return "" + one[0];
+    if (kind === "time") {
+        var minutes = Math.floor(one[1] / 60), hours = Math.floor(minutes / 60);
+        return minutes < 1 ? "< 1 m" : hours < 1 ? minutes + " m" : hours > 99 ? hours + " h" : hours + " h " + (minutes % 60) + " m";
+    }
+    var ago = visit - one[2];
+    return ago < 1 ? "Today" : ago < 2 ? "Last visit" : ago > 99 ? "Long ago" : ago + " visits ago";
+}
+function statName(kind) {
+    return kind === "plays" ? "PLAYS" : kind === "time" ? "PLAY TIME" : "LAST PLAYED";
+}
+// End of the game stats.
+
 // Arcade buttons: from here to the line "End of the arcade buttons" the page and the cabinet's menu have the same code; a test compares them.
 // A push button of the control panel, s wide, seen from above: a round ring with a glint at each side, a dark gap, and a cap that shows a window.
 function arcadeButton(c, x, y, s, name) {
@@ -7249,12 +7325,19 @@ const systemLookOptions=folder=>{const now=moreNow().looks?.[folder]||'',mine=LO
 const UPLOAD_ICON=$('bandPop').querySelector('.band-pick svg').outerHTML;
 function showMore(){
   const l=LOOK.now,m=moreNow(),systems=lookSystems(),own=systems.filter(x=>m.looks?.[x.folder]),mine=m.looks?.[lookFolder()];
-  $('lookAttract').value=String(m.attract||0);$('lookAttractMove').checked=!!m.move;$('lookAttractMove').disabled=!l||!m.attract;$('attractNote').textContent=`Shows your games one by one when nobody plays.${!m.move?'':!l||!floatOf(l)?' No background animation is on: choose an effect above.':' The animation keeps the cabinet busy the whole time.'}`;$('lookRecent').checked=!!m.recent;$('lookStars').checked=!!m.stars;$('lookSettings').checked=!!m.settings;for(const id of ['lookAttract','lookRecent','lookStars','lookSettings'])$(id).disabled=!l;$('attractBtn').disabled=!l||!m.attract;for(const p of $('lookBox').querySelectorAll('.look-first'))p.classList.toggle('hidden',!!l);
+  $('lookAttract').value=String(m.attract||0);$('lookAttractMove').checked=!!m.move;$('lookAttractMove').disabled=!l||!m.attract;$('attractNote').textContent=`Shows your games one by one when nobody plays.${!m.move?'':!l||!floatOf(l)?' No background animation is on: choose an effect above.':' The animation keeps the cabinet busy the whole time.'}`;$('lookRecent').checked=!!m.recent;$('lookStars').checked=!!m.stars;$('lookSettings').checked=!!m.settings;showStats(l,m);for(const id of ['lookAttract','lookRecent','lookStars','lookSettings'])$(id).disabled=!l;$('attractBtn').disabled=!l||!m.attract;for(const p of $('lookBox').querySelectorAll('.look-first'))p.classList.toggle('hidden',!!l);
   $('looksCount').textContent=own.length?`${own.length} with ${own.length===1?'its':'their'} own look`:'The same for all';$('lookOwnNote').classList.toggle('hidden',!mine);$('lookOwnNote').textContent=mine?`This menu has its own look: ${LOOK_OWN.test(mine)?'your own picture':mine}. Change it under Systems.`:'';
   // With the band on, the background is one of the choices of a system in the band; without it every system has its line here.
   const inBand=!!bandNow().on;$('ownLooks').classList.toggle('hidden',!l||inBand&&!own.length);$('looksClearBtn').classList.toggle('hidden',!own.length);$('looksClearBtn').disabled=!l;$('looksList').classList.toggle('hidden',inBand);$('looksHow').textContent=!systems.length?'. No menu has games yet.':inBand?'. Click a system above to give it its own.':'. Give a menu its own theme pack, or a picture of yours; that keeps the colors of the rest.';
   $('looksList').innerHTML=systems.map(x=>`<div class="look-sys"><label><b>${esc(x.label)}</b><select class="sel" data-system="${esc(x.folder)}">${systemLookOptions(x.folder)}</select></label><button class="btn small band-pick" type="button" data-back="${esc(x.folder)}" title="Upload your own background for ${esc(x.label)}…" aria-label="Upload your own background for ${esc(x.label)}">${UPLOAD_ICON}</button></div>`).join('');
 }
+function showStats(l,m){
+  const on=m.stats||[];for(const b of $('lookStats').querySelectorAll('input')){b.checked=on.includes(b.dataset.stat);b.disabled=!l||l.back==='kit'}
+  $('statsNote').textContent=l?.back==='kit'?'They stand below the side panel, and the Sonic pack has none. Choose another theme pack.':on.length&&!l?.side?'They stand below the side panel, which is off. Turn it on under Theme.':`A small panel below the side panel.${on.length?' The preview shows example numbers.':''} The cabinet counts from now on. It has no calendar, so "last played" says how many visits ago; a visit is one time you switched it on.`;
+  const zero=m.from&&m.from!==LOOK.saved?.more?.from&&LOOK.saved?.more?.stats;$('statsZeroBtn').disabled=!l||!on.length||!!zero;$('statsZeroBtn').textContent=zero?'Starts at zero after Write to USB':'Start again at zero';
+}
+$('lookStats').addEventListener('change',e=>{const k=e.target.dataset.stat,was=moreNow().stats||[],stats=e.target.checked?[...was,k]:was.filter(x=>x!==k);if(!was.length&&stats.length)LOOK.side=true;setMore({stats})});
+$('statsZeroBtn').addEventListener('click',()=>setMore({from:Date.now().toString(36)}));
 $('lookAttract').innerHTML=ATTRACT.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
 $('lookAttract').addEventListener('change',e=>setMore({attract:+e.target.value}));$('lookAttractMove').addEventListener('change',e=>setMore({move:e.target.checked}));$('lookRecent').addEventListener('change',e=>setMore({recent:e.target.checked}));$('lookStars').addEventListener('change',e=>setMore({stars:e.target.checked}));$('lookSettings').addEventListener('change',e=>setMore({settings:e.target.checked}));
 // The band with the systems along the top: made in step 5, Systems. pics: pictures of the user's that are not on the stick yet, by their name; fonts the same. kind: what the next chosen file is for, the logo or the icon.

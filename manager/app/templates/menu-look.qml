@@ -1,6 +1,6 @@
 // SonicRetroARCH menu look: written by the game manager (step 4, Menu look). Change it there: this file is replaced each time.
 // look: {}
-// version: 14
+// version: 15
 // The menu file that was here before is kept beside this one as theme-before-look.txt.
 import QtQuick 2.12
 import QtMultimedia 5.9
@@ -42,6 +42,9 @@ FocusScope {
     property bool attractMoves: false
     property bool recents: false
     property bool starring: false
+    // Game stats below the side panel: which ones, of "plays", "time" and "last". statsFrom: another word here starts them again at zero.
+    property var gameStats: []
+    property string statsFrom: ""
     property var systemLooks: ({})
     // The systems in a band along the top. Of each: [name, color, highlight or "", logo or "", whether its name stands beside that logo, icon or "", whether the open one shows the icon alone].
     // "menu-" is for the menus of the player's own and "" for a system the manager does not know; without a name it is the menu's own.
@@ -407,6 +410,7 @@ FocusScope {
             return;
         rememberNow();
         recordPlay();
+        countPlay();
         // It is the first game there when the player comes back.
         if (menusOld && collection.shortName === "sra-recent")
             api.memory.set("sraGame", 0);
@@ -425,6 +429,94 @@ FocusScope {
 
     // Time for the sound before the game takes over.
     Timer { id: startDelay; interval: 400; onTriggered: root.starting.launch() }
+
+    // Game stats. Pegasus stops its own play time on Android as soon as a game has started, so the menu counts: from the start of a game until the
+    // menu is back in front. stats: count, the later of two wins; from: see statsFrom; visit: the number of this visit; seen: the clock when it was
+    // last written; now: [game, clock] while one is played; games: game -> [plays, seconds, visit]. Kept like the settings below, and on the cabinet.
+    property var stats: ({ count: 0, visit: 1, seen: 0, now: null, games: {} })
+    property bool statsReady: false
+    property real backAt: 0
+    property var statsOf: gameStats.length > 0 && game ? stats.games[infoKey(game)] || null : null
+
+    function readStats(text) {
+        try {
+            var all = JSON.parse(text);
+            return all && all.from === statsFrom && all.count > 0 && all.visit > 0 && all.games && typeof all.games === "object" ? all : null;
+        } catch (e) {
+            return null;
+        }
+    }
+    function recallStats() {
+        if (gameStats.length < 1)
+            return;
+        var url = ownFile("sra-stats.json");
+        function take(found) {
+            if (found && found.count > stats.count)
+                stats = found;
+        }
+        take(readStats(api.memory.has("sraStats") ? "" + api.memory.get("sraStats") : ""));
+        if (url === "") {
+            startStats();
+            return;
+        }
+        statsAnyway.start();
+        withFile(url, "", function (text) {
+            // Too late when a game was already started.
+            if (!statsReady)
+                take(readStats(text));
+            startStats();
+        });
+    }
+    Timer { id: statsAnyway; interval: 1500; onTriggered: root.startStats() }
+
+    // A new visit: the clock is earlier than when it was last written, or, on a cabinet that knows the time, many hours later. A game that was
+    // played when the cabinet was switched off has no end, so its time does not count.
+    function startStats() {
+        if (statsReady)
+            return;
+        statsReady = true;
+        var clock = Date.now(), fresh = clock < stats.seen || clock - stats.seen > 12 * 3600000;
+        if (stats.count > 0 && fresh)
+            stats = { count: stats.count, visit: stats.visit + 1, seen: stats.seen, now: null, games: stats.games };
+        if (Qt.application.state === Qt.ApplicationActive)
+            menuBack();
+    }
+    function writeStats(now) {
+        stats = { count: stats.count + 1, from: statsFrom, visit: stats.visit, seen: Date.now(), now: now, games: stats.games };
+        var text = JSON.stringify(stats), url = ownFile("sra-stats.json");
+        api.memory.set("sraStats", text);
+        if (url !== "")
+            withFile(url, text, function () {});
+    }
+    function countPlay() {
+        var key = gameStats.length > 0 ? infoKey(game) : "";
+        if (key === "")
+            return;
+        startStats();
+        endPlay();
+        var old = stats.games[key] || [0, 0, 0];
+        stats.games[key] = [old[0] + 1, old[1], stats.visit];
+        writeStats([key, Date.now()]);
+    }
+    // The menu is in front. Pegasus can load it again while a game is only opening, so the game has ended when the menu stays there for a while.
+    function menuBack() {
+        if (gameStats.length < 1 || !stats.now || startDelay.running)
+            return;
+        backAt = Date.now();
+        backRest.restart();
+    }
+    function endPlay() {
+        backRest.stop();
+        var was = stats.now, time = was && backAt > 0 ? Math.round((backAt - was[1]) / 1000) : 0;
+        backAt = 0;
+        if (!was)
+            return;
+        var old = stats.games[was[0]];
+        if (old && time > 0 && time < 12 * 3600)
+            stats.games[was[0]] = [old[0], old[1] + time, old[2]];
+        writeStats(null);
+    }
+    Timer { id: backRest; interval: 4000; onTriggered: root.endPlay() }
 
     // Animations, as chosen in the manager. floating: "rings", "embers", "stars", "snow", "blossom", "fireworks", "lightning", "speed", "gem", "d12", "toaster", "escher", "matrix", "origami", "invaders", "lament" or none.
     // Everything that keeps moving stops while a game is in front.
@@ -1176,6 +1268,73 @@ FocusScope {
             font.bold: true
         }
     }
+
+    // Game stats: from here to the line "End of the game stats" the page and the cabinet's menu have the same code; a test compares them.
+    // The signs: "plays" is a joystick, "time" a clock and "last" a calendar with a tick. s: how wide.
+    function statSign(c, s, kind, color) {
+        c.save();
+        c.scale(s / 24, s / 24);
+        c.strokeStyle = color;
+        c.fillStyle = color;
+        c.lineWidth = 2.2;
+        c.lineCap = "round";
+        c.lineJoin = "round";
+        c.beginPath();
+        if (kind === "plays") {
+            c.arc(12, 5.6, 4, 0, 2 * Math.PI);
+            c.fill();
+            c.beginPath();
+            c.moveTo(12, 9);
+            c.lineTo(12, 15.5);
+            c.moveTo(4, 20.6);
+            c.lineTo(4, 18.4);
+            c.quadraticCurveTo(4, 15.8, 6.6, 15.8);
+            c.lineTo(17.4, 15.8);
+            c.quadraticCurveTo(20, 15.8, 20, 18.4);
+            c.lineTo(20, 20.6);
+            c.closePath();
+        } else if (kind === "time") {
+            c.arc(12, 12, 9, 0, 2 * Math.PI);
+            c.moveTo(12, 6.8);
+            c.lineTo(12, 12);
+            c.lineTo(15.6, 14.2);
+        } else {
+            c.moveTo(6, 5);
+            c.lineTo(18, 5);
+            c.quadraticCurveTo(20.5, 5, 20.5, 7.5);
+            c.lineTo(20.5, 18);
+            c.quadraticCurveTo(20.5, 20.5, 18, 20.5);
+            c.lineTo(6, 20.5);
+            c.quadraticCurveTo(3.5, 20.5, 3.5, 18);
+            c.lineTo(3.5, 7.5);
+            c.quadraticCurveTo(3.5, 5, 6, 5);
+            c.moveTo(8, 2.8);
+            c.lineTo(8, 6.6);
+            c.moveTo(16, 2.8);
+            c.lineTo(16, 6.6);
+            c.moveTo(8.2, 13.2);
+            c.lineTo(11, 16);
+            c.lineTo(16, 10.6);
+        }
+        c.stroke();
+        c.restore();
+    }
+    // What stands beside a sign. one: [plays, seconds, visit]. A visit is one time the cabinet was switched on: its clock starts at the same day each
+    // time, so there are no dates.
+    function statText(kind, one, visit) {
+        if (kind === "plays")
+            return "" + one[0];
+        if (kind === "time") {
+            var minutes = Math.floor(one[1] / 60), hours = Math.floor(minutes / 60);
+            return minutes < 1 ? "< 1 m" : hours < 1 ? minutes + " m" : hours > 99 ? hours + " h" : hours + " h " + (minutes % 60) + " m";
+        }
+        var ago = visit - one[2];
+        return ago < 1 ? "Today" : ago < 2 ? "Last visit" : ago > 99 ? "Long ago" : ago + " visits ago";
+    }
+    function statName(kind) {
+        return kind === "plays" ? "PLAYS" : kind === "time" ? "PLAY TIME" : "LAST PLAYED";
+    }
+    // End of the game stats.
 
     // Arcade buttons: from here to the line "End of the arcade buttons" the page and the cabinet's menu have the same code; a test compares them.
     // A push button of the control panel, s wide, seen from above: a round ring with a glint at each side, a dark gap, and a cap that shows a window.
@@ -3098,7 +3257,7 @@ FocusScope {
             }
             Text {
                 id: sidePlayed
-                property int times: root.game && root.game.playCount > 0 ? root.game.playCount : 0
+                property int times: root.gameStats.length < 1 && root.game && root.game.playCount > 0 ? root.game.playCount : 0
                 anchors { bottom: parent.bottom; left: parent.left; right: parent.right }
                 height: times > 0 ? implicitHeight + 6 * root.u : 0
                 visible: times > 0
@@ -3110,6 +3269,67 @@ FocusScope {
                 font.bold: true
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignBottom
+            }
+        }
+    }
+
+    // Game stats: a small panel in the free place below the side panel. The signs and values stand as far from each other as there is room.
+    Item {
+        id: statsPanel
+        visible: side.visible && root.gameStats.length > 0 && root.game !== null
+        x: side.x
+        width: side.width
+        height: 62 * root.u
+        y: bar.y - 7 * root.u - height
+        Rectangle { anchors.fill: parent; radius: 14 * root.u; color: root.lookMain; opacity: 0.86; border.color: root.lookHigh; border.width: 2 * root.u }
+        Text {
+            visible: root.statsOf === null
+            anchors.centerIn: parent
+            text: "NOT PLAYED YET"
+            color: root.lookHigh
+            font.pixelSize: 16 * root.u
+            font.bold: true
+            font.letterSpacing: 0.6 * root.u
+        }
+        Row {
+            id: statsRow
+            visible: root.statsOf !== null
+            property real room: (width - childrenWide()) / Math.max(1, statCells.count)
+            anchors.fill: parent
+            function childrenWide() {
+                var all = 0;
+                for (var i = 0; i < statCells.count; i++)
+                    all += statCells.itemAt(i) ? statCells.itemAt(i).wide : 0;
+                return all;
+            }
+            Repeater {
+                id: statCells
+                model: root.gameStats
+                Item {
+                    property real wide: Math.max(statTop.width, statLow.width)
+                    width: wide + statsRow.room
+                    height: statsRow.height
+                    Rectangle { visible: index > 0; width: 1.5 * root.u; height: parent.height * 0.56; anchors.verticalCenter: parent.verticalCenter; color: root.lookHigh; opacity: 0.45 }
+                    Row {
+                        id: statTop
+                        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 8 * root.u }
+                        spacing: 6 * root.u
+                        Canvas {
+                            property string tone: "" + root.lookHigh
+                            width: 22 * root.u
+                            height: width
+                            anchors.verticalCenter: parent.verticalCenter
+                            onToneChanged: requestPaint()
+                            onPaint: {
+                                var c = getContext("2d");
+                                c.clearRect(0, 0, width, height);
+                                root.statSign(c, width, modelData, tone);
+                            }
+                        }
+                        Text { text: root.statsOf ? root.statText(modelData, root.statsOf, root.stats.visit) : ""; color: root.lookMainInk; font.pixelSize: 21 * root.u; font.bold: true }
+                    }
+                    Text { id: statLow; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 8 * root.u } text: root.statName(modelData); color: root.lookHigh; font.pixelSize: 13 * root.u; font.bold: true; font.letterSpacing: 0.6 * root.u }
+                }
             }
         }
     }
@@ -3416,7 +3636,13 @@ FocusScope {
                 root.away = true;
                 bgm.stop();
                 root.endIntro();
-            } else if (root.away) {
+                backRest.stop();
+                root.backAt = 0;
+                return;
+            }
+            if (root.statsReady)
+                root.menuBack();
+            if (root.away) {
                 root.away = false;
                 root.zoom = 0;
                 if (root.introVideo !== "")
@@ -3440,9 +3666,12 @@ FocusScope {
     property int savedCount: 0
     property bool begun: false
 
-    function settingsFile() {
+    function ownFile(name) {
         var here = "" + Qt.resolvedUrl("."), at = here.lastIndexOf("/pegasus-frontend/themes/");
-        return at < 0 ? "" : here.slice(0, at) + "/Android/data/org.pegasus_frontend.android/files/sra-settings.json";
+        return at < 0 ? "" : here.slice(0, at) + "/Android/data/org.pegasus_frontend.android/files/" + name;
+    }
+    function settingsFile() {
+        return ownFile("sra-settings.json");
     }
 
     // Only what fits this look; anything else, or a damaged file, counts as nothing chosen.
@@ -3807,6 +4036,7 @@ FocusScope {
         plainLook = ["" + lookMain, "" + lookMainInk, "" + lookHigh, "" + lookBar, "" + lookBarInk, lookPicture, lookLeft, lookPictureLeft, lookSide];
         worn = plainLook;
         dress();
+        recallStats();
         if (settings)
             recallSettings();
         else
