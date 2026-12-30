@@ -405,7 +405,8 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
                 <div class="look-colors"><label>Main <input id="look-main" type="color"></label><label>Highlight <input id="look-high" type="color"></label><label>Bottom bar <input id="look-bar" type="color"></label></div></div>
                 <div><h3 class="order-sub">Background</h3>
                 <div class="row-line"><select id="lookBack" class="sel" aria-label="Background"></select><input id="lookFile" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" aria-label="Background picture"></div></div></div>
-                <div class="row-line" style="margin-top:14px"><button id="lookRandom" class="btn small" type="button" title="New colors and another background. Click again for the next one.">Random look</button><button id="lookOwnBtn" class="btn small hidden" type="button">Choose another picture…</button></div></section>
+                <div class="row-line" style="margin-top:14px"><button id="lookRandom" class="btn small" type="button" title="New colors and another background. Click again for the next one.">Random look</button><button id="lookOwnBtn" class="btn small hidden" type="button">Choose another picture…</button></div>
+                <label class="check" style="margin-top:14px"><input id="lookGlow" type="checkbox" aria-describedby="glowNote"> The background takes the color of the system</label><p id="glowNote" class="muted tiny" style="margin:4px 0 0;min-height:2.9em"></p></section>
               <section class="lk"><h3 class="order-sub">Menu grid</h3>
                 <div id="lookTiles" class="look-tiles" role="group" aria-label="Menu grid"></div><p id="lookTilesNote" class="muted tiny" style="margin:8px 0 0"></p></section>
               <section class="lk"><h3 class="order-sub">Side panel</h3>
@@ -569,6 +570,7 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
   <div><canvas id="ctlCanvas" width="1280" height="1024" role="img" aria-label="Preview of the control picture"></canvas><p id="ctlStatus" class="muted small" style="margin:8px 0 0"></p></div>
   <div>
     <div class="ctl-row"><label for="ctlJoy" id="ctlJoyLabel">Joystick</label><input id="ctlJoy" type="text" maxlength="26" autocomplete="off"></div><div class="ctl-row"><label for="ctlBlue" id="ctlBlueLabel">Blue button</label><input id="ctlBlue" type="text" maxlength="26" autocomplete="off"></div><div class="ctl-row"><label for="ctlOrange" id="ctlOrangeLabel">Orange button</label><input id="ctlOrange" type="text" maxlength="26" autocomplete="off"></div><div class="ctl-row"><label for="ctlRed" id="ctlRedLabel">Red button</label><input id="ctlRed" type="text" maxlength="26" autocomplete="off"></div>
+    <div class="ctl-row"><label for="ctlWhite1">1P button</label><input id="ctlWhite1" type="text" maxlength="14" autocomplete="off"></div><div class="ctl-row"><label for="ctlWhite2">2P button</label><input id="ctlWhite2" type="text" maxlength="14" autocomplete="off"></div>
     <label class="check" style="margin:4px 0 12px"><input id="ctlMirror" type="checkbox"> Player 2 uses the same game controls</label>
     <div id="ctlP2" class="hidden"><b>Player 2</b><div class="ctl-row"><label for="ctlJoy2" id="ctlJoy2Label">Joystick</label><input id="ctlJoy2" type="text" maxlength="26" autocomplete="off"></div><div class="ctl-row"><label for="ctlBlue2" id="ctlBlue2Label">Blue button</label><input id="ctlBlue2" type="text" maxlength="26" autocomplete="off"></div><div class="ctl-row"><label for="ctlOrange2" id="ctlOrange2Label">Orange button</label><input id="ctlOrange2" type="text" maxlength="26" autocomplete="off"></div><div class="ctl-row"><label for="ctlRed2" id="ctlRed2Label">Red button</label><input id="ctlRed2" type="text" maxlength="26" autocomplete="off"></div></div>
     <div class="field-row"><label for="ctlNotes">Gameplay notes / tips</label><textarea id="ctlNotes" rows="3" maxlength="320"></textarea></div>
@@ -701,7 +703,7 @@ function supremeNotes(ctx,notes){
 // The joystick x is the centre of its yellow ring (the ball tops lean up and left). ©SEGA at about (118,745) stays clear.
 // x of each control, and the y where a leader line leaves the bottom of each button.
 const PANEL_SIDES=[{joy:153,red:489,orange:388,blue:310},{joy:839,red:1170,orange:1070,blue:993}];
-const PANEL_BOTTOM={red:608,orange:600,blue:682},PANEL_ROWS=[830,860,890];
+const PANEL_BOTTOM={red:608,orange:600,blue:682},PANEL_ROWS=[830,860,890],WHITE_AT={white1:307,white2:993};
 async function renderSupreme(canvas,name,data,logoBlob,boxBlob,template){
   const ctx=canvas.getContext('2d');ctx.clearRect(0,0,1280,1024);ctx.drawImage(template,0,0,1280,1024);
   // The logo fills the band above the panel; box art, if any, sits at its right.
@@ -715,6 +717,8 @@ async function renderSupreme(canvas,name,data,logoBlob,boxBlob,template){
     if(joy&&joy.toLowerCase()!=='move')supremeText(ctx,joy,at.joy,698,{align:'center',maxWidth:160});
     else if(joystickIcon.naturalWidth)ctx.drawImage(joystickIcon,at.joy-29,668);
   }
+  // 1P and 2P: their labels stand above them.
+  for(const k of ['white1','white2'])if(data[k])supremeText(ctx,data[k],WHITE_AT[k],349,{align:'center',maxWidth:230});
   // Leader lines go straight down into the band below the panel, then out to the label: towards the middle for 1P (right),
   // and for 2P (left). The button nearest the label side gets the top row, so lines never cross. Neighbouring buttons that do
   // the same thing share one label.
@@ -1271,13 +1275,15 @@ function arcadeLabels(g){
 }
 // The kit's buttons, from its README, shown along the bottom of every control picture.
 // Kit 1.3 changed them: 2P no longer quits a game. A USB that still has an older kit gets that kit's hints.
-const ARCADE_HINTS=['Hold 1P for 2 sec: game menu','Hold 1P + 2P for 3 sec: quit'],ARCADE_HINTS_OLD=['Hold 1P + 2P for 3 sec: menu','Quit game: 2P twice'],ARCADE_HINTS_OURS=['1P + red: game menu','Hold 1P + 2P for 3 sec: quit'],ARCADE_HINTS_COIN=['2P: coin, 1P: start',...ARCADE_HINTS_OURS],KIT_13=202612191,ARCADE_HINTS_CAB=['Hold 1P for 5 sec: leave game','Hold 1P + 2P for 3 sec: quit'];
+const ARCADE_HINTS=['Hold 1P for 2 sec: game menu','Hold 1P + 2P for 3 sec: quit'],ARCADE_HINTS_OLD=['Hold 1P + 2P for 3 sec: menu','Quit game: 2P twice'],ARCADE_HINTS_OURS=['1P + red: game menu','Hold 1P + 2P for 3 sec: quit'],KIT_13=202612191,ARCADE_HINTS_CAB=['Hold 1P for 5 sec: leave game','Hold 1P + 2P for 3 sec: quit'];
 const NO_HINTS=[];
-async function arcadeHints(arcade){if(cabMode())return isExposed()?ARCADE_HINTS_CAB:NO_HINTS;const root=arcadeUsb(),v=root&&await usbKitVersion(root),n=/^\d+/.exec(v||'')?.[0];return n&&+n<KIT_13?ARCADE_HINTS_OLD:ourButtons()?arcade?ARCADE_HINTS_COIN:ARCADE_HINTS_OURS:ARCADE_HINTS}
+async function arcadeHints(){if(cabMode())return isExposed()?ARCADE_HINTS_CAB:NO_HINTS;const root=arcadeUsb(),v=root&&await usbKitVersion(root),n=/^\d+/.exec(v||'')?.[0];return n&&+n<KIT_13?ARCADE_HINTS_OLD:ourButtons()?ARCADE_HINTS_OURS:ARCADE_HINTS}
+// What the white buttons do in a game, unless the user's own labels say something else: with our buttons an arcade game has its coin on 2P and starts with 1P.
+const WHITE_INPUTS={white1:'ctlWhite1',white2:'ctlWhite2'},whiteAuto=arcade=>arcade&&ourButtons()?{white1:'Start',white2:'Coin'}:{white1:'',white2:''},withWhites=(data,arcade)=>({...whiteAuto(arcade),...data});
 const arcadeBackgrounds=new Map();
 // The 19" picture with the kit's hints in the navy band under the panel.
-async function arcadeTemplate(arcade=false){
-  const hints=await arcadeHints(arcade);
+async function arcadeTemplate(){
+  const hints=await arcadeHints();
   if(!arcadeBackgrounds.has(hints))arcadeBackgrounds.set(hints,(async()=>{
     const t=new Image();t.src=TEMPLATE_URL;await t.decode();
     const c=document.createElement('canvas');c.width=1280;c.height=1024;const ctx=c.getContext('2d');ctx.drawImage(t,0,0,1280,1024);
@@ -1290,7 +1296,7 @@ async function arcadeTemplate(arcade=false){
 }
 async function drawPanel(name,data,logo,arcade){
   const c=document.createElement('canvas');c.width=1280;c.height=1024;
-  await renderSupreme(c,name,data,logo,null,await arcadeTemplate(arcade));return markPng(await canvasBlob(c));
+  await renderSupreme(c,name,withWhites(data,arcade),logo,null,await arcadeTemplate());return markPng(await canvasBlob(c));
 }
 // The arcade buttons 1 to 3 on the RetroPad. FinalBurn Neo and MAME 2003-Plus (its "RetroPad" layout): B, A, Y. MAME 2010: A, B, X, and the kit
 // gives no cabinet button to X.
@@ -1370,16 +1376,18 @@ async function hasOurPanel(root){
 }
 // The buttons in a game (step 6), written by server.py as RetroArch settings, as Chrome does not write .cfg files. stored: how the stick is set
 // ("ours19", "ours17", "kit", "none"), null: this cannot be done here (no kit 1.3, or the server does not find the stick). choice: the user's own
-// answer for this stick. fresh: arcade games do not load the state of the last exit, as Galaga cannot be started after that. hints: the ones on the pictures of the stick ("ours2"; "ours": without the coin; else the kit's). failed: the settings could not be written.
+// answer for this stick. fresh: arcade games do not load the state of the last exit, as Galaga cannot be started after that. hints: the ones on the pictures of the stick ("ours3"; "ours2": the coin in a line at the bottom; "ours": without the coin; else the kit's). failed: the settings could not be written.
 const BUTTONS={on:'ours',stored:null,choice:null,hints:'kit',failed:false,fresh:true},BUTTON_HINTS_PATH=['SonicRetroARCH-manager','button-hints.txt'];
 const ourButtons=()=>!cabMode()&&BUTTONS.stored!==null&&(BUTTONS.failed?/^ours/.test(BUTTONS.stored):BUTTONS.on==='ours');
 const buttonsWay=()=>BUTTONS.on==='kit'?'kit':`ours${LAYOUT.on}`;
 const buttonsWait=()=>!!arcadeUsb()&&!cabMode()&&BUTTONS.stored!==null&&(BUTTONS.stored!==buttonsWay()||!BUTTONS.fresh);
-const hintsNow=()=>ourButtons()?'ours2':'kit';
+const hintsNow=()=>ourButtons()?'ours3':'kit';
 const hintsChanged=()=>!cabMode()&&BUTTONS.hints!==hintsNow();
+// The coin is on the pictures of arcade games only: those of the consoles are the same with each of ours.
+const hintsTouch=arcade=>hintsChanged()&&(arcade||(BUTTONS.hints==='kit')!==(hintsNow()==='kit'));
 async function readButtons(root){
   const m=cabMode()?null:await matchUsb(root).catch(()=>null);BUTTONS.stored=m?.buttons??null;BUTTONS.fresh=m?.arcadeFresh!==false;BUTTONS.failed=false;
-  BUTTONS.hints=/^(ours2|ours)\b/.exec(await usbText(root,BUTTON_HINTS_PATH)||'')?.[1]||'kit';
+  BUTTONS.hints=/^(ours[23]?)\b/.exec(await usbText(root,BUTTON_HINTS_PATH)||'')?.[1]||'kit';
   // A stick without control pictures does not say its cabinet size elsewhere.
   const size=/^ours(1[79])$/.exec(BUTTONS.stored||'')?.[1];if(size&&!LAYOUT.choice&&!LAYOUT.stored&&!LAYOUT.size){LAYOUT.on=size;showLayout()}
   BUTTONS.on=BUTTONS.choice||(BUTTONS.stored==='kit'?'kit':'ours');showButtons();
@@ -3804,9 +3812,11 @@ function cleanControls(d){
   const out={mirror:d?.mirror!==false,p2:'labels'};
   for(const k of Object.keys(CONTROL_INPUTS))out[k]=typeof d?.[k]==='string'?d[k].slice(0,k==='notes'?320:26).trim():'';
   if(out.mirror)for(const k of ['joy','blue','orange','red'])out[k+'2']=out[k];
+  // Only the user's own: without one the label follows the buttons chosen in step 6.
+  for(const k of Object.keys(WHITE_INPUTS))if(typeof d?.[k]==='string')out[k]=d[k].slice(0,14).trim();
   return out;
 }
-const sameControls=(a,b)=>!!a&&!!b&&a.mirror===b.mirror&&Object.keys(CONTROL_INPUTS).every(k=>a[k]===b[k]);
+const sameControls=(a,b)=>!!a&&!!b&&a.mirror===b.mirror&&[...Object.keys(CONTROL_INPUTS),...Object.keys(WHITE_INPUTS)].every(k=>a[k]===b[k]);
 function controlsFor(id){return ARRANGE.controls.has(id)?ARRANGE.controls.get(id).data:CONTROLS.saved.get(id)||null}
 const arcadeKeyOf=folder=>Object.keys(ARCADE_EMU).find(k=>ARCADE_EMU[k].folder===folder);
 // The emulator of each arcade game on the USB (step 4). A folder's start command is for one emulator; a game that uses another one has a start
@@ -3955,7 +3965,7 @@ async function consoleControls(folder,file){
 async function writeConsolePanels(root){
   const roms=!cabMode()&&await tryDir(root,'ROMs'),todo=[],refused=[];let n=0,old=0,again=0,problem='';
   // Pictures of another button order are drawn again: only the manager's own, not the ones with the user's labels, nor the ones this write made.
-  const turn=layoutChanged(),hints=hintsChanged(),redraw=async(h,id)=>(hints||turn&&!CONTROLS.saved.has(id))&&!ARCADE.drawn.has(basename(id))&&await ourPng(h);
+  const turn=layoutChanged(),hints=hintsChanged(),redraw=async(h,id,arcade=false)=>(hintsTouch(arcade)||turn&&!CONTROLS.saved.has(id))&&!ARCADE.drawn.has(basename(id))&&await ourPng(h);
   if(cabMode())for(const folder of PANEL_CONSOLES)for(const {file} of await scGames(root,folder)){
     const id=`${folder}/${file.toLowerCase()}`,name=basename(file);if(ARRANGE.controls.has(id))continue;
     const data=CONTROLS.saved.get(id)||await consoleControls(folder,file);if(!data||await mediaFind(root,folder,name,'panel')||await scButtonsChanged(root,folder,name))continue;
@@ -3977,7 +3987,7 @@ async function writeConsolePanels(root){
   if(!cabMode())for(const folder of Object.values(ARCADE_EMU).map(e=>e.folder)){
     const dir=roms&&await tryDir(roms,folder);if(!dir)continue;
     for(const file of ARRANGE.usb.get(folder)?.files||[]){
-      const name=basename(file),id=`${folder}/${file.toLowerCase()}`;if(ARRANGE.controls.has(id)||!await tryFile(dir,file))continue;const p=await mediaFind(root,folder,name,'panel');if(p&&!await redraw(p,id))continue;
+      const name=basename(file),id=`${folder}/${file.toLowerCase()}`;if(ARRANGE.controls.has(id)||!await tryFile(dir,file))continue;const p=await mediaFind(root,folder,name,'panel');if(p&&!await redraw(p,id,true))continue;
       const g=arcadeGameAt(folder,name),data=CONTROLS.saved.get(id)||(g&&arcadePanelData(g));if(data)todo.push({folder,name,data,arcade:true,again:!!p});
     }
   }
@@ -4028,14 +4038,17 @@ async function readControls(root){
     for(const [id,d] of Object.entries(games))if(d&&typeof d==='object')CONTROLS.saved.set(id.toLowerCase(),cleanControls(d))}
   catch{CONTROLS.error=`${CONTROLS_PATH.join('/')} on the USB could not be read, so it was left as it is and your control labels are not saved as text there.`}
 }
-function controlsForm(){const d={mirror:$('ctlMirror').checked};for(const [k,i] of Object.entries(CONTROL_INPUTS))d[k]=$(i).value;return cleanControls(d)}
+function controlsForm(){
+  const d={mirror:$('ctlMirror').checked},auto=whiteAuto(ARCADE_FOLDERS.has(CONTROLS.folder));for(const [k,i] of Object.entries(CONTROL_INPUTS))d[k]=$(i).value;
+  for(const [k,i] of Object.entries(WHITE_INPUTS))if($(i).value.trim()!==auto[k])d[k]=$(i).value;return cleanControls(d);
+}
 function fillControls(d){
-  for(const [k,i] of Object.entries(CONTROL_INPUTS))$(i).value=d[k];$('ctlMirror').checked=d.mirror;$('ctlP2').classList.toggle('hidden',d.mirror);
+  for(const [k,i] of Object.entries(CONTROL_INPUTS))$(i).value=d[k];const whites=withWhites(d,ARCADE_FOLDERS.has(CONTROLS.folder));for(const [k,i] of Object.entries(WHITE_INPUTS))$(i).value=whites[k];$('ctlMirror').checked=d.mirror;$('ctlP2').classList.toggle('hidden',d.mirror);
 }
 // Drawn aside and then shown, so a slower, older drawing never replaces a newer one.
 async function previewControls(){
   const seq=++CONTROLS.seq,c=document.createElement('canvas');c.width=1280;c.height=1024;
-  try{const t=await arcadeTemplate(ARCADE_FOLDERS.has(CONTROLS.folder));await renderSupreme(c,basename(CONTROLS.item.file),controlsForm(),CONTROLS.logo,null,t);if(seq!==CONTROLS.seq)return;
+  try{const t=await arcadeTemplate();await renderSupreme(c,basename(CONTROLS.item.file),withWhites(controlsForm(),ARCADE_FOLDERS.has(CONTROLS.folder)),CONTROLS.logo,null,t);if(seq!==CONTROLS.seq)return;
     const x=$('ctlCanvas').getContext('2d');x.clearRect(0,0,1280,1024);x.drawImage(c,0,0)}
   catch(e){if(seq===CONTROLS.seq)$('ctlStatus').textContent=`The preview could not be drawn. ${errorText(e)}`}
 }
@@ -4063,7 +4076,7 @@ function setControls(data){
   if(data?sameControls(data,saved):!saved)ARRANGE.controls.delete(id);else ARRANGE.controls.set(id,{data,file:item.file,folder});
   renderArrange();renderSummary();closeControls();
 }
-for(const i of Object.values(CONTROL_INPUTS))$(i).addEventListener('input',previewControls);
+for(const i of [...Object.values(CONTROL_INPUTS),...Object.values(WHITE_INPUTS)])$(i).addEventListener('input',previewControls);
 $('ctlMirror').addEventListener('change',()=>{
   const same=$('ctlMirror').checked;$('ctlP2').classList.toggle('hidden',same);
   if(!same)for(const k of ['joy','blue','orange','red'])$(CONTROL_INPUTS[k+'2']).value=$(CONTROL_INPUTS[k]).value;previewControls()});
@@ -4107,9 +4120,10 @@ async function writeCustomLogos(root){
       await putMedia(root,c.folder,name,'logo',await markPng(c.blob));
       // A control picture made by this manager is drawn again with the new logo (when the game's controls are known).
       const p=await mediaFind(root,c.folder,name,'panel'),ours=p&&await ourPng(p);
-      if(ARCADE_FOLDERS.has(c.folder)&&panelsOn()){const g=ARCADE.games.find(x=>x.name===name&&x.emu&&ARCADE_EMU[x.emu].folder===c.folder);
-        if(g&&(!p||ours)&&!(cabMode()&&await scButtonsChanged(root,c.folder,name)))await putMedia(root,c.folder,name,'panel',await arcadePanel(g,c.blob))}
-      else if(!CAB.limited&&ours){const data=controlsFor(id)||await consoleControls(c.folder,c.file);if(data)await putMedia(root,c.folder,name,'panel',await drawPanel(name,data,c.blob,ARCADE_FOLDERS.has(c.folder)))}
+      // An arcade game that is only on the stick counts as well, not just the ones from step 3.
+      const g=ARCADE_FOLDERS.has(c.folder)?ARCADE.games.find(x=>x.name===name&&x.emu&&ARCADE_EMU[x.emu].folder===c.folder)||arcadeGameAt(c.folder,name):null;
+      if(g&&panelsOn()){if((!p||ours)&&!(cabMode()&&await scButtonsChanged(root,c.folder,name)))await putMedia(root,c.folder,name,'panel',await arcadePanel(g,c.blob))}
+      else if(!CAB.limited&&ours){const data=controlsFor(id)||(g?arcadePanelData(g):await consoleControls(c.folder,c.file));if(data)await putMedia(root,c.folder,name,'panel',await drawPanel(name,data,c.blob,ARCADE_FOLDERS.has(c.folder)))}
       URL.revokeObjectURL(c.url);ARRANGE.custom.delete(id);if(!c.home)n++;
     }catch(e){if(c.home)c.home.logoDone=false;await pictureFailed(root,name,e)}
   }
@@ -4610,7 +4624,7 @@ async function writeOrderPart(root,folders){
 // theme-before-look.txt and put back by "Put the default look back". The look itself is a line in theme.qml, so there is one thing to read.
 const LOOK_MARK='// SonicRetroARCH menu look:',LOOK_BEFORE='theme-before-look.txt',LOOK_PICTURE='sra-background.jpg',KIT_PICTURE='local_sonic_bg.png';
 // The "// version:" line of menu-look.qml. A stick with a lower one gets the new file at the next write, with the same look.
-const LOOK_VERSION=15,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
+const LOOK_VERSION=16,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
 const LOOK_SONIC=[['Sonic',{main:'#0e4aa3',high:'#ffd21f',bar:'#f5a81c',back:'kit'}],
   ['Shadow',{main:'#1d1518',high:'#ff4338',bar:'#8f1414',back:'bolts'}],
   ['Super',{main:'#6b4300',high:'#ffe45c',bar:'#c98a00',back:'burst'}],
@@ -4656,7 +4670,7 @@ const ATTRACT=[[0,'Off'],[2,'After 2 minutes'],[5,'After 5 minutes'],[10,'After 
 // Game stats below the side panel. from: written new by "Start again at zero", so that the cabinet drops what it has counted.
 const STATS=['plays','time','last'];
 function moreClean(m){
-  if(!m||typeof m!=='object')return null;const looks=Object.fromEntries(Object.entries(m.looks||{}).filter(([k,n])=>/^[\w.-]+$/.test(k)&&(packNamed(n)||LOOK_OWN.test(n))).sort(([a],[b])=>a<b?-1:1)),stats=STATS.filter(k=>Array.isArray(m.stats)&&m.stats.includes(k)),out={...(ATTRACT.some(([v])=>v&&v===m.attract)?{attract:m.attract,...(m.move===true?{move:true}:{})}:{}),...(m.recent===true?{recent:true}:{}),...(m.stars===true?{stars:true}:{}),...(m.settings===true?{settings:true}:{}),...(stats.length?{stats,...(/^[a-z0-9]{1,12}$/.test(m.from)?{from:m.from}:{})}:{}),...(Object.keys(looks).length?{looks}:{})};
+  if(!m||typeof m!=='object')return null;const looks=Object.fromEntries(Object.entries(m.looks||{}).filter(([k,n])=>/^[\w.-]+$/.test(k)&&(packNamed(n)||LOOK_OWN.test(n))).sort(([a],[b])=>a<b?-1:1)),stats=STATS.filter(k=>Array.isArray(m.stats)&&m.stats.includes(k)),out={...(ATTRACT.some(([v])=>v&&v===m.attract)?{attract:m.attract,...(m.move===true?{move:true}:{})}:{}),...(m.recent===true?{recent:true}:{}),...(m.stars===true?{stars:true}:{}),...(m.settings===true?{settings:true}:{}),...(m.glow===true?{glow:true}:{}),...(stats.length?{stats,...(/^[a-z0-9]{1,12}$/.test(m.from)?{from:m.from}:{})}:{}),...(Object.keys(looks).length?{looks}:{})};
   return Object.keys(out).length?out:null;
 }
 // The look a menu of the cabinet has: its own theme pack, or the one for all. The side panel has no room beside the kit's Sonic.
@@ -4683,11 +4697,14 @@ function soundLines(sound){
     +SOUND_KEYS.map(k=>`    property string ${k}Sound: "${s[k]==='none'?'':at(s[k]==='kit'?KIT_SOUND[k]:`sra-sound-${k}.wav`)}"\n`).join('');
 }
 // saved: the look on the stick (null: another theme, so the kit's). now: the look shown here. picture: the user's own background, new (blob) or from the stick.
-const LOOK={root:null,band:null,framed:null,first:null,grid:null,across:3,old:false,more:null,demo:null,demoTimer:0,anim:null,intro:null,video:null,film:false,introNote:'',layers:null,frame:0,last:0,born:0,moves:0,moving:'',from:null,bucky:null,dir:null,saved:null,now:null,picture:null,fresh:null,kit:null,shape:'5:4',side:false,sound:null,sel:0,seq:0,images:new Map(),card:null,cardSeq:0,timer:0};
+const LOOK={root:null,glows:{},band:null,framed:null,first:null,grid:null,across:3,old:false,more:null,demo:null,demoTimer:0,anim:null,intro:null,video:null,film:false,introNote:'',layers:null,frame:0,last:0,born:0,moves:0,moving:'',from:null,bucky:null,dir:null,saved:null,now:null,picture:null,fresh:null,kit:null,shape:'5:4',side:false,sound:null,sel:0,seq:0,images:new Map(),card:null,cardSeq:0,timer:0};
 const lookSame=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const lookDirty=()=>!!LOOK.dir&&(!lookSame(LOOK.saved,LOOK.now)||!!LOOK.fresh&&LOOK.now?.back==='own'||!!LOOK.video&&LOOK.now?.intro!=null||SOUND_KEYS.some(k=>SOUND.own[k]&&LOOK.now?.sound?.[k]==='own'));
 // Something to write for the look: a change of the user's, or this manager's newer menu file.
-const lookWaits=()=>lookDirty()||LOOK.old&&!!LOOK.dir;
+// A system that came later has no background in its color on the stick yet.
+const glowWaits=()=>!!LOOK.dir&&glowFolders(LOOK.now,bandFolders()).some(f=>LOOK.glows[f]!==`assets/${glowFile(glowColor(LOOK.now,f))}`);
+const glowsIn=text=>{try{return JSON.parse(/^ {4}property var glowBacks: \((\{.*\})\)\r?$/m.exec(text)?.[1]||'{}')}catch{return {}}};
+const lookWaits=()=>lookDirty()||LOOK.old&&!!LOOK.dir||glowWaits();
 function lookClean(l){const c=x=>/^#[0-9a-f]{6}$/i.test(x);return l&&c(l.main)&&c(l.high)&&c(l.bar)&&LOOK_BACKS.some(([k])=>k===l.back)?{main:l.main.toLowerCase(),high:l.high.toLowerCase(),bar:l.bar.toLowerCase(),back:l.back,...(l.side===true&&l.back!=='kit'?{side:true}:{}),...(soundClean(l.sound)?{sound:soundClean(l.sound)}:{}),...(motionClean(l.anim)?{anim:motionClean(l.anim)}:{}),...(typeof l.intro==='boolean'?{intro:l.intro}:{}),...(moreClean(l.more)?{more:moreClean(l.more)}:{}),...(l.grid!==3&&LOOK_GRIDS.includes(l.grid)?{grid:l.grid}:{}),...(bandClean(l.band)?{band:bandClean(l.band)}:{})}:null}
 // A look from before "No music" was the default says nothing about its music, but plays the default song: it keeps it.
 function parseLook(text){if(!text.includes(LOOK_MARK))return null;let l=null;try{const was=JSON.parse(/^\/\/ look: (\{.*\})\r?$/m.exec(text)?.[1]||'null');if(was&&!was.sound&&!/property string musicMode: "off"/.test(text))was.sound={...SOUND_KIT,mode:'once'};l=lookClean(was)}catch{}return l||{...LOOK_PACKS[0][1]}}
@@ -4750,6 +4767,11 @@ const lookLeft=l=>l.back==='kit'||l.side?.335:.028;
 const lookRow=(o,name)=>{const kit=o.back==='kit';return [o.main,lookInk(o.main),o.high,o.bar,lookInk(o.bar),`assets/${kit?KIT_PICTURE:packFile(name)}`,lookLeft(o),kit,!!o.side]};
 // The theme packs the settings menu of the cabinet offers: all of them, those with the default picture only where that is on the stick.
 const settingsPacks=()=>LOOK_PACKS.filter(([,p])=>p.back!=='kit'||LOOK.kit);
+// The background in the color of the system: a picture for each color, named after it. A system with a look of its own keeps that one, and a
+// picture or a background without the highlight has nothing to color.
+const GLOW_NONE=['own','kit','gems'],GLOW_LITTLE=['hexes','hill','studio','carpet','snow'],glowOn=l=>!!l?.more?.glow&&!GLOW_NONE.includes(l.back);
+const glowColor=(l,folder)=>bandHigh(l.band?.own?.[folder]?.color||bandKnown(folder)[1]),glowFile=c=>`sra-look-glow-${c.slice(1)}.jpg`;
+const glowFolders=(l,folders=[])=>glowOn(l)?folders.filter(f=>!l.more.looks?.[f]):[];
 // A short name for a look: a choice made on the cabinet counts only for the look it was made with.
 const lookStamp=l=>{let h=2166136261;for(const c of JSON.stringify(l))h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
 function settingsLines(l){
@@ -4764,7 +4786,7 @@ function lookTheme(template,look,more){
     +`    property string lookPicture: "assets/${l.back==='kit'?KIT_PICTURE:LOOK_PICTURE}"\n    property real lookLeft: ${lookLeft(l)}\n    property bool lookPictureLeft: ${l.back==='kit'}\n    property bool lookSide: ${!!l.side}\n`+soundLines(l.sound)
     +`    property bool motion: ${l.anim?.level==='on'}\n    property bool dimOthers: ${!!l.anim?.dim}\n    property bool drift: ${l.anim?.drift!==false}\n    property string border: "${l.anim?.border||''}"\n    property bool bounce: ${l.anim?.bounce!==false}\n    property string floating: "${l.more?.settings?floatChosen(l):floatOf(l)}"\n    property string introVideo: "${l.intro?`assets/${LOOK_INTRO}`:''}"\n`
     +`    property int cols: ${colsOf(gridOf(l))}\n    property int perPage: ${colsOf(gridOf(l))*rowsOf(gridOf(l))}\n`+bandLines(l,more)
-    +`    property int attractAfter: ${(l.more?.attract||0)*60000}\n    property bool attractMoves: ${!!l.more?.move}\n    property bool recents: ${!!l.more?.recent}\n    property bool starring: ${!!l.more?.stars}\n    property var gameStats: (${JSON.stringify(l.more?.stats||[])})\n    property string statsFrom: "${l.more?.from||''}"\n    property var systemLooks: (${JSON.stringify(Object.fromEntries(Object.entries(l.more?.looks||{}).map(([k,n])=>[k,lookRow(lookOf(l,k),n)])))})\n`+settingsLines(l);
+    +`    property int attractAfter: ${(l.more?.attract||0)*60000}\n    property bool attractMoves: ${!!l.more?.move}\n    property bool recents: ${!!l.more?.recent}\n    property bool starring: ${!!l.more?.stars}\n    property var gameStats: (${JSON.stringify(l.more?.stats||[])})\n    property string statsFrom: "${l.more?.from||''}"\n    property var systemLooks: (${JSON.stringify(Object.fromEntries(Object.entries(l.more?.looks||{}).map(([k,n])=>[k,lookRow(lookOf(l,k),n)])))})\n    property var glowBacks: (${JSON.stringify(Object.fromEntries(glowFolders(l,more).map(f=>[f,`assets/${glowFile(glowColor(l,f))}`])))})\n`+settingsLines(l);
   if(!t.startsWith(LOOK_MARK)||a<0||b<a||!t.includes('\n// look: {}\n')||!t.includes('    // CONTROL-CARD\n')||!t.includes('        // CONTROL-CARD-KEY\n'))throw new Error('The menu look file of this manager is damaged. Download the manager again.');
   return (t.slice(0,a)+'    // look start\n'+mine+t.slice(b)).replace('\n// look: {}\n',()=>`\n// look: ${JSON.stringify(l)}\n`)
     .replace('        // CONTROL-CARD-KEY\n',()=>`${THEME_KEY_LINE}\n`).replace('    // CONTROL-CARD\n',()=>`${THEME_BLOCK.join('\n')}\n`);
@@ -5185,7 +5207,7 @@ async function themeDir(root){let d=root;for(const n of THEME_DIR)d=d&&await try
 // What the stick has. A change the user has not written yet stays, as long as it is the same stick.
 async function readLook(root){
   const keep=LOOK.root===root&&(lookDirty()||sideWaits()),dir=root&&!cabMode()?await themeDir(root):null,h=dir&&await tryFile(dir,'theme.qml');
-  LOOK.root=root||null;LOOK.dir=h?dir:null;const theme=h?await (await h.getFile()).text():'';LOOK.saved=h?parseLook(theme):null;LOOK.old=!!LOOK.saved&&lookVersion(theme)<LOOK_VERSION;
+  LOOK.root=root||null;LOOK.dir=h?dir:null;const theme=h?await (await h.getFile()).text():'';LOOK.saved=h?parseLook(theme):null;LOOK.glows=glowsIn(theme);LOOK.old=!!LOOK.saved&&lookVersion(theme)<LOOK_VERSION;
   const at=h&&await tryDir(dir,'assets'),image=async n=>{const f=at&&await tryFile(at,n);try{return f?await createImageBitmap(await f.getFile()):null}catch{return null}};
   LOOK.kit=await image(KIT_PICTURE);
   // The default menu can be shown when the stick has the one that is known here, with its pictures. Beside a look of ours it is the kept file.
@@ -5205,6 +5227,8 @@ function renderLook(){
   for(const b of $('lookBox').querySelectorAll('.look-pack')){b.setAttribute('aria-pressed',String(b.dataset.pack===pack?.[0]));if(b.dataset.back==='kit'){b.disabled=!LOOK.kit;b.title=LOOK.kit?'':'The default picture is not on this stick'}}
   for(const k of ['main','high','bar']){const i=$(`look-${k}`);i.disabled=!l;if(l)i.value=l[k]}
   const s=$('lookBack');s.disabled=!l;s.value=l?.back||'stars';s.querySelector('[value=kit]').disabled=!LOOK.kit;
+  const glows=!!l&&!GLOW_NONE.includes(l.back);$('lookGlow').disabled=!glows;$('lookGlow').checked=glows&&!!l.more?.glow;
+  $('glowNote').textContent=l&&!glows?`${l.back==='own'?'Your own picture':'This background'} keeps its colors.`:l&&GLOW_LITTLE.includes(l.back)?'It changes from system to system, but this background has little to color. Lava, Waves and Lightning have a lot.':'It changes as you go from system to system. A system with its own background keeps that.';
   $('lookKit').disabled=!l;$('lookUndo').disabled=!dirty;
   $('lookPreview').classList.toggle('hidden',!l&&!LOOK.first);$('lookNone').classList.toggle('hidden',!!l||!!LOOK.first);
   for(const b of $('lookShapes').children)b.setAttribute('aria-pressed',String(b.dataset.shape===LOOK.shape));
@@ -5351,11 +5375,11 @@ async function lookSide({item,home},logo){
 async function lookPanel({item,home}){
   const id=`${home}/${item.key}`,name=basename(item.file),pending=ARRANGE.controls.has(id),old=item.onUsb&&ARRANGE.root?await mediaFind(ARRANGE.root,home,name,'panel'):null,ours=old&&await ourPng(old);
   const there=async()=>old?createImageBitmap(await old.getFile()).catch(()=>null):null;
-  if(old&&!pending&&!(ours&&(ARRANGE.custom.has(id)||panelsOn()&&(hintsChanged()||layoutChanged()&&!CONTROLS.saved.has(id)))))return there();
+  if(old&&!pending&&!(ours&&(ARRANGE.custom.has(id)||panelsOn()&&(hintsTouch(ARCADE_FOLDERS.has(home))||layoutChanged()&&!CONTROLS.saved.has(id)))))return there();
   const g=ARCADE_FOLDERS.has(home)&&arcadeGameAt(home,name),data=controlsFor(id)||(g?arcadePanelData(g):PANEL_CONSOLES.includes(home)?await consoleControls(home,item.file):null);
   if(!data)return pending&&ours?null:there();if(!panelsOn()&&!pending&&!old)return null;
   let logo=ARRANGE.custom.get(id)?.blob||null;if(!logo&&item.onUsb){const url=await orderLogo(home,item,{});if(url)logo=await fetch(url).then(r=>r.blob()).then(readablePicture).catch(()=>null)}
-  const c=document.createElement('canvas');c.width=1280;c.height=1024;await renderSupreme(c,name,data,logo,null,await arcadeTemplate(ARCADE_FOLDERS.has(home)));return c;
+  const c=document.createElement('canvas');c.width=1280;c.height=1024;await renderSupreme(c,name,withWhites(data,ARCADE_FOLDERS.has(home)),logo,null,await arcadeTemplate());return c;
 }
 function hideLookCard(){clearTimeout(LOOK.timer);clearInterval(LOOK.demoTimer);LOOK.demo=null;$('attractBtn').setAttribute('aria-pressed','false');LOOK.cardSeq++;LOOK.card=null;$('lookCardBtn').setAttribute('aria-pressed','false')}
 // As on the cabinet: the picture comes when the highlighted game is chosen.
@@ -5412,13 +5436,15 @@ async function drawLook(){
   let l=lookHere();const seq=++LOOK.seq,show=lookGames(),n=colsOf(gridOf(l)),rows=rowsOf(gridOf(l)),per=n*rows,k3=3/n,page=show.games.slice(0,per);LOOK.sel=Math.max(0,Math.min(LOOK.sel,page.length-1));
   const pics=await Promise.all(page.map(lookLogo)),about=l?.side&&page.length?await lookSide(page[LOOK.sel],pics[LOOK.sel]).catch(()=>null):null,band=bandOf(l)?await bandShown(l):null,systemBack=l.picture?await backPicture(l.picture):null;if(seq!==LOOK.seq||!LOOK.now)return;
   if(l.picture&&!systemBack)l=LOOK.now;
+  // The border and the title can take the color of the system, and the background as well when that is chosen.
+  const behind=glowFolders(LOOK.now,[lookFolder()]).length?{...l,high:glowColor(l,lookFolder())}:l;
   if(band&&band.rows[band.at].high)l={...l,high:band.rows[band.at].high};
   const c=$('lookCanvas'),W=1280,H=LOOK.shape==='5:4'?1024:960;c.width=W;c.height=H;
   let x;const layer=()=>{const k=document.createElement('canvas');k.width=W;k.height=H;x=k.getContext('2d');return k},u=Math.min(1,H/1024),back=layer(),bar=H*.13,left=W*lookLeft(l),wide=W-left-36*u,ink=lookInk(l.main),sans='Roboto, Arial, sans-serif';
   const own=LOOK.fresh||LOOK.picture;
   // The background is made for 5:4 and cut to the screen's shape, as the menu does.
   if(l.back==='kit'&&LOOK.kit){const k=Math.max(W/LOOK.kit.width,H/LOOK.kit.height);x.drawImage(LOOK.kit,0,0,LOOK.kit.width*k,LOOK.kit.height*k)}
-  else{x.save();x.translate(0,(H-1024)/2);if(systemBack)x.drawImage(systemBack,0,0,1280,1024);else if(l.back==='own'&&own){if(LOOK.fresh)drawOwnBack(x,1280,1024,own);else x.drawImage(own,0,0,1280,1024)}else drawLookBack(x,1280,1024,l);x.restore()}
+  else{x.save();x.translate(0,(H-1024)/2);if(systemBack)x.drawImage(systemBack,0,0,1280,1024);else if(l.back==='own'&&own){if(LOOK.fresh)drawOwnBack(x,1280,1024,own);else x.drawImage(own,0,0,1280,1024)}else drawLookBack(x,1280,1024,behind);x.restore()}
   const text=(t,px,py,size,color,{align='left',max=Infinity,line=false}={})=>{x.font=`700 ${size}px ${sans}`;x.textAlign=align;x.textBaseline='middle';
     if(x.measureText(t).width>max){while(t&&x.measureText(`${t}…`).width>max)t=t.slice(0,-1);t+='…'}if(line){x.lineJoin='round';x.lineWidth=3;x.strokeStyle='#000';x.strokeText(t,px,py)}x.fillStyle=color;x.fillText(t,px,py)};
   const round=(px,py,w,h,r,fill,edge,line,alpha=1)=>{x.beginPath();x.roundRect(px+line/2,py+line/2,w-line,h-line,r);x.globalAlpha=alpha;x.fillStyle=fill;x.fill();x.strokeStyle=edge;x.lineWidth=line;x.stroke();x.globalAlpha=1};
@@ -5458,7 +5484,7 @@ async function drawLook(){
     for(const [i,c] of cells.entries()){const mid=cx+(c.w+gap)/2;if(i){x.globalAlpha=.45;x.fillStyle=l.high;x.fillRect(cx,py+h*.22,1.5*u,h*.56);x.globalAlpha=1}x.save();x.translate(mid-c.a/2,py+9*u);statSign(x,22*u,c.k,l.high);x.restore();text(c.t,mid-c.a/2+28*u,py+20*u,21*u,ink);x.letterSpacing=`${.6*u}px`;text(c.low,mid,py+h-15*u,13*u,l.high,{align:'center'});x.letterSpacing='0px';cx+=c.w+gap}
   }
   const ty=H-bar-38*u,pages=Math.ceil(show.total/per),count=show.total?`GAME ${LOOK.sel+1} / ${show.total}${pages>1?`   PAGE 1 / ${pages}`:''}`:'NO GAMES HERE YET';
-  text(count,W-45*u,ty,18*u,'#fff',{align:'right',line:true});const cwid=x.measureText(count).width;if(page.length)text(page[LOOK.sel].item.title,left+9*u,ty,30*u,l.high,{max:wide-cwid-40*u,line:true});
+  text(count,W-45*u,ty,26*u,'#fff',{align:'right',line:true});const cwid=x.measureText(count).width;if(page.length)text(page[LOOK.sel].item.title,left+9*u,ty,30*u,l.high,{max:wide-cwid-40*u,line:true});
   x.fillStyle=l.bar;x.fillRect(0,H-bar,W,bar);x.fillStyle=l.high;x.fillRect(0,H-bar,W,5*u);
   const star=page[LOOK.sel]&&FAVS.list.includes(`${page[LOOK.sel].home}/${page[LOOK.sel].item.key}`);
   const bi=lookInk(l.bar),by=H-bar/2-14*u,parts=[['red',''],['','PLAY'],['',''],['blue',''],['white','1P'],['','CHANGE SYSTEM'],...(l.more?.stars&&page[LOOK.sel]?[['',''],['orange',''],['',star?'REMOVE FROM FAVORITES':'ADD TO FAVORITES']]:[])];x.font=`700 ${24*u}px ${sans}`;
@@ -7535,11 +7561,13 @@ async function writeLook(root){
     // The backgrounds are the same each time, so one that is on the stick already is not written again.
     const packs=[...new Set([...Object.values(l.more?.looks||{}),...(l.more?.settings?settingsPacks().map(([n])=>n):[])])].filter(n=>!LOOK_OWN.test(n)&&packNamed(n).back!=='kit'),assets=await tryDir(dir,'assets');
     for(const [i,n] of packs.entries()){writeProgress(100,`Theme backgrounds: ${n} (${i+1} of ${packs.length})`);const picture=await lookBackground(packNamed(n)),there=assets&&await tryFile(assets,packFile(n));if(!there||!await sameBytes(await there.getFile(),picture))await put(packFile(n),picture,'background')}
+    const glows=[...new Set(glowFolders(l,bandFolders()).map(f=>glowColor(l,f)))];
+    for(const [i,c] of glows.entries()){writeProgress(100,`Backgrounds in the colors of the systems (${i+1} of ${glows.length})`);const picture=await lookBackground({...l,high:c}),there=assets&&await tryFile(assets,glowFile(c));if(!there||!await sameBytes(await there.getFile(),picture))await put(glowFile(c),picture,'background')}
     if(l.intro!=null&&LOOK.video){writeProgress(100,'Intro video');await put(LOOK_INTRO,LOOK.video,'intro video')}
     if(l.sound)l={...l,sound:await writeSounds(l.sound,put)};const text=lookTheme(template,l,bandFolders());
     if(!ours){await writeText(dir,LOOK_BEFORE,old);ARCADE.written.push([dir,LOOK_BEFORE]);if(await read(dir,LOOK_BEFORE)!==old)throw new Error('The copy of the old menu file was not saved correctly. The menu itself was not changed. Run it again.')}
-    if(text!==old)await save(text);LOOK.now={...l};LOOK.saved={...l};LOOK.old=false;LOOK.sound=l.sound||null;LOOK.fresh=null;LOOK.video=null;SOUND.songs.clear();SOUND.own={};
-    const at=await tryDir(dir,'assets');if(at&&l.intro==null)await removeIfExists(at,LOOK_INTRO);if(at){await dropPacks(at,[...packs,...backs].map(packFile));await dropBand(at,BAND.keep)}if(at)await dropSounds(at,l.sound?[...l.sound.songs.map(x=>x.file),...SOUND_KEYS.filter(k=>!['kit','none'].includes(l.sound[k])).map(k=>`sra-sound-${k}.wav`)]:[]);
+    if(text!==old)await save(text);LOOK.glows=glowsIn(text);LOOK.now={...l};LOOK.saved={...l};LOOK.old=false;LOOK.sound=l.sound||null;LOOK.fresh=null;LOOK.video=null;SOUND.songs.clear();SOUND.own={};
+    const at=await tryDir(dir,'assets');if(at&&l.intro==null)await removeIfExists(at,LOOK_INTRO);if(at){await dropPacks(at,[...[...packs,...backs].map(packFile),...glows.map(glowFile)]);await dropBand(at,BAND.keep)}if(at)await dropSounds(at,l.sound?[...l.sound.songs.map(x=>x.file),...SOUND_KEYS.filter(k=>!['kit','none'].includes(l.sound[k])).map(k=>`sra-sound-${k}.wav`)]:[]);
     SOUND.files=new Set();if(at)for await(const n of at.keys())SOUND.files.add(n);LOOK.film=SOUND.files.has(LOOK_INTRO);
     return {text:'Menu look saved. The old menu file is kept on the stick, and "Put the default look back" restores it.',problem:false};
   }catch(e){if(nameRefused(e))return {text:'Chrome would not write the menu look to this stick, so the menu was left as it is.',problem:true};throw e}
@@ -7552,6 +7580,7 @@ for(const [name,p] of LOOK_PACKS){
 }
 for(const [k,t] of LOOK_BACKS){const o=document.createElement('option');o.value=k;o.textContent=t;$('lookBack').appendChild(o)}
 for(const k of ['main','high','bar'])$(`look-${k}`).addEventListener('input',e=>{if(LOOK.now)setLook({...LOOK.now,[k]:e.target.value})});
+$('lookGlow').addEventListener('change',e=>setMore({glow:e.target.checked}));
 $('lookBack').addEventListener('change',e=>{const back=e.target.value;if(back==='own'&&!LOOK.fresh&&!LOOK.picture){e.target.value=LOOK.now.back;$('lookFile').click();return}setLook({...LOOK.now,back})});
 // Random look: dark main and bar colors that white text can be read on, a bright highlight that shows on both, and another background than now.
 function lookLight(c){const [r,g,b]=lookRgb(c).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b}

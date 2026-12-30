@@ -1,6 +1,6 @@
 // SonicRetroARCH menu look: written by the game manager (step 4, Menu look). Change it there: this file is replaced each time.
 // look: {}
-// version: 15
+// version: 16
 // The menu file that was here before is kept beside this one as theme-before-look.txt.
 import QtQuick 2.12
 import QtMultimedia 5.9
@@ -46,6 +46,8 @@ FocusScope {
     property var gameStats: []
     property string statsFrom: ""
     property var systemLooks: ({})
+    // The background in the color of each system: its picture. Empty when the background is the same for all.
+    property var glowBacks: ({})
     // The systems in a band along the top. Of each: [name, color, highlight or "", logo or "", whether its name stands beside that logo, icon or "", whether the open one shows the icon alone].
     // "menu-" is for the menus of the player's own and "" for a system the manager does not know; without a name it is the menu's own.
     property bool band: false
@@ -272,7 +274,7 @@ FocusScope {
     // A system's own look: colors, picture, where the games start, the picture at the left, the side panel. Without one it is the menu's.
     property var plainLook: []
     property var worn: []
-    property bool manyLooks: settings || Object.keys(systemLooks).length > 0
+    property bool manyLooks: settings || Object.keys(systemLooks).length > 0 || Object.keys(glowBacks).length > 0
     onCollectionChanged: dress()
     function dress() {
         // A theme chosen on the cabinet is for all systems.
@@ -282,16 +284,18 @@ FocusScope {
         // With the band the border and the title can take the color of the system.
         var mark = band ? bandRow(collection)[2] : "";
         lookHigh = mark || look[2];
-        if (look === worn)
-            return;
-        worn = look;
-        lookMain = look[0];
-        lookMainInk = look[1];
-        lookBar = look[3];
-        lookBarInk = look[4];
-        lookLeft = look[6];
-        lookSide = look[8];
-        if (look[5] == lookPicture)
+        if (look !== worn) {
+            worn = look;
+            lookMain = look[0];
+            lookMainInk = look[1];
+            lookBar = look[3];
+            lookBarInk = look[4];
+            lookLeft = look[6];
+            lookSide = look[8];
+        }
+        // The background can have the color of the system, too.
+        var picture = (look === plainLook && collection && !chosen.theme && glowBacks[collection.shortName]) || look[5];
+        if (picture == lookPicture)
             return;
         // The old picture stays below until the new one is there.
         if (pictureFront.status === Image.Ready && pictureFront.opacity === 1)
@@ -299,7 +303,7 @@ FocusScope {
         pictureBelow.atLeft = lookPictureLeft;
         pictureFront.opacity = 0;
         lookPictureLeft = look[7];
-        lookPicture = look[5];
+        lookPicture = picture;
         if (pictureFront.status === Image.Ready)
             pictureIn.restart();
     }
@@ -3355,7 +3359,7 @@ FocusScope {
         color: "#ffffff"
         style: Text.Outline
         styleColor: "#000000"
-        font.pixelSize: 18 * root.u
+        font.pixelSize: 26 * root.u
         font.bold: true
     }
 
