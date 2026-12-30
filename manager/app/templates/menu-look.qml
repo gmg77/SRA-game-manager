@@ -1,6 +1,6 @@
 // SonicRetroARCH menu look: written by the game manager (step 4, Menu look). Change it there: this file is replaced each time.
 // look: {}
-// version: 12
+// version: 14
 // The menu file that was here before is kept beside this one as theme-before-look.txt.
 import QtQuick 2.12
 import QtMultimedia 5.9
@@ -1177,6 +1177,63 @@ FocusScope {
         }
     }
 
+    // Arcade buttons: from here to the line "End of the arcade buttons" the page and the cabinet's menu have the same code; a test compares them.
+    // A push button of the control panel, s wide, seen from above: a round ring with a glint at each side, a dark gap, and a cap that shows a window.
+    function arcadeButton(c, x, y, s, name) {
+        var tones = { red: ["#ff4a55", "#d6081f", "#8a0212", "#e62437"], blue: ["#3f82f2", "#1049bd", "#04256f", "#2159cc"], orange: ["#ff9a5c", "#f7641c", "#b03505", "#fc7a37"], white: ["#ffffff", "#ececec", "#aeb2b8", "#f8f8f8"] }[name];
+        function ball(r, dx, dy, stops) {
+            var g = c.createRadialGradient(dx, dy, 0, dx, dy, r * 1.75);
+            for (var i = 0; i < stops.length; i++)
+                g.addColorStop(stops[i][0], stops[i][1]);
+            c.fillStyle = g;
+            c.beginPath();
+            c.arc(0, 0, r, 0, 2 * Math.PI);
+            c.fill();
+        }
+        function bow(r, from, to, wide, color) {
+            c.beginPath();
+            c.arc(0, 0, r, from * Math.PI, to * Math.PI);
+            c.lineWidth = wide;
+            c.strokeStyle = color;
+            c.stroke();
+        }
+        c.save();
+        c.translate(x + s / 2, y + s / 2);
+        c.scale(s / 100, s / 100);
+        c.lineCap = "round";
+        // The shadow on the panel, and a thin light edge, so that it stands out from a bar of its own color.
+        c.fillStyle = "rgba(0,0,0,0.3)";
+        c.beginPath();
+        c.arc(1.5, 3.5, 46.5, 0, 2 * Math.PI);
+        c.fill();
+        c.fillStyle = name === "white" ? "#8d9198" : "rgba(255,255,255,0.8)";
+        c.beginPath();
+        c.arc(0, 0, 47, 0, 2 * Math.PI);
+        c.fill();
+        // The ring.
+        ball(45, -14, -24, [[0, tones[0]], [0.45, tones[1]], [1, tones[2]]]);
+        bow(39.5, 1.02, 1.36, 3.4, name === "white" ? "#ffffff" : "rgba(255,255,255,0.75)");
+        bow(39.5, 1.84, 2.04, 3, name === "white" ? "#ffffff" : "rgba(255,255,255,0.6)");
+        // The gap is wider at the lower right, where the cap throws its shadow.
+        c.fillStyle = name === "white" ? "#5b5d61" : "rgba(0,0,0,0.62)";
+        c.beginPath();
+        c.arc(0.9, 1.2, 33.4, 0, 2 * Math.PI);
+        c.fill();
+        // The cap, with light on its upper edge.
+        ball(31, -8, -12, [[0, tones[3]], [0.5, tones[1]], [0.75, tones[1]], [1, tones[2]]]);
+        bow(29.6, 0.95, 1.62, 1.8, name === "white" ? "#ffffff" : "rgba(255,255,255,0.5)");
+        // The window in it.
+        c.fillStyle = name === "white" ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.62)";
+        c.beginPath();
+        c.arc(0, 0, 26.5, 0.06 * Math.PI, 0.36 * Math.PI);
+        c.lineTo(5.5, 14);
+        c.lineTo(12, 4.5);
+        c.closePath();
+        c.fill();
+        c.restore();
+    }
+    // End of the arcade buttons.
+
     // Border effects: from here to the line "End of the border effects" the page and the cabinet's menu have the same code; a test compares them.
     // A number from 0 to 1 that is always the same for the same n, so that every spark keeps its own size and place.
     function dice(n) {
@@ -1507,9 +1564,18 @@ FocusScope {
         var w = t / 5, n = Math.floor(w), p = Math.max(0, (w - n - 0.6) / 0.4);
         return [n % 4, p * p * (3 - 2 * p)];
     }
-    // Where it is: 0 to 1 across and down.
-    function d12At(t) {
-        return [0.5 + 0.46 * Math.sin(t * 0.11 + 0.6), 0.5 + 0.44 * Math.sin(t * 0.157 + 0.4)];
+    // There are two, a large one and a smaller one. The second is two forms ahead.
+    function d12Size(i) {
+        return i ? 260 : 340;
+    }
+    // Where the left upper corner of number i is, on a screen so wide and high. They keep clear of each other: the way from the middle of one to the
+    // middle of the other turns to and fro, and gets longer and shorter, but never shorter than both halves and a small gap. The place between them
+    // wanders through the room that is left.
+    function d12At(i, t, wide, high) {
+        var w = wide - 340, h = high - 340, near = 320, k = 0.5 + 0.5 * Math.sin(t * 0.19 + 2.2), way = 0.6 + t * 0.06 + 1.1 * Math.sin(t * 0.083);
+        var x = Math.cos(way) * (near + (0.88 * w - near) * k), y = Math.sin(way) * (near + (0.88 * h - near) * k), half = d12Size(i) / 2, side = i ? 0.5 : -0.5;
+        return [170 + w / 2 + 0.47 * (w - Math.sqrt(x * x + 900)) * Math.sin(t * 0.11 + 0.6) + side * x - half,
+            170 + h / 2 + 0.47 * (h - Math.sqrt(y * y + 900)) * Math.sin(t * 0.157 + 0.4) + side * y - half];
     }
     // Draws it into a square with sides of s. t: seconds. shape: from d12Shape. main, high: two colors of the theme, "#rrggbb".
     function d12(c, s, t, shape, main, high) {
@@ -2841,29 +2907,35 @@ FocusScope {
         }
     }
 
-    // D12 wanders over the menu in front of the games, which can be seen through it. It is drawn 25 times a second, to cost less.
+    // Two D12 wander over the menu in front of the games, which can be seen through them. They are drawn 25 times a second, to cost less.
     Repeater {
         model: root.motion && root.floating === "d12" ? 1 : 0
-        Canvas {
-            id: die
+        Item {
+            id: dice12
             property var shape: root.d12Shape()
             property real time: 0
-            property var at: root.d12At(time)
-            width: Math.round(340 * root.u)
-            height: width
-            x: at[0] * (root.width - width)
-            y: at[1] * (root.height - root.barHeight - height)
-            onTimeChanged: requestPaint()
-            onPaint: {
-                var c = getContext("2d");
-                c.reset();
-                root.d12(c, width, time, shape, "" + root.lookMain, "" + root.lookHigh);
+            Repeater {
+                model: 2
+                Canvas {
+                    property var at: root.d12At(index, dice12.time, root.width / root.u, (root.height - root.barHeight) / root.u)
+                    property real time: dice12.time + index * 10
+                    width: Math.round(root.d12Size(index) * root.u)
+                    height: width
+                    x: at[0] * root.u
+                    y: at[1] * root.u
+                    onTimeChanged: requestPaint()
+                    onPaint: {
+                        var c = getContext("2d");
+                        c.reset();
+                        root.d12(c, width, time, dice12.shape, "" + root.lookMain, "" + root.lookHigh);
+                    }
+                }
             }
             Timer {
                 interval: 40
                 repeat: true
                 running: !root.away && !root.resting
-                onTriggered: die.time += 0.04
+                onTriggered: dice12.time += 0.04
             }
         }
     }
@@ -3079,25 +3151,29 @@ FocusScope {
             anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter; verticalCenterOffset: -14 * root.u }
             spacing: 12 * root.u
             Repeater {
-                model: [["#e2231a", ""], ["", "PLAY"], ["", ""], ["#007dc5", ""], ["#ffffff", "1P"], ["", "CHANGE SYSTEM"]].concat(root.starring && root.game ? [["", ""], ["#f47b20", ""], ["", root.starred(root.game) ? "REMOVE FROM FAVORITES" : "ADD TO FAVORITES"]] : [])
+                // The last three are for Favorites. The list stays the same, so that the buttons are drawn once and not at each step to another game.
+                model: [["red", ""], ["", "PLAY"], ["", ""], ["blue", ""], ["white", "1P"], ["", "CHANGE SYSTEM"], ["", ""], ["orange", ""], ["", "STAR"]]
                 Item {
                     property bool round: modelData[0] !== ""
-                    width: round ? 38 * root.u : words.implicitWidth + 10 * root.u
-                    height: 38 * root.u
-                    Rectangle {
+                    visible: index < 6 || root.starring && !!root.game
+                    width: round ? 50 * root.u : words.implicitWidth + 10 * root.u
+                    height: 50 * root.u
+                    Canvas {
                         anchors.fill: parent
                         visible: parent.round
-                        radius: height / 2
-                        color: parent.round ? modelData[0] : "transparent"
-                        border.color: "#ffffff"
-                        border.width: 3 * root.u
+                        onPaint: {
+                            var c = getContext("2d");
+                            c.clearRect(0, 0, width, height);
+                            if (parent.round)
+                                root.arcadeButton(c, 0, 0, width, modelData[0]);
+                        }
                     }
                     Text {
                         id: words
                         anchors.centerIn: parent
-                        text: modelData[1]
+                        text: modelData[1] !== "STAR" ? modelData[1] : root.game && root.starred(root.game) ? "REMOVE FROM FAVORITES" : "ADD TO FAVORITES"
                         color: parent.round ? "#111111" : root.lookBarInk
-                        font.pixelSize: (parent.round ? 16 : 24) * root.u
+                        font.pixelSize: (parent.round ? 17 : 24) * root.u
                         font.bold: true
                     }
                 }

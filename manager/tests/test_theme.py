@@ -101,6 +101,7 @@ class MenuLookTest(unittest.TestCase):
             return [line.strip() for line in part.splitlines() if line.strip()]
 
         for start, end, least in (("// Border effects: from here", "// End of the border effects.", 150),
+                                  ("// Arcade buttons: from here", "// End of the arcade buttons.", 50),
                                   ("// Cherry blossoms: from here", "// End of the cherry blossoms.", 60),
                                   ("// D12: from here", "// End of D12.", 150),
                                   ("// Flying toasters: from here", "// End of the flying toasters.", 150),
