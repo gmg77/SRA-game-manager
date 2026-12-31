@@ -55,7 +55,8 @@ Choose your cabinet's size and click **Write to USB**. Then click **Check this s
 
 | Press | To |
 |---|---|
-| **2P** | Add a coin (arcade games) |
+| **2P** | Add a coin (arcade games); it also lets player 2 join |
+| **Coin** on the control picture | Add a coin only, in arcade games that leave a button free |
 | **1P** | Start |
 | **1P + red** | Open RetroArch menu |
 | **Hold 1P + 2P** for 3 seconds | Quit |

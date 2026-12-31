@@ -868,6 +868,61 @@ class UsbMatchTest(Running):
         os.remove(os.path.join(mine, "Snes9x.cfg"))
         self.assertEqual(way(), "none", "one emulator that is not set")
 
+    def test_player_2_is_no_keyboard_in_mame_2003_plus(self):
+        page = self.kit()
+        keys = lambda: self.post_json("/usb/match", {"entries": page})[1]["arcadeKeys"]
+        places = [d + "/MAME 2003-Plus/MAME 2003-Plus.opt" for d in ("Android/data/com.retroarch/files/config", "cabinet-kit/config")]
+        mine = os.path.join(self.stick, *places[0].split("/"))
+        os.makedirs(os.path.dirname(mine))
+        with open(mine, "w") as f:
+            f.write('mame2003-plus_input_interface = "simultaneous"\nmame2003-plus_skip_warnings = "enabled"\n')
+        self.assertFalse(keys())
+        for way in ("ours19", "kit"):
+            self.post_json("/usb/buttons", {"entries": page, "way": way})
+            self.assertTrue(keys())
+            files = self.files()
+            self.assertEqual(files[places[0]], 'mame2003-plus_skip_warnings = "enabled"\nmame2003-plus_input_interface = "retropad"\n')
+            self.assertEqual(files[places[1]], 'mame2003-plus_input_interface = "retropad"\n')
+            for d in ("Android/data/com.retroarch/files/config", "cabinet-kit/config"):
+                self.assertEqual(files[d + "/FinalBurn Neo/FinalBurn Neo.opt"], 'fbneo-diagnostic-input = "None"\n', "a held Start opens no test menu")
+        for core in ("MAME 2003-Plus", "FinalBurn Neo"):
+            path = os.path.join(self.stick, "cabinet-kit", "config", core, core + ".opt")
+            os.remove(path)
+            self.assertFalse(keys())
+            self.post_json("/usb/buttons", {"entries": page, "way": "ours19"})
+            self.assertTrue(keys())
+
+    def test_a_free_button_is_a_coin_too(self):
+        page = self.kit()
+        send = lambda games: self.post_json("/usb/coins", {"entries": page, "games": games})
+        places = ("Android/data/com.retroarch/files/config", "cabinet-kit/config")
+        mine = os.path.join(self.stick, *places[0].split("/"), "FinalBurn Neo", "dkong.cfg")
+        os.makedirs(os.path.dirname(mine))
+        with open(mine, "w") as f:
+            f.write('video_smooth = "true"\n')
+        coin = 'input_player1_select_btn = "96"\ninput_player2_select = "num5"\n'
+        games = {"fbneo": {"dkong": True, "mslug": False}, "mame2003plus": {"ssrdrjbd": True}}
+        self.assertEqual(send(games), (200, {"ok": True, "changed": 2}))
+        files = self.files()
+        for d in places:
+            self.assertEqual(files[d + "/MAME 2003-Plus/ssrdrjbd.cfg"], coin)
+            self.assertNotIn(d + "/FinalBurn Neo/mslug.cfg", files)
+        self.assertEqual(files[places[0] + "/FinalBurn Neo/dkong.cfg"], 'video_smooth = "true"\n' + coin, "another setting of the user stays")
+        self.assertEqual(send(games)[1]["changed"], 0)
+        # Back to the kit's buttons: only our lines go. A game that is not named stays as it is.
+        self.assertEqual(send({"fbneo": {"dkong": False}})[1]["changed"], 1)
+        files = self.files()
+        self.assertEqual(files[places[0] + "/FinalBurn Neo/dkong.cfg"], 'video_smooth = "true"\n')
+        self.assertNotIn(places[1] + "/FinalBurn Neo/dkong.cfg", files)
+        self.assertEqual(files[places[1] + "/MAME 2003-Plus/ssrdrjbd.cfg"], coin)
+        self.assertFalse([n for n in files if n.endswith(".tmp")])
+        before = self.files()
+        for bad in ({"fbneo": {"../x": True}}, {"fbneo": {"a": 1}}, {"other": {"a": True}}, {"fbneo": ["a"]}, "x"):
+            self.assertEqual(send(bad)[0], 400, bad)
+        self.assertEqual(self.post_json("/usb/coins", {"entries": page, "games": games}, {"Origin": "https://example.com"})[0], 403)
+        self.assertFalse(self.post_json("/usb/coins", {"entries": [{"name": "other", "size": 3}], "games": games})[1]["ok"])
+        self.assertEqual(self.files(), before)
+
     def test_buttons_only_with_kit_1_3(self):
         page = self.kit("202612161-abc")
         self.assertIsNone(self.post_json("/usb/match", {"entries": page})[1]["buttons"])

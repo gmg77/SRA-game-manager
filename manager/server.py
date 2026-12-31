@@ -166,6 +166,24 @@ class Handler(SimpleHTTPRequestHandler):
             except OSError as e:
                 return self.send_json({"ok": False, "error": str(e.strerror or e)})
             return self.send_json({"ok": True})
+        if self.path == "/usb/coins":
+            data = self.read_json()
+            if data is None:
+                return
+            entries, games = data.get("entries"), data.get("games")
+            if not isinstance(entries, list) or len(entries) > 2000 or not all(isinstance(e, dict) for e in entries) \
+                    or not isinstance(games, dict) or not all(
+                        emu in COIN_EMUS and isinstance(names, dict) and len(names) <= 5000
+                        and all(re.fullmatch(r"[a-z0-9_]{1,32}", n) and isinstance(on, bool) for n, on in names.items())
+                        for emu, names in games.items()):
+                return self.send_error(400)
+            found = match_usb(entries)
+            if not found or found["buttons"] is None:
+                return self.send_json({"ok": False, "error": "This stick could not be found again. Choose it once more in step 1."})
+            try:
+                return self.send_json({"ok": True, "changed": write_coins(found["root"], games)})
+            except OSError as e:
+                return self.send_json({"ok": False, "error": str(e.strerror or e)})
         if self.path == "/launchbox/find":
             data = self.read_json()
             if data is None:
@@ -688,7 +706,7 @@ def match_usb(entries):
         return None
     f = found[0]
     return {"root": f["root"], "free": f["free"], "total": f["total"], "fs": volume_fs(f["root"]), "kitCfg": kit_cfg_size(f["root"]), "buttons": buttons_on(f["root"]),
-            "arcadeFresh": arcade_fresh(f["root"])}
+            "arcadeFresh": arcade_fresh(f["root"]), "arcadeKeys": arcade_keys(f["root"])}
 
 
 def kit_cfg_size(root):
@@ -712,6 +730,14 @@ ARCADE_FRESH = ("savestate_auto_load", "false")
 # Our way in arcade games: 2P is the coin and 1P only starts. On one button both come in the same instant, and Galaga then takes neither.
 # "num8" is what the helper app sends for 2P; 200 is no button of the cabinet, so 1P is no coin any more.
 ARCADE_COIN = {"input_player1_select": "num8", "input_player1_select_btn": "200"}
+# MAME 2003-Plus reads a keyboard beside the RetroPad, and the helper app sends player 2 as the keys 1 to 8. There 5 and 6 are coins, so every shot
+# of player 2 was a credit too. The app also presses F2 each minute, for RetroArch's snapshot, and F2 is the service switch: the game went to its test menu.
+# FinalBurn Neo opens the test menu when Start is held, and Ms. Pac-Man then gives a credit. "None" turns that off.
+ARCADE_OPTIONS = {"MAME 2003-Plus": {"mame2003-plus_input_interface": "retropad"}, "FinalBurn Neo": {"fbneo-diagnostic-input": "None"}}
+# 2P is the coin and also player 2's start. In games that leave the RetroPad's Y free that button is a coin too, for both players, so one player can
+# add credits alone. 96 is player 1's button for Y, "num5" player 2's key. These lines go in a settings file of the game itself.
+GAME_COIN = {"input_player1_select_btn": "96", "input_player2_select": "num5"}
+COIN_EMUS = {"fbneo": "FinalBurn Neo", "mame2003plus": "MAME 2003-Plus", "mame2010": "MAME 2010"}
 # cabinet-kit/config is copied to the second place when the kit is set up; files that are there already are not replaced then.
 BUTTON_DIRS = (("cabinet-kit", "config"), ("Android", "data", "com.retroarch", "files", "config"))
 
@@ -738,12 +764,35 @@ def file_lines(path, way):
     return lines
 
 
-def button_files(root):
-    """The settings files, by place. The second place is only there once the kit was set up with this stick."""
+def config_dirs(root):
+    """The places for RetroArch's settings. The second one is only there once the kit was set up with this stick."""
     dirs = [os.path.join(root, *BUTTON_DIRS[0])]
     if os.path.isdir(os.path.join(root, *BUTTON_DIRS[1][:-1])):
         dirs.append(os.path.join(root, *BUTTON_DIRS[1]))
-    return [os.path.join(d, core, core + ".cfg") for d in dirs for core in BUTTON_CORES]
+    return dirs
+
+
+def button_files(root):
+    """The settings files, by place."""
+    return [os.path.join(d, core, core + ".cfg") for d in config_dirs(root) for core in BUTTON_CORES]
+
+
+def write_whole(path, data):
+    """Written beside the old file first, so the file is complete or not changed."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    try:
+        with open(tmp, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except OSError:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
 
 
 def read_cfg(path):
@@ -784,27 +833,62 @@ def arcade_fresh(root):
         return False
 
 
+def option_files(root):
+    """(file, settings) of the arcade emulators' own options, by place."""
+    return [(os.path.join(d, core, core + ".opt"), want) for d in config_dirs(root) for core, want in ARCADE_OPTIONS.items()]
+
+
+def has_lines(path, want):
+    lines = read_cfg(path)
+    return all(f'{k} = "{v}"' in lines for k, v in want.items())
+
+
+def arcade_keys(root):
+    """Whether the arcade emulators' own options are set, so player 2's buttons are no coins."""
+    try:
+        return all(has_lines(p, want) for p, want in option_files(root))
+    except OSError:
+        return False
+
+
+def set_lines(path, want, drop=()):
+    """Put these settings in a file. Its other lines stay, but for the ones to drop."""
+    text = "\n".join([x for x in read_cfg(path) if cfg_key(x) not in {*want, *drop}] + [f'{k} = "{v}"' for k, v in want.items()]) + "\n"
+    write_whole(path, text.encode("utf-8", "surrogateescape"))
+
+
 def write_buttons(root, way):
     """Set every emulator to this way. Other lines in a file stay. Each file is complete or not changed."""
     for path in button_files(root):
-        want = file_lines(path, way)
-        text = "\n".join([x for x in read_cfg(path) if cfg_key(x) not in {*want, BUTTON_DELAY, *ARCADE_COIN}] + [f'{k} = "{v}"' for k, v in want.items()]) + "\n"
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        tmp = path + ".tmp"
-        try:
-            with open(tmp, "w", encoding="utf-8", errors="surrogateescape", newline="\n") as f:
-                f.write(text)
-                f.flush()
-                os.fsync(f.fileno())
-            os.replace(tmp, path)
-        except OSError:
-            try:
-                os.remove(tmp)
-            except OSError:
-                pass
-            raise
-    if buttons_on(root) != way or not arcade_fresh(root):
+        set_lines(path, file_lines(path, way), (BUTTON_DELAY, *ARCADE_COIN))
+    for path, want in option_files(root):
+        set_lines(path, want)
+    if buttons_on(root) != way or not arcade_fresh(root) or not arcade_keys(root):
         raise OSError("the settings read back differently")
+
+
+def write_coins(root, games):
+    """games: {emulator: {game: True for a coin on the free button, False for none}}. Returns how many games changed. A game that is not named
+    keeps its file, and so do the user's own lines."""
+    changed = set()
+    for d in config_dirs(root):
+        for emu, names in games.items():
+            for name, coin in names.items():
+                path = os.path.join(d, COIN_EMUS[emu], name + ".cfg")
+                if has_lines(path, GAME_COIN) == coin:
+                    continue
+                if coin:
+                    set_lines(path, GAME_COIN)
+                    if not has_lines(path, GAME_COIN):
+                        raise OSError("the settings read back differently")
+                else:
+                    rest = [x for x in read_cfg(path) if cfg_key(x) not in GAME_COIN]
+                    if any(x.strip() for x in rest):
+                        write_whole(path, ("\n".join(rest) + "\n").encode("utf-8", "surrogateescape"))
+                    else:
+                        os.remove(path)
+                changed.add((emu, name))
+    return len(changed)
 
 
 class Server(ThreadingHTTPServer):
