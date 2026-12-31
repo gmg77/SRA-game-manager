@@ -1,6 +1,6 @@
 // SonicRetroARCH menu look: written by the game manager (step 4, Menu look). Change it there: this file is replaced each time.
 // look: {}
-// version: 16
+// version: 18
 // The menu file that was here before is kept beside this one as theme-before-look.txt.
 import QtQuick 2.12
 import QtMultimedia 5.9
@@ -412,6 +412,7 @@ FocusScope {
     function play() {
         if (!game || startDelay.running)
             return;
+        recentBefore = api.memory.has("sraRecent") ? "" + api.memory.get("sraRecent") : "[]";
         rememberNow();
         recordPlay();
         countPlay();
@@ -429,10 +430,41 @@ FocusScope {
         bgm.stop();
         sound(soundPlay);
         startDelay.start();
+        startCheck.restart();
     }
 
     // Time for the sound before the game takes over.
     Timer { id: startDelay; interval: 400; onTriggered: root.starting.launch() }
+
+    // A game that cannot start: Pegasus only shows a message, and nothing comes in front of the menu. Then the menu goes on, and it was not a play.
+    property string recentBefore: "[]"
+    property var statBefore: null
+    Timer { id: startCheck; interval: 8000; onTriggered: root.notStarted() }
+    function notStarted() {
+        if (!away || Qt.application.state !== Qt.ApplicationActive)
+            return;
+        backRest.stop();
+        backAt = 0;
+        if (stats.now) {
+            if (statBefore)
+                stats.games[stats.now[0]] = statBefore;
+            else
+                delete stats.games[stats.now[0]];
+            writeStats(null);
+        }
+        if (recents)
+            api.memory.set("sraRecent", recentBefore);
+        goOn();
+    }
+    function goOn() {
+        away = false;
+        zoom = 0;
+        if (introVideo !== "")
+            api.memory.set("sraInGame", false);
+        // The kit's music plays only when the menu starts.
+        if (musicMode !== "once")
+            startMusic();
+    }
 
     // Game stats. Pegasus stops its own play time on Android as soon as a game has started, so the menu counts: from the start of a game until the
     // menu is back in front. stats: count, the later of two wins; from: see statsFrom; visit: the number of this visit; seen: the clock when it was
@@ -498,7 +530,8 @@ FocusScope {
             return;
         startStats();
         endPlay();
-        var old = stats.games[key] || [0, 0, 0];
+        statBefore = stats.games[key] || null;
+        var old = statBefore || [0, 0, 0];
         stats.games[key] = [old[0] + 1, old[1], stats.visit];
         writeStats([key, Date.now()]);
     }
@@ -861,11 +894,13 @@ FocusScope {
             x: (paper ? root.craneAt(run, way, (index + 0.5) / count) : root.toasterAt(run, way, (index + 0.5) / count)) * root.width
             y: (root.height - root.barHeight + height) * run - height
             Canvas {
-                property color tone: root.lookHigh
+                // The color of the theme, not the one of the open system: to draw them all again at each change of system stopped the menu for
+                // half a second. Only a crane whose own paper changes is drawn again.
+                property string paper: bird.paper ? root.craneColor(index + (bird.front ? 1 : 0), root.plainLook[2] || String(root.lookHigh)) : ""
                 width: bird.width * bird.poses
                 height: bird.height
                 x: -bird.width * (bird.paper ? root.cranePose(bird.run * bird.life / 95 + index * 5) : root.toasterPose(bird.run * bird.life / 75 + index * 3))
-                onToneChanged: if (bird.paper) requestPaint()
+                onPaperChanged: requestPaint()
                 // Back from a game the drawing may be gone.
                 property bool here: !root.away
                 onHereChanged: if (here) requestPaint()
@@ -876,7 +911,7 @@ FocusScope {
                         c.save();
                         c.translate(i * height, 0);
                         if (bird.paper)
-                            root.crane(c, height, i / 6, root.craneColor(index + (bird.front ? 1 : 0), String(tone)));
+                            root.crane(c, height, i / 6, paper);
                         else
                             root.toaster(c, height, i / 5);
                         c.restore();
@@ -952,8 +987,8 @@ FocusScope {
             width: Math.ceil(size * 1.2)
             height: Math.ceil(size * (one[3] + 1))
             y: -height
+            // A new color is there at the next step. All streams at once would stop the menu for a moment.
             onStepChanged: requestPaint()
-            onToneChanged: requestPaint()
             onPaint: {
                 // It is moved here, so that its place and its picture change together.
                 var at = root.matrixAt(index, one, step, rows), c = getContext("2d");
@@ -996,7 +1031,9 @@ FocusScope {
                 // Back from a game the drawing may be gone.
                 property bool here: !root.away
                 onHereChanged: if (here) requestPaint()
-                onToneChanged: requestPaint()
+                // Another system, another color: they take it one after the other when the games have slid in. All at once would stop the menu.
+                onToneChanged: newTone.restart()
+                Timer { id: newTone; interval: 450 + index * 34; onTriggered: parent.requestPaint() }
                 onPaint: {
                     var c = getContext("2d");
                     c.reset();
@@ -3298,19 +3335,23 @@ FocusScope {
         Row {
             id: statsRow
             visible: root.statsOf !== null
-            property real room: (width - childrenWide()) / Math.max(1, statCells.count)
+            // Shared out again at every change of a cell: Pegasus loads the menu bit by bit, and the cells come after the row.
+            property real room: 0
             anchors.fill: parent
-            function childrenWide() {
+            onWidthChanged: share()
+            function share() {
                 var all = 0;
                 for (var i = 0; i < statCells.count; i++)
                     all += statCells.itemAt(i) ? statCells.itemAt(i).wide : 0;
-                return all;
+                room = (width - all) / Math.max(1, statCells.count);
             }
             Repeater {
                 id: statCells
                 model: root.gameStats
+                onItemAdded: statsRow.share()
                 Item {
                     property real wide: Math.max(statTop.width, statLow.width)
+                    onWideChanged: statsRow.share()
                     width: wide + statsRow.room
                     height: statsRow.height
                     Rectangle { visible: index > 0; width: 1.5 * root.u; height: parent.height * 0.56; anchors.verticalCenter: parent.verticalCenter; color: root.lookHigh; opacity: 0.45 }
@@ -3637,6 +3678,7 @@ FocusScope {
             if (Qt.application.state !== Qt.ApplicationActive) {
                 if (placeRest.running)
                     root.rememberNow();
+                startCheck.stop();
                 root.away = true;
                 bgm.stop();
                 root.endIntro();
@@ -3646,15 +3688,8 @@ FocusScope {
             }
             if (root.statsReady)
                 root.menuBack();
-            if (root.away) {
-                root.away = false;
-                root.zoom = 0;
-                if (root.introVideo !== "")
-                    api.memory.set("sraInGame", false);
-                // The kit's music plays only when the menu starts.
-                if (root.musicMode !== "once")
-                    root.startMusic();
-            }
+            if (root.away)
+                root.goOn();
         }
     }
 

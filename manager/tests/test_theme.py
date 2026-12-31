@@ -95,6 +95,16 @@ class MenuLookTest(unittest.TestCase):
         # Recently played: the page says how many games it has.
         self.assertEqual(re.search(r"old\.length && list\.length < (\d+)", self.menu)[1], re.search(r"Add a menu with the last (\d+) games", self.page)[1])
 
+    def test_a_change_of_system_does_not_draw_an_effect_again(self):
+        # Each system has its own color. All cranes drawn again for it stopped the cabinet's menu for 0.6 seconds at each change (measured 2026-12-31).
+        def part(start, end):
+            return self.menu.split(start, 1)[1].split(end, 1)[0]
+        cranes = part("        id: flyer\n", "        delegate: flyer\n")
+        self.assertNotIn("onToneChanged", cranes)
+        self.assertIn("root.plainLook[2]", cranes)
+        self.assertNotIn("onToneChanged", part("root.matrixStreams()", "// Invaders:"))
+        self.assertIn("onToneChanged: newTone.restart()", part("// Invaders: four rows", "// Lament:"))
+
     def test_the_drawn_effects_are_the_same_in_the_page_and_the_menu(self):
         def code(text, start, end):
             part = text[text.index(start):text.index(end)]
@@ -118,6 +128,20 @@ class MenuLookTest(unittest.TestCase):
                 # and transform, which it does in the wrong order.
                 plain = "\n".join(re.sub(r'//.*|"[^"]*"', "", line) for line in code(self.menu, start, end))
                 self.assertEqual(re.findall(r"\.unshift\(|\.transform\(|\b(?:long|short|int|float|double|char|byte|final|native|goto|let|const)\b|=>|`", plain), [])
+
+    def test_a_game_that_does_not_start_leaves_the_menu_as_it_was(self):
+        # Pegasus only shows a message then. The menu waited for a game to end: no music, no animations, no settings, and one play too many (2026-12-31).
+        part = self.menu[self.menu.index("function notStarted()"):self.menu.index("// Game stats. Pegasus stops")]
+        for word in ("stats.games[stats.now[0]]", 'memory.set("sraRecent", recentBefore)', "away = false", "startMusic()"):
+            self.assertIn(word, part)
+        self.assertRegex(self.menu, r"startDelay\.start\(\);\s+startCheck\.restart\(\);")
+        self.assertRegex(self.menu, r"startCheck\.stop\(\);\s+root\.away = true;")
+
+    def test_the_game_stats_share_their_room_when_the_cells_come_later(self):
+        # Pegasus loads the menu bit by bit: worked out once, the last value stood outside of its panel (seen on the cabinet 2026-12-31).
+        part = self.menu[self.menu.index("id: statsRow"):self.menu.index("id: statTop")]
+        for word in ("onWidthChanged: share()", "onItemAdded: statsRow.share()", "onWideChanged: statsRow.share()"):
+            self.assertIn(word, part)
 
     def test_the_place_is_saved_after_a_rest_and_at_once_before_a_game(self):
         self.assertIn("Timer { id: placeRest; interval: 1000; onTriggered: root.rememberNow() }", self.menu)

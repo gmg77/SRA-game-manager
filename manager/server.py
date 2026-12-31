@@ -59,6 +59,11 @@ THUMBS_PATH = re.compile(r"/thumbs/([\w-]+)/([\w%.!~*'()-]{1,600}\.png)")
 # The names of a repository's logos, so a game whose region or version differs still finds one. Kept in the downloads folder for a month.
 THUMBS_NAMES = re.compile(r"/logo-names/([\w-]+)")
 THUMBS_TREE = "https://api.github.com/repos/libretro-thumbnails"
+# Screenshots and box fronts from the same repositories, which the page makes the side panel's pictures of.
+PICTURE_KINDS = {"snaps": "Named_Snaps", "boxes": "Named_Boxarts"}
+PICTURE_REPOS = THUMBS_REPOS | {"FBNeo_-_Arcade_Games"}
+PICTURES_PATH = re.compile(r"/pictures/(snaps|boxes)/([\w-]+)/([\w%.!~*'()-]{1,600}\.png)")
+PICTURES_NAMES = re.compile(r"/picture-names/(snaps|boxes)/([\w-]+)")
 THUMBS_NAMES_AGE = 30 * 24 * 3600
 # Third logo source, and game info: a list made from the LaunchBox Games Database by tools/make_launchbox.py. It comes with the manager;
 # only the logos themselves are fetched, one at a time.
@@ -79,8 +84,11 @@ ARCADE_LISTS = {
     # Made by the MAME 2010 core itself (MAME 0.139), so it names the sets that core runs.
     "mame2010": ("mame2010.xml", "https://raw.githubusercontent.com/libretro/mame2010-libretro/"
                  "master/metadata/mame2010.xml"),
+    # The game table in Flycast's own source: the games with their checksums, then their buttons. Kept as one file.
+    "flycast": ("flycast-naomi.txt", "https://raw.githubusercontent.com/flyinghead/flycast/master/core/hw/naomi/naomi_roms.cpp",
+                "https://raw.githubusercontent.com/flyinghead/flycast/master/core/hw/naomi/naomi_roms_input.h"),
 }
-ARCADE_NAMES = {"fbneo": "FinalBurn Neo", "mame2003plus": "MAME 2003-Plus", "mame2010": "MAME 2010"}
+ARCADE_NAMES = {"fbneo": "FinalBurn Neo", "mame2003plus": "MAME 2003-Plus", "mame2010": "MAME 2010", "flycast": "Flycast"}
 # A download must say it is for the right MAME version, so a list for other sets is never used.
 ARCADE_VERSIONS = {"mame2010": (re.compile(r'<mame build="0\.139\b'), "MAME 0.139")}
 with open(os.path.abspath(__file__), "rb") as _f:
@@ -181,7 +189,21 @@ class Handler(SimpleHTTPRequestHandler):
             if not found or found["buttons"] is None:
                 return self.send_json({"ok": False, "error": "This stick could not be found again. Choose it once more in step 1."})
             try:
-                return self.send_json({"ok": True, "changed": write_coins(found["root"], games)})
+                return self.send_json({"ok": True, "changed": write_coins(found["root"], games), "smooth": write_no_snapshots(found["root"], games)})
+            except OSError as e:
+                return self.send_json({"ok": False, "error": str(e.strerror or e)})
+        if self.path == "/usb/naomi":
+            data = self.read_json()
+            if data is None:
+                return
+            entries = data.get("entries")
+            if not isinstance(entries, list) or len(entries) > 2000 or not all(isinstance(e, dict) for e in entries):
+                return self.send_error(400)
+            found = match_usb(entries)
+            if not found:
+                return self.send_json({"ok": False, "error": "This stick could not be found again. Choose it once more in step 1."})
+            try:
+                return self.send_json({"ok": True, "written": write_naomi(found["root"])})
             except OSError as e:
                 return self.send_json({"ok": False, "error": str(e.strerror or e)})
         if self.path == "/launchbox/find":
@@ -248,6 +270,11 @@ class Handler(SimpleHTTPRequestHandler):
         elif (m := THUMBS_NAMES.fullmatch(self.path)) and m[1] in THUMBS_REPOS:
             names = logo_names(m[1])
             self.send_json(names) if names else self.send_error(502, "The list of logos could not be read")
+        elif (m := PICTURES_PATH.fullmatch(self.path)) and m[2] in PICTURE_REPOS and "%2F" not in m[3].upper() and "%5C" not in m[3].upper():
+            self.artwork(f"{THUMBS_SITE}/{m[2]}/master/{PICTURE_KINDS[m[1]]}/{m[3]}")
+        elif (m := PICTURES_NAMES.fullmatch(self.path)) and m[2] in PICTURE_REPOS:
+            names = logo_names(m[2], m[1])
+            self.send_json(names) if names else self.send_error(502, "The list of pictures could not be read")
         elif m := LAUNCHBOX_LOGO.fullmatch(self.path):
             self.artwork(f"{LAUNCHBOX_IMAGES}/{m[1]}")
         elif path == "/about":
@@ -391,29 +418,96 @@ def arcade_control(i):
     return next((t for t in types if not re.fullmatch(r"(?:double)?joy\w*", t)), types[0] if types else "")
 
 
+# Flycast's table also has the boards that are not NAOMI: Atomiswave and System SP.
+NOT_NAOMI = ("awbios", "segasp")
+# Games with a controller of their own that the table does not tell.
+NAOMI_SPECIAL = ("mazan", "kick4csh")
+CPP_STRING = r'(nullptr|NULL|"[^"]*")'
+CPP_GAME = re.compile(r'\{\s*"(\w+)",\s*' + CPP_STRING + r',\s*"([^"]*)",\s*\w+,\s*\w+,\s*' + CPP_STRING + r',\s*(\w+),\s*\w+,\s*'
+                      r'\{((?:\s*\{[^{}]*\}\s*,?)*)\s*\}\s*,?([^{}]*)\}')
+CPP_BIOS = re.compile(r'\{\s*"([\w-]+)",\s*\{((?:\s*\{[^{}]*\}\s*,?)*)\s*\}\s*,?\s*(?:"([\w-]+)")?')
+CPP_BLOB = re.compile(r'\{\s*"[^"]+"\s*,\s*\w+,\s*\w+(?:,\s*(\w+))?(?:,\s*(\w+))?[^{}]*\}')
+
+
+def naomi_games(text):
+    """The NAOMI games in Flycast's source (naomi_roms.cpp, then naomi_roms_input.h), with the same keys as arcade_games. Every checksum of a game
+    is in r, also those a parent zip may hold. Also z: its BIOS zip, l: the names of buttons 1 to 3. The table has no year, maker or players, and
+    no checksum for the disk images."""
+    text = re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", "", text, flags=re.S))
+    none = lambda s: "" if s in ("nullptr", "NULL") else s.strip('"').lower()
+    games, zips = {}, {}
+    for name, blobs, file in CPP_BIOS.findall(text):
+        zips[name] = file or name
+        crcs = [f"{int(c, 16):08x}" for c in re.findall(r'\{\s*\d+,\s*"[^"]+",\s*\w+,\s*\w+,\s*(0x[0-9a-fA-F]+)', blobs)]
+        entry = games.setdefault(file or name, {"t": f"{file or name} BIOS", "y": "", "m": "Sega", "c": "", "o": "", "b": 1, "w": 1, "r": []})
+        entry["r"] += [c for c in crcs if c not in entry["r"]]
+    for name, parent, title, bios, kind, blobs, rest in CPP_GAME.findall(text):
+        bios, parent = none(bios) or "naomi", none(parent)
+        if bios in NOT_NAOMI or kind == "AW":
+            continue
+        # A missing Eeprom file does not matter: the game makes a new one. No checksum: a missing dump.
+        crcs = {f"{int(c, 16):08x}": 1 for c, what in CPP_BLOB.findall(blobs)
+                if re.fullmatch(r"0x[0-9a-fA-F]+", c or "") and int(c, 16) and not what.startswith("Eeprom")}
+        file = zips.get(bios, bios)
+        entry = {"t": title.strip() or name, "y": "", "m": "", "c": parent, "o": parent or file, "b": 0, "w": 1, "r": list(crcs), "z": file}
+        if disk := re.search(r'"([^"]+)"', rest):
+            entry["d"] = [[disk[1], "", 1]]
+        if inputs := re.search(r"&(\w+)", rest):
+            if found := naomi_controls(text, inputs[1]):
+                buttons, control, labels = found
+                entry["i"] = [2, buttons, "other" if name in NAOMI_SPECIAL else control]
+                entry["l"] = labels
+        games[name.lower()] = entry
+    # Only the BIOS files these games use.
+    used = {g.get("z") for g in games.values()}
+    out = {n: g for n, g in games.items() if not g["b"] or n in used}
+    # Without any controls one of the two files is not what it should be.
+    return out if any("i" in g for g in out.values()) else {}
+
+
+def naomi_controls(text, name):
+    """(how many buttons, the control as in the other lists, the names of buttons 1 to 3), or None."""
+    m = re.search(r"InputDescriptors\s+" + name + r"\s*=\s*(.*?);", text, re.S)
+    if not m:
+        return None
+    if macro := re.match(r"INPUT_(\d)_BUTTONS?\s*\((.*)\)", m[1], re.S):
+        names = dict(enumerate(re.findall(r'"([^"]*)"', macro[2])))
+        count, control = int(macro[1]), "joy8way"
+    else:
+        names = {int(n): label for n, label in re.findall(r'\{\s*NAOMI_BTN(\d)_KEY,\s*"([^"]*)"', m[1])}
+        axes = " ".join(re.findall(r'\{\s*"([^"]*)",\s*(?:Full|Half)', m[1])).upper()
+        count = len(names)
+        control = ("lightgun" if "RELOAD" in m[1] else "wheel" if re.search(r"HANDLE|WHEEL|STEER", axes) else "stick" if "STICK" in axes
+                   else "other" if axes or not names else "joy8way")
+    return count, control, [names.get(i, "").strip().capitalize() for i in range(3)]
+
+
 _arcade_cache = {}
 _arcade_lock = threading.Lock()
 
 
 def arcade_list(key, refresh=False):
     """One list, from the downloads folder. Downloaded when missing or when asked to refresh."""
-    file, url = ARCADE_LISTS[key]
+    file, *urls = ARCADE_LISTS[key]
     path = os.path.join(DOWNLOADS, file)
     label = ARCADE_NAMES[key]
     error = None
     if refresh or not os.path.isfile(path):
         try:
-            request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(request, timeout=60) as upstream:
-                body = upstream.read()
-                expected = upstream.headers.get("Content-Length")
-            if expected and int(expected) != len(body):
-                raise ValueError("the download was cut short")
+            body = b""
+            for url in urls:
+                request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(request, timeout=60) as upstream:
+                    piece = upstream.read()
+                    expected = upstream.headers.get("Content-Length")
+                if expected and int(expected) != len(piece):
+                    raise ValueError("the download was cut short")
+                body += (b"\n" if body else b"") + piece
             text = body.decode("utf-8", "replace")
             version = ARCADE_VERSIONS.get(key)
             if version and not version[0].search(text[:20000]):
                 raise ValueError(f"it is not a {version[1]} list")
-            games = arcade_games(text)
+            games = list_games(path, text)
             if not games:
                 raise ValueError("the file has no games in it")
             old = arcade_cached(path)
@@ -442,6 +536,11 @@ def arcade_list(key, refresh=False):
     return out
 
 
+def list_games(path, text):
+    """The games in the text of a list. path: its place in the downloads folder."""
+    return (naomi_games if os.path.basename(path) == ARCADE_LISTS["flycast"][0] else arcade_games)(text)
+
+
 def arcade_cached(path):
     """The parsed list, read again only when the file changes."""
     try:
@@ -454,10 +553,10 @@ def arcade_cached(path):
         return hit
     with open(path, encoding="utf-8", errors="replace") as f:
         text = f.read()
-    games = arcade_games(text)
+    games = list_games(path, text)
     data = {"name": "", "saved": time.strftime("%Y-%m-%d", time.localtime(info.st_mtime)), "games": games,
             # In a list that ends in the middle, a missing game proves nothing.
-            "complete": bool(re.search(r"</(datafile|mame)>\s*$", text))}
+            "complete": bool(re.search(r"</(datafile|mame)>\s*$|\bInputDescriptors\s+\w+\s*=", text))}
     _arcade_cache[path] = (stamp, data)
     return _arcade_cache[path]
 
@@ -472,11 +571,14 @@ def arcade_lists(refresh=False):
 
 
 _names_lock = threading.Lock()
+# What each repository has at its top, for an hour: GitHub answers only 60 questions an hour, and three lists start with this one.
+_names_top = {}
 
 
-def logo_names(repo):
-    """The .png names in a libretro-thumbnails repository's Named_Logos, or None. An old saved copy is used when a new one cannot be had."""
-    path = os.path.join(DOWNLOADS, f"logo-names-{repo}.json")
+def logo_names(repo, kind=None):
+    """The .png names in a libretro-thumbnails repository's Named_Logos, or in the folder of a kind of pictures, or None. An old saved copy
+    is used when a new one cannot be had."""
+    path = os.path.join(DOWNLOADS, f"picture-names-{kind}-{repo}.json" if kind else f"logo-names-{repo}.json")
     with _names_lock:
         try:
             with open(path, encoding="utf-8") as f:
@@ -486,8 +588,11 @@ def logo_names(repo):
         except (OSError, ValueError):
             saved = None
         try:
-            top = github_tree(repo, "master")
-            sha = next(t["sha"] for t in top if t["path"] == "Named_Logos")
+            asked, top = _names_top.get(repo, (0, None))
+            if not top or time.time() - asked > 3600:
+                top = github_tree(repo, "master")
+                _names_top[repo] = (time.time(), top)
+            sha = next(t["sha"] for t in top if t["path"] == PICTURE_KINDS.get(kind, "Named_Logos"))
             names = [t["path"][:-4] for t in github_tree(repo, sha) if t["path"].lower().endswith(".png")]
             if not names:
                 raise ValueError("no logos")
@@ -738,6 +843,10 @@ ARCADE_OPTIONS = {"MAME 2003-Plus": {"mame2003-plus_input_interface": "retropad"
 # add credits alone. 96 is player 1's button for Y, "num5" player 2's key. These lines go in a settings file of the game itself.
 GAME_COIN = {"input_player1_select_btn": "96", "input_player2_select": "num5"}
 COIN_EMUS = {"fbneo": "FinalBurn Neo", "mame2003plus": "MAME 2003-Plus", "mame2010": "MAME 2010"}
+# RetroArch's snapshot of Mushihime-sama is 143 MB and the cabinet has 1 GB. Measured on a cabinet on 2026-12-31: the game froze for 1 to 2 seconds at
+# each one (every minute) and needed 15 seconds to quit. Without snapshots it runs at 60 and quits in 1. Arcade games start fresh, so none is missed.
+NO_SNAPSHOT = {"input_save_state": "nul", "savestate_auto_save": "false"}
+NO_SNAPSHOT_GAMES = {"fbneo": {"mushisam", "mushisama", "mushisamb"}}
 # cabinet-kit/config is copied to the second place when the kit is set up; files that are there already are not replaced then.
 BUTTON_DIRS = (("cabinet-kit", "config"), ("Android", "data", "com.retroarch", "files", "config"))
 
@@ -793,6 +902,28 @@ def write_whole(path, data):
         except OSError:
             pass
         raise
+
+
+# Flycast's settings for the games in ROMs/naomi, measured on a cabinet on 2026-12-30: 5 to 15 % faster. RetroArch takes the file that is named
+# after the games' folder, so the settings for Dreamcast games stay as they are.
+NAOMI_OPT = os.path.join(DATA, "naomi.opt")
+
+
+def write_naomi(root):
+    """Put the faster settings on the stick, and return how many files were new. A file that is there stays: it may have the user's own changes."""
+    with open(NAOMI_OPT, "rb") as f:
+        data = f.read().replace(b"\r\n", b"\n")
+    new = 0
+    for d in config_dirs(root):
+        path = os.path.join(d, "Flycast", "naomi.opt")
+        if os.path.isfile(path) and os.path.getsize(path):
+            continue
+        write_whole(path, data)
+        with open(path, "rb") as f:
+            if f.read() != data:
+                raise OSError("the settings read back differently")
+        new += 1
+    return new
 
 
 def read_cfg(path):
@@ -887,6 +1018,23 @@ def write_coins(root, games):
                         write_whole(path, ("\n".join(rest) + "\n").encode("utf-8", "surrogateescape"))
                     else:
                         os.remove(path)
+                changed.add((emu, name))
+    return len(changed)
+
+
+def write_no_snapshots(root, games):
+    """games: as for write_coins. Turns RetroArch's snapshots off for the games in NO_SNAPSHOT_GAMES, and returns how many games changed.
+    A game that has a settings file keeps it: it may have the user's own changes."""
+    changed = set()
+    for d in config_dirs(root):
+        for emu, names in games.items():
+            for name in NO_SNAPSHOT_GAMES.get(emu, set()) & names.keys():
+                path = os.path.join(d, COIN_EMUS[emu], name + ".cfg")
+                if os.path.isfile(path) and os.path.getsize(path):
+                    continue
+                set_lines(path, NO_SNAPSHOT)
+                if not has_lines(path, NO_SNAPSHOT):
+                    raise OSError("the settings read back differently")
                 changed.add((emu, name))
     return len(changed)
 

@@ -110,6 +110,18 @@ class ServerTest(Running):
                 self.get(bad)
         self.assertEqual(asked, [server.THUMBS_SITE + "/MAME/master/Named_Logos/Metal%20Slug%202%20-%20Super%20Vehicle-001_II%20(NGM-2410%20~%20NGH-2410).png"])
 
+    def test_picture_relay_only_for_libretro_screenshots_and_boxes(self):
+        asked = []
+        with mock.patch.object(server.Handler, "artwork", lambda h, url: (asked.append(url), h.send_error(404))):
+            self.get("/pictures/snaps/MAME/1942%20(set%201).png")
+            self.get("/pictures/boxes/FBNeo_-_Arcade_Games/1942.png")
+            for bad in ("/pictures/logos/MAME/x.png", "/pictures/snaps/Evil/x.png", "/pictures/snaps/MAME/x.jpg", "/pictures/boxes/MAME/a%2Fb.png",
+                        "/pictures/boxes/MAME/a%5cb.png", "/pictures/snaps/MAME/../x.png", "/pictures/snaps/MAME/x.png?y=1",
+                        "/thumbs/FBNeo_-_Arcade_Games/x.png"):
+                self.assertEqual(self.get(bad)[0], 404, bad)
+        self.assertEqual(asked, [server.THUMBS_SITE + "/MAME/master/Named_Snaps/1942%20(set%201).png",
+                                 server.THUMBS_SITE + "/FBNeo_-_Arcade_Games/master/Named_Boxarts/1942.png"])
+
     def test_never_serves_the_downloads_folder_or_other_files(self):
         with open(os.path.join(self.folder, "fbneo-arcade.dat"), "wb") as f:
             f.write(b"<datafile/>")
@@ -211,12 +223,110 @@ M10 = b"""<?xml version="1.0"?>
 </mame>
 """
 
+# Written like Flycast's naomi_roms.cpp and naomi_roms_input.h, with made-up games.
+NAOMI = b"""/* a license
+   text { "nogame", nullptr } */
+const BIOS_t BIOS[] =
+{
+	{
+		"naomi",
+		{
+			// Japan bios
+			{ 0, "epr-1.ic27", 0x000000, 0x200000, 0xD2A1C6BF },	// BAD DUMP
+			{ 1, "epr-2.ic27", 0x000000, 0x200000, 0x0000beef },
+		}
+	},
+	{
+		"naomi-jp-d",
+		{
+			{ 0, "epr-3.ic27", 0x000000, 0x200000, 0x0000cafe },
+		},
+		"naomi"
+	},
+	{
+		"awbios",
+		{
+			{ 0, "aw.ic23", 0x000000, 0x020000, 0x00000aaa },
+		}
+	},
+	{
+		nullptr
+	}
+};
+
+const Game Games[] =
+{
+	{
+		"fighter",
+		nullptr,
+		"Big Fighter (Export, Korea)",
+		0x08900000,
+		0xffffffff,	// not populated
+		"naomi",
+		M2,
+		ROT0,
+		{
+			{ "epr-1a.ic22", 0x0000000, 0x0400000, 0x00000001 },
+			{ "mpr-2.ic1", 0x0800000, 0x0800000, 0x0000000A, InterleavedWord },
+			{ "nodump.ic2", 0x0800000, 0x0800000, 0x00000000 },
+			{ "copy", 0x0400000, 0x0400000, 0, Copy, 0x0800000 },
+			{ "fighter-eeprom.bin", 0, 0x80, 0x0000000b, Eeprom },
+		},
+		nullptr,
+		&fighter_inputs,
+		fighter_eeprom_dump,
+	},
+	{
+		"fighteru",
+		"fighter",
+		"Big Fighter (USA)",
+		0x08900000,
+		0x1234,
+		"naomi",
+		M2,
+		ROT0,
+		{
+			{ "epr-1u.ic22" , 0x0000000, 0x0400000, 0x00000002 },
+			{ "mpr-2.ic1", 0x0800000, 0x0800000, 0x0000000a, InterleavedWord },
+		},
+		nullptr,
+		&fighter_inputs
+	},
+	{ "shooter", nullptr, "Shooter", 0, 0, "naomi-jp-d", GD, ROT270, { { "317-1-jpn.pic", 0, 0x4000, 0x00000003 }, }, "gdl-0001", &shooter_inputs, },
+	{ "racer", NULL, "Racer", 0x1, 0x1, "naomi", M1, ROT0, { { "a.ic1", 0, 1, 0x4 } }, nullptr, &racer_inputs },
+	{ "gunner", NULL, "Gunner", 0x1, 0x1, "naomi", M1, ROT0, { { "b.ic1", 0, 1, 0x5 } }, nullptr, &gun_inputs },
+	{ "mazan", NULL, "Sword", 0x1, 0x1, "naomi", M1, ROT0, { { "c.ic1", 0, 1, 0x6 } }, nullptr, &shooter_inputs },
+	{ "mystery", NULL, "Mystery", 0x1, 0x1, "naomi", M1, ROT0, { { "d.ic1", 0, 1, 0x7 } } },
+	{ "wave", NULL, "Atomic Wave", 0x1, 0x1, "awbios", AW, ROT0, { { "e.ic1", 0, 1, 0x8 } }, nullptr, &shooter_inputs },
+};
+"""
+NAOMI_INPUTS = b"""#define INPUT_2_BUTTONS(btn0, btn1) {	\\
+	{ { NAOMI_BTN0_KEY, btn0 }, { NAOMI_BTN1_KEY, btn1 }, } }
+static InputDescriptors shooter_inputs = INPUT_2_BUTTONS("SHOT", "CHANGE");
+static InputDescriptors fighter_inputs = {
+	  {
+			{ NAOMI_BTN0_KEY, "LIGHT PUNCH" },
+			{ NAOMI_BTN1_KEY, "STRONG PUNCH" },
+			{ NAOMI_BTN2_KEY, "ASSIST A" },
+			{ NAOMI_BTN3_KEY, "LIGHT KICK", NAOMI_BTN2_KEY },
+			NAO_DPAD_DESC
+	  },
+};
+static InputDescriptors racer_inputs = {
+	  { { NAOMI_BTN0_KEY, "VIEW" }, },
+	  { { "HANDLE", Full, 0 }, { "ACCEL", Half, 4 }, },
+};
+static InputDescriptors gun_inputs = { { { NAOMI_BTN0_KEY, "TRIGGER" }, { NAOMI_RELOAD_KEY, "" }, }, };
+"""
+LIST_FILES = ["fbneo-arcade.dat", "flycast-naomi.txt", "mame2003-plus-2026-12-13.xml", "mame2010.xml"]
+
 
 class ArcadeListTest(Running):
-    def site(self, dat=DAT, xml=XML, m10=M10, length=None):
+    def site(self, dat=DAT, xml=XML, m10=M10, naomi=NAOMI, inputs=NAOMI_INPUTS, length=None):
         def answer(request, timeout=None):
             url = request.full_url
-            body = dat if "FBNeo" in url else m10 if "mame2010" in url else xml
+            body = (dat if "FBNeo" in url else m10 if "mame2010" in url else naomi if url.endswith("naomi_roms.cpp")
+                    else inputs if url.endswith("naomi_roms_input.h") else xml)
             return Reply(body, headers={"Content-Length": str(length if length is not None else len(body))})
         return mock.patch.object(server.urllib.request, "urlopen", side_effect=answer)
 
@@ -237,6 +347,34 @@ class ArcadeListTest(Running):
         self.assertEqual(games["mslug"]["t"], "Metal Slug & Co")
         self.assertEqual(games["mslug"]["r"], ["08d8daa5", "*9036d879"])
         self.assertEqual((games["neogeo"]["b"], games["mslug"]["b"], games["broken"]["w"]), (1, 0, 0))
+
+    def test_naomi_games_come_from_flycasts_source(self):
+        with self.site():
+            got = self.lists()["flycast"]
+        self.assertEqual((got["name"], got["complete"], got.get("error")), ("Flycast", True, None))
+        games = got["games"]
+        self.assertEqual(sorted(games), ["fighter", "fighteru", "gunner", "mazan", "mystery", "naomi", "racer", "shooter"], "no Atomiswave")
+        self.assertEqual((games["naomi"]["b"], games["naomi"]["r"]), (1, ["d2a1c6bf", "0000beef", "0000cafe"]), "every BIOS in naomi.zip")
+        f = games["fighter"]
+        self.assertEqual((f["t"], f["c"], f["o"], f["z"], f["w"], f["b"]), ("Big Fighter (Export, Korea)", "", "naomi", "naomi", 1, 0))
+        self.assertEqual(f["r"], ["00000001", "0000000a"], "no missing dump, copy or Eeprom")
+        self.assertEqual((f["i"], f["l"]), ([2, 4, "joy8way"], ["Light punch", "Strong punch", "Assist a"]))
+        self.assertNotIn("d", f)
+        self.assertEqual((games["fighteru"]["c"], games["fighteru"]["o"], games["fighteru"]["r"]), ("fighter", "fighter", ["00000002", "0000000a"]))
+        s = games["shooter"]
+        self.assertEqual((s["d"], s["z"], s["o"], s["i"], s["l"]), ([["gdl-0001", "", 1]], "naomi", "naomi", [2, 2, "joy8way"], ["Shot", "Change", ""]))
+        self.assertEqual([games[n]["i"][2] for n in ("racer", "gunner", "mazan")], ["wheel", "lightgun", "other"])
+        self.assertNotIn("i", games["mystery"], "controls that are not known are not made up")
+
+    def test_a_bad_flycast_download_never_replaces_a_good_copy(self):
+        with self.site():
+            self.lists()
+        for bad in ({"naomi": b"<html>rate limited</html>"}, {"inputs": b""}, {"naomi": NAOMI[:NAOMI.index(b'"shooter"')]}):
+            with self.site(**bad):
+                got = json.loads(self.refresh()[1])["flycast"]
+            self.assertEqual(sorted(got["games"])[0], "fighter")
+            self.assertIn("i", got["games"]["shooter"])
+            self.assertIn("The saved copy is used", got["error"])
 
     def test_disk_images_are_listed(self):
         sha = "81d833236e994528d1482979261401b198d1ca53"
@@ -260,8 +398,8 @@ class ArcadeListTest(Running):
     def test_downloaded_once_then_kept(self):
         with self.site() as site:
             first = self.lists()
-            self.assertEqual(site.call_count, 3)
-        self.assertEqual(sorted(os.listdir(self.folder)), ["fbneo-arcade.dat", "mame2003-plus-2026-12-13.xml", "mame2010.xml"])
+            self.assertEqual(site.call_count, 5)
+        self.assertEqual(sorted(os.listdir(self.folder)), LIST_FILES)
         self.assertEqual(sorted(first["fbneo"]["games"]), ["broken", "mslug", "neogeo"])
         self.assertEqual((first["fbneo"]["complete"], first["mame2003plus"]["complete"], first["mame2010"]["complete"]),
                          (True, False, True))
@@ -305,7 +443,7 @@ class ArcadeListTest(Running):
         with self.site(dat=newer):
             self.assertEqual(self.refresh(f"http://127.0.0.1:{self.port}")[0], 200)
         self.assertIn("extra", self.lists()["fbneo"]["games"])
-        self.assertEqual(sorted(os.listdir(self.folder)), ["fbneo-arcade.dat", "mame2003-plus-2026-12-13.xml", "mame2010.xml"])
+        self.assertEqual(sorted(os.listdir(self.folder)), LIST_FILES)
 
     def test_mame2010_list_must_be_for_mame_0139(self):
         other = M10.replace(b'build="0.139', b'build="0.140')
@@ -389,6 +527,8 @@ class LogoNamesTest(Running):
     """The names of a repository's logos: read once from GitHub, kept for a month, and the old copy used when GitHub does not answer."""
 
     def site(self, names):
+        server._names_top.clear()
+
         def answer(request, timeout=None):
             if request.full_url.endswith("/git/trees/master"):
                 return Reply(json.dumps({"tree": [{"path": "Named_Boxarts", "sha": "b"}, {"path": "Named_Logos", "sha": "c0de"}]}).encode())
@@ -411,9 +551,25 @@ class LogoNamesTest(Running):
         with self.site(["New.png"]):
             self.assertEqual(json.loads(self.get("/logo-names/MAME")[1]), ["New"])
 
+    def test_screenshots_and_boxes_have_their_own_lists(self):
+        folders = {"master": ["Named_Boxarts", "Named_Logos", "Named_Snaps"], "Named_Boxarts": ["Box.png"], "Named_Snaps": ["Snap.png"]}
+        asked = []
+
+        def answer(request, timeout=None):
+            asked.append(request.full_url.rsplit("/", 1)[1])
+            return Reply(json.dumps({"tree": [{"path": n, "sha": n} for n in folders[asked[-1]]]}).encode())
+        server._names_top.clear()
+        with mock.patch.object(server.urllib.request, "urlopen", side_effect=answer):
+            for _ in range(2):
+                self.assertEqual(json.loads(self.get("/picture-names/snaps/MAME")[1]), ["Snap"])
+                self.assertEqual(json.loads(self.get("/picture-names/boxes/MAME")[1]), ["Box"])
+        self.assertEqual(asked, ["master", "Named_Snaps", "Named_Boxarts"], "GitHub was asked more often than needed")
+        self.assertEqual(sorted(os.listdir(self.folder)), ["picture-names-boxes-MAME.json", "picture-names-snaps-MAME.json"])
+
     def test_only_known_repositories(self):
         with self.site([]) as site:
-            for bad in ("/logo-names/Evil", "/logo-names/", "/logo-names/MAME/x", "/logo-names/..%2FMAME"):
+            for bad in ("/picture-names/logos/MAME", "/picture-names/snaps/Evil", "/picture-names/snaps/", "/picture-names/MAME",
+                        "/logo-names/Evil", "/logo-names/", "/logo-names/MAME/x", "/logo-names/..%2FMAME"):
                 self.assertEqual(self.get(bad)[0], 404, bad)
             site.assert_not_called()
 
@@ -814,6 +970,25 @@ class UsbMatchTest(Running):
                     out[os.path.relpath(os.path.join(d, n), self.stick).replace(os.sep, "/")] = f.read()
         return out
 
+    def test_faster_naomi_settings(self):
+        page = self.kit()
+        places = ["Android/data/com.retroarch/files/config/Flycast/naomi.opt", "cabinet-kit/config/Flycast/naomi.opt"]
+        self.assertEqual(self.post_json("/usb/naomi", {"entries": page}), (200, {"ok": True, "written": 2}))
+        files = self.files()
+        self.assertEqual(sorted(n for n in files if "Flycast" in n), places)
+        lines = files[places[0]].splitlines()
+        for line in ('reicast_enable_dsp = "disabled"', 'reicast_auto_skip_frame = "some"', 'reicast_alpha_sorting = "per-strip (fast, least accurate)"',
+                     'reicast_delay_frame_swapping = "disabled"', 'reicast_anisotropic_filtering = "off"', 'reicast_force_freeplay = "enabled"'):
+            self.assertIn(line, lines)
+        # The user's own changes stay.
+        with open(os.path.join(self.stick, *places[0].split("/")), "w") as f:
+            f.write('reicast_enable_dsp = "enabled"\n')
+        self.assertEqual(self.post_json("/usb/naomi", {"entries": page})[1], {"ok": True, "written": 0})
+        self.assertEqual(self.files()[places[0]], 'reicast_enable_dsp = "enabled"\n')
+        self.assertFalse([n for n in self.files() if n.endswith(".tmp")])
+        self.assertEqual(self.post_json("/usb/naomi", {"entries": "x"})[0], 400)
+        self.assertFalse(self.post_json("/usb/naomi", {"entries": [{"name": "another stick", "size": 1}]})[1]["ok"])
+
     def test_buttons_ours_and_back_to_the_kits(self):
         page = self.kit()
         way = lambda: self.post_json("/usb/match", {"entries": page})[1]["buttons"]
@@ -902,7 +1077,7 @@ class UsbMatchTest(Running):
             f.write('video_smooth = "true"\n')
         coin = 'input_player1_select_btn = "96"\ninput_player2_select = "num5"\n'
         games = {"fbneo": {"dkong": True, "mslug": False}, "mame2003plus": {"ssrdrjbd": True}}
-        self.assertEqual(send(games), (200, {"ok": True, "changed": 2}))
+        self.assertEqual(send(games), (200, {"ok": True, "changed": 2, "smooth": 0}))
         files = self.files()
         for d in places:
             self.assertEqual(files[d + "/MAME 2003-Plus/ssrdrjbd.cfg"], coin)
@@ -922,6 +1097,30 @@ class UsbMatchTest(Running):
         self.assertEqual(self.post_json("/usb/coins", {"entries": page, "games": games}, {"Origin": "https://example.com"})[0], 403)
         self.assertFalse(self.post_json("/usb/coins", {"entries": [{"name": "other", "size": 3}], "games": games})[1]["ok"])
         self.assertEqual(self.files(), before)
+
+    def test_mushihime_sama_has_no_snapshots(self):
+        page = self.kit()
+        send = lambda games: self.post_json("/usb/coins", {"entries": page, "games": games})[1]
+        places = ("Android/data/com.retroarch/files/config", "cabinet-kit/config")
+        lines = 'input_save_state = "nul"\nsavestate_auto_save = "false"\n'
+        self.assertEqual(send({"fbneo": {"mslug": False}, "mame2003plus": {"mushisam": False}})["smooth"], 0, "only this game, only in FinalBurn Neo")
+        self.assertFalse([n for n in self.files() if "mushisam" in n])
+        for coin in (False, True):  # with the kit's buttons and with ours: the game uses three buttons, but a wrong list must not break it
+            self.assertEqual(send({"fbneo": {"mushisam": coin, "mslug": False}})["smooth"], 0 if coin else 1)
+            for d in places:
+                self.assertTrue(self.files()[d + "/FinalBurn Neo/mushisam.cfg"].startswith(lines))
+        self.assertNotIn(places[0] + "/FinalBurn Neo/mslug.cfg", self.files())
+        # The user's own file stays, and the other place still gets ours.
+        mine = os.path.join(self.stick, *places[0].split("/"), "FinalBurn Neo", "mushisam.cfg")
+        with open(mine, "w") as f:
+            f.write('input_save_state = "f2"\n')
+        os.remove(os.path.join(self.stick, *places[1].split("/"), "FinalBurn Neo", "mushisam.cfg"))
+        self.assertEqual(send({"fbneo": {"mushisam": False}})["smooth"], 1)
+        files = self.files()
+        self.assertEqual(files[places[0] + "/FinalBurn Neo/mushisam.cfg"], 'input_save_state = "f2"\n')
+        self.assertEqual(files[places[1] + "/FinalBurn Neo/mushisam.cfg"], lines)
+        self.assertEqual(send({"fbneo": {"mushisam": False}})["smooth"], 0)
+        self.assertFalse([n for n in files if n.endswith(".tmp")])
 
     def test_buttons_only_with_kit_1_3(self):
         page = self.kit("202612161-abc")

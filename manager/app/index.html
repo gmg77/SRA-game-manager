@@ -322,7 +322,7 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
       <div id="scanNotes" class="muted small" style="margin-top:8px"></div>
       <details id="unknownBox" class="hidden" style="margin-top:8px"><summary id="unknownSummary"></summary><ul id="unknownList"></ul></details>
       <p class="small" style="margin:12px 0 0"><b id="readyCount" style="color:var(--green)" title="Games in these lists that the cabinet can play: 1 or 2 players, up to 3 buttons, a normal joystick, and working in one of the emulators. It counts the lists, not the games in your folders."></b></p>
-      <details id="listsBox" style="margin-top:6px"><summary>Arcade game lists: <span id="listsShort">loading…</span></summary><p class="muted small" style="margin:6px 0 0"><span id="listsStatus">Loading the arcade game lists…</span> <button id="refreshListsBtn" class="btn ghost small" type="button" title="Download the lists again: the newest FinalBurn Neo and MAME 2010 lists, and the complete MAME 2003-Plus list of 2026-12-13">Refresh lists</button></p></details>
+      <details id="listsBox" style="margin-top:6px"><summary>Arcade game lists: <span id="listsShort">loading…</span></summary><p class="muted small" style="margin:6px 0 0"><span id="listsStatus">Loading the arcade game lists…</span> <button id="refreshListsBtn" class="btn ghost small" type="button" title="Download the lists again: the newest FinalBurn Neo, MAME 2010 and Flycast (NAOMI) lists, and the complete MAME 2003-Plus list of 2026-12-13">Refresh lists</button></p></details>
     </div>
   </section>
 
@@ -411,7 +411,8 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
                 <div id="lookTiles" class="look-tiles" role="group" aria-label="Menu grid"></div><p id="lookTilesNote" class="muted tiny" style="margin:8px 0 0"></p></section>
               <section class="lk"><h3 class="order-sub">Side panel</h3>
               <label class="check"><input id="lookSide" type="checkbox"> Show a panel about the highlighted game</label><p id="sideKit" class="muted small hidden" style="margin:6px 0 0">Not with the default picture: Sonic is in its place.</p>
-              <div id="sideTools" class="hidden" style="margin-top:8px"><div class="row-line"><b class="small">Pictures and texts from Skraper</b><button id="sideFolderBtn" class="btn small" type="button">Choose a folder…</button><button id="sideUsbBtn" class="btn small" type="button">Look on this USB</button><button id="sideLbBtn" class="btn small hidden" type="button" title="For every game without a text. Skraper's stay.">Add LaunchBox texts</button><button id="sideClearBtn" class="btn small ghost hidden" type="button">Don't add them</button></div>
+              <div id="sideTools" class="hidden" style="margin-top:8px"><div class="row-line"><b class="small">Pictures</b><button id="sidePicsBtn" class="btn small" type="button" title="From a screenshot, the box and the logo of each game, found online. Games that have a picture keep it.">Make pictures</button></div>
+                <div class="row-line" style="margin-top:8px"><b class="small">Pictures and texts from Skraper</b><button id="sideFolderBtn" class="btn small" type="button">Choose a folder…</button><button id="sideUsbBtn" class="btn small" type="button">Look on this USB</button><button id="sideLbBtn" class="btn small hidden" type="button" title="For every game without a text. Skraper's stay.">Add LaunchBox texts</button><button id="sideClearBtn" class="btn small ghost hidden" type="button">Don't add them</button></div>
                 <p id="sideStatus" class="muted small" style="margin:8px 0 0" role="status"></p></div></section>
             </div>
           </div>
@@ -533,7 +534,7 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
     <dt>System logos</dt><dd><a href="https://github.com/mmatyas/pegasus-theme-grid" target="_blank" rel="noopener">pegasus-theme-grid</a> by Mátyás Mustoha, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, made into PNG pictures</dd>
     <dt>System icons</dt><dd><a href="https://github.com/libretro/retroarch-assets" target="_blank" rel="noopener">retroarch-assets</a> by the libretro team, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, cut to size and made white</dd>
     <dt>SNES / GBA buttons</dt><dd id="consoleCredit"><a href="https://strategywiki.org" target="_blank" rel="noopener">StrategyWiki</a> and <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a> contributors, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. The button names shown and written to the menu keep that licence (ShareAlike).<br>Some facts come from the games' manuals. Titles are matched with <a href="https://github.com/libretro/libretro-database" target="_blank" rel="noopener">libretro-database</a>.</dd>
-    <dt>Arcade lists</dt><dd>FinalBurn Neo, MAME 2003-Plus and MAME 2010 (libretro)</dd>
+    <dt>Arcade lists</dt><dd>FinalBurn Neo, MAME 2003-Plus and MAME 2010 (libretro), and <a href="https://github.com/flyinghead/flycast" target="_blank" rel="noopener">Flycast</a> for NAOMI</dd>
     <dt>Pegasus setup</dt><dd><a href="https://github.com/craftedbycindydo/sonic-cabinet-kit" target="_blank" rel="noopener">craftedbycindydo/sonic-cabinet-kit</a></dd>
     <dt>Unpacking</dt><dd>zip.js (BSD-3-Clause) and libarchive.js (MIT)</dd>
   </dl>
@@ -785,16 +786,20 @@ function shortList(names){return names.slice(0,10).join(', ')+(names.length>10?`
 
 // Arcade games for the Pegasus menu of the Sonic cabinet kit (github.com/craftedbycindydo/sonic-cabinet-kit).
 // The ROM folder is only read. On the USB only the games' own folders are written to, and nothing is deleted.
-const ARCADE={helpers:{},added:new Map(),lists:null,extra:new Map(),overrides:{},labels:{},zips:new Map(),subdirs:new Map(),chds:new Map(),sevenZip:0,unreadable:[],games:[],chosen:new Set(),pick:new Map(),usb:null,busy:false,emus:{fbneo:true,mame2003plus:true,mame2010:false},written:[],drawn:new Set(),emuNote:'',emuWhere:'needs a stick that has it'};
+const ARCADE={helpers:{},added:new Map(),lists:null,extra:new Map(),overrides:{},labels:{},zips:new Map(),subdirs:new Map(),chds:new Map(),sevenZip:0,unreadable:[],games:[],chosen:new Set(),pick:new Map(),usb:null,busy:false,emus:{fbneo:true,mame2003plus:true,flycast:false,mame2010:false},written:[],drawn:new Set(),emuNote:'',emuWhere:'needs a stick that has it'};
 const ARCADE_START='# SonicRetroARCH arcade start: the arcade manager writes this part and replaces it each time',ARCADE_END='# SonicRetroARCH arcade end';
 // Lists written by the SonicEncoder beta that this manager came from use these names; they are read the same way.
 const ARCADE_START_RE=/^# (?:SonicRetroARCH|SonicEncoder) arcade start/,ARCADE_END_RE=/^# (?:SonicRetroARCH|SonicEncoder) arcade end/;
-// In the order they are tried. MAME 2010 is the last resort: it loads slower and needs MAME 0.139 sets.
+// In the order they are tried. MAME 2010 is the last resort: it loads slower and needs MAME 0.139 sets. Flycast only plays the NAOMI games of its own
+// list, and no other emulator here plays those. They have a menu of their own (see NAOMI).
 const ARCADE_EMU={fbneo:{label:'FinalBurn Neo',folder:'fbneo',collection:'Arcade (FinalBurn Neo)',core:'fbneo_libretro_android.so'},
   mame2003plus:{label:'MAME 2003-Plus',folder:'mame',collection:'Arcade (MAME 2003-Plus)',core:'mame2003_plus_libretro_android.so'},
+  flycast:{label:'Flycast',folder:'naomi',collection:'NAOMI',core:'flycast_libretro_android.so',own:true},
   mame2010:{label:'MAME 2010',folder:'mame2010',collection:'Arcade (MAME 2010)',core:'mame2010_libretro_android.so',last:true}};
 // Without a USB or a kit to look at, the two emulators every kit has.
-const ARCADE_DEFAULT_EMUS={fbneo:true,mame2003plus:true,mame2010:false};
+const ARCADE_DEFAULT_EMUS={fbneo:true,mame2003plus:true,flycast:false,mame2010:false};
+// The emulators a game of these lists can use, and the one whose own list tells its controls.
+const emusFor=games=>games.flycast?['flycast']:Object.keys(ARCADE_EMU).filter(k=>k!=='flycast'),ownControls=k=>ARCADE_EMU[k]?.last||ARCADE_EMU[k]?.own?k:undefined;
 const ARCADE_SPECIAL={lightgun:'light gun',gun:'light gun',dial:'dial',trackball:'trackball',paddle:'paddle',wheel:'steering wheel',pedal:'pedal',stick:'analog stick',analog_stick:'analog stick',keyboard:'keyboard',mahjong:'mahjong panel',other:'special controller'};
 const KIT_SITE='https://github.com/craftedbycindydo/sonic-cabinet-kit/releases',TEAM_SITE='https://team-encoder.com/sonic';
 const TEAM_PACKS={19:{name:'sonic.zip',tool:'Sonic Game Manager v3.3',at:'https://team-encoder.com/sonic_game_manager_v3_3.html'},17:{name:'sonic-deluxe.zip',tool:'Sonic Deluxe Game Manager v3.3',at:'https://team-encoder.com/sonic_deluxe_game_manager_v3_3.html'}};
@@ -917,10 +922,10 @@ async function usbHasDir(root,parts){let d=root;for(const p of parts){d=await tr
 const CONSOLE_CORES=[['genesis_plus_gx','Genesis Plus GX'],['picodrive','PicoDrive'],['snes9x','Snes9x'],['mgba','mGBA'],['fceumm','FCEUmm'],['gambatte','Gambatte'],['stella2014','Stella'],['pcsx_rearmed','PCSX ReARMed'],['flycast','Flycast']];
 async function usbEmulators(root,emus){
   const kit=await tryDir(root,'cabinet-kit'),dir=kit&&await tryDir(kit,'cores'),have=new Set();if(dir)for await(const n of dir.keys())have.add(n.toLowerCase());
-  return [...Object.keys(ARCADE_EMU).filter(k=>emus[k]).map(k=>ARCADE_EMU[k].label),...CONSOLE_CORES.filter(([c])=>have.has(`${c}_libretro_android.so`)).map(x=>x[1])];
+  return [...Object.keys(ARCADE_EMU).filter(k=>emus[k]&&!ARCADE_EMU[k].own).map(k=>ARCADE_EMU[k].label),...CONSOLE_CORES.filter(([c])=>have.has(`${c}_libretro_android.so`)).map(x=>x[1])];
 }
-// An emulator can be used when the kit has its core and its menu folder.
-const arcadeEmuFiles=k=>[['cabinet-kit','cores',ARCADE_EMU[k].core],['ROMs',ARCADE_EMU[k].folder,'metadata.pegasus.txt']];
+// An emulator can be used when the kit has its core and its menu folder. The NAOMI folder is made by this manager; its menu needs ROMs/sonic.
+const arcadeEmuFiles=k=>[['cabinet-kit','cores',ARCADE_EMU[k].core],['ROMs',ARCADE_EMU[k].own?'sonic':ARCADE_EMU[k].folder,'metadata.pegasus.txt']];
 async function usbKitVersion(root){const d=await tryDir(root,'cabinet-kit'),f=d&&await tryFile(d,'kit.txt');return f?(await (await f.getFile()).text()).trim():null}
 // Kit versions look like 202612161-a0ac4a767598: older when its number is lower than the newest release this manager knows.
 const KIT_NEWEST={number:202612191,name:'1.3'};
@@ -938,7 +943,7 @@ async function refreshArcadeEmus(){
 }
 // A problem opens the folded list details; they close again when it is gone, unless the user opened them.
 function listsOpen(bad){const b=$('listsBox');if(bad){if(!b.open){b.open=true;b.dataset.auto='1'}}else if(b.dataset.auto){b.open=false;delete b.dataset.auto}}
-// The three lists come from server.py, which keeps them in the downloads folder. The data files (manager/data) are optional.
+// The lists come from server.py, which keeps them in the downloads folder. The data files (manager/data) are optional.
 async function loadArcadeLists(refresh=false){
   const before=ARCADE.lists;$('listsStatus').textContent=refresh?'Downloading the newest arcade lists…':'Loading the arcade game lists…';$('listsShort').textContent='loading…';$('refreshListsBtn').disabled=true;
   try{
@@ -1048,6 +1053,7 @@ async function zipCatalog(file){
 function arcadeMatch(key,name,from=ARCADE){
   const games=ARCADE.lists?.[key]?.games||{},g=games[name];
   if(!g)return {code:ARCADE.lists?.[key]?.complete===false&&ARCADE.lists?.[key]?.games?'unknown':'none'};
+  if(key==='flycast')return naomiMatch(games,g,name,from);
   const own=from.zips.get(name).crcs,chain=[],seen=new Set([name]);
   for(let p=g.o;p&&games[p]&&!seen.has(p);p=games[p].o){seen.add(p);chain.push(p)}
   const owns=a=>games[a]._own??=new Set(games[a].r.filter(r=>r[0]!=='*'));
@@ -1064,18 +1070,34 @@ function arcadeMatch(key,name,from=ARCADE){
     if(found)continue;if(need)needs.add(need);else wrong++;
   }
   if(wrong)return {code:'wrong'};
-  // Disk images: the first <name>.chd found counts, as in the emulators. Missing dumps and optional disks are not needed.
+  const parents=chain.filter(a=>from.zips.has(a)),there=chain.filter(a=>!from.zips.has(a)&&from.helpers?.[key]?.has(a));
+  return matchResult(games,needs,parents,there,diskMatch(key,name,g,from));
+}
+// Disk images: the first <name>.chd found counts, as in the emulators. Missing dumps and optional disks are not needed. Flycast's list has no
+// checksum for them, so there the name is enough.
+function diskMatch(key,name,g,from){
   const disks=[],missing=[],other=[],big=[];
   for(const [disk,sha1,needed] of g.d||[]){
     if(!needed)continue;let hit=null;
     for(const f of diskFolders(key,name)){hit=from.chds.get(f.toLowerCase())?.get(`${disk}.chd`.toLowerCase());if(hit)break}
-    if(!hit)missing.push(disk);else if(hit.sha1!==sha1)other.push(disk);else if(hit.size>FAT32_MAX)big.push(disk);else if(!disks.includes(hit))disks.push(hit);
+    if(!hit)missing.push(disk);else if(sha1?hit.sha1!==sha1:!hit.version)other.push(disk);else if(hit.size>FAT32_MAX)big.push(disk);else if(!disks.includes(hit))disks.push(hit);
   }
-  const parents=chain.filter(a=>from.zips.has(a)),there=chain.filter(a=>!from.zips.has(a)&&from.helpers?.[key]?.has(a));
+  return {disks,missing,other,big};
+}
+function matchResult(games,needs,parents,there,{disks,missing,other,big}){
   // onlyBios: with the BIOS file it would work; everything else is there.
   if(needs.size)return {code:'needs',needs:[...needs],onlyBios:[...needs].every(n=>games[n]?.b)&&!missing.length&&!other.length&&!big.length,parents,there,disks};
   if(missing.length)return {code:'disk',disks:missing};if(other.length)return {code:'diskwrong',disks:other};if(big.length)return {code:'big',disks:big};
   return {code:'ok',parents,there,disks};
+}
+// Flycast's list names every file of a game. The ones that are not in its zip can be in the parent's; the BIOS is always a zip of its own.
+function naomiMatch(games,g,name,from){
+  const own=from.zips.get(name).crcs,zip=n=>from.zips.get(n)||from.helpers?.flycast?.get(n),miss=g.r.filter(c=>!own.has(c)),up=miss.length&&games[g.c]?zip(g.c):null,needs=new Set();
+  if(miss.length){if(!games[g.c]||miss.some(c=>up?!up.crcs.has(c):!games[g.c].r.includes(c)))return {code:'wrong'};if(!up)needs.add(g.c)}
+  // One of the BIOS versions it knows is enough.
+  const bios=zip(g.z);if(!bios||games[g.z]?.r.length&&!games[g.z].r.some(c=>bios.crcs.has(c)))needs.add(g.z);
+  const used=[...(up?[g.c]:[]),...(needs.has(g.z)?[]:[g.z])];
+  return matchResult(games,needs,used.filter(n=>from.zips.has(n)),used.filter(n=>!from.zips.has(n)),diskMatch('flycast',name,g,from));
 }
 // BIOS and parent zips that are not in the user's folders, but already in the emulator's folder on the USB. Only the names the user's zips
 // need are looked for. Not the ones step 4 is about to delete.
@@ -1162,7 +1184,7 @@ function showReadyCount(){
   for(const name of names){
     const own=k=>ARCADE.lists[k].games[name];if(keys.some(k=>own(k)?.b))continue;
     const parents=keys.map(k=>own(k)?.c).filter(Boolean);
-    if(!keys.some(k=>{if(!ARCADE.emus[k]||!own(k)?.w)return false;const c=arcadeControls(name,parents,ARCADE_EMU[k].last?k:undefined);return c&&!controlProblems(c).length&&(!c.dual||k==='mame2003plus')}))continue;
+    if(!keys.some(k=>{if(!ARCADE.emus[k]||!own(k)?.w)return false;const c=arcadeControls(name,parents,ownControls(k));return c&&!controlProblems(c).length&&(!c.dual||k==='mame2003plus')}))continue;
     families.add(arcadeFamily(name));
   }
   const n=families.size;$('readyCount').textContent=n?`Cabinet Ready: ${n.toLocaleString('en-US')} ARCADE Game${n===1?'':'s'}!`:'';
@@ -1170,24 +1192,25 @@ function showReadyCount(){
 const arcadeMark=name=>`arcade:${name}`,arcadeAllowed=name=>CONSOLE.marks.get(arcadeMark(name))?.fits===true;
 function evaluateArcade(){
   if(ARCADE.zips.size)for(const [n,z] of ARCADE.added)if(!ARCADE.zips.has(n))ARCADE.zips.set(n,z);
-  ARCADE.games=[];const keys=Object.keys(ARCADE_EMU),label=k=>ARCADE_EMU[k].label;
+  ARCADE.games=[];const label=k=>ARCADE_EMU[k].label;
   for(const [name,zip] of [...ARCADE.zips].sort(([a],[b])=>a.localeCompare(b))){
-    const lg=Object.fromEntries(keys.map(k=>[k,ARCADE.lists?.[k]?.games?.[name]])),any=keys.map(k=>lg[k]).find(Boolean)||{};
-    const g={name,zip,size:zip.size,title:any.t||name,year:any.y||'',maker:any.m||'',reasons:[],parents:[],there:[],missing:[],rating:arcadeRating(name)};
+    // The year and maker of a NAOMI game are not in Flycast's list, but in MAME's.
+    const lg=Object.fromEntries(Object.keys(ARCADE_EMU).map(k=>[k,ARCADE.lists?.[k]?.games?.[name]])),keys=emusFor(lg),says=x=>Object.values(lg).map(l=>l?.[x]).find(Boolean);
+    const g={name,zip,size:zip.size,title:says('t')||name,year:says('y')||'',maker:says('m')||'',reasons:[],parents:[],there:[],missing:[],rating:arcadeRating(name)};
     const res=Object.fromEntries(keys.map(k=>[k,arcadeMatch(k,name)]));g.res=res;g.fb=res.fbneo;g.mm=res.mame2003plus;
     if(keys.some(k=>lg[k]?.b)){g.group='bios';g.status='BIOS: copied when a game needs it';ARCADE.games.push(g);continue}
-    const parentsOf=keys.map(k=>lg[k]?.c).filter(Boolean);g.ctl=arcadeControls(name,parentsOf);
+    const parentsOf=keys.map(k=>lg[k]?.c).filter(Boolean);g.ctl=arcadeControls(name,parentsOf,lg.flycast&&'flycast');if(lg.flycast)g.note=naomiNote(name);
     // The first emulator that fits and is in the kit. Two-stick games go to MAME 2003-Plus, which uses Player 2's stick.
     const fits=k=>res[k].code==='ok'&&ARCADE.emus[k];
     g.auto=g.ctl?.dual&&fits('mame2003plus')?'mame2003plus':keys.find(fits);
     // The per-game choice: only emulators whose own checks pass for this zip and whose core the kit has. The others say why not.
     g.options=keys.map(k=>({key:k,why:arcadeEmuProblem(k,res[k],lg[k],g.ctl)}));
     const picked=ARCADE.pick.get(name);g.emu=g.auto&&picked&&g.options.some(o=>o.key===picked&&!o.why)?picked:g.auto;g.picked=!!g.emu&&g.emu!==g.auto;
-    if(g.emu&&ARCADE_EMU[g.emu].last)g.ctl=arcadeControls(name,parentsOf,g.emu);
+    if(ownControls(g.emu))g.ctl=arcadeControls(name,parentsOf,g.emu);
     // Everything fits but the BIOS file: it can be picked, and says that it does not start yet.
     const bare=!g.emu&&keys.find(k=>res[k].onlyBios&&ARCADE.emus[k]&&lg[k].w&&(!g.ctl?.dual||k==='mame2003plus'));
     if(bare){
-      const own=lg[bare],c=ARCADE_EMU[bare].last?arcadeControls(name,parentsOf,bare):g.ctl;
+      const own=lg[bare],c=ownControls(bare)?arcadeControls(name,parentsOf,bare):g.ctl;
       const wrong=c?controlProblems(c):['controls unknown'];g.canAllow=wrong.length>0;
       if(!wrong.length||arcadeAllowed(name)){
         Object.assign(g,{allowed:wrong,ctl:c,emu:bare,auto:bare,missing:res[bare].needs,parents:res[bare].parents,there:res[bare].there,disks:res[bare].disks,title:own.t||g.title,year:own.y||g.year,maker:own.m||g.maker,group:'need',status:`will not start without ${res[bare].needs.map(n=>`${n}.zip`).join(', ')}`});
@@ -1230,6 +1253,15 @@ function evaluateArcade(){
   }
   for(const n of [...ARCADE.chosen])if(!ARCADE.games.some(g=>g.name===n&&arcadePick(g)))ARCADE.chosen.delete(n);
 }
+// NAOMI games are heavy for the cabinet, so step 3 says what is known. Speeds: measured on a cabinet on 2026-12-30 with the settings this manager
+// writes (server.py, write_naomi). By the parent's name, as Flycast's list has them.
+const NAOMI_TRIED={mvsc2:'Tried on a cabinet: about full speed.',ikaruga:'Tried on a cabinet: plays well, with small slowdowns.',gwing2:'Tried on a cabinet: plays well, with small slowdowns.',doa2m:'Tried on a cabinet: slow, at about 62% of full speed. It is a 3D game.'};
+// Games that are known to be drawn flat. The list does not say it, so the others are only probably 3D.
+const NAOMI_FLAT=new Set('mvsc2 cvs2 capsnk cvsgd sfz3ugd ggx ggxx ggxxrl ggxxsla ggxxac meltyb meltybld mbaa ausfache azumanga puyoda puyofev cleoftp chocomk sgtetris tetkiwam qmegamis quizqgd suchie3 shangril usagiym moeru rhytngk tduno tduno2'.split(' '));
+function naomiNote(name){
+  const games=ARCADE.lists.flycast.games,g=games[name],family=[name,g?.c].filter(Boolean),tried=family.map(n=>NAOMI_TRIED[n]).find(Boolean);if(tried)return tried;
+  return g?.z==='naomi2'?'NAOMI 2 with heavy 3D: probably too slow for the cabinet. Not tried.':family.some(n=>NAOMI_FLAT.has(n))?'':'Probably 3D: may run slowly on the cabinet. Not tried.';
+}
 // Why an emulator cannot be chosen for a game, or '' when it can.
 function arcadeEmuProblem(k,r,own,ctl){
   const l=ARCADE_EMU[k].label;
@@ -1270,7 +1302,7 @@ async function markPng(blob){
 async function ourPng(handle){try{const head=new TextDecoder().decode(await (await handle.getFile()).slice(0,120).arrayBuffer());return PNG_MARKS.some(m=>head.includes(m))}catch{return false}}
 function arcadeLabels(g){
   const n=Math.max(0,Math.min(3,g.ctl?.buttons??3)),parents=Object.keys(ARCADE_EMU).map(k=>ARCADE.lists?.[k]?.games?.[g.name]?.c).filter(Boolean);
-  let named=null;for(const k of [g.name,...parents]){const l=ARCADE.labels[k]?.P1;if(Array.isArray(l)){named=l;break}const o=ARCADE.overrides[k];if(o?.labels){named=Array.isArray(o.labels)?o.labels:(o.letters||Object.keys(o.labels)).map(x=>o.labels[x]);break}}
+  let named=null;for(const k of [g.name,...parents]){const l=ARCADE.labels[k]?.P1||g.emu==='flycast'&&ARCADE.lists?.flycast?.games?.[k]?.l;if(Array.isArray(l)){named=l;break}const o=ARCADE.overrides[k];if(o?.labels){named=Array.isArray(o.labels)?o.labels:(o.letters||Object.keys(o.labels)).map(x=>o.labels[x]);break}}
   return Array.from({length:3},(_,i)=>i<n?String(named?.[i]||`Button ${i+1}`).slice(0,26):'');
 }
 // The kit's buttons, from its README, shown along the bottom of every control picture.
@@ -1301,7 +1333,7 @@ async function drawPanel(name,data,logo,arcade){
 // The arcade buttons 1 to 3 on the RetroPad. FinalBurn Neo and MAME 2003-Plus (its "RetroPad" layout): B, A, Y. MAME 2010: A, B, X, and the kit
 // gives no cabinet button to X.
 // With our buttons the RetroPad's Y is a coin for both players in games that do not use it (writeCoins): 2P is the coin and player 2's start, so it
-// lets player 2 in as well.
+// lets player 2 in as well. NAOMI games need no coin.
 const freeCoin=g=>['fbneo','mame2003plus','mame2010'].includes(g.emu)&&(g.ctl?.buttons??3)<=(g.emu==='mame2010'?3:2);
 const arcadeByColor=g=>{const [b1,b2,b3]=arcadeLabels(g),coin=ourButtons()&&freeCoin(g)?'Coin':'';return byPad(g.emu==='mame2010'?{A:b1,B:b2,X:b3,Y:coin}:{B:b1,A:b2,Y:b3||coin})};
 const arcadeId=g=>`${ARCADE_EMU[g.emu].folder}/${g.name}.zip`.toLowerCase();
@@ -1309,8 +1341,9 @@ async function arcadePanel(g,logo){return drawPanel(g.name,controlsFor(arcadeId(
 function arcadePanelData(g){
   const third=g.emu==='mame2010'&&arcadeLabels(g)[2],lost=third?` ${third==='Button 3'?third:`Button 3 (${third})`} has no button on the cabinet in this emulator.`:'',joy=g.ctl?.joy==='none'?'':g.ctl?.joy==='4way'?'4-way':'Move',emu=ARCADE_EMU[g.emu].label;
   // Two-player games get Player 2's labels too; one-player games leave the 2P side bare.
+  // Flycast has free play on, so a NAOMI game needs no coin.
   const c=arcadeByColor(g),coin2=k=>c[k]==='Coin'?'Coin':'';
-  return {joy,...c,mirror:!g.ctl?.dual,p2:g.ctl?.players===1?'none':'labels',joy2:'Aim and fire',blue2:coin2('blue'),orange2:'',red2:coin2('red'),
+  return {joy,...c,...(g.emu==='flycast'?{white2:''}:{}),mirror:!g.ctl?.dual,p2:g.ctl?.players===1?'none':'labels',joy2:'Aim and fire',blue2:coin2('blue'),orange2:'',red2:coin2('red'),
     notes:g.ctl?.dual?`${emu}. One player: the left stick moves, Player 2's stick aims and fires.`:`${emu}. ${g.ctl?.players===1?'1 player.':'1 or 2 players.'}${lost}`};
 }
 function oneLine(s){return String(s||'').replace(/\s+/g,' ').trim()}
@@ -1425,7 +1458,8 @@ async function writeCoins(root){
   const entries=[];for await(const [n,h] of root.entries())entries.push({name:n,size:h.kind==='file'?(await h.getFile()).size:null});
   let out=null;try{const r=await fetch('/usb/coins',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entries,games})});out=r.ok?await r.json():{error:`HTTP ${r.status}`}}catch(e){out={error:errorText(e)}}
   if(!out?.ok)return {text:`The coin on a free button could not be set: ${out?.error||'no answer from the manager'}`,problem:true};
-  return {text:out.changed&&ours?`A free button is a coin too in ${out.changed} arcade game${out.changed===1?'':'s'}.`:'',problem:false};
+  return {text:[out.changed&&ours?`A free button is a coin too in ${out.changed} arcade game${out.changed===1?'':'s'}.`:'',
+    out.smooth?'Mushihime-sama does not freeze every minute any more: its snapshots are off.':''].filter(Boolean).join(' '),problem:false};
 }
 // The line at the bottom of the menu, in our look and in the kit's own theme: the kit's words, ours, and ours from before. Only these words change.
 const MENU_HINTS=[['"IN A GAME: HOLD 1P FOR THE MENU"','"IN A GAME: HOLD 1P + 2P TO EXIT"','"IN A GAME: 1P + RED FOR THE MENU"'],['"HOLD 1P IN GAME = MENU (RESUME / RESTART)"','"HOLD 1P + 2P IN GAME = EXIT"','"1P + RED IN GAME = MENU (RESUME / RESTART)"']];
@@ -1766,6 +1800,7 @@ async function writeArcadePart(root){
     if(!picked.length)return {text:`No arcade game was written: ${can} the chosen game${dropped.length===1?'':'s'}: ${shortList(dropped)}. Untick "Fits the cabinet" in step 3 to see why.`,problem:true,removable:[],kept:[],added:0};
     const out={copied:0,disks:0,same:0,kept:[],refused:[],logos:0,noLogo:0,panels:0,keptPictures:0,problems:[],failed:[],noSpace:[],noPictures:[]},steps=files.length+picked.length+2,lost=new Set();let done=0;
     const dirs={};for(const emu of new Set(files.map(f=>f.emu)))dirs[emu]=await ensurePath(root,sc?[...sc.at,'roms']:['ROMs',ARCADE_EMU[emu].folder]);
+    if(dirs.flycast&&!await filledFile(dirs.flycast,'metadata.pegasus.txt')){await writeText(dirs.flycast,'metadata.pegasus.txt',naomiHeader());ARCADE.written.push([dirs.flycast,'metadata.pegasus.txt'])}
     for(const f of files){
       const shown=f.disk?`${f.dir}/${f.name}`:`${f.name}.zip`,at=done++;let last=0;setProgress(at/steps*100,`Copying ${shown}`);
       // Big disk images show how far they are.
@@ -1837,6 +1872,7 @@ async function writeArcadePart(root){
       const list=ARCADE.lists?.[emu]?.games||{},needed=new Set();for(const f of built.files){for(let p=list[f.replace(/\.zip$/i,'').toLowerCase()]?.o;p&&!needed.has(p);p=list[p]?.o)needed.add(p)}
       for(const n of built.moved){movedOut.push(ARCADE.games.find(g=>g.name===n)?.title||n);if(!needed.has(n))removable.push(`ROMs/${ARCADE_EMU[emu].folder}/${n}.zip`)}
     }
+    if(games.some(g=>g.emu==='flycast')){const f=await writeNaomiSettings(root);if(f.problem)out.problems.push(f.text);else out.naomi=f.text}
     // After the kit copy or update, so a theme the update added is changed too.
     let theme='';if(panelsOn()){setProgress(done/steps*100,'Menu theme: control pictures');theme=await applyArcadeTheme(root)}
     if(out.refused.length)out.problems.push(`Chrome would not write ${out.refused.length===1?'this file name':'these file names'} to the USB, so ${out.refused.length===1?'it was':'they were'} not copied: ${shortList(out.refused)}. Copy ${out.refused.length===1?'it':'them'} by hand with File Explorer.`);
@@ -1844,7 +1880,7 @@ async function writeArcadePart(root){
     if(theme==='unknown')out.problems.push('The menu theme on this USB (pegasus-frontend/themes/oneup/theme.qml) is not the one this manager knows, so it was left as it is. The control pictures are on the USB but the menu does not show them.');
     setProgress(100,'Done');
     const text=[`${games.length} game${games.length===1?'':'s'} added to the Pegasus menu (${listed} arcade games listed in all). ${out.copied} zip${out.copied===1?'':'s'}${out.disks?` and ${out.disks} disk image${out.disks===1?'':'s'}`:''} copied${out.same?`, ${out.same} already there`:''}.`,
-      bareText(games,g=>`ROMs/${ARCADE_EMU[g.emu].folder}`),keptText,
+      bareText(games,g=>`ROMs/${ARCADE_EMU[g.emu].folder}`),keptText,out.naomi,
       $('arcadeLogos').checked&&(out.logos||out.noLogo)&&`${out.logos} logo${out.logos===1?'':'s'} found${out.noLogo?`; ${out.noLogo} without a logo show their title instead`:''}.`,
       out.panels&&`${out.panels} control picture${out.panels===1?'':'s'} made (panel.png).`,theme==='added'&&'The menu now shows a game\'s control picture when you choose it, and any button then starts the game (the old theme is kept as theme.qml.original).',out.keptPictures&&`${out.keptPictures} picture${out.keptPictures===1?'':'s'} you added yourself ${out.keptPictures===1?'was':'were'} kept.`,
       movedOut.length&&`Moved to another emulator: ${shortList(movedOut)}. The old copy is hidden from the menu and was not deleted${removable.length?`; it can be removed: ${shortList(removable)}`:''}.`,
@@ -2546,7 +2582,7 @@ async function lbCheck(){
 
 // Step 1: the USB stick. What is on it: the kit, free space, and how many games each folder lists.
 const USBINFO={folders:new Map(),free:null,kit:null};
-const FOLDER_LABEL=Object.fromEntries([...Object.values(ARCADE_EMU).map(e=>[e.folder,`Arcade (${e.label})`]),['megadrive','Genesis'],['sega32x','32X'],['snes','SNES'],['gba','GBA'],['nes','NES'],['gb','Game Boy'],['mastersystem','Master System'],['gamegear','Game Gear'],['atari2600','Atari 2600'],['pce','TurboGrafx-16'],['psx','PlayStation'],['dreamcast','Dreamcast']]);
+const FOLDER_LABEL=Object.fromEntries([...Object.values(ARCADE_EMU).map(e=>[e.folder,e.own?e.collection:`Arcade (${e.label})`]),['megadrive','Genesis'],['sega32x','32X'],['snes','SNES'],['gba','GBA'],['nes','NES'],['gb','Game Boy'],['mastersystem','Master System'],['gamegear','Game Gear'],['atari2600','Atari 2600'],['pce','TurboGrafx-16'],['psx','PlayStation'],['dreamcast','Dreamcast']]);
 // The stick is read. USBINFO.reading: the promise of the last time, as writing waits for it (both at once would lose the menu order).
 function usbChanged(){return USBINFO.reading=readUsb()}
 async function readUsb(){
@@ -3335,7 +3371,7 @@ $('biosFile').addEventListener('change',async e=>{const files=[...e.target.files
 function arcadeRow(g){
   const pick=arcadePick(g),row=document.createElement('div');row.className=`game-row arcade-row${pick?'':' out'}`;row.dataset.name=g.name;row.dataset.sys='arcade';row.dataset.group=g.group;
   const detail=g.group==='bios'?formatBytes(g.size):`${esc(g.name)}.zip · ${formatBytes(g.size)}${g.disks?.length?` + ${esc(g.disks.map(d=>`${d.dir}/${d.name}`).join(', '))} · ${formatBytes(g.disks.reduce((t,d)=>t+d.size,0))}`:''} · ${esc(arcadeCtlText(g.ctl)).replace(/\d+ buttons$/,t=>g.ctl.buttons>3?`<span class="too-many">${t}</span>`:t).replace(/\d+ players/,t=>g.ctl.players>2?`<span class="too-many">${t}</span>`:t)}${g.ctl?.override?' (Neo Geo button list)':''}${g.year?` · ${esc(g.year)}`:''}${g.maker?` · ${esc(g.maker)}`:''}`;
-  const choice=arcadeFits(g)?`<select class="emu-pick" aria-label="Emulator for ${esc(g.title)}" title="Emulator for this game"><option value="">Automatic (${esc(ARCADE_EMU[g.auto].label)})</option>${g.options.map(o=>`<option value="${o.key}" ${o.why?'disabled':''} ${g.picked&&g.emu===o.key?'selected':''}>${esc(ARCADE_EMU[o.key].label)}${o.why?` (${esc(o.why)})`:''}</option>`).join('')}</select>`:'';
+  const choice=arcadeFits(g)&&g.options.length>1?`<select class="emu-pick" aria-label="Emulator for ${esc(g.title)}" title="Emulator for this game"><option value="">Automatic (${esc(ARCADE_EMU[g.auto].label)})</option>${g.options.map(o=>`<option value="${o.key}" ${o.why?'disabled':''} ${g.picked&&g.emu===o.key?'selected':''}>${esc(ARCADE_EMU[o.key].label)}${o.why?` (${esc(o.why)})`:''}</option>`).join('')}</select>`:'';
   row.innerHTML=`<label><input type="checkbox" class="pick" ${pick?'':'disabled'} ${ARCADE.chosen.has(g.name)?'checked':''} aria-label="${esc(g.title)}"><div><div class="game-title">${esc(g.title)}${ratingBadge(g.rating)}${g.group==='dual'?'<span class="tagx">two sticks · 1 player</span>':''}</div><small>${detail}${g.group==='out'?`<br>Left out: <span class="warn-text">${esc(g.reasons.join('; '))}</span>`:''}${g.allowed?.length?`<br><span class="allowed">Allowed by you. The list says: ${esc(g.allowed.join('; '))}.</span>`:''}${g.note?`<br><span class="emu-note">${esc(g.note)}</span>`:''}</small></div></label><div class="st ${g.emu&&g.group!=='need'?'ok':'bad'}">${esc(g.status)}${choice}${g.canAllow?`<button class="btn small allow" type="button" title="${g.allowed?'Leave this game out again':'The list can be wrong. Show and tick this game anyway; kept on the USB'}">${g.allowed?'Undo allow':'Allow anyway'}</button>`:''}</div>`;
   row.querySelector('.allow')?.addEventListener('click',()=>allowArcade(g,!g.allowed));
   if(pick){row.querySelector('input').addEventListener('change',e=>{if(e.target.checked)ARCADE.chosen.add(g.name);else ARCADE.chosen.delete(g.name);selectionChanged()});
@@ -3370,7 +3406,7 @@ function renderTabInfo(){
     const good=ARCADE.games.filter(arcadeFits).length,need=ARCADE.games.filter(g=>g.group==='need').length,games=ARCADE.games.filter(g=>g.group!=='bios').length;
     info.push(`${ARCADE.zips.size.toLocaleString('en-US')} arcade zip${ARCADE.zips.size===1?'':'s'} read, ${good} fit the cabinet (1 or 2 players, up to 3 buttons, a normal joystick, working in the emulator).`);
     if(need)info.push(`${need} more would, but ${need===1?'needs':'need'} a BIOS file. The Top buttons and All shown leave ${need===1?'it':'them'} out.`);
-    if(!$('fitsOnly').checked){const use=Object.keys(ARCADE_EMU).filter(k=>ARCADE.emus[k]).map(k=>ARCADE_EMU[k].label+(ARCADE_EMU[k].last?' (loads slower)':''));if(use.length>1)info.push(`${use[0]} is used when it fits, then ${use.slice(1).join(', then ')}.`)}
+    if(!$('fitsOnly').checked){const use=Object.keys(ARCADE_EMU).filter(k=>ARCADE.emus[k]&&!ARCADE_EMU[k].own).map(k=>ARCADE_EMU[k].label+(ARCADE_EMU[k].last?' (loads slower)':''));if(use.length>1)info.push(`${use[0]} is used when it fits, then ${use.slice(1).join(', then ')}.`);if(ARCADE.emus.flycast&&ARCADE.games.some(g=>g.emu==='flycast'))info.push('NAOMI games use Flycast.')}
     else if(games>good+need)info.push(`${games-good-need} ${need?'':'more '}do not fit: untick "Fits the cabinet" to see why.`);
   }else if(tab){
     const files=offeredFiles().filter(f=>CONSOLE_SYS[f.sys].tab===tab),usa=$('usaOnly').checked;
@@ -3460,17 +3496,18 @@ async function keepMark(say=''){
 // (game, file, sort-by). A game with an entry outside those parts keeps it: Pegasus places it by its own sort-by or title (after the
 // numbered games, as digits sort first), and no file is ever listed twice.
 const THEME_GRID={cols:3,perPage:9},ORDER_PAGES=8;
-const ARCADE_FOLDERS=new Set(Object.values(ARCADE_EMU).map(e=>e.folder));
+// joined: the arcade folders that are one Arcade menu. NAOMI is a menu of its own.
+const ARCADE_FOLDERS=new Set(Object.values(ARCADE_EMU).map(e=>e.folder)),JOINED_FOLDERS=new Set(Object.values(ARCADE_EMU).filter(e=>!e.own).map(e=>e.folder));
 // usb: what each ROMs/<folder> on the USB has. folders: the order of each menu, {order:[keys], dirty, items, fixed}. Keys are lower-case file names.
 const ARRANGE={usb:new Map(),folders:new Map(),tab:null,sel:null,pages:ORDER_PAGES,drag:null,grid:{...THEME_GRID},logos:new Map(),root:null,custom:new Map(),controls:new Map(),fav:null,team:null,arcade:null,lists:new Map()};
 // Games to delete from the USB with the next Write: id (menu folder/lower-case file name) -> {folder, key, title, size}. Pegasus menus only.
 const REMOVE=new Map();
 // Logos the user chose in step 4 (custom: "<folder>/<lower-case file>" -> {blob, url, file}): written as media/<file name>/logo.png
 // by Write, over the logo the USB has. REG-Vault names the systems like this (api.regvault.org/api/v1/systems).
-const LOGO_SYSTEMS={fbneo:['fbneo','mame'],mame:['mame','fbneo'],mame2010:['mame','fbneo'],megadrive:['megadrive','32x','mastersystem','gamegear'],sega32x:['32x','megadrive'],snes:['snes'],gba:['gba'],nes:['nes'],gb:['gb','gbc'],mastersystem:['mastersystem'],gamegear:['gamegear'],atari2600:['atari2600']};
+const LOGO_SYSTEMS={fbneo:['fbneo','mame'],mame:['mame','fbneo'],mame2010:['mame','fbneo'],naomi:['mame','fbneo'],megadrive:['megadrive','32x','mastersystem','gamegear'],sega32x:['32x','megadrive'],snes:['snes'],gba:['gba'],nes:['nes'],gb:['gb','gbc'],mastersystem:['mastersystem'],gamegear:['gamegear'],atari2600:['atari2600']};
 const LOGO={folder:null,item:null,seq:0};
 // Second source: libretro-thumbnails' Named_Logos (relayed by server.py as /thumbs/<repo>/<name>.png), by exact name.
-const THUMB_REPOS={fbneo:'MAME',mame:'MAME',mame2010:'MAME',megadrive:'Sega_-_Mega_Drive_-_Genesis',sega32x:'Sega_-_32X',snes:'Nintendo_-_Super_Nintendo_Entertainment_System',gba:'Nintendo_-_Game_Boy_Advance',nes:'Nintendo_-_Nintendo_Entertainment_System',gb:'Nintendo_-_Game_Boy',mastersystem:'Sega_-_Master_System_-_Mark_III',gamegear:'Sega_-_Game_Gear',atari2600:'Atari_-_2600'};
+const THUMB_REPOS={fbneo:'MAME',mame:'MAME',mame2010:'MAME',naomi:'MAME',megadrive:'Sega_-_Mega_Drive_-_Genesis',sega32x:'Sega_-_32X',snes:'Nintendo_-_Super_Nintendo_Entertainment_System',gba:'Nintendo_-_Game_Boy_Advance',nes:'Nintendo_-_Nintendo_Entertainment_System',gb:'Nintendo_-_Game_Boy',mastersystem:'Sega_-_Master_System_-_Mark_III',gamegear:'Sega_-_Game_Gear',atari2600:'Atari_-_2600'};
 function thumbName(t){return String(t).replace(/[&*/:`<>?\\|"]/g,'_')}
 // The names to try for a game: the typed text, its title, its file name and, for arcade sets, the parent's title.
 function thumbNames(folder,item,typed){
@@ -3483,23 +3520,25 @@ async function thumbLogo(folder,name,file=''){
   if(ext(file)==='.gbc'){const b=await thumbFrom('Nintendo_-_Game_Boy_Color',name);if(b)return b}
   return THUMB_REPOS[folder]?thumbFrom(THUMB_REPOS[folder],name):null;
 }
-async function thumbFrom(repo,name){
-  let n=thumbName(name);
+// from: the kind of picture. sad: counts the times the site could not be reached (a picture that is not there does not count), and can stop it.
+async function thumbFrom(repo,name,from='/thumbs/',sad=null){
+  let n=thumbName(name);const limit=AbortSignal.timeout(12000),signal=sad?.signal?AbortSignal.any([limit,sad.signal]):limit;
   for(let hop=0;hop<3;hop++){
-    try{const r=await fetch(`/thumbs/${repo}/${encodeURIComponent(n)}.png`,{signal:AbortSignal.timeout(12000)});if(!r.ok)return null;const blob=await r.blob();
+    try{const r=await fetch(`${from}${repo}/${encodeURIComponent(n)}.png`,{signal});if(!r.ok){if(sad&&r.status!==404){sad.n++;if(r.status===429)sad.pause=true}return null}const blob=await r.blob();
       if(blob.size<400&&!(await blob.slice(0,4).text()).includes('PNG')){const t=(await blob.text()).trim();if(!/\.png$/i.test(t)||t.includes('/'))return null;n=t.replace(/\.png$/i,'');continue}
-      return blob}catch{return null}
+      return blob}catch{if(sad)sad.n++;return null}
   }
   return null;
 }
 // The names each repository has, so that a game whose region or version differs from the logo's still finds it. null: not known (offline).
 const LOGO_NAMES=new Map();
 function looseKey(t){return frontArticle(plainLogoTitle(String(t).normalize('NFKD').replace(/[\u0300-\u036f]/g,''))).toLowerCase().replace(/\band\b/g,' ').replace(/[^a-z0-9]+/g,'')}
-function logoNames(repo){
-  if(!LOGO_NAMES.has(repo))LOGO_NAMES.set(repo,(async()=>{
-    try{const r=await fetch(`/logo-names/${repo}`,{signal:AbortSignal.timeout(60000)});if(!r.ok)throw 0;const m=new Map();for(const n of await r.json()){const k=looseKey(n);if(k)m.has(k)?m.get(k).push(n):m.set(k,[n])}return m}
-    catch{setTimeout(()=>LOGO_NAMES.delete(repo),60000);return null}})());
-  return LOGO_NAMES.get(repo);
+function logoNames(repo,kind=''){
+  const at=kind?`/picture-names/${kind}/${repo}`:`/logo-names/${repo}`;
+  if(!LOGO_NAMES.has(at))LOGO_NAMES.set(at,(async()=>{
+    try{const r=await fetch(at,{signal:AbortSignal.timeout(60000)});if(!r.ok)throw 0;const m=new Map();for(const n of await r.json()){const k=looseKey(n);if(k)m.has(k)?m.get(k).push(n):m.set(k,[n])}return m}
+    catch{setTimeout(()=>LOGO_NAMES.delete(at),60000);return null}})());
+  return LOGO_NAMES.get(at);
 }
 // Logos of the same title with other brackets, the closest first: brackets in common, then the region, then finished games before betas.
 const LOGO_ROUGH=/\b(beta|proto|prototype|demo|sample|pirate|hack|unl|aftermarket|bootleg)\b/;
@@ -3514,6 +3553,17 @@ async function thumbLoose(folder,item,typed,max=3){
     for(const k of keys)for(const n of [...(names.get(k)||[])].sort((a,b)=>nearLogo(b,own)-nearLogo(a,own))){if(out.length>=max)return out;const blob=await thumbFrom(repo,n);if(blob)out.push({name:n,blob})}
   }
   return out;
+}
+// A game's screenshot (kind 'snaps') or the front of its box ('boxes') from libretro-thumbnails, or null: its own name first, then the same
+// title with other brackets. The lists of names spare the site a question for every picture it does not have.
+async function thumbPicture(kind,folder,item,sad){
+  const own=[item.file,item.title].filter(Boolean).join(' '),names=thumbNames(folder,item,null).map(thumbName),keys=[...new Set(names.map(looseKey))].filter(Boolean);
+  for(const repo of [ext(item.file)==='.gbc'&&'Nintendo_-_Game_Boy_Color',THUMB_REPOS[folder],ARCADE_FOLDERS.has(folder)&&'FBNeo_-_Arcade_Games'].filter(Boolean)){
+    const have=await logoNames(repo,kind);let list=names;
+    if(have){const near=keys.flatMap(k=>[...(have.get(k)||[])].sort((a,b)=>nearLogo(b,own)-nearLogo(a,own)));list=[...new Set([...names.filter(n=>near.includes(n)),...near])].slice(0,3)}
+    for(const n of list){if(sad.signal.aborted)return null;const b=await thumbFrom(repo,n,`/pictures/${kind}/`,sad);if(b)return b}
+  }
+  return null;
 }
 // The third source: LaunchBox's logos, best region first (see launchbox_find in server.py).
 async function lbLogos(folder,item,max=4){
@@ -3638,7 +3688,7 @@ const MENUS={list:[],gone:[]},MENU_FILE=/^sra-(menu-[a-z0-9-]+)\.metadata\.pegas
 const newMenu=(id,name,o={})=>({id,name,was:'',list:[],saved:[],at:null,key:'',file:`sra-${id}.metadata.pegasus.txt`,dir:[`sra-${id}`,FAV_DIR],...o});
 const isList=id=>id===FAV||id.startsWith('menu-'),listMenus=()=>[ARRANGE.fav,...ARRANGE.lists.values()].filter(Boolean);
 // One Arcade menu for the games of every arcade emulator. They stay in their own folders (ids: "<folder>/<file>"). order: the user's new one.
-const ARC='arcade',ARC_NAME='Arcade',ARCORDER={order:null},menuOf=folder=>ARCADE_FOLDERS.has(folder)&&!cabMode()?ARC:folder;
+const ARC='arcade',ARC_NAME='Arcade',ARCORDER={order:null},menuOf=folder=>JOINED_FOLDERS.has(folder)&&!cabMode()?ARC:folder;
 function openMenu(){const t=ARRANGE.tab;return t===TEAM?ARRANGE.team:t===FAV?ARRANGE.fav:t===ARC&&!cabMode()?ARRANGE.arcade:ARRANGE.lists.get(t)||ARRANGE.folders.get(t)}
 // The favorites as a menu. A favorite whose game is not there (not picked any more, or deleted) is left out.
 // A new game gets another file name while it is written: its place in the menu, star, logo, labels and side panel info stay with it.
@@ -3658,7 +3708,7 @@ function listView(m){
 function syncFavorites(){ARRANGE.fav=listView(FAVS);ARRANGE.lists=new Map(cabMode()?[]:MENUS.list.map(m=>[m.id,{...listView(m),menu:m}]))}
 // The Arcade menu, out of the arcade folders. Until the stick has them as one menu (joinArcade), games of several emulators start best rated first.
 function syncArcade(){
-  ARRANGE.arcade=null;const sts=cabMode()?[]:[...ARRANGE.folders.values()].filter(st=>ARCADE_FOLDERS.has(st.folder));if(!sts.length)return;
+  ARRANGE.arcade=null;const sts=cabMode()?[]:[...ARRANGE.folders.values()].filter(st=>JOINED_FOLDERS.has(st.folder));if(!sts.length)return;
   const items=new Map(),fixed=[],nums=[],usb=sts.map(st=>ARRANGE.usb.get(st.folder)).filter(u=>u?.files.length),split=usb.some(u=>!u.joined);let planned=0,loose=0;
   for(const st of sts){
     const u=ARRANGE.usb.get(st.folder);planned+=st.planned;
@@ -3873,7 +3923,7 @@ async function checkArcadeEmus(){
   if(ARCEMU.busy||ARCADE.busy||!ARRANGE.root)return;ARCEMU.busy=true;const seq=ARCEMU.seq,out=new Map();
   try{
     let total=0,n=0;const todo=[];
-    for(const [folder,u] of ARRANGE.usb){if(!ARCADE_FOLDERS.has(folder)||!u.files.length)continue;const files=new Map(),subs=[];for await(const [f,h] of u.dir.entries())if(h.kind==='directory')subs.push([f,h]);else if(!f.startsWith('._')&&ext(f)==='.zip')files.set(f.toLowerCase(),[f,h]);total+=files.size;todo.push([folder,files,subs])}
+    for(const [folder,u] of ARRANGE.usb){if(!JOINED_FOLDERS.has(folder)||!u.files.length)continue;const files=new Map(),subs=[];for await(const [f,h] of u.dir.entries())if(h.kind==='directory')subs.push([f,h]);else if(!f.startsWith('._')&&ext(f)==='.zip')files.set(f.toLowerCase(),[f,h]);total+=files.size;todo.push([folder,files,subs])}
     for(const [folder,files,subs] of todo)out.set(folder,await stickZips(files,subs,()=>{if(seq===ARCEMU.seq)$('arcadeEmuInfo').textContent=`Checking which emulators can play each zip: ${++n} of ${total}`}));
     if(seq===ARCEMU.seq)ARCEMU.checks=out;
   }catch(e){console.warn(e);if(seq===ARCEMU.seq){ARCEMU.checks=out;toast('The arcade zips on the USB could not all be read.')}}
@@ -3881,7 +3931,7 @@ async function checkArcadeEmus(){
 }
 // What each emulator says about a game on the USB: '' when it can be chosen. The one it has now and the folder's own can always be chosen.
 function arcadeEmuOptions(folder,item){
-  const name=basename(item.key),from=ARCEMU.checks?.get(folder),keys=Object.keys(ARCADE_EMU),lists=k=>ARCADE.lists?.[k]?.games,ctl=arcadeGameAt(folder,name)?.ctl;
+  const name=basename(item.key),from=ARCEMU.checks?.get(folder),keys=emusFor({}),lists=k=>ARCADE.lists?.[k]?.games,ctl=arcadeGameAt(folder,name)?.ctl;
   return keys.map(k=>({key:k,why:k===arcadeKeyOf(folder)||k===usbEmu(folder,item.key)?'':!ARRANGE.usb.get(folder)?.ownLaunch?'the start command of this folder is not the usual one':!Object.keys(lists(k)||{}).length?'its game list is not loaded':!from?.zips.has(name)?'the zip could not be checked':arcadeEmuProblem(k,arcadeMatch(k,name,from),lists(k)[name],ctl)}));
 }
 function arcadeEmuNote(folder,item){
@@ -3955,7 +4005,7 @@ async function writeArcadeEmus(root,wanted){
 function arcadeGameAt(folder,name){
   name=name.toLowerCase();const key=arcadeKeyOf(folder)&&emuAt(folder,`${name}.zip`);if(!key)return null;
   const g=ARCADE.games.find(x=>x.name===name&&x.emu===key);if(g?.ctl)return g;
-  const parents=Object.keys(ARCADE_EMU).map(k=>ARCADE.lists?.[k]?.games?.[name]?.c).filter(Boolean),ctl=arcadeControls(name,parents,ARCADE_EMU[key].last?key:undefined);
+  const parents=Object.keys(ARCADE_EMU).map(k=>ARCADE.lists?.[k]?.games?.[name]?.c).filter(Boolean),ctl=arcadeControls(name,parents,ownControls(key));
   return ctl?{name,emu:key,ctl}:null;
 }
 // What the editor starts with: the labels the manager would use by itself, or only "Move" when it knows nothing.
@@ -4268,6 +4318,45 @@ function sysNumbered(){return SYSORDER.list.filter(x=>!isList(x.folder)||sysShow
 const sysWidth=list=>Math.max(2,String(list.length-1).length);
 // "0" comes before the kit's "00", so a new Favorites menu is the first one.
 function listKey(m){if(!SYSORDER.dirty)return m.key||'0';const list=sysNumbered(),i=list.findIndex(x=>x.folder===m.id);return i<0?'0':String(i).padStart(sysWidth(list),'0')}
+// NAOMI: the games are in ROMs/naomi, with a menu list like every other system's. The kit has no such folder, and the cabinet only looks for new
+// folders when a stick is set up. So the same menu is also written as a list in ROMs/sonic, which every cabinet reads, as Favorites are. The two name
+// the same files, and Pegasus shows a file once. naomi.zip is beside the games, where Flycast finds it: a change in bios/ makes the cabinet set the
+// stick up again. The start command is the one that was tried on a cabinet.
+const NAOMI={folder:ARCADE_EMU.flycast.folder,list:'sra-naomi.metadata.pegasus.txt',launch:['launch: am start','  -n com.retroarch/.browser.retroactivity.RetroActivityFuture','  -e ROM {file.path}',`  -e LIBRETRO /data/data/com.retroarch/cores/${ARCADE_EMU.flycast.core}`,'  -e CONFIGFILE /storage/emulated/0/RetroArch/kit/retroarch.cfg','  -e QUITFOCUS','  --activity-clear-task','  --activity-clear-top','  --activity-no-history']};
+// A new NAOMI menu comes right after Arcade, until the user moves it.
+function placeNaomi(){
+  const list=SYSORDER.list;if(cabMode()||!list.length||list.some(x=>x.folder===NAOMI.folder))return;const at=list.findIndex(x=>x.folder===ARC);
+  list.splice(at<0?list.length:at+1,0,{folder:NAOMI.folder,label:orderLabel(NAOMI.folder),key:'',name:'naomi'});
+}
+// Its first number sorts right behind Arcade's: "02 naomi" is between "02" and "03".
+function naomiHeader(){
+  const list=SYSORDER.list,arc=list.find(x=>x.folder===ARC),last=list.filter(x=>x.folder!==NAOMI.folder).at(-1),at=arc||last;
+  return [`collection: ${ARCADE_EMU.flycast.collection}`,'shortname: naomi',`sort-by: ${at?`${at.key||at.name} naomi`:'naomi'}`,'extensions: zip',...NAOMI.launch,''].join('\n');
+}
+// The list in ROMs/sonic out of the one in ROMs/naomi, after everything else is written, with the pictures that are there then.
+async function writeNaomiMenu(root){
+  const roms=await tryDir(root,'ROMs'),home=roms&&await tryDir(roms,NAOMI.folder),meta=home&&await tryFile(home,'metadata.pegasus.txt'),dir=roms&&await tryDir(roms,'sonic');if(!meta||!dir)return {text:'',problem:false};
+  const from=(await (await meta.getFile()).text()).replaceAll('\r\n','\n'),head=from.split('\n').slice(0,headerEnd(from.split('\n'))),old=await tryFile(dir,NAOMI.list),now=old?await (await old.getFile()).text():'',lines=[];
+  for(const block of from.split(/\n[ \t]*\n/)){
+    const entry=block.trim().split('\n'),at=entry.findIndex(l=>/^game:/.test(l)),file=at<0?null:chunkFile(entry);if(!file||!await tryFile(home,file))continue;const name=basename(file);
+    lines.push('',...entry.slice(at).filter(l=>!/^assets?\./.test(l)).map(l=>/^file:/.test(l)?`file: ../${NAOMI.folder}/${file}`:l));
+    for(const kind of ['logo','panel','titlescreen','boxFront','screenshot'])if(await mediaFind(root,NAOMI.folder,name,kind))lines.push(`assets.${kind}: ../${NAOMI.folder}/media/${name}/${kind}.png`);
+  }
+  // The header without its file types: ROMs/sonic has other files.
+  let skip=false;const top=head.filter(l=>{if(/^[ \t]+\S/.test(l))return !skip;skip=/^(?:extensions?|ignore-\w+|files?|regex|directory|directories):/.test(l);return !skip&&l.trim()&&!l.startsWith('#')});
+  const text=lines.length?[`# NAOMI: the SonicRetroARCH manager makes this file out of ROMs/${NAOMI.folder}/metadata.pegasus.txt each time.`,...top,...lines,''].join('\n'):'';
+  if(text===now)return {text:'',problem:false};
+  if(!text){await removeIfExists(dir,NAOMI.list);return {text:'The NAOMI menu has no games any more, so it is not shown.',problem:false}}
+  await writeText(dir,NAOMI.list,text);ARCADE.written.push([dir,NAOMI.list]);
+  if(await (await (await dir.getFileHandle(NAOMI.list)).getFile()).text()!==text){if(old)await writeText(dir,NAOMI.list,now);else await removeIfExists(dir,NAOMI.list);throw new Error('The NAOMI menu was not saved correctly, so it was put back. Run it again.')}
+  return {text:'',problem:false};
+}
+// The faster settings are written by server.py, which finds the same stick.
+async function writeNaomiSettings(root){
+  const entries=[];for await(const [n,h] of root.entries())entries.push({name:n,size:h.kind==='file'?(await h.getFile()).size:null});
+  let out;try{const r=await fetch('/usb/naomi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entries})});out=r.ok?await r.json():{error:`HTTP ${r.status}`}}catch(e){out={error:errorText(e)}}
+  return out?.ok?{text:out.written?'The faster settings for NAOMI games are on the stick.':'',problem:false}:{text:`The faster settings for NAOMI games could not be written, so these games run slower: ${out?.error||'no answer from the manager'}`,problem:true};
+}
 // Writes the systems order: each menu's header sort-by, two digits from 00. Returns the sentence for the result.
 async function writeSysOrder(root){
   const roms=await tryDir(root,'ROMs');if(!roms)return '';const list=sysNumbered(),width=sysWidth(list);let n=0;
@@ -4363,8 +4452,8 @@ function joinedHeader(text,key){
 }
 async function joinArcade(roms){
   const key=SYSORDER.list.find(x=>x.folder===ARC)?.key;
-  for(const e of Object.values(ARCADE_EMU)){
-    const dir=await tryDir(roms,e.folder),meta=dir&&await tryFile(dir,'metadata.pegasus.txt');if(!meta)continue;
+  for(const folder of JOINED_FOLDERS){
+    const dir=await tryDir(roms,folder),meta=dir&&await tryFile(dir,'metadata.pegasus.txt');if(!meta)continue;
     const now=await (await meta.getFile()).text(),text=joinedHeader(now,key);if(text===now)continue;
     await writeText(dir,'metadata.pegasus.txt',text);ARCADE.written.push([dir,'metadata.pegasus.txt']);
     if(await (await (await dir.getFileHandle('metadata.pegasus.txt')).getFile()).text()!==text){await writeText(dir,'metadata.pegasus.txt',now);throw new Error('The Arcade menu was not saved correctly, so it was put back. Run it again.')}
@@ -4402,7 +4491,7 @@ async function readArrangeUsb(root){
     await readArrangeFolder(folder,d,text);
   }
   // The arcade folders are one menu, at the place of the first one (one with games, when there is any).
-  const arc=sys.filter(x=>ARCADE_FOLDERS.has(x.folder)),full=arc.filter(x=>ARRANGE.usb.get(x.folder)?.files.length),first=(full.length?full:arc).sort((a,b)=>a.key.localeCompare(b.key,'en'))[0];
+  const arc=sys.filter(x=>JOINED_FOLDERS.has(x.folder)),full=arc.filter(x=>ARRANGE.usb.get(x.folder)?.files.length),first=(full.length?full:arc).sort((a,b)=>a.key.localeCompare(b.key,'en'))[0];
   if(first){for(const x of arc)sys.splice(sys.indexOf(x),1);sys.push({folder:ARC,label:ARC_NAME,key:first.key,name:'arcade',folders:arc.map(x=>x.folder)})}
   // As Pegasus sorts them: sort-by (text), then the collection name.
   FAVS.list=[...FAVS.saved];if(sys.length)sys.push({folder:FAV,label:'Favorites',key:FAVS.key||'0',name:'favorites'},...MENUS.list.map(m=>({folder:m.id,label:m.name,key:m.key||'0',name:m.name.toLowerCase()})));
@@ -4442,7 +4531,8 @@ function plannedGames(){
 }
 // Brings each menu up to date with the USB and the picks. Without a change of the user's, a menu is the saved order, then the rest best rated first.
 function syncArrange(){
-  const {out,hide}=plannedGames(),order=SYSORDER.list.length?SYSORDER.list.map(x=>x.folder):Object.keys(FOLDER_LABEL),at=f=>SYSORDER.list.length?menuOf(f):f,names=[...new Set([...ARRANGE.usb.keys(),...out.keys()])].sort((a,b)=>((order.indexOf(at(a))+1)||99)-((order.indexOf(at(b))+1)||99)||a.localeCompare(b));
+  const {out,hide}=plannedGames();if(out.has(NAOMI.folder))placeNaomi();
+  const order=SYSORDER.list.length?SYSORDER.list.map(x=>x.folder):Object.keys(FOLDER_LABEL),at=f=>SYSORDER.list.length?menuOf(f):f,names=[...new Set([...ARRANGE.usb.keys(),...out.keys()])].sort((a,b)=>((order.indexOf(at(a))+1)||99)-((order.indexOf(at(b))+1)||99)||a.localeCompare(b));
   const seen=new Set();
   for(const folder of names){
     const usb=ARRANGE.usb.get(folder),items=new Map(),gone=hide.get(folder)||new Set();
@@ -4465,7 +4555,7 @@ function syncArrange(){
 }
 function orderLabel(folder){return folder===TEAM?isExposed()?'Sega':'All games':folder===FAV?'Favorites':folder===ARC?ARC_NAME:isList(folder)?MENUS.list.find(m=>m.id===folder)?.name||folder:cabMode()&&folder==='fbneo'?'Arcade':FOLDER_LABEL[folder]||folder}
 // Menus whose order is written: the ones the user changed, and the ones that get new games. The arcade folders go together: they share one order.
-function orderFoldersToWrite(all=false){const a=ARRANGE.arcade,arc=a&&(a.dirty||a.planned||a.join||all&&(a.split||arcadeEmuChanged().size>0));return cabMode()?[]:[...ARRANGE.folders.values()].filter(st=>ARCADE_FOLDERS.has(st.folder)?arc:st.dirty||st.planned).map(st=>st.folder)}
+function orderFoldersToWrite(all=false){const a=ARRANGE.arcade,arc=a&&(a.dirty||a.planned||a.join||all&&(a.split||arcadeEmuChanged().size>0));return cabMode()?[]:[...ARRANGE.folders.values()].filter(st=>JOINED_FOLDERS.has(st.folder)?arc:st.dirty||st.planned).map(st=>st.folder)}
 function orderInitials(t){const w=String(t).replace(/[^A-Za-z0-9 ]+/g,' ').trim().split(/\s+/).filter(Boolean);return (w.length>1?w[0][0]+w[1][0]:(w[0]||'?').slice(0,2)).toUpperCase()}
 function renderArrange(){
   // New games in the lists or on the stick are looked up at LaunchBox.
@@ -4647,7 +4737,7 @@ async function writeOrderPart(root,folders){
 // theme-before-look.txt and put back by "Put the default look back". The look itself is a line in theme.qml, so there is one thing to read.
 const LOOK_MARK='// SonicRetroARCH menu look:',LOOK_BEFORE='theme-before-look.txt',LOOK_PICTURE='sra-background.jpg',KIT_PICTURE='local_sonic_bg.png';
 // The "// version:" line of menu-look.qml. A stick with a lower one gets the new file at the next write, with the same look.
-const LOOK_VERSION=16,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
+const LOOK_VERSION=18,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
 const LOOK_SONIC=[['Sonic',{main:'#0e4aa3',high:'#ffd21f',bar:'#f5a81c',back:'kit'}],
   ['Shadow',{main:'#1d1518',high:'#ff4338',bar:'#8f1414',back:'bolts'}],
   ['Super',{main:'#6b4300',high:'#ffe45c',bar:'#c98a00',back:'burst'}],
@@ -5280,11 +5370,12 @@ async function lookLogo({item,home}){
 // Pictures and texts from Skraper (skraper.net), which gets them from ScreenScraper.fr, for the side panel. Read: pictures named after the
 // game file, Skraper's .dat lists and EmulationStation's gamelist.xml. Skraper's own files are only read. On the stick each game's picture is
 // media/<game>/boxFront.png (Pegasus finds it by that name) and the texts are in one file beside the theme, SIDE_FILE.
-// saved: id -> {about, desc} on the stick. fresh: id -> {folder, file, pic, about, desc}, not written yet.
-const SIDE_FILE='sra-info.qml',SIDE_MARK='// SonicRetroARCH side panel texts:',SIDE_DEPTH=6,SIDE={saved:new Map(),fresh:new Map(),seq:0,busy:false,message:''};
+// saved: id -> {about, desc} on the stick. fresh: id -> {folder, file, pic, about, desc}, not written yet; made: the picture is one of ours
+// (makePictures). stop: ends the making of pictures.
+const SIDE_FILE='sra-info.qml',SIDE_MARK='// SonicRetroARCH side panel texts:',SIDE_DEPTH=6,SIDE={saved:new Map(),fresh:new Map(),seq:0,busy:false,stop:null,message:''};
 const sideWaits=()=>!!LOOK.dir&&!!LOOK.now?.side&&SIDE.fresh.size>0;
 const SIDE_NAMES={megadrive:['megadrive','genesis','sega megadrive','sega genesis','mega drive'],sega32x:['sega32x','32x'],snes:['snes','sfc','super nintendo','superfamicom'],gba:['gba','game boy advance','gameboy advance'],nes:['nes','famicom'],
-  gb:['gb','gbc','game boy','gameboy','game boy color'],mastersystem:['mastersystem','master system','sms'],gamegear:['gamegear','game gear'],atari2600:['atari2600','atari 2600'],arcade:['mame','mame2010','mame2003','mame2003plus','fbneo','fba','neogeo','arcade']};
+  gb:['gb','gbc','game boy','gameboy','game boy color'],mastersystem:['mastersystem','master system','sms'],gamegear:['gamegear','game gear'],atari2600:['atari2600','atari 2600'],arcade:['mame','mame2010','mame2003','mame2003plus','fbneo','fba','neogeo','naomi','arcade']};
 // How well a picture's or list's folder fits a menu: 3 its own folder, 2 the same system, 1 says nothing, 0 another system.
 function sideFit(folder,path){
   const own=ARCADE_FOLDERS.has(folder)?'arcade':folder,known=Object.entries(SIDE_NAMES).filter(([,n])=>path.some(p=>n.includes(p))).map(([k])=>k);
@@ -5331,12 +5422,85 @@ async function importSide(dir,path){
     for(const st of ARRANGE.folders.values())for(const item of st.items.values()){
       const id=`${st.folder}/${item.key}`,mine=pics.get(basename(item.key))||[],t=best(texts.get(item.key),st.folder),p=best(mine.filter(x=>!x.logo),st.folder,x=>x.rank),l=best(mine.filter(x=>x.logo),st.folder);
       const pic=p&&await load(p);if(seq!==SIDE.seq)return;
-      if(pic||t?.desc||t?.about){SIDE.fresh.set(id,{folder:st.folder,file:item.file,pic,desc:t?.desc||'',about:t?.about||''});games++}
+      if(pic||t?.desc||t?.about){const had=SIDE.fresh.get(id),made=!pic&&had?.made;SIDE.fresh.set(id,{folder:st.folder,file:item.file,pic:made?had.pic:pic,...(made?{made}:{}),desc:t?.desc||'',about:t?.about||''});games++}
       if(l&&!ARRANGE.custom.has(id)){const has=item.onUsb&&await orderLogo(st.folder,item,{});if(!has||await textLogoKind(has)){const f=await load(l);if(f){ARRANGE.custom.set(id,{blob:f,url:URL.createObjectURL(f),file:item.file,folder:st.folder,source:'Skraper'});logos++}}}
     }
     SIDE.message=games||logos?`Found ${games} game${games===1?'':'s'}${logos?` and ${logos} logo${logos===1?'':'s'}`:''}. Saved when you write to the USB.${bad?` ${bad} picture${bad===1?'':'s'} could not be read.`:''}`:'Nothing found for the games in your menus. The pictures must have the same names as the game files, as Skraper saves them.';
   }catch(e){if(seq===SIDE.seq)SIDE.message=`Skraper's files could not be read: ${errorText(e)}`}
   finally{SIDE.busy=false;renderArrange();renderSummary()}
+}
+// Our own pictures for the side panel, for games without one: the screenshot, the box in front of it at the left (a flat sheet for arcade games,
+// which had no box) and the logo at the lower right. Any of them can be missing. All are canvases or bitmaps; the result is 480 x 400.
+const HANDHELDS=new Set(['gb','gba','gamegear']);
+function mixPicture(snap,box,logo,folder){
+  const W=480,H=400,c=document.createElement('canvas'),x=c.getContext('2d'),arcade=ARCADE_FOLDERS.has(folder);c.width=W;c.height=H;x.imageSmoothingQuality='high';
+  const shade=(blur,dx,dy,a)=>{x.shadowColor=`rgba(0,0,0,${a})`;x.shadowBlur=blur;x.shadowOffsetX=dx;x.shadowOffsetY=dy},canvas=(w,h)=>{const e=document.createElement('canvas');e.width=Math.max(1,Math.round(w));e.height=Math.max(1,Math.round(h));const g=e.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';return [e,g]};
+  if(snap){
+    // The shape the picture had on its screen: 4:3 on a television, upright for arcade games with the monitor on its side, square pixels on a handheld.
+    const own=snap.width/snap.height,shape=HANDHELDS.has(folder)||arcade&&own>1.7?own:arcade&&own<1?3/4:4/3,h=Math.min(box?shape<1?330:304:shape<1?384:330,(box?406:464)/shape),w=h*shape,l=box?W-8-w:(W-w)/2,t=8;
+    const [big,g]=canvas(snap.width*Math.max(1,Math.ceil(w/snap.width)),snap.height*Math.max(1,Math.ceil(h/snap.height)));g.imageSmoothingEnabled=false;g.drawImage(snap,0,0,big.width,big.height);
+    x.save();shade(12,0,4,.6);x.fillStyle='#000';x.beginPath();x.roundRect(l,t,w,h,10);x.fill();x.shadowColor='transparent';x.clip();x.drawImage(big,l,t,w,h);x.restore();
+    x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=3;x.beginPath();x.roundRect(l,t,w,h,10);x.stroke();
+  }
+  let left=6;
+  if(box&&arcade){
+    const k=Math.min((snap?262:350)/box.height,(snap?206:290)/box.width),w=box.width*k,h=box.height*k;
+    x.save();x.translate(16+w/2,H-20-h/2);x.rotate(-.04);shade(14,5,6,.7);x.fillStyle='#fff';x.fillRect(-w/2-3,-h/2-3,w+6,h+6);x.shadowColor='transparent';x.drawImage(box,-w/2,-h/2,w,h);x.restore();left=w+36;
+  }else if(box){
+    // Side and front in columns, two for each pixel, that get lower away from the near edge.
+    const shape=box.width/box.height,front=Math.min((snap?262:350)*shape*.86,snap?206:290),h=front/.86/shape,side=Math.max(18,Math.min(30,h*.115)),[both,b]=canvas((side+front)*2,h*2),[one,o]=canvas(1,1),[spine,s]=canvas(80,600);
+    o.drawImage(box,0,box.height*.3,Math.max(1,box.width*.05),box.height*.5,0,0,1,1);s.fillStyle=`rgb(${[...o.getImageData(0,0,1,1).data].slice(0,3)})`;s.fillRect(0,0,80,600);
+    if(logo){const k=Math.min(420/logo.width,68/logo.height);s.translate(40,300);s.rotate(-Math.PI/2);s.drawImage(logo,-logo.width*k/2,-logo.height*k/2,logo.width*k,logo.height*k)}
+    const S=Math.round(side*2),F=both.width-S,cols=(img,at,n,back)=>{for(let i=0;i<n;i++){const k=i/n,t=both.height*(1-.07*(back?1-k:k));b.drawImage(img,k*img.width,0,Math.max(1,img.width/n),img.height,at+i,(both.height-t)/2,1.6,t)}};
+    cols(spine,0,S,true);cols(box,S,F,false);b.globalCompositeOperation='source-atop';
+    for(const [at,n,stops] of [[0,S,[[0,'rgba(0,0,0,.55)'],[1,'rgba(0,0,0,.25)']]],[S,F,[[0,'rgba(255,255,255,.22)'],[.06,'rgba(255,255,255,0)'],[1,'rgba(0,0,0,.18)']]]]){const g=b.createLinearGradient(at,0,at+n,0);for(const [k,color] of stops)g.addColorStop(k,color);b.fillStyle=g;b.fillRect(at,0,n,both.height)}
+    x.save();shade(14,5,6,.7);x.drawImage(both,6,H-8-h,side+front,h);x.restore();left=6+side+front+14;
+  }
+  if(logo){
+    // A thin edge, white for a dark logo and dark for a light one, so it can be read on any screenshot.
+    const k=Math.min((box?W-10-left:300)/logo.width,(snap?150:200)/logo.height),w=logo.width*k,h=logo.height*k,[l,g]=canvas((w+8)*2,(h+8)*2),[one,o]=canvas(40,30);
+    o.drawImage(logo,0,0,40,30);const d=o.getImageData(0,0,40,30).data;let light=0,n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>128){light+=.3*d[i]+.59*d[i+1]+.11*d[i+2];n++}
+    for(let a=0;a<24;a++)g.drawImage(logo,8+Math.cos(a*Math.PI/12)*4,8+Math.sin(a*Math.PI/12)*4,w*2,h*2);g.globalCompositeOperation='source-in';g.fillStyle=n&&light/n>165?'#10131f':'#fff';g.fillRect(0,0,l.width,l.height);g.globalCompositeOperation='source-over';g.drawImage(logo,8,8,w*2,h*2);
+    x.save();shade(8,2,3,.9);x.drawImage(l,box?W-10-w:(W-w)/2-4,H-12-h,w+8,h+8);x.restore();
+  }
+  return c;
+}
+// A logo without the clear space around it, or null when nothing is left.
+async function trimLogo(blob){
+  const b=await createImageBitmap(blob),c=document.createElement('canvas');c.width=b.width;c.height=b.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0);b.close();
+  const d=x.getImageData(0,0,c.width,c.height).data;let l=c.width,t=c.height,r=-1,e=-1;for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>12){if(i<l)l=i;if(i>r)r=i;if(j<t)t=j;if(j>e)e=j}
+  if(r<l)return null;const o=document.createElement('canvas');o.width=r-l+1;o.height=e-t+1;o.getContext('2d').drawImage(c,-l,-t);return o;
+}
+// The logo the game has or will have; one looked up online for a game without. A title as text is left out: the panel has the title below the picture.
+async function pictureLogo(folder,item){
+  try{
+    const url=ARRANGE.custom.get(`${folder}/${item.key}`)?.url||item.onUsb&&await orderLogo(folder,item,{});if(url)return await textLogoKind(url)?null:await trimLogo(await (await fetch(url)).blob());
+    const l=await autoLogo(folder,item.title,item);return l.source==='title as text'?null:await trimLogo(l.blob);
+  }catch{return null}
+}
+// Makes a picture for every game in the menus that has none, four at a time. What is made before a stop stays.
+const PICS_TIRED=6;
+async function makePictures(){
+  if(SIDE.busy||!ARRANGE.root)return;SIDE.busy=true;SIDE.stop=new AbortController();const seq=++SIDE.seq,root=ARRANGE.root,signal=SIDE.stop.signal,none=[],missed=[];let made=0,row=0,pause=false,all=0,at=0;const over=()=>signal.aborted||seq!==SIDE.seq||pause||row>=PICS_TIRED;
+  SIDE.message='Looking for games without a picture…';showSide();
+  try{
+    syncArrange();const todo=[],bitmap=b=>b?createImageBitmap(b).catch(()=>null):null;
+    for(const st of ARRANGE.folders.values())for(const item of [...st.items.values()]){if(over())break;if(!THUMB_REPOS[st.folder]||SIDE.fresh.get(`${st.folder}/${item.key}`)?.pic||REMOVE.has(`${st.folder}/${item.key}`)||item.onUsb&&await mediaFind(root,st.folder,basename(item.file),'boxFront'))continue;todo.push([st.folder,item])}
+    all=todo.length;const next=async()=>{
+      while(at<all&&!over()){
+        const [folder,item]=todo[at++],id=`${folder}/${item.key}`,sad={n:0,signal};SIDE.message=`Making pictures: ${at.toLocaleString('en-US')} of ${all.toLocaleString('en-US')}…`;showSide();
+        const [snap,box]=await Promise.all(['snaps','boxes'].map(k=>thumbPicture(k,folder,item,sad).then(bitmap)));if(signal.aborted||seq!==SIDE.seq)return;
+        // A picture with a part missing only because the site did not answer would stay like that: the game waits for the next time.
+        if(sad.n){missed.push(item.title);row++;pause||=!!sad.pause;continue}row=0;if(!snap&&!box){none.push(item.title);continue}
+        const pic=await markPng(await canvasBlob(mixPicture(snap,box,await pictureLogo(folder,item),folder)));snap?.close();box?.close();if(seq!==SIDE.seq)return;
+        const had=SIDE.fresh.get(id);SIDE.fresh.set(id,{desc:'',about:'',...had,folder,file:item.file,pic,made:1});made++;
+      }
+    };
+    await Promise.all(Array.from({length:4},next));if(seq!==SIDE.seq)return;
+    const s=n=>`${n.toLocaleString('en-US')} picture${n===1?'':'s'}`,saved=made?`Made ${s(made)}. Saved when you write to the USB.`:'';
+    SIDE.message=!all&&!signal.aborted?'Every game in your menus has a picture already.':[signal.aborted?`Stopped.`:pause?'The site with the pictures asks for a break. Try again later.':row>=PICS_TIRED?'The site with the pictures could not be reached. Check the internet connection and try again.':missed.length&&`${missed.length} game${missed.length===1?'':'s'} could not be looked up. Click again to try once more.`,saved||signal.aborted&&'No pictures were made.',none.length&&`Nothing found online for ${none.length.toLocaleString('en-US')} game${none.length===1?'':'s'}: ${shortList(none)}.`].filter(Boolean).join(' ');
+  }catch(e){if(seq===SIDE.seq)SIDE.message=`The pictures could not be made: ${errorText(e)}`}
+  finally{SIDE.busy=false;SIDE.stop=null;renderArrange();renderSummary()}
 }
 // At most 480 x 400: the panel is no larger, and thousands of pictures have to fit the stick.
 async function sidePicture(blob){
@@ -5345,16 +5509,16 @@ async function sidePicture(blob){
 }
 function showSide(){
   const l=LOOK.now,on=!!l?.side,b=$('lookSide');b.checked=on;b.disabled=!l||l.back==='kit';$('sideKit').classList.toggle('hidden',l?.back!=='kit');$('sideTools').classList.toggle('hidden',!on);
-  for(const id of ['sideUsbBtn','sideFolderBtn'])$(id).disabled=SIDE.busy;$('sideClearBtn').classList.toggle('hidden',!SIDE.fresh.size||SIDE.busy);
+  for(const id of ['sideUsbBtn','sideFolderBtn'])$(id).disabled=SIDE.busy;$('sidePicsBtn').disabled=SIDE.busy&&!SIDE.stop;$('sidePicsBtn').textContent=SIDE.stop?'Stop':'Make pictures';$('sideClearBtn').classList.toggle('hidden',!SIDE.fresh.size||SIDE.busy);
   const lbN=[...SIDE.saved.values()].filter(t=>t.lb).length,skN=SIDE.saved.size-lbN;$('sideLbBtn').classList.toggle('hidden',!LB.ready);$('sideLbBtn').disabled=SIDE.busy;
-  $('sideStatus').textContent=SIDE.message||(SIDE.saved.size?`${[skN&&`${skN} game${skN===1?' has a text':'s have texts'} from Skraper`,lbN&&`${lbN} from LaunchBox`].filter(Boolean).join(', ')} on this stick.`:'Skraper is a free Windows program that saves pictures and descriptions for your games. Run it first, then choose its folder. Its files are only read. Games without it show their logo and what the menu list says.');
+  $('sideStatus').textContent=SIDE.message||(SIDE.saved.size?`${[skN&&`${skN} game${skN===1?' has a text':'s have texts'} from Skraper`,lbN&&`${lbN} from LaunchBox`].filter(Boolean).join(', ')} on this stick.`:'"Make pictures" finds a screenshot, the box and the logo of each game online and puts them together. Or run Skraper, a free Windows program that saves pictures and descriptions, and choose its folder: its files are only read. Games without a picture show their logo.');
 }
 // LaunchBox's text for a game, as the side panel shows it, or null.
 function lbSide(item,folder){const i=lbOf(folder,item),own=ownAbout(item);return i?.o?{about:sideAbout(own?.maker||i.d||'',own?.year||i.y||''),desc:i.o,lb:1}:null}
 // Every game in the menus without a text gets LaunchBox's. Skraper's pictures and texts stay.
 async function lbSideAll(){
   await lbDone();syncArrange();let n=0;
-  for(const st of ARRANGE.folders.values())for(const item of st.items.values()){const id=`${st.folder}/${item.key}`;if(SIDE.saved.has(id)||SIDE.fresh.has(id))continue;const t=lbSide(item,st.folder);if(t){SIDE.fresh.set(id,{...t,folder:st.folder,file:item.file,pic:null});n++}}
+  for(const st of ARRANGE.folders.values())for(const item of st.items.values()){const id=`${st.folder}/${item.key}`;const had=SIDE.fresh.get(id);if(SIDE.saved.has(id)||had&&(had.desc||had.about||!had.made))continue;const t=lbSide(item,st.folder);if(t){SIDE.fresh.set(id,{...t,folder:st.folder,file:item.file,pic:had?.pic||null,...(had?{made:1}:{})});n++}}
   SIDE.message=n?`LaunchBox has a text for ${n} game${n===1?'':'s'}. Saved when you write to the USB.`:'No new texts: every game LaunchBox knows has one already.';renderArrange();renderSummary();
 }
 // The texts as a file the theme loads: a list in one line, so a stick without it, or with a damaged one, still shows the menu.
@@ -5376,17 +5540,17 @@ async function writeKnown(root){
 }
 // Before Favorites, which name the pictures that are on the stick.
 async function writeSide(root){
-  const dir=await themeDir(root),roms=await tryDir(root,'ROMs'),total=SIDE.fresh.size,refused=[],own={sk:0,lb:0};let n=0,kept=0,gone=0,done=0,failed=0;if(!dir||!roms)return {text:'',problem:false};
+  const dir=await themeDir(root),roms=await tryDir(root,'ROMs'),total=SIDE.fresh.size,refused=[],own={sk:0,lb:0,made:0};let n=0,kept=0,gone=0,done=0,failed=0;if(!dir||!roms)return {text:'',problem:false};
   for(const [id,c] of [...SIDE.fresh]){
     writeProgress(done++/total*100,`Side panel: ${basename(c.file)}`);const home=await tryDir(roms,c.folder);
     // Not on the stick: a picked game that could not be copied keeps its info for the next time, any other lost its game.
     if(!home||!await tryFile(home,c.file)){if(!ARRANGE.folders.get(c.folder)?.items.get(id.slice(id.indexOf('/')+1))?.isNew){SIDE.fresh.delete(id);gone++}continue}
     if(c.pic){const old=await mediaFind(root,c.folder,basename(c.file),'boxFront');
       if(old&&!await ourPng(old))kept++;else try{await putMedia(root,c.folder,basename(c.file),'boxFront',c.pic)}catch(e){if(!nameRefused(e)){await pictureFailed(root,basename(c.file),e);failed++;continue}refused.push(c.file)}}
-    if(c.desc||c.about)SIDE.saved.set(id,{about:c.about,desc:c.desc,...(c.lb?{lb:1}:{})});SIDE.fresh.delete(id);n++;c.lb?own.lb++:own.sk++;
+    if(c.desc||c.about)SIDE.saved.set(id,{about:c.about,desc:c.desc,...(c.lb?{lb:1}:{})});SIDE.fresh.delete(id);n++;if(c.made)own.made++;if(c.lb)own.lb++;else if(!c.made||c.desc||c.about)own.sk++;
   }
   const text=sideFile(SIDE.saved);await writeText(dir,SIDE_FILE,text);ARCADE.written.push([dir,SIDE_FILE]);if(await (await (await tryFile(dir,SIDE_FILE)).getFile()).text()!==text)throw new Error('The side panel\'s texts were not saved correctly. Run it again.');
-  SIDE.message='';return {problem:!!refused.length,text:[(n||!failed)&&`Side panel: ${n} game${n===1?'':'s'} from ${[(own.sk||!own.lb)&&'Skraper',own.lb&&'LaunchBox'].filter(Boolean).join(' and ')} saved.`,gone&&`${gone} game${gone===1?' is':'s are'} no longer on the stick, so ${gone===1?'its':'their'} info was left out.`,kept&&`${kept} boxFront.png picture${kept===1?'':'s'} you added yourself ${kept===1?'was':'were'} kept.`,refused.length&&`Chrome would not write the picture for: ${shortList(refused)}.`].filter(Boolean).join(' ')};
+  const told=own.sk+own.lb;SIDE.message='';return {problem:!!refused.length,text:[(n||!failed)&&(told||!own.made)&&`Side panel: ${told} game${told===1?'':'s'} from ${[(own.sk||!own.lb)&&'Skraper',own.lb&&'LaunchBox'].filter(Boolean).join(' and ')} saved.`,own.made&&`Side panel: ${own.made} picture${own.made===1?'':'s'} made here saved.`,gone&&`${gone} game${gone===1?' is':'s are'} no longer on the stick, so ${gone===1?'its':'their'} info was left out.`,kept&&`${kept} boxFront.png picture${kept===1?'':'s'} you added yourself ${kept===1?'was':'were'} kept.`,refused.length&&`Chrome would not write the picture for: ${shortList(refused)}.`].filter(Boolean).join(' ')};
 }
 // What the panel shows for a game, as the cabinet will after Write: Skraper's picture and text, or the logo and the menu list's own text.
 async function lookSide({item,home},logo){
@@ -7703,6 +7867,8 @@ async function consolesNeedKit(root,games){
 }
 async function writeAll(){
   if(ARCADE.busy||SCAN.running)return;
+  // Pictures that are still being made: the ones that are ready go with this write.
+  if(SIDE.stop){$('writeBtn').disabled=true;SIDE.stop.abort();while(SIDE.busy)await new Promise(r=>setTimeout(r,50))}
   let emus=genesisChanged(),arcEmus=arcadeEmuChanged();const emuN=(emus.size?1:0)+(arcEmus.size?1:0);syncArrange();const arcadeN=arcadeFiles().games.length,cons=chosenConsoles(),orderN=REMOVE.size+orderFoldersToWrite().length+scOrders().length+(SYSORDER.dirty?1:0)+(sonicWaits()?1:0)+listMenus().filter(l=>l.dirty).length+MENUS.gone.length+(ARRANGE.team?.dirty?1:0)+ARRANGE.custom.size+ARRANGE.controls.size+(layoutWaits()?1:0)+(buttonsWait()?1:0)+(lookWaits()?1:0)+(sideWaits()?1:0)+emuN,lookOnly=orderN>0&&orderN===(lookWaits()?1:0)+(sideWaits()?1:0);if(!arcadeN&&!cons.length&&!orderN)return;
   clearCheck();$('writeResult').classList.add('hidden');$('step6').classList.remove('done');ARCADE.written=[];ARCADE.drawn=new Set();Object.assign(COPY,{done:[],failed:new Set(),menus:new Set(),pictures:new Set(),full:false});document.body.dataset.writing='1';
   const root=arcadeUsb()||await chooseArcadeUsb();if(!root){delete document.body.dataset.writing;return}
@@ -7750,8 +7916,9 @@ async function writeAll(){
     if(ARRANGE.controls.size){const c=await writeCustomControls(root);if(c.text)parts.push(c.text);problem||=c.problem}
     if(sideWaits()){const s=await writeSide(root);if(s.text)parts.push(s.text);problem||=s.problem}
     if(COPY.pictures.size){parts.push(picturesText());problem=true}
-    // Favorites last: they name the pictures that are there now.
+    // Favorites and NAOMI last: they name the pictures that are there now.
     if(!cabMode()){
+      const naomi=await writeNaomiMenu(root);if(naomi.text)parts.push(naomi.text);
       for(const m of MENUS.gone){const f=await writeFavorites(root,[],'0',m);parts.push(f.text);problem||=f.problem}MENUS.gone=[];
       for(const l of listMenus()){const m=l.menu||FAVS,f=await writeFavorites(root,l.order,keys.get(m.id),m);parts.push(f.text);problem||=f.problem}
     }
@@ -7786,7 +7953,7 @@ async function writeAll(){
     renderAll();delete document.body.dataset.writing;
   }
 }
-$('writeBtn').addEventListener('click',writeAll);$('sideLbBtn').addEventListener('click',lbSideAll);
+$('writeBtn').addEventListener('click',writeAll);$('sideLbBtn').addEventListener('click',lbSideAll);$('sidePicsBtn').addEventListener('click',()=>SIDE.stop?SIDE.stop.abort():makePictures());
 // The out-of-date notice opens the steps that say how to update.
 $('usbFacts').addEventListener('click',e=>{if(!e.target.closest('.old-kit'))return;const g=$('setupGuide');g.classList.remove('hidden');g.open=true;g.scrollIntoView?.({block:'nearest'})});
 

@@ -33,6 +33,8 @@ Add folders, or drag folders and single games onto the button. Your own files ar
 
 Only games that fit the cabinet are shown: up to 3 buttons and 2 players. **Top 25** is a good start. Some arcade games, such as Neo Geo ones, also need a BIOS file; the list tells you.
 
+**NAOMI games** run in Flycast and get their own NAOMI menu. Keep a game's disk file (`.chd`) in a folder named after the game, beside its zip, and add `naomi.zip`. The list warns about games that use more than 3 buttons or may be slow. NAOMI games are heavy for the cabinet, and only a few have been tried.
+
 ![Step 3: the list of games that fit the cabinet, best rated first](docs/images/pick-games.jpg)
 
 ### 4. Arrange the menu
@@ -44,6 +46,8 @@ Drag systems and games into order, and add missing logos. With RetroArch and Peg
 ### 5. Choose the menu look
 
 Optional, for RetroArch with Pegasus. Pick a theme pack, your own picture or **Random look**, and see it in the preview. You can also add a side panel, animations, music and sounds, an intro video, and more. **Put the default look back** undoes it all.
+
+With the side panel on, **Make pictures** looks up a screenshot, the box and the logo of each game online and puts them together in one picture. Games that have a picture keep it.
 
 ### 6. Write to USB
 
