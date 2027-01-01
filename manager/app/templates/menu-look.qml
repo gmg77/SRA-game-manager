@@ -1,6 +1,6 @@
 // SonicRetroARCH menu look: written by the game manager (step 4, Menu look). Change it there: this file is replaced each time.
 // look: {}
-// version: 20
+// version: 21
 // The menu file that was here before is kept beside this one as theme-before-look.txt.
 import QtQuick 2.12
 import QtMultimedia 5.9
@@ -66,6 +66,11 @@ FocusScope {
     property string layout: "grid"
     property bool flowLights: false
     property bool flowGlow: false
+    // How the games at the sides stand: "covers", "turned" a little so the spine shows as well, or "spines". flowTone: a sky takes the color flowGlow
+    // gives. skyCode: the program of the three skies, "aurora", "north" and "smoke", which are effects of the cover flow alone.
+    property string flowSides: "covers"
+    property bool flowTone: false
+    property string skyCode: ""
     // look end
 
     // The menus: those of the stick, and after them the ones the cabinet fills itself (Recently played, Favorites).
@@ -572,7 +577,7 @@ FocusScope {
     }
     Timer { id: backRest; interval: 4000; onTriggered: root.endPlay() }
 
-    // Animations, as chosen in the manager. floating: "rings", "embers", "stars", "snow", "blossom", "fireworks", "lightning", "speed", "gem", "d12", "toaster", "escher", "matrix", "origami", "invaders", "lament" or none.
+    // Animations, as chosen in the manager. floating: "rings", "embers", "stars", "snow", "blossom", "fireworks", "lightning", "speed", "gem", "d12", "toaster", "escher", "matrix", "origami", "invaders", "lament" or none. The cover flow has "aurora", "north" and "smoke" as well.
     // Everything that keeps moving stops while a game is in front.
     // It pauses while something covers the menu (a control picture, the intro) and when no button was pressed for a while,
     // so that a menu nobody uses is not drawn again and again. Only the floating effect can go on in the attract mode, when the player wants that:
@@ -754,6 +759,123 @@ FocusScope {
         id: pictureIn
         NumberAnimation { target: pictureFront; property: "opacity"; to: 1; duration: 240 }
         ScriptAction { script: pictureBelow.source = "" }
+    }
+
+    // The background of the cover flow, below the effects that fly behind the games.
+    Loader {
+        anchors.fill: parent
+        active: root.covers
+        sourceComponent: Component {
+            Item {
+                id: sky
+                property real u: root.u
+                property real wide: root.width / u
+                property bool lively: root.motion && !root.away && !root.still
+                property color tone: root.bandRow(root.collection)[1]
+                property color base: root.flowGlow && !root.chosen.theme ? tone : root.lookMain
+                property color light: root.flowGlow && !root.chosen.theme ? tone : root.lookHigh
+                property bool pictured: root.lookPicture !== "" && !root.flowLights
+                property int kind: root.skyCode === "" ? 0 : ["", "aurora", "north", "smoke"].indexOf(root.floating)
+                // Until the sky is there the lights stay. Where a screen cannot draw it, the color behind it is seen.
+                property bool moving: kind > 0 && noisePicture.status === Image.Ready && air.item !== null && air.item.log.indexOf("error") < 0
+                Behavior on base { ColorAnimation { duration: 300 } }
+                Behavior on light { ColorAnimation { duration: 300 } }
+                function mix(a, b, k, clear) {
+                    return Qt.rgba(a.r + (b - a.r) * k, a.g + (b - a.g) * k, a.b + (b - a.b) * k, clear);
+                }
+
+                // The background: the color, the picture of the look below it (see backdrop), and two layers of light that move from side to side.
+                Rectangle {
+                    width: parent.width
+                    height: 562 * sky.u
+                    color: "#38000000"
+                    visible: sky.pictured
+                }
+                Rectangle {
+                    width: parent.width
+                    height: 562 * sky.u
+                    visible: !sky.pictured
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: sky.mix(sky.base, 0, 0.88, 1) }
+                        GradientStop { position: 0.72; color: sky.mix(sky.base, 0, 0.45, 1) }
+                        GradientStop { position: 1; color: sky.mix(sky.base, 1, 0.4, 1) }
+                    }
+                }
+                Rectangle {
+                    y: 562 * sky.u
+                    width: parent.width
+                    height: 298 * sky.u
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: sky.mix(sky.base, 1, 0.62, sky.pictured ? 0.72 : 1) }
+                        GradientStop { position: 1; color: sky.mix(sky.base, 0, 0.5, sky.pictured ? 0.72 : 1) }
+                    }
+                }
+                // The lights are pictures from the manager, in black and white: black takes the color, so a change of system draws nothing again.
+                Repeater {
+                    model: 2
+                    Item {
+                        id: glow
+                        visible: !sky.moving
+                        property real way: index ? 1 : -1
+                        width: 1800 * sky.u
+                        height: 600 * sky.u
+                        x: (sky.wide - 1800) / 2 * sky.u + way * 240 * sky.u
+                        y: -20 * sky.u
+                        opacity: index ? 0.6 : 0.8
+                        Image { id: glowPicture; visible: false; asynchronous: true; source: "assets/sra-flow-" + (index + 1) + ".png" }
+                        ShaderEffect {
+                            anchors.fill: parent
+                            visible: glowPicture.status === Image.Ready
+                            property variant source: glowPicture
+                            property color tone: sky.light
+                            fragmentShader: "varying highp vec2 qt_TexCoord0; uniform sampler2D source; uniform lowp vec4 tone; uniform lowp float qt_Opacity; void main() { lowp vec4 t = texture2D(source, qt_TexCoord0); gl_FragColor = vec4(tone.rgb * (t.a - t.r) + vec3(t.r), t.a) * qt_Opacity; }"
+                        }
+                        SequentialAnimation {
+                            running: root.motion && !root.away
+                            paused: running && !sky.lively
+                            loops: Animation.Infinite
+                            NumberAnimation { target: glow; property: "way"; to: glow.way > 0 ? -1 : 1; duration: index ? 19600 : 15000; easing.type: Easing.InOutSine }
+                            NumberAnimation { target: glow; property: "way"; to: index ? 1 : -1; duration: index ? 19600 : 15000; easing.type: Easing.InOutSine }
+                        }
+                        SequentialAnimation {
+                            running: root.motion && !root.away
+                            paused: running && !sky.lively
+                            loops: Animation.Infinite
+                            NumberAnimation { target: glow; property: "opacity"; to: index ? 0.9 : 1; duration: index ? 4500 : 3500; easing.type: Easing.InOutSine }
+                            NumberAnimation { target: glow; property: "opacity"; to: index ? 0.3 : 0.6; duration: index ? 4500 : 3500; easing.type: Easing.InOutSine }
+                        }
+                    }
+                }
+
+                // Aurora, northern lights or smoke: drawn small, 25 times a second, and made larger, so that it costs little.
+                Image { id: noisePicture; visible: false; asynchronous: true; source: sky.kind > 0 ? "assets/sra-flow-noise.png" : "" }
+                ShaderEffectSource { id: noiseTiles; visible: false; width: 1; height: 1; sourceItem: noisePicture; textureSize: Qt.size(256, 256); wrapMode: ShaderEffectSource.Repeat; smooth: true }
+                Loader {
+                    id: air
+                    active: sky.kind > 0 && noisePicture.status === Image.Ready
+                    visible: sky.moving
+                    transform: Scale { xScale: root.width / 480; yScale: 756 * sky.u / 284 }
+                    sourceComponent: Component {
+                        ShaderEffect {
+                            id: veil
+                            width: 480
+                            height: 284
+                            blending: false
+                            layer.enabled: true
+                            layer.smooth: true
+                            layer.textureSize: Qt.size(480, 284)
+                            property variant noise: noiseTiles
+                            property real time: 40
+                            property real kind: sky.kind
+                            property real mine: root.flowTone ? 1 : 0
+                            property color tone: sky.light
+                            fragmentShader: root.skyCode
+                            Timer { interval: 40; repeat: true; running: sky.lively; onTriggered: veil.time += 0.04 }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     // Speed: bundles of three parallel streaks rush from right to left, seven behind the games and three fainter ones in front of them.
@@ -3489,7 +3611,12 @@ FocusScope {
                 property int pick: root.gameIndex
                 // With few games the row has two ends: the same cover would be there twice.
                 property bool around: count >= 11
-                property int slots: 9
+                // On a shelf there are as many as the widest screen takes, and only the covers near the middle are read.
+                property string sides: root.flowSides
+                property int slots: sides === "spines" ? 33 : sides === "turned" ? 11 : 9
+                // The shape of every cover that was seen, by its file, and of the last one: a spine at the side is as high as its box will be.
+                property var shapes: ({})
+                property real usual: 0.75
                 // Where the row is, where it goes, and how fast. Beyond the last game it counts on.
                 property real at: 0
                 property int goal: 0
@@ -3503,12 +3630,9 @@ FocusScope {
                 property Item middle: null
                 property bool lively: root.motion && !root.away && !root.still
                 property color tone: root.bandRow(menu)[1]
-                property color base: root.flowGlow && !root.chosen.theme ? tone : root.lookMain
                 property color line: root.flowGlow && !root.chosen.theme ? tone : root.lookHigh
                 property color light: line
-                property bool pictured: root.lookPicture !== "" && !root.flowLights
                 property var told: null
-                Behavior on base { ColorAnimation { duration: 300 } }
                 Behavior on light { ColorAnimation { duration: 300 } }
 
                 function mod(a, n) {
@@ -3594,10 +3718,21 @@ FocusScope {
                     put();
                 }
 
+                // How much room a box takes that is turned by a: its front and its spine, seen from 1024 away as Qt does it.
+                function frontRoom(w, a) {
+                    return w * Math.cos(a) / (1 + w * Math.sin(a) / 1024);
+                }
+                function spineRoom(d, a) {
+                    return d * Math.sin(a) / (1 + d * Math.cos(a) / 1024);
+                }
+                function soft(v) {
+                    return v * v * (3 - 2 * v);
+                }
+
                 // Puts every cover in its place, one beside the other, each as wide as it is just now. A lying cover stands on its end at the sides, as on a
-                // shelf, and turns flat on its way to the middle. A place that leaves at one end comes back at the other, so each step reads one cover.
+                // shelf, and turns flat on its way to the middle. With its spine it is a box: a lying one is straight first and then turns flat. A place that leaves at one end comes back at the other, so each step reads one cover.
                 function put() {
-                    var first = Math.round(at) - 4, row = [], i, s;
+                    var half = (slots - 1) / 2, first = Math.round(at) - half, boxes = sides !== "covers", row = [], i, s;
                     for (i = 0; i < slots; i++) {
                         s = spots.itemAt(i);
                         if (!s)
@@ -3609,6 +3744,7 @@ FocusScope {
                             s.game = there ? menu.games.get(mod(number, count)) : null;
                         }
                         s.visible = there;
+                        s.close = !boxes || sides === "turned" || Math.abs(number - at) < (s.close ? 9 : 6);
                         if (there)
                             row[number - first] = s;
                     }
@@ -3617,9 +3753,10 @@ FocusScope {
                         s = row[i];
                         if (!s)
                             continue;
-                        var k = 1 - Math.min(1, Math.abs(first + i - at)), a = s.ratio, w, h, turn = 0, room, tall;
+                        var k = 1 - Math.min(1, Math.abs(first + i - at)), a = s.ratio, w, h, turn = 0, room, tall, angle = 0, bw, bh, d = 0, near = 0;
                         if (a <= 1) {
-                            var z = 0.595 + 0.405 * k;
+                            // On a shelf all boxes are of one height.
+                            var z = sides === "spines" ? 297.5 / Math.min(500, 375 / a) * (1 - k) + k : 0.595 + 0.405 * k;
                             w = Math.min(375, 500 * a) * z;
                             h = w / a;
                             room = w;
@@ -3628,13 +3765,35 @@ FocusScope {
                             var big = Math.min(560, 500 * a), end = 297.5;
                             w = end + (big - end) * k;
                             h = w / a;
-                            turn = -90 * (1 - k * k * (3 - 2 * k));
+                            turn = -90 * (1 - soft(boxes ? Math.max(0, k * 2 - 1) : k));
                             var t = -turn * Math.PI / 180;
-                            room = end / a + (big - end / a) * k;
+                            room = boxes ? w * Math.cos(t) + h * Math.sin(t) : end / a + (big - end / a) * k;
                             tall = w * Math.sin(t) + h * Math.cos(t);
                         }
+                        bw = w;
+                        bh = h;
+                        if (boxes && (a <= 1 || k <= 0.5)) {
+                            var from = sides === "spines" ? 90 : 52;
+                            angle = a > 1 ? from * (1 - soft(k * 2)) : from + ((sides === "spines" ? 0 : 18) - from) * soft(k);
+                            if (a > 1) {
+                                bw = h;
+                                bh = w;
+                            }
+                            d = bh * Math.min(0.17, Math.max(0.09, s.thick));
+                            var back = spineRoom(d, angle * Math.PI / 180);
+                            room = frontRoom(bw, angle * Math.PI / 180) + back;
+                            near = back - room / 2;
+                            tall = bh;
+                        }
                         if (before)
-                            x += before.room / 2 + room / 2 + 12 + 8 * (before.k + k);
+                            x += before.room / 2 + room / 2 + (sides === "spines" ? 2.5 + 17 * (before.k + k) : sides === "turned" ? 9 + 13 * (before.k + k) : 12 + 8 * (before.k + k));
+                        s.angle = angle;
+                        s.bw = bw;
+                        s.bh = bh;
+                        s.d = d;
+                        s.near = d > 0 ? near : -bw / 2;
+                        s.cw = w;
+                        s.ch = h;
                         s.k = k;
                         s.w = w * u;
                         s.h = h * u;
@@ -3658,68 +3817,6 @@ FocusScope {
                         }
                     }
                     middle = best;
-                }
-
-                // The background: the color, the picture of the look below it (see backdrop), and two layers of light that move from side to side.
-                Rectangle {
-                    width: parent.width
-                    height: 562 * flow.u
-                    color: "#38000000"
-                    visible: flow.pictured
-                }
-                Rectangle {
-                    width: parent.width
-                    height: 562 * flow.u
-                    visible: !flow.pictured
-                    gradient: Gradient {
-                        GradientStop { position: 0; color: flow.mix(flow.base, 0, 0.88, 1) }
-                        GradientStop { position: 0.72; color: flow.mix(flow.base, 0, 0.45, 1) }
-                        GradientStop { position: 1; color: flow.mix(flow.base, 1, 0.4, 1) }
-                    }
-                }
-                Rectangle {
-                    y: 562 * flow.u
-                    width: parent.width
-                    height: 298 * flow.u
-                    gradient: Gradient {
-                        GradientStop { position: 0; color: flow.mix(flow.base, 1, 0.62, flow.pictured ? 0.72 : 1) }
-                        GradientStop { position: 1; color: flow.mix(flow.base, 0, 0.5, flow.pictured ? 0.72 : 1) }
-                    }
-                }
-                // The lights are pictures from the manager, in black and white: black takes the color, so a change of system draws nothing again.
-                Repeater {
-                    model: 2
-                    Item {
-                        id: glow
-                        property real way: index ? 1 : -1
-                        width: 1800 * flow.u
-                        height: 600 * flow.u
-                        x: (flow.wide - 1800) / 2 * flow.u + way * 240 * flow.u
-                        y: -20 * flow.u
-                        opacity: index ? 0.6 : 0.8
-                        Image { id: glowPicture; visible: false; asynchronous: true; source: "assets/sra-flow-" + (index + 1) + ".png" }
-                        ShaderEffect {
-                            anchors.fill: parent
-                            visible: glowPicture.status === Image.Ready
-                            property variant source: glowPicture
-                            property color tone: flow.light
-                            fragmentShader: "varying highp vec2 qt_TexCoord0; uniform sampler2D source; uniform lowp vec4 tone; uniform lowp float qt_Opacity; void main() { lowp vec4 t = texture2D(source, qt_TexCoord0); gl_FragColor = vec4(tone.rgb * (t.a - t.r) + vec3(t.r), t.a) * qt_Opacity; }"
-                        }
-                        SequentialAnimation {
-                            running: root.motion && !root.away
-                            paused: running && !flow.lively
-                            loops: Animation.Infinite
-                            NumberAnimation { target: glow; property: "way"; to: glow.way > 0 ? -1 : 1; duration: index ? 19600 : 15000; easing.type: Easing.InOutSine }
-                            NumberAnimation { target: glow; property: "way"; to: index ? 1 : -1; duration: index ? 19600 : 15000; easing.type: Easing.InOutSine }
-                        }
-                        SequentialAnimation {
-                            running: root.motion && !root.away
-                            paused: running && !flow.lively
-                            loops: Animation.Infinite
-                            NumberAnimation { target: glow; property: "opacity"; to: index ? 0.9 : 1; duration: index ? 4500 : 3500; easing.type: Easing.InOutSine }
-                            NumberAnimation { target: glow; property: "opacity"; to: index ? 0.3 : 0.6; duration: index ? 4500 : 3500; easing.type: Easing.InOutSine }
-                        }
-                    }
                 }
 
                 SequentialAnimation {
@@ -3812,7 +3909,10 @@ FocusScope {
                             property int number: -1000
                             property int fresh: -1
                             property var game: null
-                            property string poster: game ? game.assets.poster || "" : ""
+                            property string art: game ? game.assets.poster || "" : ""
+                            property bool close: true
+                            property string poster: close ? art : ""
+                            property string spine: game && flow.sides !== "covers" ? game.assets.boxSpine || "" : ""
                             property real k: 0
                             property real w: 0
                             property real h: 0
@@ -3820,11 +3920,28 @@ FocusScope {
                             property real tall: 0
                             property real room: 0
                             property real place: 0
+                            // The box, in the same units as in put(): how far it is turned, its front, how thick it is, where its near edge is, and its cover.
+                            property real angle: 0
+                            property real bw: 0
+                            property real bh: 0
+                            property real d: 0
+                            property real near: 0
+                            property real cw: 0
+                            property real ch: 0
+                            property real thick: 0.12
                             property Item front: null
                             property bool ready: poster !== "" && front !== null && front.status === Image.Ready
-                            property bool bare: game !== null && (poster === "" || front !== null && front.status === Image.Error)
-                            property real ratio: ready && front.implicitHeight > 0 ? front.implicitWidth / front.implicitHeight : 0.75
-                            onRatioChanged: flow.put()
+                            property bool bare: game !== null && close && (art === "" || front !== null && front.status === Image.Error)
+                            property real ratio: ready && front.implicitHeight > 0 ? front.implicitWidth / front.implicitHeight : flow.sides === "covers" || art === "" ? 0.75 : flow.shapes[art] || flow.usual
+                            // A box waits for the end of the step: put() also says which covers are read, and their shape comes back here.
+                            onRatioChanged: flow.sides === "covers" ? flow.put() : Qt.callLater(flow.put)
+                            onThickChanged: Qt.callLater(flow.put)
+                            onReadyChanged: {
+                                if (!ready || flow.sides === "covers")
+                                    return;
+                                flow.shapes[art] = ratio;
+                                flow.usual = ratio > 1 ? 0.75 : ratio;
+                            }
                             z: k
                             scale: 1 + 0.7 * root.zoom * k
                             // First its mirror image on the floor, then the cover itself. Both use the same picture.
@@ -3835,25 +3952,78 @@ FocusScope {
                                     y: up ? -spot.tall / 2 : spot.tall / 2 + 3 * flow.u
                                     opacity: up ? 1 : 0.36
                                     transform: Scale { yScale: index === 1 ? 1 : -1 }
+                                    // The box: its front goes back to the right of the near edge, its spine to the left of it.
                                     Item {
-                                        property var game: spot.game
-                                        x: -width / 2
-                                        y: -height / 2
-                                        width: spot.w
-                                        height: spot.h
-                                        rotation: spot.turn
-                                        Rectangle { anchors.fill: parent; visible: !spot.ready && !spot.bare; color: "#141824"; border { width: 2; color: "#40ffffff" } }
-                                        Image {
-                                            id: picture
-                                            anchors.fill: parent
-                                            source: spot.poster
-                                            sourceSize.height: 500
-                                            asynchronous: true
-                                            antialiasing: true
-                                            Component.onCompleted: if (index === 1) spot.front = picture
+                                        scale: flow.u
+                                        transformOrigin: Item.TopLeft
+                                        Item {
+                                            x: spot.near
+                                            y: -height / 2
+                                            width: spot.bw
+                                            height: spot.bh
+                                            visible: spot.angle < 89.5
+                                            transform: Rotation { origin.y: spot.bh / 2; axis { x: 0; y: 1; z: 0 } angle: spot.angle }
+                                            Item {
+                                                property var game: spot.game
+                                                anchors.centerIn: parent
+                                                width: spot.cw
+                                                height: spot.ch
+                                                rotation: spot.turn
+                                                Rectangle { anchors.fill: parent; visible: !spot.ready && !spot.bare; color: "#141824"; border { width: 2; color: "#40ffffff" } }
+                                                Image {
+                                                    id: picture
+                                                    anchors.fill: parent
+                                                    source: spot.poster
+                                                    sourceSize.height: 500
+                                                    asynchronous: true
+                                                    antialiasing: true
+                                                    Component.onCompleted: if (index === 1) spot.front = picture
+                                                }
+                                                Loader { property var game: spot.game; width: parent.width; height: parent.height; active: spot.bare; sourceComponent: logoCard }
+                                                Rectangle { anchors.fill: parent; visible: index === 1 && spot.k < 1 && spot.d === 0; antialiasing: true; color: "#000000"; opacity: 0.3 * (1 - spot.k) }
+                                            }
                                         }
-                                        Loader { property var game: spot.game; width: parent.width; height: parent.height; active: spot.bare; sourceComponent: logoCard }
-                                        Rectangle { anchors.fill: parent; visible: index === 1 && spot.k < 1; antialiasing: true; color: "#000000"; opacity: 0.3 * (1 - spot.k) }
+                                        Loader {
+                                            active: flow.sides !== "covers"
+                                            visible: spot.d > 0 && spot.angle > 0.5
+                                            x: spot.near - spot.d
+                                            y: -spot.bh / 2
+                                            width: spot.d
+                                            height: spot.bh
+                                            transform: Rotation { origin { x: spot.d; y: spot.bh / 2 } axis { x: 0; y: 1; z: 0 } angle: spot.angle - 90 }
+                                            sourceComponent: Component {
+                                                Item {
+                                                    // A game whose spine is missing: the color of its system and its title.
+                                                    Rectangle {
+                                                        anchors.fill: parent
+                                                        visible: spot.spine === "" || back.status !== Image.Ready
+                                                        antialiasing: true
+                                                        color: Qt.darker(flow.tone, 1.5)
+                                                        Text {
+                                                            anchors.centerIn: parent
+                                                            width: parent.height - 24
+                                                            rotation: 90
+                                                            text: spot.game ? spot.game.title : ""
+                                                            color: "#ffffff"
+                                                            font { family: "Roboto"; pixelSize: Math.max(8, Math.round(spot.d * 0.55)); weight: Font.Black }
+                                                            fontSizeMode: Text.HorizontalFit
+                                                            minimumPixelSize: 7
+                                                            elide: Text.ElideRight
+                                                            horizontalAlignment: Text.AlignHCenter
+                                                        }
+                                                    }
+                                                    Image {
+                                                        id: back
+                                                        anchors.fill: parent
+                                                        source: spot.spine
+                                                        asynchronous: true
+                                                        antialiasing: true
+                                                        onStatusChanged: if (index === 1) spot.thick = status === Image.Ready && implicitHeight > 0 ? implicitWidth / implicitHeight : 0.12
+                                                    }
+                                                    Rectangle { anchors.fill: parent; antialiasing: true; color: "#000000"; opacity: 0.2 * Math.cos(spot.angle * Math.PI / 180) }
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -3864,10 +4034,10 @@ FocusScope {
                         id: gleam
                         property real run: 1
                         visible: run < 1 && !flow.moving && flow.middle !== null && root.zoom === 0
-                        x: flow.middle ? flow.middle.x - width / 2 : 0
+                        x: flow.middle ? flow.middle.x + (flow.middle.d > 0 ? flow.middle.near * flow.u : -width / 2) : 0
                         y: flow.middle ? flow.middle.y - height : 0
                         z: 2
-                        width: flow.middle ? flow.middle.w : 0
+                        width: flow.middle ? flow.middle.d > 0 ? (flow.middle.room / 2 - flow.middle.near) * flow.u : flow.middle.w : 0
                         height: flow.middle ? flow.middle.tall : 0
                         clip: true
                         Rectangle {
@@ -4539,9 +4709,9 @@ FocusScope {
             keepSettings();
     }
 
-    // The cover flow has no effects and borders, so it leaves these two lines out.
+    // The cover flow has no borders, so it leaves this line out.
     function settingsHidden(row) {
-        return covers && (row === 1 || row === 2);
+        return covers && row === 2;
     }
     property var settingsRows: ["ANIMATIONS", "EFFECT", "BORDER", "MUSIC", "THEME", "BACK TO THE MANAGER'S LOOK", "CLOSE"]
     function settingsValue(row) {

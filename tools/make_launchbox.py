@@ -1,4 +1,4 @@
-"""Makes manager/data/launchbox.json.xz, the ready-made list of game info, logos and covers: python tools/make_launchbox.py [Metadata.zip]
+"""Makes manager/data/launchbox.json.xz, the ready-made list of game info, logos, covers and box spines: python tools/make_launchbox.py [Metadata.zip]
 
 The LaunchBox Games Database cannot be asked for one game: it is one file of about 112 MB with everything in it. Only the person who makes a
 release needs that file, for this script. The list of about 6 MB comes with the manager. Without a file name the script downloads the newest
@@ -63,9 +63,9 @@ def zip_records(z, name):
 def make_index(z):
     """What this manager uses of LaunchBox's file, by system: names (title_key -> number of the game), games, and for arcade the
     set names. A game is {n name, y year, d developer, g genres, p players, o description, r rating 0-5, v votes, l logos [region, file],
-    c covers [kind, region, file], kind as in COVERS}."""
+    c covers [kind, region, file], kind as in COVERS, s box spines [region, file]}."""
     wanted = {v: k for k, v in SYSTEMS.items()}
-    games, logos, covers, main, other = {}, {}, {}, {}, {}
+    games, logos, covers, spines, main, other = {}, {}, {}, {}, {}, {}
     for tag, el in zip_records(z, "Metadata.xml"):
         def text(key):
             return (el.findtext(key) or "").strip()
@@ -83,6 +83,8 @@ def make_index(z):
             logos.setdefault(i, []).append([text("Region"), text("FileName")])
         elif tag == "GameImage" and i in games and text("Type") in COVERS and games[i][0] not in NO_COVERS:
             covers.setdefault(i, []).append([COVERS[text("Type")], text("Region"), text("FileName")])
+        elif tag == "GameImage" and i in games and text("Type") == "Box - Spine" and games[i][0] not in NO_COVERS:
+            spines.setdefault(i, []).append([text("Region"), text("FileName")])
     systems = {k: {"names": {}, "games": []} for k in SYSTEMS}
     place = {}
     for i, (system, game) in games.items():
@@ -90,6 +92,8 @@ def make_index(z):
             game["l"] = logos[i][:12]
         if i in covers:
             game["c"] = sorted(covers[i], key=lambda c: ("abrf" if system == "arcade" else "brfa").index(c[0]))[:12]
+        if i in spines:
+            game["s"] = spines[i][:12]
         place[i] = len(systems[system]["games"])
         systems[system]["games"].append(game)
     # Some games are listed twice: the one most people rated is used. A game's own name goes before another game's second name.
@@ -98,7 +102,7 @@ def make_index(z):
             if key and key not in systems[system]["names"]:
                 best = max(ids, key=lambda i: (games[i][1].get("v", 0), "l" in games[i][1], "o" in games[i][1]))
                 systems[system]["names"][key] = place[best]
-                for pictures in "lc":
+                for pictures in "lcs":
                     twin = next((games[i][1][pictures] for i in ids if pictures in games[i][1]), None)
                     if found is main and twin and pictures not in games[best][1]:
                         games[best][1][pictures] = twin

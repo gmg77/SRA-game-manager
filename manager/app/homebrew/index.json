@@ -1,5 +1,5 @@
 {
- "about": "Homebrew Genesis / Mega Drive games that come with the manager; step 2's \"Homebrew games\" button adds them. Per game: the ROM file, a logo (400 x 300), a side picture (box, 480 x 360), the menu texts, and control labels by colour, where blue is Genesis B, orange is C and red is A (the manager moves each label, and the colours in the notes, to the button that sends it on the cabinet). Names must not contain (Homebrew), (Unl) or (Aftermarket): step 3 hides such titles.",
+ "about": "Homebrew Genesis / Mega Drive games that come with the manager; step 2's \"Homebrew games\" button adds them. Per game: the ROM file, a logo (400 x 300), a side picture (box, 480 x 360), a cover (cover, 350 x 500 JPEG), the menu texts, and control labels by colour, where blue is Genesis B, orange is C and red is A (the manager moves each label, and the colours in the notes, to the button that sends it on the cabinet). Names must not contain (Homebrew), (Unl) or (Aftermarket): step 3 hides such titles.",
  "made": "2026-12-24",
  "games": [
   {
@@ -14,6 +14,7 @@
    "desc": "Homebrew twin-stick shooter for the Genesis. Fight through five levels of runaway AI slop, room by room, with a boss at the end of each. The left stick moves and Player 2's stick aims and fires.",
    "logo": "Slop Storm/logo.png",
    "box": "Slop Storm/boxFront.png",
+   "cover": "Slop Storm/poster.jpg",
    "controls": {
     "joy": "Move",
     "joy2": "Aim and fire",
@@ -39,6 +40,7 @@
    "desc": "Homebrew shooter for the Genesis. Trawl the seas between the stars: shoot the swarms, throw a net to catch friends for your crew and send the crew to ram. Big bosses wait in the deep. One player, or two taking turns.",
    "logo": "Star Trawler/logo.png",
    "box": "Star Trawler/boxFront.png",
+   "cover": "Star Trawler/poster.jpg",
    "controls": {
     "joy": "Move",
     "blue": "Fire",
@@ -60,6 +62,7 @@
    "desc": "Homebrew controller tester for the Genesis. A six-button pad is drawn for each player, and every button and all eight directions light up while you hold them. It names the kind of pad in each port and ticks off each button that has worked.",
    "logo": "Pad Tester/logo.png",
    "box": "Pad Tester/boxFront.png",
+   "cover": "Pad Tester/poster.jpg",
    "controls": {
     "joy": "Lights the D-pad",
     "blue": "Lights B",

@@ -147,6 +147,8 @@ class ServerTest(Running):
             for key in ("logo", "box"):
                 status, png, _ = self.get("/homebrew/" + g[key].replace(" ", "%20"))
                 self.assertEqual((status, png[:4]), (200, b"\x89PNG"), g[key])
+            status, jpg, _ = self.get("/homebrew/" + g["cover"].replace(" ", "%20"))
+            self.assertEqual((status, jpg[:3]), (200, b"\xff\xd8\xff"), g["cover"])
             self.assertTrue(g["title"] and g["desc"] and len(g["desc"]) <= 600, name)
             self.assertRegex(g["year"], r"^\d{4}$", name)
             c = g["controls"]
@@ -600,6 +602,10 @@ def launchbox_zip(games=None):
         record("GameImage", DatabaseID=2, FileName="77777777-box.jpg", Type="Box - Front"),
         record("GameImage", DatabaseID=2, FileName="88888888-fly.jpg", Type="Advertisement Flyer - Front", Region="Japan"),
         record("GameImage", DatabaseID=1, FileName="../../evil.png", Type="Clear Logo", Region="Europe"),
+        record("GameImage", DatabaseID=1, FileName="11111111-spine.jpg", Type="Box - Spine", Region="North America"),
+        record("GameImage", DatabaseID=1, FileName="22222222-spine.png", Type="Box - Spine", Region="Europe"),
+        record("GameImage", DatabaseID=1, FileName="33333333-spine.png", Type="Box - Spine", Region="Japan"),
+        record("GameImage", DatabaseID=1, FileName="../evil-spine.png", Type="Box - Spine", Region="Europe"),
         record("GameImage", DatabaseID=2, FileName="dddddddd-arc.png", Type="Clear Logo")]
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w") as z:
@@ -684,6 +690,21 @@ class LaunchBoxTest(Running):
             self.assertEqual(games["b"]["c"], [["a", "Japan", "88888888-fly.jpg"], ["b", "", "77777777-box.jpg"]])
             self.assertEqual(games["c"]["c"], [])
         self.assertEqual({k: {**g, "c": 0} for k, g in games.items()}, {k: {**g, "c": 0} for k, g in plain.items()})
+
+    def test_spines_of_the_regions_the_game_can_be_from(self):
+        self.make()
+        name = "Good Game, The - Second Try"
+        ask = [{"id": "e", "system": "megadrive", "titles": [f"{name} (Europe)"]}, {"id": "u", "system": "megadrive", "titles": [f"{name} (USA)"]},
+               {"id": "j", "system": "megadrive", "titles": [f"{name} (Japan)"]}, {"id": "a", "system": "arcade", "titles": ["ggame"]}]
+        plain = json.loads(self.post("/launchbox/find", {"games": ask})[1])["games"]
+        self.assertFalse(any("s" in g for g in plain.values()))
+        for _ in range(2):
+            games = json.loads(self.post("/launchbox/find", {"games": [{**g, "spines": True} for g in ask]})[1])["games"]
+            self.assertEqual(games["e"]["s"], ["22222222-spine.png", "11111111-spine.jpg"])
+            self.assertEqual(games["u"]["s"][0], "11111111-spine.jpg")
+            self.assertEqual(games["j"]["s"][0], "33333333-spine.png")
+            self.assertEqual(len(games["u"]["s"]), 2, "a Japanese box can have another name on it")
+            self.assertNotIn("s", games["a"])
 
     def test_a_date_in_a_title_is_no_list_of_names(self):
         self.make()

@@ -65,12 +65,12 @@ PICTURE_REPOS = THUMBS_REPOS | {"FBNeo_-_Arcade_Games"}
 PICTURES_PATH = re.compile(r"/pictures/(snaps|boxes)/([\w-]+)/([\w%.!~*'()-]{1,600}\.png)")
 PICTURES_NAMES = re.compile(r"/picture-names/(snaps|boxes)/([\w-]+)")
 THUMBS_NAMES_AGE = 30 * 24 * 3600
-# Third logo source, second source of covers, and game info: a list made from the LaunchBox Games Database by tools/make_launchbox.py. It comes with the manager;
+# Third logo source, second source of covers, box spines, and game info: a list made from the LaunchBox Games Database by tools/make_launchbox.py. It comes with the manager;
 # only the pictures themselves are fetched, one at a time.
 LAUNCHBOX_IMAGES = "https://images.launchbox-app.com"
 LAUNCHBOX_LOGO = re.compile(r"/launchbox/logo/([\w-]{8,100}\.(?:png|jpe?g))")
 LAUNCHBOX_FILE = os.path.join(DATA, "launchbox.json.xz")
-LAUNCHBOX_VERSION = 2
+LAUNCHBOX_VERSION = 3
 # Ratings by fewer people do not count (LB_VOTES in the page).
 LAUNCHBOX_VOTES = 5
 # Arcade game lists, downloaded once and kept in the downloads folder.
@@ -666,7 +666,8 @@ REGIONS = {"usa": ("North America", "United States"), "world": ("World", ""), "e
 
 def launchbox_find(games):
     """Info for the page's games: {id, system, titles, covers}. Titles are tried in order; for arcade a title can be a set name. With covers
-    the answer has c: [kind, region, file] for each picture that can be the game's cover, its own region first within a kind."""
+    the answer has c: [kind, region, file] for each picture that can be the game's cover, its own region first within a kind. With spines it
+    has s: the files of its box spines, its own region first. One of a region the game is not from is left out: it can have another name on it."""
     index = launchbox_list()
     if not index:
         return {"ready": False, "games": {}}
@@ -685,6 +686,10 @@ def launchbox_find(games):
                 kinds = list(dict.fromkeys(c[0] for c in covers))
                 covers = sorted(covers, key=lambda c: (kinds.index(c[0]), wanted.index(c[1]) if c[1] in wanted else len(wanted)))
                 game["c"] = [c for c in covers if LAUNCHBOX_LOGO.fullmatch(f"/launchbox/logo/{c[2]}")]
+            spines = sorted((s for s in game.pop("s", []) if s[0] in wanted), key=lambda s: wanted.index(s[0]))
+            spines = [f for _, f in spines if LAUNCHBOX_LOGO.fullmatch(f"/launchbox/logo/{f}")]
+            if g.get("spines") and spines:
+                game["s"] = spines[:4]
             logos = sorted(game.pop("l", []), key=lambda x: wanted.index(x[0]) if x[0] in wanted else len(wanted))
             files = [f for _, f in logos if LAUNCHBOX_LOGO.fullmatch(f"/launchbox/logo/{f}")]
             if files:

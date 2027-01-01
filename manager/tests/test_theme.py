@@ -146,9 +146,30 @@ class MenuLookTest(unittest.TestCase):
             self.assertIn(word, part)
         self.assertIn("169*(FLOW.to-FLOW.at)-26*FLOW.speed", self.page)
         self.assertIn("flowRound=n=>n>=11", self.page)
-        for name in ("sra-flow-1.png", "sra-flow-2.png"):
+        # A box looks the same there and here: how far it is turned, how thick it is and how far away we stand.
+        for here, there in (('sides === "spines" ? 90 : 52', "turned:[52,18],spines:[90,0]"), ("Math.min(0.17, Math.max(0.09, s.thick))", "Math.min(.17,Math.max(.09,spine.width/spine.height))"),
+                            ("w * Math.sin(a) / 1024", "FLOW_FAR=1024")):
+            self.assertIn(here, part)
+            self.assertIn(there, self.page)
+
+    def test_the_background_of_the_cover_flow_is_below_the_effects(self):
+        self.assertEqual(self.menu.count("// The background of the cover flow,"), 1)
+        at = self.menu.index("// The background of the cover flow,")
+        self.assertLess(at, self.menu.index("// Speed: bundles of three parallel streaks"))
+        part = self.menu[at:].split("\n    }\n", 1)[0]
+        self.assertIn("active: root.covers\n", part)
+        for name in ("sra-flow-1.png", "sra-flow-2.png", "sra-flow-noise.png"):
             self.assertIn(name, self.page)
         self.assertIn('"assets/sra-flow-" + (index + 1) + ".png"', part)
+        self.assertIn('"assets/sra-flow-noise.png"', part)
+        # The program of the skies comes from the page, so that there is only one. Every value it asks for is there.
+        self.assertIn('property string skyCode: ""\n', self.menu)
+        code = self.page.split("const SKY_CODE=`", 1)[1].split("`;", 1)[0]
+        for kind, name in re.findall(r"uniform (\w+) (\w+);", code):
+            if name != "qt_Opacity":
+                self.assertRegex(part, rf"property \w+ {name}: ")
+        self.assertIn("SKIES={aurora:1,north:2,smoke:3}", self.page)
+        self.assertIn('["", "aurora", "north", "smoke"]', part)
 
     def test_a_game_that_does_not_start_leaves_the_menu_as_it_was(self):
         # Pegasus only shows a message then. The menu waited for a game to end: no music, no animations, no settings, and one play too many (2026-12-31).

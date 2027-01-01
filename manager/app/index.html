@@ -213,10 +213,11 @@ details{font-size:13px}details summary{cursor:pointer;color:var(--muted)}details
 .look-pack{display:flex;align-items:center;gap:9px;padding:5px 8px 5px 5px;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--text);font:inherit;font-size:13px;font-weight:600;line-height:1.2;text-align:left;cursor:pointer}.look-pack:hover{border-color:#94734f}.look-pack:disabled{opacity:.4;cursor:not-allowed}.look-pack canvas{flex:none;width:44px;height:34px;border:0;border-radius:6px}
 .look-part{margin-top:20px;padding-top:20px;border-top:1px solid var(--line2)}.sound{border:0;margin:0;padding:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:20px 32px;align-items:start}.sound .row-line{min-height:40px}.sound:disabled{opacity:.45}.sound label{display:inline-flex;align-items:center;gap:8px;font-size:13px}.sound input[type=range]{accent-color:var(--accent);width:130px}.sound .sel{max-width:100%;min-width:0}
 .song-list{margin:10px 0;padding:0;list-style:none;display:grid;gap:6px}.song-list li{display:flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card2);font-size:13px;min-width:0}.song-list span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sound-effects select{min-width:150px}.sound-effects,#soundSystems,#looksList{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:12px 0}#soundSystems.hidden{display:none}.sound-effects b,#soundSystems b,#looksList b{flex:0 0 130px;font-weight:600}
+.sound-effects select{min-width:150px}.sound-effects,#soundSystems{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:12px 0}#soundSystems.hidden{display:none}.sound-effects b,#soundSystems b{flex:0 0 130px;font-weight:600}
 .band-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.band-face{display:block;width:100%;padding:0;border:1px solid var(--line2);border-radius:9px;overflow:hidden;background:none;cursor:pointer;line-height:0;transition:border-color .15s,box-shadow .15s}.band-face canvas{width:100%;height:auto}.band-face:hover,.band-face:focus-visible{border-color:var(--accent)}.band-face[aria-expanded=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* Without the band a system is only its name, and its popout only has the background. */
+.no-band .band-only,.band-pop.back-only canvas,.band-pop.back-only .tiny,.band-pop.back-only .band-set>:not([data-grid-only]){display:none}.band-face.plain{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:46px;padding:7px 12px;background:rgba(255,255,255,.05);color:var(--text);font:inherit;font-size:14px;font-weight:600;line-height:1.25;text-align:left}.band-face.plain small{color:var(--muted);font-weight:500}
 .band-pop{position:absolute;inset:auto;margin:0;width:min(380px,calc(100vw - 24px));padding:16px;border:1px solid var(--line2);border-radius:14px;background:#1b1917;color:var(--text);box-shadow:0 18px 50px rgba(0,0,0,.6)}.band-pop h4{margin:0 0 10px;font-size:15px}.band-pop canvas{display:block;width:100%;height:auto;border-radius:6px 6px 0 0;margin-bottom:12px}.band-set{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 12px;font-size:13px}.band-set .wide{grid-column:2/-1}.band-set .sel{width:100%;min-width:0;max-width:100%;white-space:nowrap;color:var(--text)}#bandPopText{padding:0 12px}.band-pick{flex:none;padding:7px 9px}.band-pick svg{width:16px;height:16px;display:block}.band-set input[type=color],.band-ink input{width:38px;height:32px;padding:2px;border:1px solid var(--line2);border-radius:8px;background:var(--card2);cursor:pointer}.band-set input[type=color]{width:100%}.band-ink{display:inline-flex;align-items:center;gap:8px;font-size:13px}
-.look-sys{display:flex;align-items:center;gap:10px}.look-sys+.look-sys{margin-top:8px}#looksList label{display:flex;flex:1;align-items:center;justify-content:space-between;gap:12px;min-width:0;font-size:14px}#looksList .sel{flex:none;width:184px;max-width:68%;white-space:nowrap}#looksList b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .popup-screen{display:block;width:100%;height:auto;border:1px solid var(--line2);border-radius:10px;background:#0c0b0a;margin-bottom:14px}video.popup-screen{max-height:46vh}.popup-screen.hidden{display:none}.popup-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}.popup-row .sel{color:var(--text)}.popup-row>label{display:inline-flex;align-items:center;gap:9px;color:var(--text)}
 /* The lists that open: Chrome and Edge let a page draw them; other browsers keep their own. */
 @supports (appearance:base-select){
@@ -401,7 +402,7 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
         <div id="lookLayouts" class="look-layouts" role="group" aria-labelledby="lookLayoutTitle" aria-describedby="lookLayoutNote">
           <button class="btn" type="button" data-layout="grid" aria-pressed="true"><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M9 3h13v9H9zM26 3h13v9H26zM43 3h13v9H43zM9 16h13v9H9zM26 16h13v9H26zM43 16h13v9H43zM9 29h13v9H9zM26 29h13v9H26zM43 29h13v9H43z"/></svg>Grid</button>
           <button class="btn" type="button" data-layout="flow" aria-pressed="false"><svg viewBox="0 0 64 40" aria-hidden="true"><path opacity=".6" d="M0 13h9v16H0zM11 13h10v16H11zM43 13h10v16H43zM55 13h9v16h-9z"/><path d="M23 3h18v30H23z"/><path opacity=".3" d="M23 35h18v4H23z"/></svg>Cover flow</button>
-          <button class="btn" type="button" data-layout="wheel" aria-pressed="false" disabled title="Comes later"><svg viewBox="0 0 64 40" aria-hidden="true"><path opacity=".6" d="M36 0h17v5H36zM29 8h20v6H29zM29 26h20v6H29zM36 35h17v5H36z"/><path d="M20 16h28v8H20z"/></svg>Wheel<small>Later</small></button>
+          <button class="btn" type="button" data-layout="wheel" aria-pressed="false" disabled title="Coming soon"><svg viewBox="0 0 64 40" aria-hidden="true"><path opacity=".6" d="M36 0h17v5H36zM29 8h20v6H29zM29 26h20v6H29zM36 35h17v5H36z"/><path d="M20 16h28v8H20z"/></svg>Wheel<small>Soon</small></button>
         </div>
         <p id="lookLayoutNote" class="muted small" role="status"></p>
         <div id="lookTabs" class="tabs" role="tablist" aria-label="Parts of the look"><button id="lookTab-look" class="tab" type="button" role="tab" data-part="look" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.6-2.2-.5-1.5.4-2.8 2-2.8H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10z"/><path d="M7.500 12.500h.01M9.500 8h.01M14.500 8h.01"/></g></svg>Theme</button><button id="lookTab-band" class="tab" type="button" role="tab" data-part="band" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a5 5 0 0 1 5 5v1a3 3 0 0 1-5.500 1.700L15.500 14h-7l-1 1.700A3 3 0 0 1 2 14v-1a5 5 0 0 1 5-5zM7 10.500v2M6 11.500h2M16.500 11.500h.01"/></g></svg>Systems</button><button id="lookTab-motion" class="tab" type="button" role="tab" data-part="motion" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4l1.800 5.200L17 11l-5.200 1.800L10 18l-1.800-5.200L3 11l5.200-1.800zM18.500 3.500v4M16.500 5.500h4M18.500 16.500v4M16.500 18.500h4"/></g></svg>Animations</button><button id="lookTab-sound" class="tab" type="button" role="tab" data-part="sound" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2.500V15.500"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="15.500" r="2.500"/></g></svg>Sound</button><button id="lookTab-extras" class="tab" type="button" role="tab" data-part="extras" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.500l2.600 5.300 5.900.9-4.300 4.100 1 5.800-5.200-2.700-5.200 2.700 1-5.800L3.500 9.700l5.900-.9z"/></g></svg>Extras</button></div>
@@ -427,7 +428,12 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
             </div>
           </div>
           <div>
-            <div class="look-panel" data-part="look" data-flow-only hidden><section class="lk"><h3 class="order-sub">Covers</h3>
+            <div class="look-panel" data-part="look" data-flow-only hidden><section class="lk"><h3 class="order-sub">Games at the sides</h3>
+              <div id="flowSides" class="row-line" role="group" aria-label="Games at the sides"><button class="btn small" type="button" data-sides="covers">Covers</button><button class="btn small" type="button" data-sides="turned">Turned</button><button class="btn small" type="button" data-sides="spines">Spines</button></div>
+              <p id="flowSidesNote" class="muted small" style="margin:10px 0 0"></p>
+              <div id="spineTools" style="margin-top:12px"><div class="row-line"><button id="spinesBtn" class="btn small" type="button" title="From the LaunchBox Games Database. Games that have a real spine keep it.">Find real spines</button><button id="spinesClearBtn" class="btn small ghost hidden" type="button">Don't add them</button></div>
+              <p id="spinesStatus" class="muted small" role="status"></p></div></section>
+              <section class="lk"><h3 class="order-sub">Covers</h3>
               <div class="row-line"><button id="coversBtn" class="btn small" type="button" title="From libretro-thumbnails. Games that have a cover keep it.">Find covers</button><button id="coversClearBtn" class="btn small ghost hidden" type="button">Don't add them</button></div>
               <p id="coversStatus" class="muted small" role="status"></p></section>
               <section class="lk"><h3 class="order-sub">Cover of one game</h3>
@@ -442,7 +448,10 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
             </div>
             <div class="look-panel hidden" data-part="motion">
               <p class="look-first muted small hidden" style="margin:0">The default look has no animations. Click a theme pack under Theme first.</p>
-              <section class="lk" data-grid-only><div class="lk-head"><h3 class="order-sub">Animations</h3><select id="lookMotion" class="sel" aria-label="Animations"></select></div>
+              <section class="lk" data-flow-only hidden><div class="lk-head"><h3 class="order-sub">Animations</h3><select id="flowMotion" class="sel" aria-label="Animations"><option value="on">On</option><option value="off">Off</option></select></div>
+                <div class="lk-set"><label for="flowFx">Effect</label><select id="flowFx" class="sel" title="What moves behind the games"></select><label for="flowTone">Color</label><select id="flowTone" class="sel" title="The color of a sky"><option value="0">Its own colors</option><option value="1">Color of the system</option></select></div>
+                <p id="flowFxNote" class="muted tiny"></p></section>
+              <section class="lk" data-grid-only="gone"><div class="lk-head"><h3 class="order-sub">Animations</h3><select id="lookMotion" class="sel" aria-label="Animations"></select></div>
                 <div class="lk-set"><label for="motionFloat">Effect</label><select id="motionFloat" class="sel" title="What floats over the background"></select><label for="motionBorder">Border</label><select id="motionBorder" class="sel" title="The frame of the highlighted game"></select></div>
                 <div class="lk-checks"><label class="check"><input id="motionDrift" type="checkbox"> Moving background</label><label class="check" title="The logo of the highlighted game goes slowly up and down. It stands still with Gem."><input id="motionBounce" type="checkbox"> Bouncing logo</label><label class="check"><input id="motionDim" type="checkbox"> Dim the other games</label></div>
                 <p id="motionNote" class="muted tiny">Animations may affect menu performance.</p>
@@ -478,17 +487,16 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
             </div>
             <div class="look-panel hidden" data-part="band">
               <p class="muted small" data-flow-only hidden style="margin:0">Cover flow shows these at the top. The System band of Grid has the same choices.</p>
-              <p id="bandNone" class="muted small" data-grid-only="gone" style="margin:0">The default look has no band. Click a theme pack under Theme first.</p>
-              <section class="lk" data-grid-only="gone"><h3 class="order-sub">System band</h3>
-                <label class="check"><input id="bandOn" type="checkbox"> Show the systems in a band along the top</label>
-                <p class="muted tiny">The band moves along when you change the system. The panel is at the left, the games at the right.</p>
+              <p id="bandNone" class="muted small" data-grid-only="gone" style="margin:0">The default look has no band. Click a theme pack under Theme: the band comes with it.</p>
+              <section class="lk" data-grid-only="gone"><div class="lk-head"><h3 class="order-sub">System band</h3><button id="bandBtn" class="btn small" type="button">Disable band</button></div>
+                <p id="bandNote" class="muted tiny" style="margin-top:10px"></p>
                 <p id="bandKit" class="muted small hidden">With the default picture Sonic is in the panel's place. Choose another background for the panel.</p></section>
               <div id="bandTools" class="hidden">
                 <section class="lk"><h3 class="order-sub">Each system</h3>
-                  <p class="small">Click a system to change its text, logo, icon and color<span data-grid-only="gone">, or its background</span>.</p>
+                  <p class="small"><span class="band-only">Click a system to change its text, logo, icon and color<span data-grid-only="gone">, or its background</span>.</span><span id="bandOffHint">Click a system to change its background.</span></p>
                   <div id="bandList" class="band-list"></div>
-                  <label class="check" style="margin-top:14px"><input id="bandIcons" type="checkbox"> Show an icon beside the logo</label>
-                  <div class="row-line" style="margin-top:12px"><button id="bandNext" class="btn small" type="button">Show the next system</button></div></section>
+                  <label class="check band-only" style="margin-top:14px"><input id="bandIcons" type="checkbox"> Show an icon beside the logo</label>
+                  <div class="row-line" style="margin-top:12px"><button id="bandNext" class="btn small band-only" type="button">Show the next system</button><button id="looksClearBtn" class="btn small ghost" type="button" data-grid-only="gone">Same background for all</button></div></section>
                 <div id="bandPop" class="band-pop" popover role="dialog" aria-labelledby="bandPopName">
                   <h4 id="bandPopName"></h4><canvas width="776" height="96" role="img" aria-label="How it looks when it is open, and beside that when another system is"></canvas>
                   <div class="band-set">
@@ -502,15 +510,13 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
                   <p class="muted tiny" data-grid-only="gone" style="margin:12px 0 0">The text is the name on the small blades, and on the open one when it has no logo. No logo leaves only the icon there. A theme pack brings its colors along. Uploads: PNG, SVG, JPG or WebP.</p>
                   <div class="row-line" style="margin-top:14px"><button id="bandPopDone" class="btn small" type="button">Done</button><button id="bandPopReset" class="btn small ghost" type="button">Default for this system</button></div>
                 </div>
-                <section class="lk"><h3 class="order-sub">Letters</h3>
+                <section class="lk band-only"><h3 class="order-sub">Letters</h3>
                   <div class="row-line"><select id="bandFont" class="sel" aria-label="Font"></select><button id="bandFontBtn" class="btn small" type="button">Choose a font file…</button><label class="band-ink">Color <input id="bandInk" type="color"></label></div>
                   <p class="muted tiny">The font is for the names. The color is for the names, the default logos and the icons, not for your own pictures.</p>
                   <label class="check" data-grid-only="gone" style="margin-top:12px"><input id="bandTint" type="checkbox"> The border and title take the color of the system</label>
                   <div class="row-line" style="margin-top:12px"><button id="bandClear" class="btn small ghost" type="button">Default for all systems and letters</button></div></section>
               </div>
-              <section id="ownLooks" class="lk" data-grid-only><div class="lk-head"><h3 class="order-sub">Backgrounds by system</h3><button id="looksClearBtn" class="btn small ghost" type="button">Same for all</button></div>
-                <p class="small"><span id="looksCount">The same for all</span><span id="looksHow"></span></p>
-                <div id="looksList"></div><input id="backFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" aria-label="Background picture of a system"></section>
+              <input id="backFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" aria-label="Background picture of a system">
               <input id="bandFile" type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp" class="hidden" aria-label="Logo or icon of a system"><input id="bandFontFile" type="file" accept=".ttf,.otf,font/ttf,font/otf" class="hidden" aria-label="Font">
             </div>
           </div>
@@ -867,8 +873,8 @@ for(const r of document.querySelectorAll('input[name=setup]'))r.addEventListener
   if(ARCADE.busy)return setKind();STICK.path=r.value;setKind();
   if(arcadeUsb())await usbChanged();else{await refreshArcadeEmus();renderAll()}
 });
-const mediaFile=kind=>`${kind}.${kind==='poster'?'jpg':'png'}`;
-// Where a game's picture goes. kind: 'logo', 'panel' (the control picture), 'boxFront' (the side panel's) or 'poster' (the cover, a JPEG).
+const mediaFile=kind=>`${kind}.${['poster','boxSpine'].includes(kind)?'jpg':'png'}`;
+// Where a game's picture goes. kind: 'logo', 'panel' (the control picture), 'boxFront' (the side panel's) 'poster' (the cover, a JPEG) or 'boxSpine' (the box's spine, a JPEG).
 // Null when the folder is not there (create: it is made).
 async function mediaAt(root,folder,name,kind,create=false){
   const sc=cabMode()?scFolders()[folder]:null;if(cabMode()&&!sc)return null;
@@ -1323,8 +1329,8 @@ async function markPng(blob){
   return new Blob([png.slice(0,33),chunk,png.slice(33)],{type:'image/png'});
 }
 // The same mark in a JPEG, as a comment after its first part, where ourPng looks as well.
-async function markJpeg(blob){
-  const jpg=new Uint8Array(await blob.arrayBuffer()),at=jpg[2]===0xff&&jpg[3]===0xe0?4+(jpg[4]<<8|jpg[5]):2,text=new TextEncoder().encode(PNG_MARK);
+async function markJpeg(blob,more=''){
+  const jpg=new Uint8Array(await blob.arrayBuffer()),at=jpg[2]===0xff&&jpg[3]===0xe0?4+(jpg[4]<<8|jpg[5]):2,text=new TextEncoder().encode(PNG_MARK+more);
   return new Blob([jpg.slice(0,at),new Uint8Array([0xff,0xfe,0,text.length+2]),text,jpg.slice(at)],{type:'image/jpeg'});
 }
 async function ourPng(handle){try{const head=new TextDecoder().decode(await (await handle.getFile()).slice(0,120).arrayBuffer());return PNG_MARKS.some(m=>head.includes(m))}catch{return false}}
@@ -2241,6 +2247,8 @@ function syncConsoleFiles(){
   const at=f=>`${f.sys}:${f.target.toLowerCase()}`,homeKeys=new Set(CONSOLE.homebrew.map(at)),local=CONSOLE.localFiles.filter(f=>!homeKeys.has(at(f)));
   const localKeys=new Set([...homeKeys,...local.map(at)]);
   const online=archiveConsoleEntries().filter(f=>!localKeys.has(at(f)));
+  // One of these games from a folder gets the same menu texts and pictures.
+  for(const f of [...local,...online]){const h=f.sys==='megadrive'&&homebrewOf('megadrive',f.target);if(h&&!f.homebrew){f.homebrew=h;f.title=h.title||f.title}}
   CONSOLE.files=[...local,...CONSOLE.homebrew,...online];
   for(const k of [...CONSOLE.chosen])if(!CONSOLE.files.some(f=>f.id===k))CONSOLE.chosen.delete(k);
   evaluateConsole();
@@ -2460,7 +2468,7 @@ async function writeConsolePart(root,games){
         catch(err){out.problems.push(`${f.rel} could not be unpacked, so it was not copied: ${errorText(err)}.`);notThere(f,target);continue}
       }
       if(COPY.full&&!await filledFile(dir,target)){out.noSpace.push(target);notThere(f,target);continue}
-      try{if(!await copy(f,target,blob,!!f.homebrew&&await otherBuild(dir,target,blob)))continue}catch(err){await failed(f,target,err);continue}
+      try{if(!await copy(f,target,blob,f.id.startsWith('homebrew:')&&await otherBuild(dir,target,blob)))continue}catch(err){await failed(f,target,err);continue}
       listed.push({...f,target});if(f.sys==='megadrive'&&CONSOLE.mdPick.get(f.id))md.set(target,CONSOLE.mdPick.get(f.id));
     }
     out.added+=listed.length;
@@ -2559,7 +2567,7 @@ function ownArcadeRating(name){
   return null;
 }
 // A homebrew game has no score anywhere, so it shows the beer mug of step 2's switch in that place, also when it is on the stick already.
-const isHomebrew=(folder,file)=>folder==='megadrive'&&HOMEBREW.names.has(String(file).toLowerCase());
+const isHomebrew=(folder,file)=>!!homebrewOf(folder,file);
 const scoreBadge=(r,folder,file)=>isHomebrew(folder,file)?`<span class="brew" role="img" title="Homebrew game: no score" aria-label="Homebrew game: no score">${$('addHomebrewBtn').querySelector('.mug').outerHTML}</span>`:ratingBadge(r);
 function ratingBadge(r){
   if(!r)return '';
@@ -2971,10 +2979,13 @@ $('step2').addEventListener('drop',async e=>{
   if(games.length)addFiles(games);await addDirs(dirs,games.length);
 });
 // Homebrew Genesis games that come with the manager (app/homebrew/index.json: file, title, size, maker, year, genre, players, desc,
-// logo, box, controls). Step 2's switch puts them in the list, ticked, like games from a folder, and takes them out again. Each brings its menu texts, its
+// logo, box, cover, controls). Step 2's switch puts them in the list, ticked, like games from a folder, and takes them out again. Each brings its menu texts, its
 // logo, its side picture and the labels for its control picture, which the manager draws like any other.
-const HOMEBREW={busy:false,items:null,names:new Set()};let homebrewPromise=null;
-const homebrewList=()=>homebrewPromise??=fetch('/homebrew/index.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(d=>Array.isArray(d.games)?d.games:[]).catch(e=>{console.warn('Homebrew list unavailable',e);homebrewPromise=null;return []});
+// names: file name without its type -> the game, so a copy from a folder or on the stick is known as well. art: the pictures of each, read once
+// (pics: the same, when they are there). has: id -> which pictures the stick has for a game on it. done: what this page wrote, as kind|id.
+const HOMEBREW={busy:false,items:null,names:new Map(),art:null,pics:null,has:new Map(),looking:false,done:new Set()};let homebrewPromise=null;
+const homebrewOf=(folder,file)=>folder==='megadrive'&&HOMEBREW.names.get(basename(String(file)).toLowerCase())||null;
+const homebrewList=()=>homebrewPromise??=fetch('/homebrew/index.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(d=>{const l=Array.isArray(d.games)?d.games:[];for(const g of l)HOMEBREW.names.set(basename(g.file).toLowerCase(),g);return l}).catch(e=>{console.warn('Homebrew list unavailable',e);homebrewPromise=null;return []});
 // The list names a colour for each Genesis button: blue is B, orange is C, red is A. Here each label, and each colour in the notes, goes to the
 // button that sends it on this cabinet.
 function homebrewControls(c){
@@ -2986,7 +2997,7 @@ function homebrewControls(c){
 function showHomebrew(){$('addHomebrewBtn').setAttribute('aria-checked',String(CONSOLE.homebrew.length>0))}
 // Only out of the lists on this page: a homebrew game that is on the stick already stays there.
 function dropHomebrew(){
-  for(const f of CONSOLE.homebrew)CONSOLE.chosen.delete(f.id);homebrewPictures();CONSOLE.homebrew=[];syncConsoleFiles();renderAll();showHomebrew();
+  for(const f of CONSOLE.homebrew)CONSOLE.chosen.delete(f.id);CONSOLE.homebrew=[];syncConsoleFiles();renderAll();showHomebrew();
   toast('Homebrew games are off. Any that are on the USB already stay there.');
 }
 async function addHomebrew(){
@@ -3001,44 +3012,82 @@ async function addHomebrew(){
   }catch(e){console.warn('Homebrew games not added',e);toast(errorText(e))}
   finally{HOMEBREW.busy=false;btn.disabled=false;showHomebrew()}
 }
+const homebrewGet=async path=>{const r=await fetch(`/homebrew/${path.split('/').map(encodeURIComponent).join('/')}`,{cache:'no-store'});if(!r.ok)throw new Error(`${path} could not be read (HTTP ${r.status}).`);return r.blob()};
+// A picture that cannot be read is left out; the others still load.
+const homebrewArt=()=>HOMEBREW.art??=(async()=>{
+  const pics=new Map(),get=(path,make)=>path?homebrewGet(path).then(make).catch(e=>{console.warn('Homebrew picture',path,e);return null}):null;
+  await Promise.all((await homebrewList()).map(async g=>{const [logo,boxFront,poster]=await Promise.all([get(g.logo,markPng),get(g.box,sidePicture),get(g.cover,markJpeg)]);pics.set(g,{logo,boxFront,poster})}));
+  return HOMEBREW.pics=pics;
+})();
 async function readHomebrew(){
   const games=await homebrewList();if(!games.length)throw new Error('The homebrew games are missing from this copy of the manager.');
-  const get=async path=>{const r=await fetch(`/homebrew/${path.split('/').map(encodeURIComponent).join('/')}`,{cache:'no-store'});if(!r.ok)throw new Error(`${path} could not be read (HTTP ${r.status}).`);return r.blob()};
+  await homebrewArt();
   if(!CONSOLE.data)await loadConsoleData().catch(e=>console.warn(e));
   const items=[];
   for(const g of games){
-    const rom=await get(g.file);if(g.size&&rom.size!==g.size)throw new Error(`${g.file} is not complete.`);
+    const rom=await homebrewGet(g.file);if(g.size&&rom.size!==g.size)throw new Error(`${g.file} is not complete.`);
     const f=await consoleFile({id:`homebrew:${g.file.toLowerCase()}`,rel:`Homebrew/${g.file}`,name:g.file,file:new File([rom],g.file)});
     if(!f||f.sys!=='megadrive')throw new Error(`${g.file} is not a Genesis game.`);
     f.shown=`Homebrew: ${g.file}`;f.title=g.title||f.title;
-    f.homebrew={...g,logoBlob:g.logo?await get(g.logo).catch(()=>null):null,boxBlob:g.box?await get(g.box).catch(()=>null):null};
-    f.homebrew.boxPic=f.homebrew.boxBlob?await sidePicture(f.homebrew.boxBlob).catch(()=>null):null;items.push(f);
+    f.homebrew=g;items.push(f);
   }
   return items;
 }
-$('addHomebrewBtn').addEventListener('click',addHomebrew);homebrewList().then(l=>{for(const g of l)HOMEBREW.names.add(g.file.toLowerCase())});
-// No online source knows a homebrew game, so its own pictures and texts load with it: while it is ticked, its logo is step 4's logo
-// for it and its side picture and text are side panel info, as if the user had chosen them. Unticked, they go again. Runs with every
-// summary, so a stick chosen later (which clears the side panel info) gets them too. A logo that was written is not offered twice.
+$('addHomebrewBtn').addEventListener('click',addHomebrew);homebrewList().then(l=>{if(l.length&&(ARRANGE.folders.size||CONSOLE.files.length)){syncConsoleFiles();renderAll()}});
+// No online source knows a homebrew game, so its pictures and texts are there as soon as the game is: from the switch, from a folder or on
+// the stick. Its logo is step 4's logo for it, its side picture and text are side panel info and its cover is a found cover, all marked
+// home. Runs before step 4 is drawn. A game on the stick only gets what the stick does not have; a logo of ours that is just its name as text
+// counts as none. What the user chose stays. Gone from the menus, its pictures go too.
+const HOME_KINDS=['logo','boxFront','poster'];
 function homebrewPictures(){
-  for(const f of CONSOLE.homebrew){
-    const h=f.homebrew,folder=CONSOLE_SYS[f.sys].folder,id=`${folder}/${f.target.toLowerCase()}`,logo=ARRANGE.custom.get(id),side=SIDE.fresh.get(id);
-    if(!CONSOLE.chosen.has(f.id)){if(logo?.home){URL.revokeObjectURL(logo.url);ARRANGE.custom.delete(id)}if(side?.home)SIDE.fresh.delete(id);continue}
-    if(!logo&&h.logoBlob&&!h.logoDone)ARRANGE.custom.set(id,{blob:h.logoBlob,url:URL.createObjectURL(h.logoBlob),file:f.target,folder,source:'Homebrew',home:h});
-    if(!side&&!SIDE.saved.has(id)&&(h.boxPic||h.desc))SIDE.fresh.set(id,{folder,file:f.target,pic:h.boxPic||null,desc:sideCut(h.desc||''),about:sideAbout(h.maker,h.year),home:true});
+  const items=[...(ARRANGE.folders.get('megadrive')?.items.values()||[])].filter(i=>!i.builtIn&&isHomebrew('megadrive',i.file)&&!REMOVE.has(`megadrive/${i.key}`)),ids=new Set(items.map(i=>`megadrive/${i.key}`));
+  for(const m of [ARRANGE.custom,SIDE.fresh,COVERS.fresh])for(const [id,x] of [...m])if(x.home&&!ids.has(id)){if(x.url)URL.revokeObjectURL(x.url);m.delete(id)}
+  if(!items.length)return;
+  if(!HOMEBREW.pics){homebrewArt().then(homebrewShow);return}
+  if(items.some(i=>i.onUsb&&!HOMEBREW.has.has(`megadrive/${i.key}`)))homebrewLook();
+  for(const i of items){
+    const id=`megadrive/${i.key}`,g=homebrewOf('megadrive',i.file),p=HOMEBREW.pics.get(g),has=i.onUsb?HOMEBREW.has.get(id):{},at={folder:'megadrive',file:i.file,home:true};if(!has||!p)continue;
+    const wants=kind=>p[kind]&&!has[kind]&&!HOMEBREW.done.has(`${kind}|${id}`);
+    if(wants('logo')&&!ARRANGE.custom.has(id))ARRANGE.custom.set(id,{...at,blob:p.logo,url:URL.createObjectURL(p.logo),source:'Homebrew'});
+    if(cabMode())continue;
+    if(!SIDE.fresh.has(id)&&(wants('boxFront')||!SIDE.saved.has(id)))SIDE.fresh.set(id,{...at,pic:wants('boxFront')?p.boxFront:null,desc:sideCut(g.desc||''),about:sideAbout(g.maker,g.year)});
+    if(wants('poster')&&!COVERS.fresh.has(id))COVERS.fresh.set(id,{...at,pic:p.poster});
   }
 }
-// A homebrew game's own pictures: the logo and, with Pegasus, the side picture. Only for a game that is on the stick, and never over a
+// Not during a write: that ends with the page drawn again.
+const homebrewShow=()=>{if(!ARCADE.busy)renderAll()};
+async function homebrewLook(){
+  if(HOMEBREW.looking)return;HOMEBREW.looking=true;const root=ARRANGE.root,found=new Map();
+  try{
+    for(const file of ARRANGE.usb.get('megadrive')?.files||[]){
+      const id=`megadrive/${file.toLowerCase()}`,has={};if(!isHomebrew('megadrive',file)||HOMEBREW.has.has(id))continue;
+      for(const kind of HOME_KINDS){const h=await mediaFind(root,'megadrive',basename(file),kind);has[kind]=!!h;
+        if(h&&kind==='logo'){const url=URL.createObjectURL(await h.getFile());has.logo=!(await textLogoKind(url)&&await ourPng(h));URL.revokeObjectURL(url)}}
+      found.set(id,has);
+    }
+  }catch(e){console.warn('Homebrew pictures on the stick',e);for(const f of ARRANGE.usb.get('megadrive')?.files||[])if(!found.has(`megadrive/${f.toLowerCase()}`))found.set(`megadrive/${f.toLowerCase()}`,{logo:true,boxFront:true,poster:true})}
+  finally{HOMEBREW.looking=false}
+  if(root===ARRANGE.root)for(const [id,has] of found)HOMEBREW.has.set(id,has);
+  if(found.size||root!==ARRANGE.root)homebrewShow();
+}
+// How many homebrew games on the stick have a side picture or cover to write that no other part of the write takes along.
+const homebrewWaits=()=>cabMode()?0:[...HOMEBREW.has].filter(([id,has])=>!REMOVE.has(id)&&[['boxFront',sideWaits()&&SIDE.fresh.get(id)?.pic],['poster',coversWait()&&COVERS.fresh.has(id)]].some(([kind,taken])=>!has[kind]&&!taken&&!HOMEBREW.done.has(`${kind}|${id}`))).length;
+// Something in the map that is the user's choice, not a homebrew game's own.
+const chosenIn=m=>[...m.values()].some(x=>!x.home);
+// Writes the pictures: the logo and, with Pegasus, the side picture and the cover. Only for a game that is on the stick, and never over a
 // picture that is there already (the user may have chosen another one in step 4). The control picture is drawn later, with this logo.
 async function writeHomebrewArt(root,games){
-  let n=0;
-  for(const f of games.filter(f=>f.homebrew)){
-    const folder=CONSOLE_SYS[f.sys].folder,name=basename(f.target),h=f.homebrew,low=f.target.toLowerCase();
-    const there=cabMode()?(await scGames(root,folder)).some(g=>g.file.toLowerCase()===low):!!await dirAt(root,['ROMs',folder]).then(d=>d&&tryFile(d,f.target));
-    if(!there)continue;
-    for(const [kind,blob] of [['logo',h.logoBlob],['boxFront',cabMode()?null:h.boxBlob]]){
-      if(!blob||await mediaFind(root,folder,name,kind))continue;
-      try{writeProgress(100,`Homebrew pictures: ${name}`);await putMedia(root,folder,name,kind,await markPng(blob));n++}catch(e){await pictureFailed(root,name,e)}
+  const files=new Map();let n=0;for(const f of [...ARRANGE.usb.get('megadrive')?.files||[],...games.filter(f=>f.sys==='megadrive').flatMap(f=>[f.target,f.name])])if(isHomebrew('megadrive',f))files.set(f.toLowerCase(),f);
+  if(!files.size)return '';const pics=await homebrewArt(),folder='megadrive',dir=cabMode()?null:await dirAt(root,['ROMs',folder]);
+  for(const [low,file] of files){
+    const name=basename(file),id=`${folder}/${low}`,p=pics.get(homebrewOf(folder,file));if(!p)continue;
+    if(!(cabMode()?(await scGames(root,folder)).some(g=>g.file.toLowerCase()===low):dir&&await tryFile(dir,file)))continue;
+    for(const kind of cabMode()?['logo']:HOME_KINDS){
+      if(!p[kind])continue;
+      if(!await mediaFind(root,folder,name,kind))try{writeProgress(100,`Homebrew pictures: ${name}`);await putMedia(root,folder,name,kind,p[kind]);n++}catch(e){await pictureFailed(root,name,e);continue}
+      // The logo also goes through writeCustomLogos, which draws the control picture again with it.
+      if(kind==='logo')continue;
+      HOMEBREW.done.add(`${kind}|${id}`);if(kind==='poster'&&COVERS.fresh.get(id)?.home)COVERS.fresh.delete(id);
     }
   }
   return n?`${n} homebrew picture${n===1?'':'s'} written.`:'';
@@ -3796,7 +3845,7 @@ async function writeFavorites(root,ids,key,m=FAVS){
     const stand=`${folder} - ${item.file}.fav`;stands.set(stand,item.title);
     lines.push('',`game: ${oneLine(item.title)}`,`file: ${STAND}/${stand}`,`sort-by: ${String(stands.size).padStart(4,'0')}`,`launch: ${launch}`,`x-favorite: ${folder}/${item.file}`);
     const says=entryAbout(texts.get(folder)).get(item.key);if(says)for(const [k,v] of [['developer',says.maker],['release',says.year],['players',says.players],['description',says.desc]])if(v)lines.push(`${k}: ${v}`);
-    for(const kind of ['logo','panel','titlescreen','boxFront','poster'])if(await mediaFind(root,folder,basename(item.file),kind))lines.push(`assets.${kind}: ../${folder}/media/${basename(item.file)}/${mediaFile(kind)}`);
+    for(const kind of ['logo','panel','titlescreen','boxFront','poster','boxSpine'])if(await mediaFind(root,folder,basename(item.file),kind))lines.push(`assets.${kind}: ../${folder}/media/${basename(item.file)}/${mediaFile(kind)}`);
   }
   const text=lines.length?[`# ${m.name}: made by the SonicRetroARCH manager (step 4), which writes this file again each time.`,`collection: ${m.name}`,`shortname: ${m.id}`,`sort-by: ${key}`,...lines,''].join('\n'):'';
   if(stands.size){const d=await ensurePath(dir,m.dir);for(const [n,title] of stands)if(!await tryFile(d,n)){await writeText(d,n,`Stands for "${title}" in the ${m.name} menu. The game itself is in its own system's folder.\n`);ARCADE.written.push([d,n])}}
@@ -4055,7 +4104,7 @@ async function autoControls(folder,item){
 async function consoleControls(folder,file){
   const name=basename(file);
   if(folder==='megadrive'){
-    const h=(await homebrewList()).find(h=>h.controls&&h.file.toLowerCase()===String(file).toLowerCase());if(h)return cleanControls(homebrewControls(h.controls));
+    await homebrewList();const h=homebrewOf(folder,file);if(h?.controls)return cleanControls(homebrewControls(h.controls));
     const g=await genesisLabels(name);return g?cleanControls({joy:'Move',...byPad({Y:g.A,B:g.B,A:g.C}),notes:g.tip}):plainControls(folder);
   }
   if(PLAIN_PANELS.has(folder))return plainControls(folder);
@@ -4222,7 +4271,7 @@ async function writeCustomLogos(root){
     if(!cabMode()&&!(roms&&await tryDir(roms,c.folder)))continue;const name=basename(c.file);writeProgress(100,`Logos: ${name}`);
     try{
       // A homebrew game's own logo (see homebrewPictures) stays off a logo that is the user's own picture.
-      if(c.home){c.home.logoDone=true;const old=await mediaFind(root,c.folder,name,'logo');if(old&&!await ourPng(old)){URL.revokeObjectURL(c.url);ARRANGE.custom.delete(id);continue}}
+      if(c.home){HOMEBREW.done.add(`logo|${id}`);const old=await mediaFind(root,c.folder,name,'logo');if(old&&!await ourPng(old)){URL.revokeObjectURL(c.url);ARRANGE.custom.delete(id);continue}}
       await putMedia(root,c.folder,name,'logo',await markPng(c.blob));
       // A control picture made by this manager is drawn again with the new logo (when the game's controls are known).
       const p=await mediaFind(root,c.folder,name,'panel'),ours=p&&await ourPng(p);
@@ -4231,7 +4280,7 @@ async function writeCustomLogos(root){
       if(g&&panelsOn()){if((!p||ours)&&!(cabMode()&&await scButtonsChanged(root,c.folder,name)))await putMedia(root,c.folder,name,'panel',await arcadePanel(g,c.blob))}
       else if(!CAB.limited&&ours){const data=controlsFor(id)||(g?arcadePanelData(g):await consoleControls(c.folder,c.file));if(data)await putMedia(root,c.folder,name,'panel',await drawPanel(name,data,c.blob,ARCADE_FOLDERS.has(c.folder)))}
       URL.revokeObjectURL(c.url);ARRANGE.custom.delete(id);if(!c.home)n++;
-    }catch(e){if(c.home)c.home.logoDone=false;await pictureFailed(root,name,e)}
+    }catch(e){if(c.home)HOMEBREW.done.delete(`logo|${id}`);await pictureFailed(root,name,e)}
   }
   return n?`${n} logo${n===1?'':'s'} you chose ${n===1?'was':'were'} saved.`:'';
 }
@@ -4373,7 +4422,7 @@ async function writeNaomiMenu(root){
   for(const block of from.split(/\n[ \t]*\n/)){
     const entry=block.trim().split('\n'),at=entry.findIndex(l=>/^game:/.test(l)),file=at<0?null:chunkFile(entry);if(!file||!await tryFile(home,file))continue;const name=basename(file);
     lines.push('',...entry.slice(at).filter(l=>!/^assets?\./.test(l)).map(l=>/^file:/.test(l)?`file: ../${NAOMI.folder}/${file}`:l));
-    for(const kind of ['logo','panel','titlescreen','boxFront','screenshot','poster'])if(await mediaFind(root,NAOMI.folder,name,kind))lines.push(`assets.${kind}: ../${NAOMI.folder}/media/${name}/${mediaFile(kind)}`);
+    for(const kind of ['logo','panel','titlescreen','boxFront','screenshot','poster','boxSpine'])if(await mediaFind(root,NAOMI.folder,name,kind))lines.push(`assets.${kind}: ../${NAOMI.folder}/media/${name}/${mediaFile(kind)}`);
   }
   // The header without its file types: ROMs/sonic has other files.
   let skip=false;const top=head.filter(l=>{if(/^[ \t]+\S/.test(l))return !skip;skip=/^(?:extensions?|ignore-\w+|files?|regex|directory|directories):/.test(l);return !skip&&l.trim()&&!l.startsWith('#')});
@@ -4493,7 +4542,7 @@ async function joinArcade(roms){
   }
 }
 async function readArrangeUsb(root){
-  ARRANGE.usb.clear();ARRANGE.grid={...THEME_GRID};ARRANGE.root=root||null;SYSORDER.list=[];SYSORDER.dirty=SYSORDER.hide=SYSORDER.hides=false;Object.assign(FAVS,{list:[],saved:[],at:null,key:''});MENUS.list=[];MENUS.gone=[];
+  ARRANGE.usb.clear();HOMEBREW.has.clear();HOMEBREW.done.clear();ARRANGE.grid={...THEME_GRID};ARRANGE.root=root||null;SYSORDER.list=[];SYSORDER.dirty=SYSORDER.hide=SYSORDER.hides=false;Object.assign(FAVS,{list:[],saved:[],at:null,key:''});MENUS.list=[];MENUS.gone=[];
   for(const p of ARRANGE.logos.values())p.then(u=>{if(u)URL.revokeObjectURL(u)});ARRANGE.logos.clear();await readControls(root);if(!root)return;
   try{let d=root;for(const n of THEME_DIR)d=await d.getDirectoryHandle(n);const t=await (await (await tryFile(d,'theme.qml')).getFile()).text();
     const c=+/^\s*property int cols:\s*(\d+)/m.exec(t)?.[1],p=+/^\s*property int perPage:\s*(\d+)/m.exec(t)?.[1];if(c>0&&p>0&&p%c===0&&p<=60)ARRANGE.grid={cols:c,perPage:p}}catch{}
@@ -4593,7 +4642,7 @@ function orderInitials(t){const w=String(t).replace(/[^A-Za-z0-9 ]+/g,' ').trim(
 function renderArrange(){
   // New games in the lists or on the stick are looked up at LaunchBox.
   lbSoon();
-  syncArrange();
+  syncArrange();homebrewPictures();
   // Tabs in the systems order (a move there reorders them).
   if(SYSORDER.list.length){const pos=f=>{const i=SYSORDER.list.findIndex(x=>x.folder===menuOf(f));return i<0?99:i};const sorted=[...ARRANGE.folders.entries()].sort((a,b)=>pos(a[0])-pos(b[0]));ARRANGE.folders=new Map(sorted)}
   const tabs=$('orderTabs'),st=openMenu(),menus=ARRANGE.team?[ARRANGE.team,...[...ARRANGE.folders.values()].filter(f=>scOwnList(f.folder))]:[...new Set([...ARRANGE.folders.values()].map(f=>menuOf(f.folder)===ARC?ARRANGE.arcade:f))];tabs.innerHTML='';
@@ -4770,7 +4819,7 @@ async function writeOrderPart(root,folders){
 // theme-before-look.txt and put back by "Put the default look back". The look itself is a line in theme.qml, so there is one thing to read.
 const LOOK_MARK='// SonicRetroARCH menu look:',LOOK_BEFORE='theme-before-look.txt',LOOK_PICTURE='sra-background.jpg',KIT_PICTURE='local_sonic_bg.png';
 // The "// version:" line of menu-look.qml. A stick with a lower one gets the new file at the next write, with the same look.
-const LOOK_VERSION=20,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
+const LOOK_VERSION=21,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
 const LOOK_SONIC=[['Sonic',{main:'#0e4aa3',high:'#ffd21f',bar:'#f5a81c',back:'kit'}],
   ['Shadow',{main:'#1d1518',high:'#ff4338',bar:'#8f1414',back:'bolts'}],
   ['Super',{main:'#6b4300',high:'#ffe45c',bar:'#c98a00',back:'burst'}],
@@ -4852,7 +4901,11 @@ const lookDirty=()=>!!LOOK.dir&&(!lookSame(LOOK.saved,LOOK.now)||!!LOOK.fresh&&L
 const glowWaits=()=>!!LOOK.dir&&glowFolders(LOOK.now,bandFolders()).some(f=>LOOK.glows[f]!==`assets/${glowFile(glowColor(LOOK.now,f))}`);
 const glowsIn=text=>{try{return JSON.parse(/^ {4}property var glowBacks: \((\{.*\})\)\r?$/m.exec(text)?.[1]||'{}')}catch{return {}}};
 const lookWaits=()=>lookDirty()||LOOK.old&&!!LOOK.dir||glowWaits();
-function lookClean(l){const c=x=>/^#[0-9a-f]{6}$/i.test(x);return l&&c(l.main)&&c(l.high)&&c(l.bar)&&LOOK_BACKS.some(([k])=>k===l.back)?{main:l.main.toLowerCase(),high:l.high.toLowerCase(),bar:l.bar.toLowerCase(),back:l.back,...(l.side===true&&l.back!=='kit'?{side:true}:{}),...(soundClean(l.sound)?{sound:soundClean(l.sound)}:{}),...(motionClean(l.anim)?{anim:motionClean(l.anim)}:{}),...(typeof l.intro==='boolean'?{intro:l.intro}:{}),...(moreClean(l.more)?{more:moreClean(l.more)}:{}),...(l.grid!==3&&LOOK_GRIDS.includes(l.grid)?{grid:l.grid}:{}),...(bandClean(l.band)?{band:bandClean(l.band)}:{}),...(l.layout==='flow'?{layout:'flow',...(l.lights===true?{lights:true}:{})}:{})}:null}
+function lookClean(l){const c=x=>/^#[0-9a-f]{6}$/i.test(x);return l&&c(l.main)&&c(l.high)&&c(l.bar)&&LOOK_BACKS.some(([k])=>k===l.back)?{main:l.main.toLowerCase(),high:l.high.toLowerCase(),bar:l.bar.toLowerCase(),back:l.back,...(l.side===true&&l.back!=='kit'?{side:true}:{}),...(soundClean(l.sound)?{sound:soundClean(l.sound)}:{}),...(motionClean(l.anim)?{anim:motionClean(l.anim)}:{}),...(typeof l.intro==='boolean'?{intro:l.intro}:{}),...(moreClean(l.more)?{more:moreClean(l.more)}:{}),...(l.grid!==3&&LOOK_GRIDS.includes(l.grid)?{grid:l.grid}:{}),...(bandClean(l.band)?{band:bandClean(l.band)}:{}),...(l.layout==='flow'?{layout:'flow',...(l.lights===true?{lights:true}:{}),...(flowClean(l.flow)?{flow:flowClean(l.flow)}:{})}:{})}:null}
+// The cover flow's own choices, left out while they are the first one. sides: how the games beside the chosen one stand ("turned"). fx: what moves
+// behind them ("none": the soft lights). tone: a sky takes the color of the system. still: nothing moves by itself.
+const FLOW_SIDES=['turned','covers','spines'],FLOW_FX=[['none','Soft lights'],['aurora','Aurora'],['north','Northern lights'],['smoke','Smoke'],...FLOATS.filter(([k])=>k!=='none')];
+function flowClean(f){if(!f||typeof f!=='object')return null;const out={...(FLOW_SIDES.indexOf(f.sides)>0?{sides:f.sides}:{}),...(f.fx!=='none'&&FLOW_FX.some(([k])=>k===f.fx)?{fx:f.fx}:{}),...(f.tone===true?{tone:true}:{}),...(f.still===true?{still:true}:{})};return Object.keys(out).length?out:null}
 // A look from before "No music" was the default says nothing about its music, but plays the default song: it keeps it.
 function parseLook(text){if(!text.includes(LOOK_MARK))return null;let l=null;try{const was=JSON.parse(/^\/\/ look: (\{.*\})\r?$/m.exec(text)?.[1]||'null');if(was&&!was.sound&&!/property string musicMode: "off"/.test(text))was.sound={...SOUND_KIT,mode:'once'};l=lookClean(was)}catch{}return l||{...LOOK_PACKS[0][1]}}
 const lookRgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
@@ -4884,7 +4937,7 @@ const bandWords=t=>typeof t==='string'?[...t.replace(/[\p{C}\p{Z}\s]+/gu,' ').tr
 function bandClean(b){
   if(!b||typeof b!=='object')return null;const c=x=>/^#[0-9a-f]{6}$/i.test(x)&&x.toLowerCase(),own={};
   for(const k of Object.keys(b.own||{}).sort()){const o=b.own[k];if(!/^[\w.-]+$/.test(k)||!o)continue;const color=c(o.color),known=bandKnown(k),words=bandWords(o.text),logo=o.logo==='name'||o.logo==='none'||BAND_PICTURE.test(o.logo)||Object.hasOwn(SYSTEM_LOGOS,o.logo)?o.logo:'',v={...(color&&color!==known[1]?{color}:{}),...(logo&&logo!==known[2]?{logo}:{}),...(o.icon==='none'||Object.hasOwn(BAND_SIGNS,o.icon)||BAND_PICTURE.test(o.icon)||BAND_ICONS.some(k=>`pad-${k}`===o.icon)?{icon:o.icon}:{}),...(words&&words!==known[0]?{text:words}:{})};if(Object.keys(v).length)own[k]=v}
-  const file=BAND_FONT.test(b.file)?b.file:'',ink=c(b.ink),out={...(b.on===true?{on:true}:{}),...(Object.keys(own).length?{own}:{}),...(ink&&ink!=='#ffffff'?{ink}:{}),...(b.font==='own'?file?{font:'own'}:{}:BAND_FONTS.some(([k])=>k===b.font&&k!=='slant')?{font:b.font}:{}),...(file?{file,name:String(b.name||'My font').replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,40)}:{}),...(b.tint===false?{tint:false}:{}),...(b.icons===false?{icons:false}:{})};
+  const file=BAND_FONT.test(b.file)?b.file:'',ink=c(b.ink),out={...(typeof b.on==='boolean'?{on:b.on}:{}),...(Object.keys(own).length?{own}:{}),...(ink&&ink!=='#ffffff'?{ink}:{}),...(b.font==='own'?file?{font:'own'}:{}:BAND_FONTS.some(([k])=>k===b.font&&k!=='slant')?{font:b.font}:{}),...(file?{file,name:String(b.name||'My font').replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,40)}:{}),...(b.tint===false?{tint:false}:{}),...(b.icons===false?{icons:false}:{})};
   return Object.keys(out).length?out:null;
 }
 const bandOf=l=>l?.band?.on?l.band:null;
@@ -4912,10 +4965,10 @@ const lookFade=(c,a)=>`rgba(${lookRgb(c).join(',')},${a})`;
 function lookInk(c){const [r,g,b]=lookRgb(c).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b>.3?'#111111':'#ffffff'}
 // The games start further right beside the kit's Sonic and beside the side panel.
 const lookLeft=l=>l.back==='kit'||l.side?.335:.028;
-// The cover flow has no side panel, effects or backgrounds by system: they stay in the look, and the menu file gets them as not chosen.
+// The cover flow has no side panel, borders or backgrounds by system, and effects of its own: the grid's stay in the look, and the menu file gets them as not chosen.
 // The text, logo, icon and color of each system are those of the band (see bandLines).
-function flowLook(l){if(l.layout!=='flow')return l;const {side,grid,anim,more,...rest}=l,{looks,move,...m}=more||{};return {...rest,anim:{level:'on',float:'none',drift:false,bounce:false},...(more?{more:m}:{})}}
-const flowLines=l=>`    property string layout: "${l.layout==='flow'?'flow':'grid'}"\n    property bool flowLights: ${l.layout==='flow'&&!!l.lights}\n    property bool flowGlow: ${l.layout==='flow'&&!!l.more?.glow}\n`;
+function flowLook(l){if(l.layout!=='flow')return l;const {side,grid,anim,more,...rest}=l,{looks,move,...m}=more||{};return {...rest,anim:{level:l.flow?.still?'off':'on',float:l.flow?.fx||'none',drift:false,bounce:false},...(more?{more:m}:{})}}
+const flowLines=l=>`    property string layout: "${l.layout==='flow'?'flow':'grid'}"\n    property bool flowLights: ${l.layout==='flow'&&!!l.lights}\n    property bool flowGlow: ${l.layout==='flow'&&!!l.more?.glow}\n    property string flowSides: "${l.layout==='flow'?l.flow?.sides||'turned':'covers'}"\n    property bool flowTone: ${l.layout==='flow'&&!!l.flow?.tone}\n    property string skyCode: ${l.layout==='flow'?JSON.stringify(SKY_CODE):'""'}\n`;
 // A look as the menu wants it when it changes: colors, picture, where the games start, the picture at the left, the side panel.
 const lookRow=(o,name)=>{const kit=o.back==='kit';return [o.main,lookInk(o.main),o.high,o.bar,lookInk(o.bar),`assets/${kit?KIT_PICTURE:packFile(name)}`,lookLeft(o),kit,!!o.side]};
 // The theme packs the settings menu of the cabinet offers: all of them, those with the default picture only where that is on the stick.
@@ -4930,20 +4983,102 @@ const lookStamp=l=>{let h=2166136261;for(const c of JSON.stringify(l))h=Math.imu
 function settingsLines(l){
   if(!l.more?.settings)return '    property bool settings: false\n    property string lookStamp: ""\n    property var themes: []\n    property var effects: []\n    property var borders: []\n';
   const themes=settingsPacks().map(([n,p])=>{const o={...l,...p};if(p.back==='kit')delete o.side;return [n,lookRow(o,n)]});
-  return `    property bool settings: true\n    property string lookStamp: "${lookStamp(l)}"\n    property var themes: (${JSON.stringify(themes)})\n    property var effects: (${JSON.stringify(FLOATS)})\n    property var borders: (${JSON.stringify([['none','Off'],...BORDERS.filter(([k])=>k!=='none')])})\n`;
+  return `    property bool settings: true\n    property string lookStamp: "${lookStamp(l)}"\n    property var themes: (${JSON.stringify(themes)})\n    property var effects: (${JSON.stringify(l.layout==='flow'?FLOW_FX:FLOATS)})\n    property var borders: (${JSON.stringify([['none','Off'],...BORDERS.filter(([k])=>k!=='none')])})\n`;
 }
 // theme.qml for a look. The template's settings and the control card's lines are filled in; everything else stays.
 function lookTheme(template,look,more){
   const all=lookClean(look),l=flowLook(all),t=template.replace(/\r\n/g,'\n'),a=t.indexOf('    // look start\n'),b=t.indexOf('    // look end\n');
   const mine=['main','mainInk','high','bar','barInk'].map(k=>[`look${k[0].toUpperCase()}${k.slice(1)}`,{mainInk:lookInk(l.main),barInk:lookInk(l.bar)}[k]||l[k]]).map(([n,v])=>`    property color ${n}: "${v}"\n`).join('')
     +`    property string lookPicture: "assets/${l.back==='kit'?KIT_PICTURE:LOOK_PICTURE}"\n    property real lookLeft: ${lookLeft(l)}\n    property bool lookPictureLeft: ${l.back==='kit'}\n    property bool lookSide: ${!!l.side}\n`+soundLines(l.sound)
-    +`    property bool motion: ${l.anim?.level==='on'}\n    property bool dimOthers: ${!!l.anim?.dim}\n    property bool drift: ${l.anim?.drift!==false}\n    property string border: "${l.anim?.border||''}"\n    property bool bounce: ${l.anim?.bounce!==false}\n    property string floating: "${l.more?.settings?floatChosen(l):floatOf(l)}"\n    property string introVideo: "${l.intro?`assets/${LOOK_INTRO}`:''}"\n`
+    +`    property bool motion: ${l.anim?.level==='on'}\n    property bool dimOthers: ${!!l.anim?.dim}\n    property bool drift: ${l.anim?.drift!==false}\n    property string border: "${l.anim?.border||''}"\n    property bool bounce: ${l.anim?.bounce!==false}\n    property string floating: "${l.more?.settings||all.layout==='flow'?floatChosen(l):floatOf(l)}"\n    property string introVideo: "${l.intro?`assets/${LOOK_INTRO}`:''}"\n`
     +`    property int cols: ${colsOf(gridOf(l))}\n    property int perPage: ${colsOf(gridOf(l))*rowsOf(gridOf(l))}\n`+bandLines(l,more)
     +`    property int attractAfter: ${(l.more?.attract||0)*60000}\n    property bool attractMoves: ${!!l.more?.move}\n    property bool recents: ${!!l.more?.recent}\n    property bool starring: ${!!l.more?.stars}\n    property var gameStats: (${JSON.stringify(l.more?.stats||[])})\n    property string statsFrom: "${l.more?.from||''}"\n    property var systemLooks: (${JSON.stringify(Object.fromEntries(Object.entries(l.more?.looks||{}).map(([k,n])=>[k,lookRow(lookOf(l,k),n)])))})\n    property var glowBacks: (${JSON.stringify(Object.fromEntries(glowFolders(l,more).map(f=>[f,`assets/${glowFile(glowColor(l,f))}`])))})\n`+settingsLines(l)+flowLines(all);
   if(!t.startsWith(LOOK_MARK)||a<0||b<a||!t.includes('\n// look: {}\n')||!t.includes('    // CONTROL-CARD\n')||!t.includes('        // CONTROL-CARD-KEY\n'))throw new Error('The menu look file of this manager is damaged. Download the manager again.');
   return (t.slice(0,a)+'    // look start\n'+mine+t.slice(b)).replace('\n// look: {}\n',()=>`\n// look: ${JSON.stringify(all)}\n`)
     .replace('        // CONTROL-CARD-KEY\n',()=>`${THEME_KEY_LINE}\n`).replace('    // CONTROL-CARD\n',()=>`${THEME_BLOCK.join('\n')}\n`);
 }
+// The moving skies of the cover flow: Aurora, Northern lights and Smoke. One small program for the graphics chip draws all three, in the preview
+// and on the cabinet (skyCode in the menu file), from a picture of soft noise, FLOW_NOISE. It is drawn small and made larger, as it is soft anyway.
+// time: seconds. kind: 1 Aurora, 2 Northern lights, 3 Smoke. tone: the color it takes when mine is 1, and 0 keeps its own.
+const SKIES={aurora:1,north:2,smoke:3},SKY_SIZE=[480,284],FLOW_NOISE='sra-flow-noise.png';
+const SKY_CODE=`
+#ifdef GL_ES
+precision highp float;
+#endif
+varying vec2 qt_TexCoord0;
+uniform sampler2D noise;
+uniform float qt_Opacity;
+uniform float time;
+uniform float kind;
+uniform float mine;
+uniform vec4 tone;
+vec3 N(vec2 p) { return texture2D(noise, p / 32.0).rgb; }
+float veil(float v, float k, float on) {
+  float r = v - 0.5;
+  return (r > 0.0 ? exp(-r * k * 1.5) * 0.8 + exp(-r * k * 9.0) * 0.45 : exp(r * k * 13.0) * 1.25) * smoothstep(0.12, 0.62, on);
+}
+vec3 aurora(vec2 p, float low) {
+  float t = time * 0.06;
+  vec2 q = vec2(p.x * 0.95 + p.y * 0.5, p.y * 1.45 - p.x * 0.3);
+  vec2 w = N(q * 1.2 + vec2(t, -t * 0.6)).rg - 0.5;
+  vec2 v = N(q * 2.6 + w * 2.0 + vec2(3.0, t)).rg - 0.5;
+  vec3 on = N(q * 1.35 + vec2(7.0, t * 0.8));
+  float a = veil(N(q * 1.5 + w * 1.7 + v * 0.3 + vec2(t * 0.5, 0.0)).b, 4.2, on.r);
+  float b = veil(N(q * 2.1 - w * 1.9 + v * 0.35 + vec2(9.0 - t * 0.6, t * 0.4)).r, 5.0, on.g);
+  float d = veil(N(q * 2.7 + w * 2.4 + vec2(t * 0.4, 20.0 - t * 0.5)).g, 8.0, on.b);
+  vec3 c = tone.rgb;
+  if (low > 0.5)
+    return mix(mix(vec3(0.09, 0.08, 0.25), vec3(0.16, 0.18, 0.41), on.r), c * 0.28, mine) + mix(vec3(0.1, 0.82, 0.74), c, mine) * (a * 0.42 + b * 0.26 + d * 0.3);
+  vec3 base = mix(mix(vec3(0.17, 0.2, 0.44), vec3(0.45, 0.56, 0.72), clamp(p.y * 0.95 + 0.5 * w.x + 0.12, 0.0, 1.0)), c * 0.5 + 0.07, mine);
+  float l = a * 1.02 + b * 0.74 + d * 0.55 + 0.34 * smoothstep(0.4, 0.8, N(q * 1.1 + w * 1.4 + vec2(-t * 0.5, t * 0.3 + 2.0)).r);
+  return mix(mix(base, mix(vec3(0.1, 0.84, 0.74), c, mine), clamp(l * 0.95, 0.0, 0.9)), mix(vec3(0.84, 1.0, 0.96), mix(c, vec3(1.0), 0.72), mine), smoothstep(0.5, 1.15, l));
+}
+float star(vec2 p) { p = fract(p * vec2(0.1234, 0.4562)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+vec3 north(vec2 p) {
+  vec3 c = mix(vec3(0.01, 0.022, 0.06), vec3(0.022, 0.09, 0.115), smoothstep(0.95, 0.0, p.y));
+  float s = star(floor(p * 200.0));
+  c += step(0.9975, s) * max(0.0, 0.45 + 0.45 * sin(time * 1.3 + s * 9000.0)) * smoothstep(0.1, 0.5, p.y);
+  for (int i = 0; i < 3; i++) {
+    float k = float(i), t = time * 0.05 + k * 7.3, x = p.x * (1.05 - 0.16 * k) + k * 1.7;
+    vec3 m = N(vec2(x * 1.3 + t, k * 5.0 + 0.5));
+    float d = p.y - (0.2 + 0.17 * k + 0.2 * (m.r - 0.5) + 0.09 * sin(x * 2.6 - t * 2.0 + k * 2.0));
+    float u = x + 0.16 * sin(x * 3.0 + t * 2.4);
+    float ray = 0.3 + 0.95 * pow(N(vec2(u * 16.0, t * 1.7)).g, 1.5) + 0.45 * N(vec2(u * 40.0, t * 2.6 + k)).b;
+    float e = smoothstep(-0.035, 0.03, d) * exp(-max(d, 0.0) * (4.1 - 0.6 * k)) * smoothstep(0.22, 0.72, N(vec2(x * 1.1 - t * 0.9, 14.0 + k)).r);
+    c += mix(mix(vec3(0.16, 1.0, 0.5), tone.rgb * 1.15, mine), mix(vec3(0.5, 0.2, 0.95), mix(tone.rgb, vec3(0.5, 0.3, 1.0), 0.5), mine), smoothstep(0.06, 0.46, d)) * e * ray * (1.05 - 0.22 * k);
+  }
+  return c;
+}
+vec3 smoke(vec2 p) {
+  vec2 q = p * vec2(1.25, 1.5) + vec2(0.0, -time * 0.045);
+  vec3 a = N(q + vec2(time * 0.03, 0.0)), b = N(q * 2.1 + vec2(4.7, 1.3 - time * 0.02));
+  vec2 w = a.rg * 0.6 + b.gb * 0.3, r = q * 1.15 + w * 2.1;
+  float f = N(r).r * 0.52 + N(r * 2.03 + 3.1).g * 0.25 + N(r * 4.1 + 7.7).b * 0.13 + N(r * 8.3 + 1.9).r * 0.06;
+  float d = smoothstep(0.24, 0.78, f + 0.2 * (w.x - 0.45));
+  vec3 c = mix(vec3(0.5, 0.58, 0.72), tone.rgb, mine * 0.85);
+  vec3 o = mix(vec3(0.018, 0.021, 0.032), c * 0.2, d) + c * pow(d, 1.8) * 0.8 + mix(c, vec3(1.0), 0.5) * pow(max(0.0, f - 0.52), 1.4) * 0.95;
+  return o * (0.55 + 0.6 * smoothstep(1.05, 0.1, abs(p.x - 0.846)));
+}
+vec3 sky(vec2 p) { return kind < 1.5 ? aurora(p, 0.0) : kind < 2.5 ? north(p) : smoke(p); }
+void main() {
+  vec2 p = vec2(qt_TexCoord0.x * 1.693, 1.0 - qt_TexCoord0.y);
+  float e = 0.2566;
+  vec3 c;
+  if (p.y > e) {
+    c = sky(vec2(p.x, (p.y - e) / (1.0 - e)));
+  } else {
+    // The floor: the sky again, upside down and darker with every step to us.
+    float d = (e - p.y) / e;
+    vec2 m = vec2((p.x - 0.846) * (1.0 + d * 0.5) + 0.846, d * 0.62 + 0.02);
+    if (kind < 1.5)
+      c = aurora(vec2(m.x * 1.1 + 3.0, m.y * 1.7), 1.0) * (1.0 - 0.45 * d);
+    else
+      c = sky(m) * mix(0.62, 0.16, d) + (kind < 2.5 ? vec3(0.006, 0.016, 0.03) : vec3(0.012, 0.014, 0.02));
+    c += mix(vec3(0.25), tone.rgb, 0.3) * exp(-d * 26.0) * 0.35;
+  }
+  gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0) * qt_Opacity;
+}
+`;
 // More backgrounds: each gets the canvas, its size, the look and the same made-up random numbers every time.
 const LOOK_DRAW={
   // A honeycomb of thin lines: bright on the left and in a few places, almost gone elsewhere, with some cells cut into the faces of a cube.
@@ -5359,7 +5494,7 @@ async function lookBackground(l){
 async function themeDir(root){let d=root;for(const n of THEME_DIR)d=d&&await tryDir(d,n);return d||null}
 // What the stick has. A change the user has not written yet stays, as long as it is the same stick.
 async function readLook(root){
-  if(LOOK.root!==(root||null)){COVERS.seq++;COVERS.fresh.clear();COVERS.none.clear();COVERS.message=COVERS.note='';FLOW.covers.clear();dropTiles()}
+  if(LOOK.root!==(root||null)){COVERS.seq++;COVERS.fresh.clear();COVERS.none.clear();COVERS.message=COVERS.note='';SPINES.seq++;SPINES.stop?.abort();SPINES.stop=null;SPINES.busy=false;SPINES.fresh.clear();SPINES.pics.clear();SPINES.message='';FLOW.covers.clear();dropTiles()}
   const keep=LOOK.root===root&&(lookDirty()||sideWaits()),dir=root&&!cabMode()?await themeDir(root):null,h=dir&&await tryFile(dir,'theme.qml');
   LOOK.root=root||null;LOOK.dir=h?dir:null;const theme=h?await (await h.getFile()).text():'';LOOK.saved=h?parseLook(theme):null;LOOK.glows=glowsIn(theme);LOOK.old=!!LOOK.saved&&lookVersion(theme)<LOOK_VERSION;
   const at=h&&await tryDir(dir,'assets'),image=async n=>{const f=at&&await tryFile(at,n);try{return f?await createImageBitmap(await f.getFile()):null}catch{return null}};
@@ -5372,10 +5507,13 @@ async function readLook(root){
   const texts=LOOK.dir&&await tryFile(LOOK.dir,SIDE_FILE);SIDE.saved=texts?parseSide(await (await texts.getFile()).text()):new Map();if(!keep){SIDE.seq++;SIDE.fresh.clear();SIDE.message=''}
 }
 // The side panel, sounds, animations, intro and menu grid are choices of their own: another pack or background keeps them. The panel is not shown beside the kit's Sonic, which has its place.
-const takeLayout=()=>{LOOK.layout=LOOK.saved?.layout||'grid';if(LOOK.layout==='flow')LOOK.lights=!!LOOK.saved.lights};
-function setLook(change){if(change){const {side,sound,anim,intro,more,grid,band,layout,lights,...rest}=change;change={...rest,...(LOOK.side&&rest.back!=='kit'?{side:true}:{}),...(LOOK.sound?{sound:LOOK.sound}:{}),...(LOOK.anim?{anim:LOOK.anim}:{}),...(LOOK.intro!=null?{intro:LOOK.intro}:{}),...(LOOK.more?{more:LOOK.more}:{}),...(LOOK.across!==3?{grid:LOOK.across}:{}),...(LOOK.band?{band:LOOK.band}:{}),...(flowOn()?{layout:'flow',...(LOOK.lights?{lights:true}:{})}:{})}}LOOK.now=change;renderArrange();renderSummary()}
+const takeLayout=()=>{LOOK.layout=LOOK.saved?.layout||'grid';if(LOOK.layout==='flow'){LOOK.lights=!!LOOK.saved.lights;LOOK.flow=LOOK.saved.flow||null}};
+const flowSides=()=>LOOK.flow?.sides||'turned',setFlow=change=>{LOOK.flow=flowClean({...LOOK.flow,...change});setLook({...LOOK.now})};
+// The band is on in a new look, with the panel at the left, until the user disables it. A look from the stick that says nothing about it has none.
+function firstBand(){if(LOOK.band?.on==null){LOOK.band=bandClean({...LOOK.band,on:true});LOOK.side=true}}
+function setLook(change){if(change&&!LOOK.now&&!flowOn())firstBand();if(change){const {side,sound,anim,intro,more,grid,band,layout,lights,flow,...rest}=change;change={...rest,...(LOOK.side&&rest.back!=='kit'?{side:true}:{}),...(LOOK.sound?{sound:LOOK.sound}:{}),...(LOOK.anim?{anim:LOOK.anim}:{}),...(LOOK.intro!=null?{intro:LOOK.intro}:{}),...(LOOK.more?{more:LOOK.more}:{}),...(LOOK.across!==3?{grid:LOOK.across}:{}),...(LOOK.band?{band:LOOK.band}:{}),...(flowOn()?{layout:'flow',...(LOOK.lights?{lights:true}:{}),...(LOOK.flow?{flow:LOOK.flow}:{})}:{})}}LOOK.now=change;renderArrange();renderSummary()}
 function renderLook(){
-  const box=$('lookBox');for(const id of ['lookBox','lookState'])$(id).classList.toggle('hidden',!LOOK.dir);$('lookEmpty').classList.toggle('hidden',!!LOOK.dir);$('step5').classList.toggle('done',!!LOOK.dir&&(lookDirty()||sideWaits()||coversWait()||wrote()));
+  const box=$('lookBox');for(const id of ['lookBox','lookState'])$(id).classList.toggle('hidden',!LOOK.dir);$('lookEmpty').classList.toggle('hidden',!!LOOK.dir);$('step5').classList.toggle('done',!!LOOK.dir&&(lookDirty()||sideWaits()&&chosenIn(SIDE.fresh)||coversWait()&&chosenIn(COVERS.fresh)||spinesWait()||wrote()));
   $('lookEmpty').textContent=LOOK.root?'This stick has no Pegasus menu whose look can be changed.':'Choose the USB stick in step 1 first.';if(!LOOK.dir)return;
   hideLookCard();const l=LOOK.now,dirty=lookDirty(),pack=l&&LOOK_PACKS.find(([,p])=>lookSame(p,{main:l.main,high:l.high,bar:l.bar,back:l.back}));
   $('lookState').textContent=`${pack?pack[0]:l?'My own look':'Default look'}${dirty?' · changed':LOOK.old?' · update ready':''}`;
@@ -5388,17 +5526,23 @@ function renderLook(){
   const seen=!!l||!!LOOK.first||flowOn();$('lookPreview').classList.toggle('hidden',!seen);$('lookNone').classList.toggle('hidden',seen);showLayouts();
   for(const b of $('lookShapes').children)b.setAttribute('aria-pressed',String(b.dataset.shape===LOOK.shape));
   $('lookOwnBtn').classList.toggle('hidden',l?.back!=='own'||flowOn()&&!!LOOK.lights);
-  showTiles();showSide();showCovers();showSound();showMotion();showMore();showBand();if(seen&&box.open)drawLook();
+  showTiles();showSide();showCovers();showSpines();showFlow();showSound();showMotion();showMore();showBand();if(seen&&box.open)drawLook();
 }
 const flowOn=()=>LOOK.layout==='flow';
+function showFlow(){
+  const f=LOOK.flow||{},on=!f.still,glow=!!LOOK.now?.more?.glow;$('flowMotion').value=on?'on':'off';$('flowFx').value=f.fx||'none';$('flowTone').value=f.tone?'1':'0';for(const b of $('flowSides').children)b.disabled=!LOOK.now;$('flowMotion').disabled=$('flowFx').disabled=!LOOK.now;
+  $('flowTone').options[1].textContent=glow?'Color of the system':'Highlight color';$('flowTone').disabled=!LOOK.now||!SKIES[f.fx];
+  $('flowFxNote').textContent=!on?'Nothing moves by itself. The row still moves with the joystick.':SKIES[f.fx]?'This sky takes the place of the background under Colors. Animations may affect menu performance.':!f.fx?'Two soft ribbons of light go slowly from side to side.':'It moves between the background and the games. Animations may affect menu performance.';
+}
 // Only the cover flow can do without a picture: LOOK.lights, and the picture chosen for the grid stays.
 function flowBacks(){const s=$('lookBack'),o=s.querySelector('[value=lights]');if(!flowOn())o?.remove();else if(!o)s.prepend(new Option('Only the lights','lights'))}
 // The cover flow needs a look to be written with. From the default menu it starts with the colors of the systems; back at the grid, the default is there again.
 const FLOW_FIRST={main:'#101830',high:'#8fb4ff',bar:'#eceef2',back:'stars'};
 function chooseLayout(layout){
   if(LOOK.layout===layout)return;const l=LOOK.now;LOOK.layout=layout;LOOK.sel=0;FLOW.key='';
-  if(flowOn()&&!l){LOOK.lights=true;LOOK.more={...LOOK.more,glow:true};return setLook({...FLOW_FIRST})}
+  if(flowOn()&&!l){LOOK.lights=true;LOOK.flow=null;LOOK.more={...LOOK.more,glow:true};return setLook({...FLOW_FIRST})}
   if(!flowOn()&&l&&lookSame(l,{...FLOW_FIRST,more:{glow:true},layout:'flow',lights:true})&&!LOOK.saved?.main){LOOK.more=null;LOOK.lights=false;return setLook(null)}
+  if(!flowOn()&&l&&(!LOOK.saved?.main||LOOK.saved.layout==='flow'))firstBand();
   setLook(l&&{...l});
 }
 function showLayouts(){
@@ -5567,6 +5711,7 @@ const makePictures=()=>findPictures(SIDE,{kind:'boxFront',kinds:['snaps','boxes'
 // fresh: id -> {folder, file, pic}, not written yet; own: the user's picture, was: the entry it took the place of. none: id -> title of the
 // games the search found nothing for. A game without a cover shows a card with its logo.
 // open: the other covers are shown; tiles: id -> what was found for that game, see findTiles.
+const findBoxes=async()=>{await findCovers();if(flowSides()!=='covers'&&!/^Stopped/.test(COVERS.message))await findSpines()};
 const COVERS={open:false,tiles:new Map(),next:0,fresh:new Map(),none:new Map(),pick:null,note:'',seq:0,busy:false,stop:null,message:''},coversWait=()=>!!LOOK.dir&&COVERS.fresh.size>0;
 const findCovers=()=>findPictures(COVERS,{kind:'poster',kinds:['boxes'],one:'cover',many:'covers',did:'Found',doing:'Looking for covers',show:showCovers,nothing:none=>`${none.length.toLocaleString('en-US')} game${none.length===1?' has no cover online and shows its':'s have no cover online and show their'} logo: ${shortList(none)}.`,
   make:async(folder,item,[box],id,from)=>{const pic=await markJpeg(await coverPicture(box)),now=COVERS.fresh.get(id);return now?.own?now:{folder,file:item.file,pic,from}},without:(id,item)=>COVERS.none.set(id,item.title),added:id=>{if(flowOn()&&!LOOK.card&&!LOOK.demo&&FLOW.scene?.ids.has(id))drawLook()}});
@@ -5645,21 +5790,141 @@ async function ownCover(file,g){
   renderArrange();renderSummary();
 }
 function showCovers(){
-  $('coversBtn').textContent=COVERS.stop?'Stop':'Find covers';$('coversBtn').disabled=COVERS.busy&&!COVERS.stop;$('coversClearBtn').classList.toggle('hidden',!COVERS.fresh.size||COVERS.busy);
+  $('coversBtn').textContent=COVERS.stop?'Stop':'Find covers';$('coversBtn').disabled=COVERS.busy&&!COVERS.stop;$('coversClearBtn').classList.toggle('hidden',!chosenIn(COVERS.fresh)||COVERS.busy);
   if(flowOn())showOwnCover();
   $('coversStatus').textContent=COVERS.message||'Finds the front of the box of each game online, or the flyer of an arcade game. Games without one show a card with their logo. Covers that are on the stick already stay.';
 }
-async function writeCovers(root){
+async function writeCovers(root,wrote=new Set()){
   const roms=await tryDir(root,'ROMs'),total=COVERS.fresh.size,refused=[],games=n=>`${n} game${n===1?'':'s'}`;let n=0,kept=0,gone=0,done=0;if(!roms)return {text:'',problem:false};
   for(const [id,c] of [...COVERS.fresh]){
     const name=basename(c.file),home=await tryDir(roms,c.folder);writeProgress(done++/total*100,`Cover: ${name}`);
     // Not on the stick: a picked game that could not be copied keeps its cover for the next time, any other lost its game.
     if(!home||!await tryFile(home,c.file)){if(!ARRANGE.folders.get(c.folder)?.items.get(id.slice(id.indexOf('/')+1))?.isNew){COVERS.fresh.delete(id);gone++}continue}
     const old=await mediaFind(root,c.folder,name,'poster');
-    if(old&&!c.own&&!await ourPng(old))kept++;else try{await putMedia(root,c.folder,name,'poster',c.pic);n++}catch(e){if(!nameRefused(e)){await pictureFailed(root,name,e);continue}refused.push(c.file)}
+    if(old&&!c.own&&!await ourPng(old))kept++;else try{await putMedia(root,c.folder,name,'poster',c.pic);n++;wrote.add(id)}catch(e){if(!nameRefused(e)){await pictureFailed(root,name,e);continue}refused.push(c.file)}
     COVERS.fresh.delete(id);if(c.own)COVERS.none.delete(id);
   }
   dropTiles();COVERS.message=COVERS.note='';return {problem:!!refused.length,text:[n&&`Covers for ${games(n)} saved.`,gone&&`${games(gone)} ${gone===1?'is':'are'} no longer on the stick, so ${gone===1?'its cover was':'their covers were'} left out.`,kept&&`${kept} poster.jpg picture${kept===1?'':'s'} you added yourself ${kept===1?'was':'were'} kept.`,refused.length&&`Chrome would not write the cover for: ${shortList(refused)}.`].filter(Boolean).join(' ')};
+}
+// The spines of the boxes, for the cover flow: media/<game>/boxSpine.jpg. A real one comes from LaunchBox's pictures. A game without one gets a
+// drawn one: the strip of its system, the strongest color of its cover and its title. It is made when the stick is written, and a real one that
+// is found later takes its place. fresh: id -> {folder, file, pic}, real ones that are not written yet.
+const SPINES={fresh:new Map(),pics:new Map(),seq:0,busy:false,stop:null,message:''},SPINE_DRAWN=' (drawn spine)',SPINE_HIGH=600;
+const spinesWait=()=>!!LOOK.dir&&SPINES.fresh.size>0,spinesOn=()=>!!LOOK.dir&&!!LOOK.now&&flowOn()&&flowSides()!=='covers';
+async function spineDrawn(handle){try{return new TextDecoder().decode(await (await handle.getFile()).slice(0,120).arrayBuffer()).includes(PNG_MARK+SPINE_DRAWN)}catch{return false}}
+// Upright, as the menu shows it: a lying one is read from left to right, so its left end goes to the top. Null for a picture that is too small
+// to be read, or too wide to be a spine.
+async function spinePicture(b){
+  const flat=b.width>b.height,long=flat?b.width:b.height,thin=flat?b.height:b.width;if(long<300||thin/long<.04||thin/long>.35)return null;
+  const h=Math.min(SPINE_HIGH,long),w=Math.max(1,Math.round(h*thin/long)),c=flowCanvas(w,h),x=c.getContext('2d');x.fillStyle='#14161f';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';if(flat){x.translate(w,0);x.rotate(Math.PI/2);x.drawImage(b,0,0,h,w)}else x.drawImage(b,0,0,w,h);return spineBlob(c);
+}
+const spineBlob=c=>new Promise((ok,no)=>c.toBlob(v=>v?ok(v):no(new Error('The spine could not be made.')),'image/jpeg',.9));
+async function findSpines(){
+  if(SPINES.busy||!ARRANGE.root)return;SPINES.busy=true;SPINES.stop=new AbortController();const seq=++SPINES.seq,root=ARRANGE.root,signal=SPINES.stop.signal,games=n=>`${n.toLocaleString('en-US')} game${n===1?'':'s'}`;let made=0,row=0,missed=0,none=0,at=0;
+  const say=t=>{SPINES.message=t;showSpines()},over=()=>signal.aborted||seq!==SPINES.seq||row>=PICS_TIRED;say('Looking for games without a real spine…');
+  try{
+    await lbDone();syncArrange();const todo=[];
+    for(const st of ARRANGE.folders.values())for(const item of [...st.items.values()]){
+      if(over())break;const id=`${st.folder}/${item.key}`,system=lbSys(st.folder,item.file);if(!system||SPINES.fresh.has(id)||REMOVE.has(id))continue;
+      const there=item.onUsb?await mediaFind(root,st.folder,basename(item.file),'boxSpine'):null;if(there&&!await spineDrawn(there))continue;
+      todo.push({folder:st.folder,item,id,system,titles:[...new Set([...lbTitles(st.folder,item),basename(item.file)].filter(Boolean).map(t=>String(t).slice(0,250)))].slice(0,12)});
+    }
+    for(let i=0;i<todo.length&&!over();i+=400){
+      const r=await fetch('/launchbox/find',{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({games:todo.slice(i,i+400).map((g,n)=>({id:String(i+n),system:g.system,titles:g.titles,spines:true}))})});if(!r.ok)throw new Error(`HTTP ${r.status}`);
+      for(const [k,g] of Object.entries((await r.json()).games||{}))if(todo[k])todo[k].files=g.s||[];
+    }
+    const have=todo.filter(g=>g.files?.length);none=todo.length-have.length;
+    await Promise.all(Array.from({length:4},async()=>{
+      while(at<have.length&&!over()){
+        const g=have[at++];let pic=null,sad=false;say(`Looking for spines: ${at.toLocaleString('en-US')} of ${have.length.toLocaleString('en-US')}…`);
+        for(const file of g.files){
+          let blob=null;try{const r=await fetch(`/launchbox/logo/${file}`,{signal:AbortSignal.any([AbortSignal.timeout(20000),signal])});if(r.ok)blob=await r.blob();else if(r.status!==404)sad=true}catch{if(signal.aborted)return;sad=true}
+          const b=blob&&await createImageBitmap(blob).catch(()=>null);if(b){pic=await spinePicture(b);b.close()}if(pic)break;
+        }
+        if(signal.aborted||seq!==SPINES.seq)return;if(!pic){if(sad){missed++;row++}else{none++;row=0}continue}
+        row=0;SPINES.fresh.set(g.id,{folder:g.folder,file:g.item.file,pic:await markJpeg(pic)});made++;if(flowOn()&&!LOOK.card&&!LOOK.demo&&FLOW.scene?.ids.has(g.id))drawLook();
+      }
+    }));
+    if(seq!==SPINES.seq)return;
+    SPINES.message=!todo.length&&!signal.aborted?'Every game in your menus has a real spine already.':[signal.aborted?'Stopped.':row>=PICS_TIRED?'The site with the spines could not be reached. Check the internet connection and try again.':missed&&`${games(missed)} could not be looked up. Click again to try once more.`,made?`Found ${made.toLocaleString('en-US')} real spine${made===1?'':'s'}. Saved when you write to the USB.`:signal.aborted&&'No spines were found.',!signal.aborted&&none&&`${games(none)} ${none===1?'gets':'get'} a drawn one.`].filter(Boolean).join(' ');
+  }catch(e){if(seq===SPINES.seq)SPINES.message=signal.aborted?'Stopped. No spines were found.':`The spines could not be found: ${errorText(e)}`}
+  finally{if(seq===SPINES.seq){SPINES.busy=false;SPINES.stop=null}renderArrange();renderSummary()}
+}
+function showSpines(){
+  for(const b of $('flowSides').children)b.setAttribute('aria-pressed',String(b.dataset.sides===flowSides()));const on=flowSides()!=='covers';
+  $('flowSidesNote').textContent={covers:'The games beside the chosen one show their covers.',turned:'Every box is turned a little, so you see its spine and its cover.',spines:'The games stand on a shelf with their spines out. A box turns around as it comes to the middle.'}[flowSides()];
+  $('spineTools').classList.toggle('hidden',!on);$('spinesBtn').textContent=SPINES.stop?'Stop':'Find real spines';$('spinesBtn').disabled=SPINES.busy&&!SPINES.stop;$('spinesClearBtn').classList.toggle('hidden',!SPINES.fresh.size||SPINES.busy);
+  $('spinesStatus').textContent=SPINES.message||'Finds scans of the real box spines online. A game without one gets a drawn spine, with the colors of its cover and system.';
+}
+// The strip of a system at the top of a drawn spine: x, its width, its height. down: its name, read from the top.
+const SPINE_FONT='Roboto, Arial, sans-serif',spineBox=(x,c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
+function spineDown(x,t,cx,from,to,size,color){x.save();do x.font=`900 ${size}px ${SPINE_FONT}`;while(x.measureText(t).width>to-from&&--size>9);x.translate(cx,(from+to)/2);x.rotate(Math.PI/2);x.textAlign='center';x.textBaseline='middle';x.fillStyle=color;x.fillText(t,0,1);x.restore()}
+function spineFlat(x,t,W,y,size,color){do x.font=`900 ${size}px ${SPINE_FONT}`;while(x.measureText(t).width>W-6&&--size>9);x.textAlign='center';x.textBaseline='middle';x.fillStyle=color;x.fillText(t,W/2,y)}
+const SPINE_ARCADE={wide:.12,edge:'#e0262e',strip(x,W,S){const g=x.createLinearGradient(0,0,0,S);g.addColorStop(0,'#ffe14a');g.addColorStop(1,'#ff5a1e');x.fillStyle=g;x.fillRect(0,0,W,S);for(let i=0;i<9;i++)for(const a of [7,W-7]){x.fillStyle=i%2?'#fff7c9':'#a02c00';x.beginPath();x.arc(a,9+i*(S-18)/8,3.5,0,7);x.fill()}spineDown(x,'ARCADE',W/2,9,S-9,31,'#2a0d00')}};
+const SPINE_LOOKS={
+  megadrive:{wide:.12,strip(x,W,S){spineBox(x,'#0c0c0e',0,0,W,S);x.strokeStyle='#2d2f36';x.lineWidth=1;x.beginPath();for(let i=5;i<W;i+=10){x.moveTo(i,0);x.lineTo(i,S)}for(let i=5;i<S;i+=10){x.moveTo(0,i);x.lineTo(W,i)}x.stroke();spineBox(x,'#d01c2a',W*.14,0,W*.72,S);spineDown(x,'GENESIS',W/2,7,S-7,31,'#fff')}},
+  sega32x:{wide:.12,strip(x,W,S){spineBox(x,'#111',0,0,W,S);x.save();x.beginPath();x.rect(0,0,W,S);x.clip();x.lineWidth=11;x.strokeStyle='#f2b01e';for(let i=0;i<3;i++){x.beginPath();x.moveTo(-10,S-7-i*22);x.lineTo(W+10,S-46-i*22);x.stroke()}x.restore();spineFlat(x,'32X',W,30,31,'#fff')}},
+  snes:{wide:.12,strip(x,W,S){spineBox(x,'#c9c7d1',0,0,W,S);spineBox(x,'#4b3f9a',0,S-20,W,10);spineBox(x,'#9d93d8',0,S-10,W,10);spineDown(x,'SUPER NES',W/2,7,S-27,26,'#3a3270')}},
+  nes:{wide:.12,strip(x,W,S){spineBox(x,'#bdbcb8',0,0,W,S);spineBox(x,'#1a1a1c',0,S-49,W,49);for(let i=0;i<4;i++)spineBox(x,'#5a5a5e',0,S-42+i*10,W,3);spineFlat(x,'NES',W,42,30,'#c8202c')}},
+  gb:{wide:.11,strip(x,W,S){spineBox(x,'#c6c4bc',0,0,W,S);spineBox(x,'#8a1f5a',0,S-15,W,6);spineBox(x,'#2b2f78',0,S-7,W,4);spineDown(x,'GAME BOY',W/2,7,S-20,27,'#2b2f78')}},
+  gba:{wide:.11,strip(x,W,S){const g=x.createLinearGradient(0,0,W,S);g.addColorStop(0,'#2b2380');g.addColorStop(1,'#7e6cf0');x.fillStyle=g;x.fillRect(0,0,W,S);x.save();x.beginPath();x.rect(0,0,W,S);x.clip();x.strokeStyle='#ffffff66';x.lineWidth=3;x.beginPath();x.ellipse(W/2,S+20,W*.8,64,0,0,7);x.stroke();x.restore();spineFlat(x,'GBA',W,38,26,'#fff')}},
+  naomi:{wide:.12,edge:'#2f7fe0',strip(x,W,S){spineBox(x,'#0d2c66',0,0,W,S);x.save();x.beginPath();x.rect(0,0,W,S);x.clip();x.lineWidth=6.5;['#2f7fe0','#ff8a1e','#fff'].forEach((c,i)=>{x.strokeStyle=c;x.beginPath();x.arc(W/2,S+5,47-i*12,Math.PI,0);x.stroke()});x.restore();spineDown(x,'NAOMI',W/2,6,S-49,26,'#fff')}},
+  mastersystem:{wide:.11,light:true,strip(x,W,S){spineBox(x,'#fff',0,0,W,S);spineDown(x,'MASTER SYSTEM',W/2,7,S-7,22,'#d3222b')},body(x,W,H){spineBox(x,'#f7f7f4',0,0,W,H);x.strokeStyle='#b9c9e6';x.lineWidth=1.4;x.beginPath();for(let i=5;i<W;i+=12){x.moveTo(i,0);x.lineTo(i,H)}for(let i=5;i<H;i+=12){x.moveTo(0,i);x.lineTo(W,i)}x.stroke();spineBox(x,'#f7f7f4',W*.16,140,W*.68,H-210)}},
+  gamegear:{wide:.11,strip(x,W,S){spineBox(x,'#16171b',0,0,W,S);['#e5322d','#f5a81c','#3fae49','#2c6fd6'].forEach((c,i)=>spineBox(x,c,0,S-24+i*6,W,6));spineDown(x,'GAME GEAR',W/2,7,S-29,24,'#fff')}},
+  atari2600:{wide:.12,strip(x,W,S){spineBox(x,'#17120e',0,0,W,S);['#e23b2e','#f08a24','#f5c834','#5fb04a','#3a78c9'].forEach((c,i)=>spineBox(x,c,5+i*(W-10)/5,S-36,(W-10)/5-2,36));spineDown(x,'ATARI 2600',W/2,7,S-42,24,'#fff')}},
+  pce:{wide:.11,strip(x,W,S){spineBox(x,'#f26a1b',0,0,W,S);spineBox(x,'#111',0,S-15,W,15);spineBox(x,'#fff',0,S-19,W,4);spineDown(x,'TURBO-16',W/2,7,S-24,26,'#111')}},
+  psx:{wide:.1,strip(x,W,S){spineBox(x,'#e4e6ea',0,0,W,S);spineBox(x,'#0b0b0d',0,S-42,W,42);x.strokeStyle='#c9d2e2';x.lineWidth=4;for(const r of [12,3]){x.beginPath();x.arc(W/2,S-21,r,0,7);x.stroke()}spineDown(x,'PLAYSTATION',W/2,6,S-47,19,'#1a1b20')}},
+  dreamcast:{wide:.1,light:true,strip(x,W,S){spineBox(x,'#f0742a',0,0,W,S);x.strokeStyle='#fff';x.lineWidth=3.5;x.beginPath();for(let a=0;a<15;a+=.2){const r=1+a*.95;x.lineTo(W/2+Math.cos(a)*r,S-24+Math.sin(a)*r)}x.stroke();spineDown(x,'DREAMCAST',W/2,6,S-47,22,'#fff')},body(x,W,H){const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#dfe3ea');g.addColorStop(.5,'#fff');g.addColorStop(1,'#d5d9e2');x.fillStyle=g;x.fillRect(0,0,W,H)}}};
+// Any other system: its color and its name.
+const spineLook=(folder,name,color)=>SPINE_LOOKS[folder]||(ARCADE_FOLDERS.has(folder)||folder==='arcade'?SPINE_ARCADE:{wide:.12,strip(x,W,S){spineBox(x,lookMix(color,'#000000',.25),0,0,W,S);spineDown(x,name.toUpperCase(),W/2,8,S-8,30,'#fff')}});
+// The strongest color of a picture, neither too dark nor too light for a title in white. The edges of a cover are left out: they have the system's color.
+function strongColor(pic){
+  const c=flowCanvas(24,24),x=c.getContext('2d',{willReadFrequently:true}),wide=pic.width>pic.height,bins={};x.drawImage(pic,pic.width*(wide?.06:.2),pic.height*.08,pic.width*(wide?.7:.76),pic.height*(wide?.66:.84),0,0,24,24);const d=x.getImageData(0,0,24,24).data;
+  for(let i=0;i<d.length;i+=4){
+    const q=[d[i],d[i+1],d[i+2]],hi=Math.max(...q),lo=Math.min(...q),far=hi-lo,strong=hi?far/hi:0,hue=!far?0:hi===q[0]?((q[1]-q[2])/far+6)%6:hi===q[1]?(q[2]-q[0])/far+2:(q[0]-q[1])/far+4,w=(.06+strong*strong)*(.15+hi/255),bin=bins[strong<.25?'gray':Math.round(hue*2)%12]??={w:0,c:[0,0,0]};bin.w+=w;q.forEach((v,j)=>{bin.c[j]+=v*w});
+  }
+  const best=Object.values(bins).sort((a,b)=>b.w-a.w)[0],q=best.c.map(v=>v/best.w),k=Math.min(1.25,Math.max(.8,178/Math.max(...q,1)));return q.map(v=>Math.round(v*k));
+}
+function drawSpine(title,pic,folder,name,color){
+  const look=spineLook(folder,name,color),H=SPINE_HIGH,W=Math.round(H*look.wide),S=136,c=flowCanvas(W,H),x=c.getContext('2d');
+  if(look.body)look.body(x,W,H);else{const q=strongColor(pic),g=x.createLinearGradient(0,S,0,H);for(const [at,k] of [[0,1],[.45,.72],[1,.3]])g.addColorStop(at,`rgb(${q.map(v=>Math.round(v*k))})`);x.fillStyle=g;x.fillRect(0,0,W,H)}
+  x.save();look.strip(x,W,S);x.restore();if(!look.body)spineBox(x,'#ffffffb0',0,S,W,2);
+  // The title as large as it can be, in two lines when that makes it larger.
+  const top=S+16,len=H-top-30,words=(title.replace(/\s*[([][^)\]]*[)\]]/g,'').trim()||title).split(/\s+/);let best=null;x.font=`900 100px ${SPINE_FONT}`;
+  for(let n=0;n<words.length;n++){const lines=n?[words.slice(0,n).join(' '),words.slice(n).join(' ')]:[words.join(' ')],w=Math.max(...lines.map(t=>x.measureText(t).width),1)/100,size=Math.min(len/w,W*(n?.41:.62));if(!best||size>best.size*(best.lines.length<lines.length?1.18:1)||best.lines.length===lines.length&&size===best.size&&w<best.w)best={lines,w,size}}
+  x.save();x.translate(W/2,top+len/2);x.rotate(Math.PI/2);x.font=`900 ${best.size}px ${SPINE_FONT}`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+  best.lines.forEach((t,i)=>{const y=(i-(best.lines.length-1)/2)*best.size*1.03+best.size*.05;if(!look.light){x.lineWidth=best.size*.16;x.strokeStyle='rgba(0,0,0,.66)';x.strokeText(t,0,y)}x.fillStyle=look.light?'#15171c':'#fff';x.fillText(t,0,y)});x.restore();
+  spineBox(x,look.light?'#0002':'#ffffff55',W*.3,H-18,W*.4,4);if(look.edge){spineBox(x,look.edge,0,0,3.5,H);spineBox(x,look.edge,W-3.5,0,3.5,H)}
+  const round=x.createLinearGradient(0,0,W,0);for(const [at,k] of [[0,'rgba(0,0,0,.55)'],[.13,'rgba(255,255,255,.16)'],[.3,'rgba(255,255,255,0)'],[.8,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.55)']])round.addColorStop(at,k);x.fillStyle=round;x.fillRect(0,0,W,H);return c;
+}
+// A game's spine for the preview: the real one that was found, the one on the stick, or a drawn one. card: its cover.
+async function flowSpine({item,home},card,name,color){
+  const id=`${home}/${item.key}`,mine=SPINES.fresh.get(id)?.pic,there=!mine&&item.onUsb&&ARRANGE.root?await mediaFind(ARRANGE.root,home,basename(item.file),'boxSpine'):null,old=there&&!await spineDrawn(there)?await there.getFile():null,from=mine||old;
+  const was=SPINES.pics.get(id);if(was&&was.from===(mine||(old?`${old.size}|${old.lastModified}`:card)))return was.pic;
+  const b=from?await createImageBitmap(from).catch(()=>null):null;let pic;if(b){pic=flowCanvas(b.width,b.height);pic.getContext('2d').drawImage(b,0,0);b.close()}else pic=drawSpine(item.title,card,home,name,color);
+  if(SPINES.pics.size>300)SPINES.pics.clear();SPINES.pics.set(id,{from:mine||(old?`${old.size}|${old.lastModified}`:card),pic});return pic;
+}
+// Every game of the menus that is on the stick gets a spine: a real one that was found, else a drawn one where there is none. A drawn one is made
+// again when the game's cover was written just now. The user's own pictures stay.
+async function writeSpines(root,covers=new Set()){
+  const roms=await tryDir(root,'ROMs'),games=n=>`${n.toLocaleString('en-US')} game${n===1?'':'s'}`,refused=[];if(!roms)return {text:'',problem:false};let real=0,drawn=0,done=0;
+  const list=[...ARRANGE.folders.values()].flatMap(st=>THUMB_REPOS[st.folder]||FOLDER_LABEL[st.folder]?[...st.items.values()].map(item=>[st.folder,item]):[]),names=LOOK.now?await bandShown({...LOOK.now,layout:'flow'}).then(b=>new Map(b.rows.map(r=>[r.folder,r])),()=>new Map()):new Map();
+  for(const [folder,item] of list){
+    const id=`${folder}/${item.key}`,name=basename(item.file),mine=SPINES.fresh.get(id);if(!(done++%10))writeProgress(done/list.length*100,`Spines: ${done.toLocaleString('en-US')} of ${list.length.toLocaleString('en-US')}`);
+    const home=REMOVE.has(id)?null:await tryDir(roms,folder);if(!home||!await tryFile(home,item.file))continue;
+    const old=await mediaFind(root,folder,name,'boxSpine'),ours=old&&await ourPng(old);if(!mine&&!spinesOn()||old&&!mine&&!(covers.has(id)&&await spineDrawn(old)))continue;
+    if(old&&!ours){SPINES.fresh.delete(id);continue}
+    try{
+      let pic=mine?.pic;if(!pic){
+        const row=names.get(folder)||{name:orderLabel(folder),color:bandKnown(folder)[1]},cover=await mediaFind(root,folder,name,'poster'),b=cover?await createImageBitmap(await cover.getFile()).catch(()=>null):null;
+        pic=await markJpeg(await spineBlob(drawSpine(item.title,b||flowCard({item,home:folder},null,row.name,row.color),folder,row.name,row.color)),SPINE_DRAWN);b?.close();
+      }
+      await putMedia(root,folder,name,'boxSpine',pic);if(mine)real++;else drawn++;
+    }catch(e){if(!nameRefused(e)){await pictureFailed(root,name,e);continue}refused.push(item.file)}
+    SPINES.fresh.delete(id);
+  }
+  for(const [id] of SPINES.fresh)if(!list.some(([f,i])=>`${f}/${i.key}`===id))SPINES.fresh.delete(id);
+  SPINES.message='';SPINES.pics.clear();return {problem:!!refused.length,text:[real&&`Real spines for ${games(real)} saved.`,drawn&&`Drawn spines for ${games(drawn)} saved.`,refused.length&&`Chrome would not write the spine for: ${shortList(refused)}.`].filter(Boolean).join(' ')};
 }
 // At most 480 x 400: the panel is no larger, and thousands of pictures have to fit the stick.
 async function sidePicture(blob){
@@ -5668,7 +5933,7 @@ async function sidePicture(blob){
 }
 function showSide(){
   const l=LOOK.now,on=!!l?.side,b=$('lookSide');b.checked=on;b.disabled=!l||l.back==='kit';$('sideKit').classList.toggle('hidden',l?.back!=='kit');$('sideTools').classList.toggle('hidden',!on);
-  for(const id of ['sideUsbBtn','sideFolderBtn'])$(id).disabled=SIDE.busy;$('sidePicsBtn').disabled=SIDE.busy&&!SIDE.stop;$('sidePicsBtn').textContent=SIDE.stop?'Stop':'Make pictures';$('sideClearBtn').classList.toggle('hidden',!SIDE.fresh.size||SIDE.busy);
+  for(const id of ['sideUsbBtn','sideFolderBtn'])$(id).disabled=SIDE.busy;$('sidePicsBtn').disabled=SIDE.busy&&!SIDE.stop;$('sidePicsBtn').textContent=SIDE.stop?'Stop':'Make pictures';$('sideClearBtn').classList.toggle('hidden',!chosenIn(SIDE.fresh)||SIDE.busy);
   const lbN=[...SIDE.saved.values()].filter(t=>t.lb).length,skN=SIDE.saved.size-lbN;$('sideLbBtn').classList.toggle('hidden',!LB.ready);$('sideLbBtn').disabled=SIDE.busy;
   $('sideStatus').textContent=SIDE.message||(SIDE.saved.size?`${[skN&&`${skN} game${skN===1?' has a text':'s have texts'} from Skraper`,lbN&&`${lbN} from LaunchBox`].filter(Boolean).join(', ')} on this stick.`:'"Make pictures" finds a screenshot, the box and the logo of each game online and puts them together. Or run Skraper, a free Windows program that saves pictures and descriptions, and choose its folder: its files are only read. Games without a picture show their logo.');
 }
@@ -5699,17 +5964,17 @@ async function writeKnown(root){
 }
 // Before Favorites, which name the pictures that are on the stick.
 async function writeSide(root){
-  const dir=await themeDir(root),roms=await tryDir(root,'ROMs'),total=SIDE.fresh.size,refused=[],own={sk:0,lb:0,made:0};let n=0,kept=0,gone=0,done=0,failed=0;if(!dir||!roms)return {text:'',problem:false};
+  const dir=await themeDir(root),roms=await tryDir(root,'ROMs'),total=SIDE.fresh.size,refused=[],own={sk:0,lb:0,made:0,home:0};let n=0,kept=0,gone=0,done=0,failed=0;if(!dir||!roms)return {text:'',problem:false};
   for(const [id,c] of [...SIDE.fresh]){
     writeProgress(done++/total*100,`Side panel: ${basename(c.file)}`);const home=await tryDir(roms,c.folder);
     // Not on the stick: a picked game that could not be copied keeps its info for the next time, any other lost its game.
     if(!home||!await tryFile(home,c.file)){if(!ARRANGE.folders.get(c.folder)?.items.get(id.slice(id.indexOf('/')+1))?.isNew){SIDE.fresh.delete(id);gone++}continue}
     if(c.pic){const old=await mediaFind(root,c.folder,basename(c.file),'boxFront');
       if(old&&!await ourPng(old))kept++;else try{await putMedia(root,c.folder,basename(c.file),'boxFront',c.pic)}catch(e){if(!nameRefused(e)){await pictureFailed(root,basename(c.file),e);failed++;continue}refused.push(c.file)}}
-    if(c.desc||c.about)SIDE.saved.set(id,{about:c.about,desc:c.desc,...(c.lb?{lb:1}:{})});SIDE.fresh.delete(id);n++;if(c.made)own.made++;if(c.lb)own.lb++;else if(!c.made||c.desc||c.about)own.sk++;
+    if(c.desc||c.about)SIDE.saved.set(id,{about:c.about,desc:c.desc,...(c.lb?{lb:1}:{})});SIDE.fresh.delete(id);n++;if(c.home){own.home++;continue}if(c.made)own.made++;if(c.lb)own.lb++;else if(!c.made||c.desc||c.about)own.sk++;
   }
   const text=sideFile(SIDE.saved);await writeText(dir,SIDE_FILE,text);ARCADE.written.push([dir,SIDE_FILE]);if(await (await (await tryFile(dir,SIDE_FILE)).getFile()).text()!==text)throw new Error('The side panel\'s texts were not saved correctly. Run it again.');
-  const told=own.sk+own.lb;SIDE.message='';return {problem:!!refused.length,text:[(n||!failed)&&(told||!own.made)&&`Side panel: ${told} game${told===1?'':'s'} from ${[(own.sk||!own.lb)&&'Skraper',own.lb&&'LaunchBox'].filter(Boolean).join(' and ')} saved.`,own.made&&`Side panel: ${own.made} picture${own.made===1?'':'s'} made here saved.`,gone&&`${gone} game${gone===1?' is':'s are'} no longer on the stick, so ${gone===1?'its':'their'} info was left out.`,kept&&`${kept} boxFront.png picture${kept===1?'':'s'} you added yourself ${kept===1?'was':'were'} kept.`,refused.length&&`Chrome would not write the picture for: ${shortList(refused)}.`].filter(Boolean).join(' ')};
+  const told=own.sk+own.lb;SIDE.message='';return {problem:!!refused.length,text:[(n||!failed)&&(told||!own.made&&!own.home)&&`Side panel: ${told} game${told===1?'':'s'} from ${[(own.sk||!own.lb)&&'Skraper',own.lb&&'LaunchBox'].filter(Boolean).join(' and ')} saved.`,own.made&&`Side panel: ${own.made} picture${own.made===1?'':'s'} made here saved.`,own.home&&`Side panel: ${own.home} homebrew game${own.home===1?'':'s'} saved.`,gone&&`${gone} game${gone===1?' is':'s are'} no longer on the stick, so ${gone===1?'its':'their'} info was left out.`,kept&&`${kept} boxFront.png picture${kept===1?'':'s'} you added yourself ${kept===1?'was':'were'} kept.`,refused.length&&`Chrome would not write the picture for: ${shortList(refused)}.`].filter(Boolean).join(' ')};
 }
 // What the panel shows for a game, as the cabinet will after Write: Skraper's picture and text, or the logo and the menu list's own text.
 async function lookSide({item,home},logo){
@@ -5850,11 +6115,11 @@ async function drawLook(){
 // The cover flow in the preview: a row of cards on a glossy floor, the chosen one large in the middle, with lights of its own.
 // Its colors: Main the background and the floor, Highlight the lights and lines, or the color of the system for both; and the bottom bar.
 // at: the place in the row the middle is at, to: where it is going. Both go on counting past the ends, where a long list starts again.
-const FLOW={key:'',at:0,to:0,speed:0,last:0,frame:0,scene:null,spots:[],cards:new Map(),covers:new Map()},FLOW_CARD=[375,500,.595,560],flowIn=(i,n)=>((i%n)+n)%n,flowRound=n=>n>=11;
+const FLOW={key:'',at:0,to:0,speed:0,last:0,frame:0,scene:null,spots:[],cards:new Map(),covers:new Map()},FLOW_CARD=[375,500,.595,560],flowIn=(i,n)=>((i%n)+n)%n,flowHalf=()=>flowSides()==='spines'?16:5,flowRound=n=>n>=11;
 function flowCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 // The card of a game without a cover: its logo, or else its title, below a strip with the system's name.
 function flowCard(g,logo,name,color){
-  const key=[g.home,g.item.key,logo?.src||g.item.title,name,color].join('|');if(FLOW.cards.has(key))return FLOW.cards.get(key);if(FLOW.cards.size>120)FLOW.cards.clear();
+  const key=[g.home,g.item.key,logo?.src||g.item.title,name,color].join('|');if(FLOW.cards.has(key))return FLOW.cards.get(key);if(FLOW.cards.size>200)FLOW.cards.clear();
   const c=flowCanvas(480,640),x=c.getContext('2d'),low=x.createLinearGradient(0,0,0,640),font=size=>`900 ${size}px Roboto, Arial, sans-serif`;x.beginPath();x.roundRect(0,0,480,640,12);x.clip();
   low.addColorStop(0,lookMix(color,'#0a0c18',.55));low.addColorStop(1,'#07080f');x.fillStyle=low;x.fillRect(0,0,480,640);x.fillStyle=color;x.fillRect(0,0,480,66);x.fillStyle='rgba(255,255,255,.85)';x.fillRect(0,64,480,3);
   for(let i=0;i<3;i++){x.beginPath();x.moveTo(400+i*24,56);x.lineTo(416+i*24,8);x.lineTo(430+i*24,8);x.lineTo(414+i*24,56);x.fill()}
@@ -5867,15 +6132,54 @@ function flowCard(g,logo,name,color){
 // A game's cover, as the stick has it or will have it, with round corners; null when there is none.
 async function flowCover({item,home}){
   const id=`${home}/${item.key}`,mine=COVERS.fresh.get(id),old=!mine?.own&&item.onUsb&&ARRANGE.root?await mediaFind(ARRANGE.root,home,basename(item.file),'poster'):null,from=old?await old.getFile():mine?.pic;if(!from)return null;
-  const key=old?`${id}|${from.size}|${from.lastModified}`:from;if(FLOW.covers.has(key))return FLOW.covers.get(key);if(FLOW.covers.size>120)FLOW.covers.clear();
+  const key=old?`${id}|${from.size}|${from.lastModified}`:from;if(FLOW.covers.has(key))return FLOW.covers.get(key);if(FLOW.covers.size>200)FLOW.covers.clear();
   const b=await createImageBitmap(from).catch(()=>null);if(!b)return null;const c=flowCanvas(b.width,b.height),x=c.getContext('2d');x.beginPath();x.roundRect(0,0,b.width,b.height,Math.max(b.width,b.height)*.018);x.clip();x.drawImage(b,0,0);b.close();FLOW.covers.set(key,c);return c;
 }
-// The size of a cover: k 0 at the sides, 1 in the middle. A lying one stands on its end at the sides, as on a shelf, and turns flat on its way
-// to the middle. w, h: its own size, turn: in degrees, room: how wide it is in the row, tall: how high it stands.
-function flowShape(card,k){
-  const [wide,high,small,flat]=FLOW_CARD,a=card.width/card.height,z=small+(1-small)*k;
-  if(a<=1){const w=Math.min(wide,high*a);return {w:w*z,h:w/a*z,turn:0,room:w*z,tall:w/a*z}}
-  const big=Math.min(flat,high*a),w=high*small+(big-high*small)*k,h=w/a,turn=-90*(1-k*k*(3-2*k)),t=-turn*Math.PI/180;return {w,h,turn,room:high*small/a+(big-high*small/a)*k,tall:w*Math.sin(t)+h*Math.cos(t)};
+// The size of a game in the row: k 0 at the sides, 1 in the middle. A lying one stands on its end at the sides, as on a shelf, and turns flat on its way
+// to the middle. w, h: its own size, turn: in degrees, room: how wide it is in the row, tall: how high it stands. With its spine it is a box: a: how far
+// it is turned, bw, bh: its front, d: how thick it is, near: where its near edge is, from the middle. A lying one is straight first, then it turns flat.
+const FLOW_LEAN={covers:[0,0],turned:[52,18],spines:[90,0]};
+function flowShape(card,k,spine=null){
+  const [wide,high,small,flat]=FLOW_CARD,a=card.width/card.height,z=(flowSides()==='spines'&&spine&&a<=1?high*small/Math.min(high,wide/a):small)*(1-k)+k,soft=v=>v*v*(3-2*v),sides=spine?flowSides():'covers',lies=a>1,lean=FLOW_LEAN[sides],rest=Math.PI/180,end=high*small;
+  const big=Math.min(flat,high*a),w=lies?end+(big-end)*k:Math.min(wide,high*a)*z,h=w/a,go=sides==='covers'?k:Math.max(0,k*2-1),turn=lies?-90*(1-soft(go)):0,t=-turn*rest,out={w,h,turn,lies,a:0};
+  if(sides==='covers')return lies?{...out,room:end/a+(big-end/a)*k,tall:w*Math.sin(t)+h*Math.cos(t)}:{...out,room:w,tall:h};
+  const angle=(lies?lean[0]*(1-soft(Math.min(1,k*2))):lean[0]+(lean[1]-lean[0])*soft(k))*rest,bw=lies?h:w,bh=lies?w:h,d=bh*Math.min(.17,Math.max(.09,spine.width/spine.height)),see=flowLean(bw,d,angle);
+  if(lies&&go>0)return {...out,room:w*Math.cos(t)+h*Math.sin(t),tall:w*Math.sin(t)+h*Math.cos(t)};
+  return {...out,a:angle,bw,bh,d,up:lies,room:see.cover+see.spine,near:see.spine-(see.cover+see.spine)/2,tall:bh};
+}
+const flowGap=(p,k)=>({covers:12+8*(p+k),turned:9+13*(p+k),spines:2.5+17*(p+k)})[flowSides()];
+// Three soft noises in one picture, red, green and blue, that fit together at the edges: 32 points each way, 8 pixels apart.
+function skyNoise(){
+  const n=256,c=flowCanvas(n,n),x=c.getContext('2d'),o=x.createImageData(n,n),part=v=>v-Math.floor(v),soft=f=>f*f*f*(f*(f*6-15)+10);
+  const dot=(i,j)=>{let a=part(i*123.34),b=part(j*456.21);const d=a*(a+45.32)+b*(b+45.32);return part((a+d)*(b+d))},from=[[0,0],[5,2],[7,13]];
+  for(let k=0;k<3;k++){const g=Float32Array.from({length:1024},(_,i)=>dot((i&31)+from[k][0],(i>>5)+from[k][1])),at=(i,j)=>g[(j&31)*32+(i&31)];for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=i>>3,b=j>>3,u=soft((i&7)/8),v=soft((j&7)/8);o.data[(j*n+i)*4+k]=Math.round(255*((at(a,b)*(1-u)+at(a+1,b)*u)*(1-v)+(at(a,b+1)*(1-u)+at(a+1,b+1)*u)*v))}}
+  for(let i=3;i<o.data.length;i+=4)o.data[i]=255;x.putImageData(o,0,0);return c;
+}
+const SKY={gl:null,canvas:null,at:{}};
+// The sky for the preview as a canvas, or null where the browser has no WebGL: then there are the soft lights.
+function paintSky(name,color,own,t){
+  if(SKY.gl===null){
+    try{
+      const c=SKY.canvas=flowCanvas(...SKY_SIZE),gl=c.getContext('webgl',{antialias:false,preserveDrawingBuffer:true});if(!gl)throw new Error('no WebGL');const p=gl.createProgram();
+      for(const [kind,code] of [[gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 qt_TexCoord0;void main(){qt_TexCoord0=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}'],[gl.FRAGMENT_SHADER,SKY_CODE]]){const s=gl.createShader(kind);gl.shaderSource(s,code);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));gl.attachShader(p,s)}
+      gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+      gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,skyNoise());gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);for(const k of ['noise','qt_Opacity','time','kind','mine','tone'])SKY.at[k]=gl.getUniformLocation(p,k);gl.uniform1i(SKY.at.noise,0);gl.uniform1f(SKY.at.qt_Opacity,1);SKY.gl=gl;
+    }catch(e){console.warn('Moving sky',e);SKY.gl=false}
+  }
+  const gl=SKY.gl;if(!gl||gl.isContextLost())return null;const [r,g,b]=lookRgb(color).map(v=>v/255);gl.uniform1f(SKY.at.time,40+t);gl.uniform1f(SKY.at.kind,SKIES[name]);gl.uniform1f(SKY.at.mine,own?1:0);gl.uniform4f(SKY.at.tone,r,g,b,1);gl.drawArrays(gl.TRIANGLES,0,3);return SKY.canvas;
+}
+// A box that is turned, as it is seen: the cover goes back to the right of its near edge and the spine to the left of it. Both are cut into
+// upright strips, each as high as it is far away: FLOW_FAR is how far we stand, as in Qt. Kept while it does not change.
+const FLOW_FAR=1024,flowLean=(w,d,a)=>({cover:w*Math.cos(a)/(1+w*Math.sin(a)/FLOW_FAR),spine:d*Math.sin(a)/(1+d*Math.cos(a)/FLOW_FAR)}),FLOW_BOXES=new WeakMap();
+function flowBox(q){
+  const {card,spine,bw,bh,d,a}=q,key=[bw,bh,d,a].map(v=>v.toFixed(2)).join(),rest=q.k===0||q.k===1,kept=FLOW_BOXES.get(card);if(rest&&kept?.[q.k]?.key===key&&kept[q.k].spine===spine)return kept[q.k].pic;
+  let face=card;if(q.up){face=flowCanvas(card.height,card.width);const x=face.getContext('2d');x.translate(0,card.width);x.rotate(-Math.PI/2);x.drawImage(card,0,0)}
+  const see=flowLean(bw,d,a),c=flowCanvas(Math.max(1,Math.ceil(see.cover+see.spine)),Math.max(1,Math.ceil(bh))),x=c.getContext('2d'),sn=Math.sin(a)/FLOW_FAR,cs=Math.cos(a),edge=see.spine;x.imageSmoothingQuality='high';
+  for(let p=0;p<see.cover;p+=2){const to=Math.min(see.cover,p+2),from=p/(cs-p*sn),end=to/(cs-to*sn),f=1/(1+from*sn),k=face.width/bw;x.drawImage(face,from*k,0,Math.max(.01,Math.min(face.width-from*k,(end-from)*k)),face.height,edge+p,(bh-bh*f)/2,to-p+.6,bh*f)}
+  if(spine&&see.spine>.3){const sn=Math.cos(a)/FLOW_FAR,cs=Math.sin(a),k=spine.width/d;
+    for(let p=0;p<see.spine;p+=2){const to=Math.min(see.spine,p+2),from=p/(cs-p*sn),end=to/(cs-to*sn),f=1/(1+from*sn),sx=Math.max(0,spine.width-end*k);x.drawImage(spine,sx,0,Math.max(.01,(end-from)*k),spine.height,edge-to,(bh-bh*f)/2,to-p+.6,bh*f)}
+    x.globalCompositeOperation='source-atop';x.fillStyle=`rgba(0,0,0,${.2*Math.cos(a)})`;x.fillRect(0,0,edge,bh);x.globalCompositeOperation='source-over'}
+  if(rest)FLOW_BOXES.set(card,{...kept,[q.k]:{key,spine,pic:c}});return c;
 }
 // Two layers of light, made once for each color; they only move from side to side. The cabinet has them in black as FLOW_FILES and colors them itself.
 const FLOW_FILES=['sra-flow-1.png','sra-flow-2.png'];
@@ -5891,6 +6195,7 @@ function flowPicture(l,folder){
   FLOW.back={key,own,canvas:c};return c;
 }
 function flowBack(x,V,s,t){
+  const moving=s.sky&&paintSky(s.sky,s.light,s.tone,t);if(moving){const k=V/1280;x.imageSmoothingQuality='high';x.drawImage(moving,0,0,V,756);return}
   const c=s.base,sky=x.createLinearGradient(0,0,0,562),floor=x.createLinearGradient(0,562,0,860);sky.addColorStop(0,lookMix(c,'#000000',.88));sky.addColorStop(.72,lookMix(c,'#000000',.45));sky.addColorStop(1,lookMix(c,'#ffffff',.4));floor.addColorStop(0,lookMix(c,'#ffffff',.62));floor.addColorStop(1,lookMix(c,'#000000',.5));
   x.fillStyle=sky;x.fillRect(0,0,V,562);if(s.picture){const k=Math.max(V/1280,756/1024);x.drawImage(s.picture,(V-1280*k)/2,(756-1024*k)/2,1280*k,1024*k);x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,0,V,562);x.globalAlpha=.72}
   x.fillStyle=floor;x.fillRect(0,562,V,470);x.globalAlpha=1;s.lights.forEach((k,i)=>{x.globalAlpha=i?.6+.3*Math.sin(t*.7+2):.8+.2*Math.sin(t*.9);x.drawImage(k,(V-1800)/2+(i?-240:240)*Math.sin(t*(i?.16:.21)+i),-20)});x.globalAlpha=1;
@@ -5898,15 +6203,16 @@ function flowBack(x,V,s,t){
 function paintFlow(t=0){
   const s=FLOW.scene,c=$('lookCanvas'),x=c.getContext('2d');if(!s)return;const {n,H,u}=s,V=s.W/u,at=FLOW.at,near=Math.round(at),row=[];
   const text=(v,px,py,size,color,{align='left',max=Infinity,weight=700}={})=>{x.font=`${weight} ${size}px Roboto, Arial, sans-serif`;x.textAlign=align;x.textBaseline='middle';if(x.measureText(v).width>max){while(v&&x.measureText(`${v}…`).width>max)v=v.slice(0,-1);v+='…'}x.fillStyle=color;x.fillText(v,px,py)};
-  x.setTransform(u,0,0,u,0,0);flowBack(x,V,s,t);
-  for(let i=near-5;i<=near+5;i++){if(!n||!flowRound(n)&&(i<0||i>=n))continue;const card=s.cards.get(flowIn(i,n));if(!card)continue;const k=1-Math.min(1,Math.abs(i-at));row.push({i,card,k,...flowShape(card,k)})}
+  x.setTransform(u,0,0,u,0,0);flowBack(x,V,s,t);if(s.float&&t&&!s.sky)paintLook(x,{W:V,H:1024,u:1,bar:268,tile:null,band:null,show:true,motion:{level:'on',float:s.float,drift:false},l:{high:s.light,main:s.base,bar:s.bar,anim:{level:'on',float:s.float}},back:s.clear,rest:s.clear,tiles:s.clear,frame:s.clear,logo:s.clear},performance.now());x.globalAlpha=1;
+  const half=flowHalf();for(let i=near-half;i<=near+half;i++){if(!n||!flowRound(n)&&(i<0||i>=n))continue;const card=s.cards.get(flowIn(i,n));if(!card)continue;const k=1-Math.min(1,Math.abs(i-at));const spine=s.spines?.get(flowIn(i,n))||null;row.push({i,card,spine,k,...flowShape(card,k,spine)})}
   // One beside the other, each as wide as it is just now; the place the row is at stands in the middle.
-  for(let j=0,px=0;j<row.length;j++){const q=row[j],p=row[j-1];if(p)px+=p.room/2+q.room/2+12+8*(p.k+q.k);q.x=px}
+  for(let j=0,px=0;j<row.length;j++){const q=row[j],p=row[j-1];if(p)px+=p.room/2+q.room/2+flowGap(p.k,q.k);q.x=px}
   const a=row.find(q=>q.i===Math.floor(at)),b=row.find(q=>q.i===Math.ceil(at))||a,mid=a?a.x+(b.x-a.x)*(at-Math.floor(at)):0;FLOW.spots=[];row.sort((p,q)=>p.k-q.k);for(const q of row){q.x+=V/2-mid;q.low=580+74*q.k}
-  for(const q of row){x.save();x.globalAlpha=.36;x.translate(q.x,q.low+3+q.tall/2);x.scale(1,-1);x.rotate(q.turn*Math.PI/180);x.drawImage(q.card,-q.w/2,-q.h/2,q.w,q.h);x.restore()}
+  for(const q of row)if(q.a)q.box=flowBox(q);
+  for(const q of row){if(q.x+q.room/2<-10||q.x-q.room/2>V+10)continue;x.save();x.globalAlpha=.36;x.translate(q.x,q.low+3+q.tall/2);x.scale(1,-1);if(q.box)x.drawImage(q.box,-q.room/2,-q.tall/2);else{x.rotate(q.turn*Math.PI/180);x.drawImage(q.card,-q.w/2,-q.h/2,q.w,q.h)}x.restore()}
   for(const q of row){
-    const px=-q.w/2,py=-q.h/2;x.save();x.translate(q.x,q.low-q.tall/2);x.rotate(q.turn*Math.PI/180);x.drawImage(q.card,px,py,q.w,q.h);FLOW.spots.unshift({i:q.i,x:(q.x-q.room/2)*u,y:(q.low-q.tall)*u,w:q.room*u,h:q.tall*u});if(q.k<1){x.fillStyle=`rgba(0,0,0,${.3*(1-q.k)})`;x.beginPath();x.roundRect(px,py,q.w,q.h,9);x.fill()}
-    const g=(t%5)/1.1;if(t&&q.k>.98&&g<1){x.save();x.beginPath();x.roundRect(px,py,q.w,q.h,9);x.clip();const gx=px-160+g*(q.w+320),shine=x.createLinearGradient(gx-50,0,gx+50,30);shine.addColorStop(0,'rgba(255,255,255,0)');shine.addColorStop(.5,'rgba(255,255,255,.3)');shine.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=shine;x.fillRect(px,py,q.w,q.h);x.restore()}x.restore();
+    const px=-q.w/2,py=-q.h/2;x.save();x.translate(q.x,q.low-q.tall/2);if(q.box)x.drawImage(q.box,-q.room/2,-q.tall/2);else{x.rotate(q.turn*Math.PI/180);x.drawImage(q.card,px,py,q.w,q.h)}FLOW.spots.unshift({i:q.i,x:(q.x-q.room/2)*u,y:(q.low-q.tall)*u,w:q.room*u,h:q.tall*u});if(q.k<1&&!q.box){x.fillStyle=`rgba(0,0,0,${.3*(1-q.k)})`;x.beginPath();x.roundRect(px,py,q.w,q.h,9);x.fill()}
+    const g=(t%5)/1.1;if(t&&q.k>.98&&g<1){x.save();x.beginPath();if(q.box){const far=q.tall/2/(1+q.bw*Math.sin(q.a)/FLOW_FAR);x.moveTo(q.near,-q.tall/2);x.lineTo(q.room/2,-far);x.lineTo(q.room/2,far);x.lineTo(q.near,q.tall/2)}else x.roundRect(px,py,q.w,q.h,9);x.clip();const gx=px-160+g*(q.w+320),shine=x.createLinearGradient(gx-50,0,gx+50,30);shine.addColorStop(0,'rgba(255,255,255,0)');shine.addColorStop(.5,'rgba(255,255,255,.3)');shine.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=shine;x.fillRect(px,py,q.w,q.h);x.restore()}x.restore();
   }
   // The game stats, with example numbers: a quiet line above the game in the middle, gone while the row moves.
   const top=row.at(-1),stats=LOOK.now?.more?.stats||[];if(top&&stats.length&&top.k>.85){
@@ -5931,14 +6237,14 @@ async function flowTop(l,folder,name){
 async function drawFlow(){
   const seq=++LOOK.seq,show=lookGames(),games=show.games,n=games.length,folder=lookFolder(),color=LOOK.now?.band?.own?.[folder]?.color||bandKnown(folder)[1],l=LOOK.now,system=!l||!!l.more?.glow,base=system?color:l.main,light=system?color:l.high,key=[folder,...games.map(g=>`${g.home}/${g.item.key}`)].join('|');LOOK.layers=null;LOOK.sel=Math.max(0,Math.min(LOOK.sel,n-1));
   if(key!==FLOW.key||flowIn(FLOW.to,n||1)!==LOOK.sel){FLOW.key=key;FLOW.at=FLOW.to=LOOK.sel;FLOW.speed=0}if(stillLook.matches){FLOW.at=FLOW.to;FLOW.speed=0}
-  const want=new Set();if(n)for(const m of [Math.round(FLOW.at),FLOW.to])for(let i=m-5;i<=m+5;i++)if(flowRound(n)||i>=0&&i<n)want.add(flowIn(i,n));
-  const top=await flowTop(l,folder,show.name);const [cards,info]=await Promise.all([Promise.all([...want].map(async i=>[i,await flowCover(games[i]).catch(()=>null)||flowCard(games[i],await lookLogo(games[i]).catch(()=>null),top.row.name,color)])),n?lookSide(games[LOOK.sel],null).catch(()=>null):null]);if(seq!==LOOK.seq||!flowOn())return;
-  const c=$('lookCanvas'),W=1280,H=LOOK.shape==='5:4'?1024:960,old=FLOW.scene;c.width=W;c.height=H;FLOW.scene={W,H,u:H/1024,n,show,top,near:[bandSystems().length>2?bandNear(-1):null,bandNear(1)].map(q=>q&&{...q,name:top.names.get(q.folder)||q.name.toUpperCase()}),base,light,line:light,bar:l?.bar||'#eceef2',picture:flowPicture(l,folder),info,sel:LOOK.sel,game:games[LOOK.sel],cards:new Map(cards),ids:new Set([...want].map(i=>`${games[i].home}/${games[i].item.key}`)),lights:old?.light===light?old.lights:flowLights(light)};
+  const want=new Set();if(n)for(const m of [Math.round(FLOW.at),FLOW.to])for(let i=m-flowHalf();i<=m+flowHalf();i++)if(flowRound(n)||i>=0&&i<n)want.add(flowIn(i,n));
+  const top=await flowTop(l,folder,show.name),boxes=flowSides()!=='covers',spines=new Map();const [cards,info]=await Promise.all([Promise.all([...want].map(async i=>{const card=await flowCover(games[i]).catch(()=>null)||flowCard(games[i],await lookLogo(games[i]).catch(()=>null),top.row.name,color);if(boxes)spines.set(i,await flowSpine(games[i],card,top.row.name,color).catch(()=>null));return [i,card]})),n?lookSide(games[LOOK.sel],null).catch(()=>null):null]);if(seq!==LOOK.seq||!flowOn())return;
+  const c=$('lookCanvas'),W=1280,H=LOOK.shape==='5:4'?1024:960,old=FLOW.scene;c.width=W;c.height=H;FLOW.scene={W,H,u:H/1024,n,show,top,near:[bandSystems().length>2?bandNear(-1):null,bandNear(1)].map(q=>q&&{...q,name:top.names.get(q.folder)||q.name.toUpperCase()}),base,light,line:light,bar:l?.bar||'#eceef2',picture:flowPicture(l,folder),info,sel:LOOK.sel,game:games[LOOK.sel],cards:new Map(cards),spines:boxes?spines:null,sky:SKIES[l?.flow?.fx]?l.flow.fx:'',float:SKIES[l?.flow?.fx]?'':l?.flow?.fx||'',tone:!!l?.flow?.tone,clear:flowCanvas(1,1),ids:new Set([...want].map(i=>`${games[i].home}/${games[i].item.key}`)),lights:old?.light===light?old.lights:flowLights(light)};
   showOwnCover();paintFlow(flowTime());const x=c.getContext('2d');drawLookCard(x,W,H);
   if(LOOK.demo){const back=flowCanvas(W,H),b=back.getContext('2d');b.scale(H/1024,H/1024);flowBack(b,W*1024/H,FLOW.scene,0);await drawDemo(x,W,H,H/1024,{main:base,high:bandHigh(light)},back,show);if(seq!==LOOK.seq)return}
   c.dataset.card=LOOK.card?'1':'';c.dataset.demo=LOOK.demo?'1':'';c.dataset.first='';c.dataset.band='';c.dataset.drawn=seq;if(!FLOW.frame){FLOW.last=0;FLOW.frame=requestAnimationFrame(moveFlow)}
 }
-const flowTime=()=>stillLook.matches?0:performance.now()/1000;
+const flowTime=()=>stillLook.matches||LOOK.flow?.still?0:performance.now()/1000;
 function moveFlow(now){
   FLOW.frame=0;if(!flowOn()||!$('lookBox').open||stillLook.matches||LOOK.card||LOOK.demo)return;FLOW.frame=requestAnimationFrame(moveFlow);const r=$('lookCanvas').getBoundingClientRect();if(now-FLOW.last<15||r.bottom<0||r.top>innerHeight)return;
   const dt=Math.min(.05,(now-FLOW.last)/1000);FLOW.last=now;for(let i=0;i<5;i++){FLOW.speed+=(169*(FLOW.to-FLOW.at)-26*FLOW.speed)*dt/5;FLOW.at+=FLOW.speed*dt/5}if(Math.abs(FLOW.to-FLOW.at)<.0005&&Math.abs(FLOW.speed)<.005){FLOW.at=FLOW.to;FLOW.speed=0}paintFlow(flowTime());
@@ -7678,8 +7984,8 @@ function paintBorder(x,list,left,top,u,seen){
 }
 // k: the layers drawLook made. t: milliseconds, or null for a picture that stands still.
 function paintLook(x,k,t=null){
-  const {W,H,u,l,bar,tile}=k,on=t!==null&&motionNow().level==='on',turn=Math.PI*2,bob=on&&floatOf(l)!=='gem'?Math.sin(t/2600*turn):0,come=on?1-(1-Math.min(1,Math.max(0,t-LOOK.born)/260))**3:1;
-  const drift=on&&motionNow().drift&&!k.show,wide=drift?1.07:1,shift=drift?Math.sin(t/28000*turn)*W*.03:0;x.globalAlpha=1;x.drawImage(k.back,W*(1-wide)/2+shift,H*(1-wide)/2,W*wide,H*wide);
+  const {W,H,u,l,bar,tile}=k,on=t!==null&&(k.motion||motionNow()).level==='on',turn=Math.PI*2,bob=on&&floatOf(l)!=='gem'?Math.sin(t/2600*turn):0,come=on?1-(1-Math.min(1,Math.max(0,t-LOOK.born)/260))**3:1;
+  const drift=on&&(k.motion||motionNow()).drift&&!k.show,wide=drift?1.07:1,shift=drift?Math.sin(t/28000*turn)*W*.03:0;x.globalAlpha=1;x.drawImage(k.back,W*(1-wide)/2+shift,H*(1-wide)/2,W*wide,H*wide);
   const float=on?floatOf(l):'',room=H-bar,some=n=>{const v=Math.sin(n*127.1+11.7)*43758.5453;return v-Math.floor(v)};
   if(float&&!['blossom','fireworks','lightning','speed','gem','d12','toaster','escher','matrix','origami','invaders','lament'].includes(float))for(let i=0;i<14;i++){
     const near=some(i),star=float==='stars',snow=float==='snow',life=star?2600+near*2600:17000-near*8000,run=t/life+some(i+50),n=Math.floor(run),p=run-n,s=(float==='rings'?16+near*30:star?4+near*6:snow?14+near*22:5+near*8)*u;
@@ -7785,6 +8091,9 @@ $('lookMotion').addEventListener('change',e=>setMotion({level:e.target.value}));
 $('motionFloat').addEventListener('change',e=>{const v=e.target.value,was=motionNow(),off=v==='gem'&&was.drift,back=was.float==='gem'&&v!=='gem'&&LOOK.stilled;LOOK.stilled=off;setMotion({float:v,...(off?{drift:false}:back?{drift:true}:{})})});$('motionDim').addEventListener('change',e=>setMotion({dim:e.target.checked}));$('motionDrift').addEventListener('change',e=>{LOOK.stilled=false;setMotion({drift:e.target.checked})});
 $('motionBorder').innerHTML=BORDERS.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('');$('motionBorder').addEventListener('change',e=>setMotion({border:e.target.value}));$('motionBounce').addEventListener('change',e=>setMotion({bounce:e.target.checked}));
 stillLook.addEventListener('change',()=>{showMotion();drawLook()});
+$('flowFx').innerHTML=FLOW_FX.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('');$('flowFx').addEventListener('change',e=>setFlow({fx:e.target.value,still:false}));$('flowMotion').addEventListener('change',e=>setFlow({still:e.target.value==='off'}));$('flowTone').addEventListener('change',e=>setFlow({tone:e.target.value==='1'}));
+for(const b of $('flowSides').children)b.addEventListener('click',()=>{hideLookCard();setFlow({sides:b.dataset.sides})});
+$('spinesBtn').addEventListener('click',()=>{if(SPINES.stop)SPINES.stop.abort();else findSpines()});$('spinesClearBtn').addEventListener('click',()=>{SPINES.seq++;SPINES.fresh.clear();SPINES.message='';renderArrange();renderSummary()});
 $('lookIntro').addEventListener('change',e=>{if(e.target.checked&&!introHave()){e.target.checked=false;openIntro();return}setIntro(e.target.checked)});
 $('introBtn').addEventListener('click',openIntro);$('introPickBtn').addEventListener('click',()=>$('introFile').click());
 $('introFile').addEventListener('change',e=>{const f=e.target.files?.[0];e.target.value='';if(f&&LOOK.now)takeFilm(f)});
@@ -7798,14 +8107,10 @@ function setMore(change){if(!LOOK.now)return;LOOK.more=moreClean({...moreNow(),.
 const lookSystems=()=>SYSORDER.list.filter(x=>sysListed(x)&&bandOpens(x.folder));
 function setSystemLook(folder,name){const looks={...moreNow().looks};if(name)looks[folder]=name;else delete looks[folder];setMore({looks})}
 const systemLookOptions=folder=>{const now=moreNow().looks?.[folder]||'',mine=LOOK_OWN.test(now);return `<option value="">Same as the rest</option><option value="${mine?now:'own'}"${mine?' selected':' hidden'}>My own picture</option>${LOOK_PACKS.map(([n,p])=>`<option value="${esc(n)}"${now===n?' selected':''}${p.back==='kit'&&!LOOK.kit?' disabled':''}>${esc(n)}</option>`).join('')}`};
-const UPLOAD_ICON=$('bandPop').querySelector('.band-pick svg').outerHTML;
 function showMore(){
   const l=LOOK.now,m=moreNow(),systems=lookSystems(),own=systems.filter(x=>m.looks?.[x.folder]),mine=m.looks?.[lookFolder()];
   $('lookAttract').value=String(m.attract||0);$('lookAttractMove').checked=!!m.move;$('lookAttractMove').disabled=!l||!m.attract;$('attractNote').textContent=`Shows your games one by one when nobody plays.${!m.move?'':!l||!floatOf(l)?' No background animation is on: choose an effect above.':' The animation keeps the cabinet busy the whole time.'}`;$('lookRecent').checked=!!m.recent;$('lookStars').checked=!!m.stars;$('lookSettings').checked=!!m.settings;showStats(l,m);for(const id of ['lookAttract','lookRecent','lookStars','lookSettings'])$(id).disabled=!l;$('attractBtn').disabled=!l||!m.attract;for(const p of $('lookBox').querySelectorAll('.look-first'))p.classList.toggle('hidden',!!l);
-  $('looksCount').textContent=own.length?`${own.length} with ${own.length===1?'its':'their'} own look`:'The same for all';$('lookOwnNote').classList.toggle('hidden',!mine);$('lookOwnNote').textContent=mine?`This menu has its own look: ${LOOK_OWN.test(mine)?'your own picture':mine}. Change it under Systems.`:'';
-  // With the band on, the background is one of the choices of a system in the band; without it every system has its line here.
-  const inBand=!!bandNow().on;$('ownLooks').classList.toggle('hidden',!l||inBand&&!own.length);$('looksClearBtn').classList.toggle('hidden',!own.length);$('looksClearBtn').disabled=!l;$('looksList').classList.toggle('hidden',inBand);$('looksHow').textContent=!systems.length?'. No menu has games yet.':inBand?'. Click a system above to give it its own.':'. Give a menu its own theme pack, or a picture of yours; that keeps the colors of the rest.';
-  $('looksList').innerHTML=systems.map(x=>`<div class="look-sys"><label><b>${esc(x.label)}</b><select class="sel" data-system="${esc(x.folder)}">${systemLookOptions(x.folder)}</select></label><button class="btn small band-pick" type="button" data-back="${esc(x.folder)}" title="Upload your own background for ${esc(x.label)}…" aria-label="Upload your own background for ${esc(x.label)}">${UPLOAD_ICON}</button></div>`).join('');
+  $('looksClearBtn').classList.toggle('hidden',!l||!own.length);$('lookOwnNote').classList.toggle('hidden',!mine);$('lookOwnNote').textContent=mine?`This menu has its own look: ${LOOK_OWN.test(mine)?'your own picture':mine}. Change it under Systems.`:'';
 }
 function showStats(l,m){
   const on=m.stats||[];for(const b of $('lookStats').querySelectorAll('input')){b.checked=on.includes(b.dataset.stat);b.disabled=!l||l.back==='kit'&&!flowOn()}
@@ -7818,7 +8123,7 @@ $('statsZeroBtn').addEventListener('click',()=>setMore({from:Date.now().toString
 $('lookAttract').innerHTML=ATTRACT.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
 $('lookAttract').addEventListener('change',e=>setMore({attract:+e.target.value}));$('lookAttractMove').addEventListener('change',e=>setMore({move:e.target.checked}));$('lookRecent').addEventListener('change',e=>setMore({recent:e.target.checked}));$('lookStars').addEventListener('change',e=>setMore({stars:e.target.checked}));$('lookSettings').addEventListener('change',e=>setMore({settings:e.target.checked}));
 // The band with the systems along the top: made in step 5, Systems. pics: pictures of the user's that are not on the stick yet, by their name; fonts the same. kind: what the next chosen file is for, the logo or the icon.
-const BAND={kind:'logo',open:'',shut:'',pics:new Map(),fonts:new Map(),faces:new Map(),images:new Map(),next:0,step:0,born:-1e9,side:null,key:'',folder:''};
+const BAND={kind:'logo',open:'',shut:'',pics:new Map(),fonts:new Map(),faces:new Map(),images:new Map(),next:0,step:0,born:-1e9,key:'',folder:''};
 const bandNow=()=>LOOK.now?.band||{};
 function setBand(change){if(!LOOK.now)return;LOOK.band=bandClean({...bandNow(),...change});setLook({...LOOK.now})}
 function setBandOwn(folder,change){setBand({own:{...bandNow().own,[folder]:{...bandNow().own?.[folder],...change}}})}
@@ -7884,14 +8189,16 @@ function bandGo(by){
   const to=bandNear(by);if(!to)return;hideLookCard();ARRANGE.tab=to.folder;ARRANGE.sel=null;ARRANGE.pages=ORDER_PAGES;LOOK.sel=0;COVERS.note='';if(!flowOn())BAND.next=by<0?-1:1;renderArrange();
 }
 function showBand(){
-  const l=LOOK.now,b=bandNow(),on=!!b.on||flowOn(),list=l?bandSystems():[];$('bandOn').checked=!!b.on;$('bandOn').disabled=!l;$('bandNone').classList.toggle('hidden',!!l);$('bandTools').classList.toggle('hidden',!on);$('bandKit').classList.toggle('hidden',!on||l?.back!=='kit');if(!on){closeBandPop();return}
+  const l=LOOK.now,b=bandNow(),on=!!b.on||flowOn(),list=l?bandSystems():[];$('bandBtn').textContent=b.on||!l?'Disable band':'Enable band';$('bandBtn').disabled=!l;$('bandNote').textContent=!l?'':b.on?'The systems stand in a band along the top. It moves along when you change the system.':'The band is off: the menu shows the systems as text.';$('bandNone').classList.toggle('hidden',!!l);$('bandTools').classList.toggle('hidden',!l);$('bandTools').classList.toggle('no-band',!on);$('bandPop').classList.toggle('back-only',!on);$('bandOffHint').hidden=on;$('bandKit').classList.toggle('hidden',!b.on||l?.back!=='kit');if(!l){closeBandPop();return}
   $('bandFont').querySelector('[value=slant]').hidden=flowOn();$('bandFont').value=l?bandLetters(l):'slant';$('bandFont').querySelector('[value=own]').textContent=b.file?`My own: ${b.name}`:'My own font…';$('bandFontBtn').classList.toggle('hidden',b.font!=='own');$('bandInk').value=b.ink||'#ffffff';$('bandTint').checked=b.tint!==false;$('bandIcons').checked=b.icons!==false;$('bandClear').disabled=!b.own&&!b.ink&&!b.font&&b.tint!==false&&b.icons!==false;$('bandNext').disabled=list.length<2;
   // The blades stay while their menus do, so that the open one keeps its popout.
-  const box=$('bandList'),key=JSON.stringify(list);if(BAND.key!==key){
-    closeBandPop();BAND.key=key;box.innerHTML=list.map(({folder,label})=>`<button class="band-face" type="button" data-folder="${esc(folder)}" title="Change ${esc(label)}…" aria-label="Change ${esc(label)}" aria-haspopup="dialog" aria-expanded="false"><canvas width="380" height="92"></canvas></button>`).join('');
+  const box=$('bandList'),looks=moreNow().looks||{},key=JSON.stringify([on,list]);if(BAND.key!==key){
+    closeBandPop();BAND.key=key;box.innerHTML=list.map(({folder,label})=>`<button class="band-face${on?'':' plain'}" type="button" data-folder="${esc(folder)}" title="Change ${esc(label)}…" aria-label="Change ${esc(label)}" aria-haspopup="dialog" aria-expanded="false">${on?'<canvas width="380" height="92"></canvas>':`<span>${esc(label)}</span><small></small>`}</button>`).join('');
   }
   fillBandPop();
-  paintBandRows(l,list);
+  if(on){paintBandRows(l,list);return}
+  // A drawing of the blades that is still on its way stops.
+  BAND.painted=(BAND.painted||0)+1;for(const face of box.children){const own=looks[face.dataset.folder],s=face.querySelector('small');s.textContent=!own?'':LOOK_OWN.test(own)?'My own picture':own;s.hidden=!own}
 }
 async function paintBandRows(l,list){
   const seq=BAND.painted=(BAND.painted||0)+1,b={font:await bandFace(l),ink:l.band?.ink||'#ffffff'};
@@ -7905,7 +8212,7 @@ async function paintBandRows(l,list){
 const bandPopOpen=()=>$('bandPop').matches(':popover-open');
 function closeBandPop(){if(bandPopOpen())$('bandPop').hidePopover()}
 function fillBandPop(){
-  const f=BAND.open;if(!f)return;const b=bandNow(),own=b.own?.[f]||{},known=bandKnown(f),say=$('bandPopText');$('bandPopColor').value=own.color||known[1];$('bandPopReset').disabled=!b.own?.[f]&&(flowOn()||!moreNow().looks?.[f]);
+  const f=BAND.open;if(!f)return;const b=bandNow(),own=b.own?.[f]||{},known=bandKnown(f),say=$('bandPopText');$('bandPopColor').value=own.color||known[1];$('bandPopReset').disabled=!(b.own?.[f]&&(b.on||flowOn()))&&(flowOn()||!moreNow().looks?.[f]);
   if(document.activeElement!==say)say.value=own.text||'';
   {const s=$('bandPopBack'),v=moreNow().looks?.[f]||'',html=`<button type="button"><selectedcontent></selectedcontent></button>${systemLookOptions(f)}`;if(s.dataset.now!==`${f} ${v}`){s.innerHTML=html;s.dataset.now=`${f} ${v}`}s.value=v}
   for(const s of $('bandPop').querySelectorAll('[data-kind]')){const v=own[s.dataset.kind],mine=BAND_PICTURE.test(v);s.querySelector('[value=own]').hidden=!mine;s.value=mine?'own':v||''}
@@ -7950,8 +8257,8 @@ async function writeBand(l,assets,put){
 }
 async function dropBand(at,keep){const old=[];for await(const n of at.keys())if(BAND_FILE.test(n)&&!keep.includes(n))old.push(n);for(const n of old)await removeIfExists(at,n)}
 $('bandFont').innerHTML=BAND_FONTS.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('');
-// The band comes with the panel at the left; without it the panel is as it was before.
-$('bandOn').addEventListener('change',e=>{if(!LOOK.now)return;if(e.target.checked){BAND.side=LOOK.side;LOOK.side=LOOK.now.back!=='kit'}else if(BAND.side!=null){LOOK.side=BAND.side;BAND.side=null}setBand({on:e.target.checked})});
+// Only the band: the panel at the left stays as it is.
+$('bandBtn').addEventListener('click',()=>setBand({on:!bandNow().on}));
 $('bandFont').addEventListener('change',e=>{if(e.target.value==='own'&&!bandNow().file){e.target.value=bandLetters(LOOK.now);$('bandFontFile').click();return}setBand({font:e.target.value})});$('bandFontBtn').addEventListener('click',()=>$('bandFontFile').click());
 $('bandFontFile').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f||!LOOK.now)return;const bad=await takeBandFont(f).catch(()=>'That font could not be read.');if(bad)toast(bad)});
 $('bandInk').addEventListener('input',e=>setBand({ink:e.target.value}));$('bandTint').addEventListener('change',e=>setBand({tint:e.target.checked}));$('bandIcons').addEventListener('change',e=>setBand({icons:e.target.checked}));$('bandNext').addEventListener('click',()=>bandGo(1));
@@ -7966,7 +8273,7 @@ $('bandPopColor').addEventListener('input',e=>setBandOwn(BAND.open,{color:e.targ
 $('bandPopText').addEventListener('input',e=>setBandOwn(BAND.open,{text:e.target.value}));$('bandPopText').addEventListener('change',e=>{e.target.value=bandNow().own?.[BAND.open]?.text||''});$('bandPopText').addEventListener('keydown',e=>{if(e.key==='Enter')closeBandPop()});
 $('bandPop').addEventListener('change',e=>{if(e.target===$('bandPopBack'))setSystemLook(BAND.open,e.target.value);else if(e.target.tagName==='SELECT'&&e.target.value!=='own')setBandOwn(BAND.open,{[e.target.dataset.kind]:e.target.value})});
 $('bandPop').addEventListener('click',e=>{const pick=e.target.closest('[data-pick]');if(pick){BAND.folder=BAND.open;BAND.kind=pick.dataset.pick;$('bandFile').click()}});
-$('bandPopDone').addEventListener('click',closeBandPop);$('bandPopReset').addEventListener('click',()=>{const f=BAND.open;$('bandPopText').value='';if(!flowOn())setSystemLook(f,'');setBand({own:{...bandNow().own,[f]:null}})});
+$('bandPopDone').addEventListener('click',closeBandPop);$('bandPopReset').addEventListener('click',()=>{const f=BAND.open;$('bandPopText').value='';if(!flowOn())setSystemLook(f,'');if(bandNow().on||flowOn())setBand({own:{...bandNow().own,[f]:null}})});
 $('bandFile').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f||!LOOK.now)return;try{await takeBandPicture(BAND.folder,f,BAND.kind)}catch{toast('That file could not be read as a picture. Try a PNG, SVG or JPG.')}});
 
 // The parts of the look: one is open, the preview stays beside it.
@@ -7974,10 +8281,9 @@ function showLookTab(b){for(const x of $('lookTabs').children){x.setAttribute('a
 $('lookTabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)showLookTab(b)});
 $('lookTabs').addEventListener('keydown',e=>{const step={ArrowRight:1,ArrowLeft:-1}[e.key],b=[...$('lookTabs').children],i=b.indexOf(e.target.closest('.tab'));if(!step||i<0)return;e.preventDefault();const n=b[(i+step+b.length)%b.length];showLookTab(n);n.focus()});
 $('attractBtn').addEventListener('click',()=>{const on=!!LOOK.demo;hideLookCard();if(on){drawLook();return}if(!nextDemo()){toast('This menu has no games to show. Open another one in step 4.');return}$('attractBtn').setAttribute('aria-pressed','true');LOOK.demoTimer=setInterval(nextDemo,4000);$('lookCanvas').scrollIntoView?.({block:'nearest'})});
-$('looksList').addEventListener('change',e=>{const k=e.target.dataset.system;setSystemLook(k,e.target.value);for(const s of $('looksList').querySelectorAll('select'))if(s.dataset.system===k)s.focus()});
-for(const id of ['looksList','bandPop'])$(id).addEventListener('click',e=>{const pick=e.target.closest('[data-back]');if(pick){BACKS.folder=pick.dataset.back||BAND.open;$('backFile').click()}});
+$('bandPop').addEventListener('click',e=>{if(e.target.closest('[data-back]')){BACKS.folder=BAND.open;$('backFile').click()}});
 $('backFile').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f||!LOOK.now)return;try{await takeBack(BACKS.folder,f)}catch{toast('That file could not be read as a picture. Try a PNG, SVG or JPG.')}});
-$('looksClearBtn').addEventListener('click',()=>{setMore({looks:{}});($('looksList').querySelector('select:not(:disabled)')?.checkVisibility()?$('looksList').querySelector('select'):$('lookTab-band')).focus()});
+$('looksClearBtn').addEventListener('click',()=>{setMore({looks:{}});($('bandList').firstElementChild||$('lookTab-band')).focus()});
 
 // Whether a game on the stick has a control picture made by this manager.
 async function hasOurPanels(root){
@@ -7996,7 +8302,7 @@ async function writeLook(root){
     if(!l){
       if(!ours){LOOK.saved=null;return {text:'The default menu look is on the stick already.',problem:false}}
       const before=await read(dir,LOOK_BEFORE)||await read(dir,'theme.qml.original');if(!before)return {text:`The default look could not be put back: ${LOOK_BEFORE} is missing. Copy pegasus-frontend from sonic-cabinet-kit.zip to the stick again.`,problem:true};
-      await save(before);const at=await tryDir(dir,'assets');if(at){for(const n of FLOW_FILES)await removeIfExists(at,n);await removeIfExists(at,LOOK_PICTURE);await removeIfExists(at,LOOK_INTRO);await dropSounds(at,[]);await dropPacks(at,[]);await dropBand(at,[])}await removeIfExists(dir,LOOK_BEFORE);LOOK.saved=null;LOOK.old=false;
+      await save(before);const at=await tryDir(dir,'assets');if(at){for(const n of [...FLOW_FILES,FLOW_NOISE])await removeIfExists(at,n);await removeIfExists(at,LOOK_PICTURE);await removeIfExists(at,LOOK_INTRO);await dropSounds(at,[]);await dropPacks(at,[]);await dropBand(at,[])}await removeIfExists(dir,LOOK_BEFORE);LOOK.saved=null;LOOK.old=false;
       // That file can be older than the stick's control pictures, and then does not show them.
       const card=['added','updated'].includes(patchKitTheme(before).state)&&await hasOurPanels(root)?await applyArcadeTheme(root):'';
       return card==='refused'?{text:'The default menu look is back, but Chrome would not write the copy of the menu theme, so it does not show the control pictures.',problem:true}:{text:'The default menu look is back.',problem:false};
@@ -8018,11 +8324,11 @@ async function writeLook(root){
     const glows=[...new Set(glowFolders(l,bandFolders()).map(f=>glowColor(l,f)))];
     for(const [i,c] of glows.entries()){writeProgress(100,`Backgrounds in the colors of the systems (${i+1} of ${glows.length})`);const picture=await lookBackground({...l,high:c}),there=assets&&await tryFile(assets,glowFile(c));if(!there||!await sameBytes(await there.getFile(),picture))await put(glowFile(c),picture,'background')}
     if(l.intro!=null&&LOOK.video){writeProgress(100,'Intro video');await put(LOOK_INTRO,LOOK.video,'intro video')}
-    if(l.layout==='flow')for(const [i,c] of flowLights('#000000').entries()){const picture=await new Promise(r=>c.toBlob(r)),at=await tryDir(dir,'assets'),there=at&&await tryFile(at,FLOW_FILES[i]);if(!there||!await sameBytes(await there.getFile(),picture))await put(FLOW_FILES[i],picture,'background')}
+    if(l.layout==='flow')for(const [name,c] of [...flowLights('#000000').map((c,i)=>[FLOW_FILES[i],c]),[FLOW_NOISE,skyNoise()]]){const picture=await new Promise(r=>c.toBlob(r)),at=await tryDir(dir,'assets'),there=at&&await tryFile(at,name);if(!there||!await sameBytes(await there.getFile(),picture))await put(name,picture,'background')}
     if(l.sound)l={...l,sound:await writeSounds(l.sound,put)};const text=lookTheme(template,l,bandFolders());
     if(!ours){await writeText(dir,LOOK_BEFORE,old);ARCADE.written.push([dir,LOOK_BEFORE]);if(await read(dir,LOOK_BEFORE)!==old)throw new Error('The copy of the old menu file was not saved correctly. The menu itself was not changed. Run it again.')}
     if(text!==old)await save(text);LOOK.glows=glowsIn(text);LOOK.now={...l};LOOK.saved={...l};LOOK.old=false;LOOK.sound=l.sound||null;LOOK.fresh=null;LOOK.video=null;SOUND.songs.clear();SOUND.own={};
-    const at=await tryDir(dir,'assets');if(at&&l.intro==null)await removeIfExists(at,LOOK_INTRO);if(at&&l.layout!=='flow')for(const n of FLOW_FILES)await removeIfExists(at,n);if(at){await dropPacks(at,[...[...packs,...backs].map(packFile),...glows.map(glowFile)]);await dropBand(at,BAND.keep)}if(at)await dropSounds(at,l.sound?[...l.sound.songs.map(x=>x.file),...SOUND_KEYS.filter(k=>!['kit','none'].includes(l.sound[k])).map(k=>`sra-sound-${k}.wav`)]:[]);
+    const at=await tryDir(dir,'assets');if(at&&l.intro==null)await removeIfExists(at,LOOK_INTRO);if(at&&l.layout!=='flow')for(const n of [...FLOW_FILES,FLOW_NOISE])await removeIfExists(at,n);if(at){await dropPacks(at,[...[...packs,...backs].map(packFile),...glows.map(glowFile)]);await dropBand(at,BAND.keep)}if(at)await dropSounds(at,l.sound?[...l.sound.songs.map(x=>x.file),...SOUND_KEYS.filter(k=>!['kit','none'].includes(l.sound[k])).map(k=>`sra-sound-${k}.wav`)]:[]);
     SOUND.files=new Set();if(at)for await(const n of at.keys())SOUND.files.add(n);LOOK.film=SOUND.files.has(LOOK_INTRO);
     return {text:'Menu look saved. The old menu file is kept on the stick, and "Put the default look back" restores it.',problem:false};
   }catch(e){if(nameRefused(e))return {text:'Chrome would not write the menu look to this stick, so the menu was left as it is.',problem:true};throw e}
@@ -8081,18 +8387,18 @@ function extraSpace(games,cons){
   for(const c of [...ARRANGE.custom.values(),...ARRANGE.controls.values()])n+=c.blob?.size||PANEL_SIZE;
   if(sideWaits())for(const c of SIDE.fresh.values())n+=c.pic?.size||0;
   if(coversWait())for(const c of COVERS.fresh.values())n+=c.pic.size;
+  if(spinesWait())for(const c of SPINES.fresh.values())n+=c.pic.size;
   if(lookDirty()&&LOOK.now){n+=BACK_SIZE*(1+Object.keys(LOOK.now.more?.looks||{}).length);for(const v of new Set(Object.values(LOOK.now.more?.looks||{})))n+=BACKS.pics.get(v)?.size||0;if(LOOK.now.intro!=null)n+=LOOK.video?.size||0;if(bandOf(LOOK.now))n+=5e5+(BAND.fonts.get(LOOK.now.band.file)?.size||0);for(const b of [...SOUND.songs.values(),...Object.values(SOUND.own)])n+=b?.size||0}
   return n;
 }
 function renderSummary(){
-  homebrewPictures();
   const rows=[],{games,files}=arcadeFiles(),cons=chosenConsoles(),extra=extraSpace(games,cons);let total=0;$('logosOpt').classList.toggle('hidden',!games.length);
   if(games.length){const size=files.reduce((t,f)=>t+f.size,0),more=files.length-games.length;total+=size;rows.push([`Arcade: ${games.length} game${games.length===1?'':'s'}${more?` (+ ${more} parent, BIOS or disk file${more===1?'':'s'})`:''}`,formatBytes(size)])}
   for(const [k,l] of TABS.slice(1)){const mine=cons.filter(f=>CONSOLE_SYS[f.sys].tab===k);if(!mine.length)continue;const size=mine.reduce((t,f)=>t+f.size,0),onlineN=mine.filter(f=>f.online).length;total+=size;rows.push([`${l}: ${mine.length} game${mine.length===1?'':'s'}${onlineN?` (${onlineN} online)`:''}`,formatBytes(size)])}
-  const free=USBINFO.free,nl=ARRANGE.custom.size,np=ARRANGE.controls.size,ng=genesisChanged().size,na=arcadeEmuChanged().size,ne=ng+na,emus=[ng&&`${ng} Genesis game${ng===1?'':'s'}`,na&&`${na} arcade game${na===1?'':'s'}`].filter(Boolean).join(' and '),moved=[...(SYSORDER.dirty?['the systems']:[]),...(sonicWaits()?[SYSORDER.hide?'Sonic Arcade hidden':'Sonic Arcade shown again']:[]),...(ne?[`the emulator of ${emus}`]:[]),...(nl?[`${nl} logo${nl===1?'':'s'}`]:[]),...(np?[`${np} control picture${np===1?'':'s'}`]:[]),...(layoutWaits()?[`${LAYOUT.on}-inch button order`]:[]),...(buttonsWait()?[BUTTONS.stored===buttonsWay()?buttonsNews():BUTTONS.on==='kit'?'the old buttons in a game':'the new buttons in a game']:[]),...changedMenus(),...(ARRANGE.team?.dirty?['the games']:[]),...(lookWaits()?[lookDirty()?'the look':'the look (a small update for the cabinet)']:[]),...(sideWaits()?[`side panel info for ${SIDE.fresh.size} game${SIDE.fresh.size===1?'':'s'}`]:[]),...(coversWait()?[`${COVERS.fresh.size} cover${COVERS.fresh.size===1?'':'s'}`]:[]),...[...ARRANGE.folders.values()].filter(f=>f.dirty).map(f=>orderLabel(f.folder))];
+  const free=USBINFO.free,nl=ARRANGE.custom.size,np=ARRANGE.controls.size,ng=genesisChanged().size,na=arcadeEmuChanged().size,ne=ng+na,emus=[ng&&`${ng} Genesis game${ng===1?'':'s'}`,na&&`${na} arcade game${na===1?'':'s'}`].filter(Boolean).join(' and '),moved=[...(SYSORDER.dirty?['the systems']:[]),...(sonicWaits()?[SYSORDER.hide?'Sonic Arcade hidden':'Sonic Arcade shown again']:[]),...(ne?[`the emulator of ${emus}`]:[]),...(nl?[`${nl} logo${nl===1?'':'s'}`]:[]),...(np?[`${np} control picture${np===1?'':'s'}`]:[]),...(layoutWaits()?[`${LAYOUT.on}-inch button order`]:[]),...(buttonsWait()?[BUTTONS.stored===buttonsWay()?buttonsNews():BUTTONS.on==='kit'?'the old buttons in a game':'the new buttons in a game']:[]),...changedMenus(),...(ARRANGE.team?.dirty?['the games']:[]),...(lookWaits()?[lookDirty()?'the look':'the look (a small update for the cabinet)']:[]),...(sideWaits()?[`side panel info for ${SIDE.fresh.size} game${SIDE.fresh.size===1?'':'s'}`]:[]),...(coversWait()?[`${COVERS.fresh.size} cover${COVERS.fresh.size===1?'':'s'}`]:[]),...(spinesWait()?[`${SPINES.fresh.size} spine${SPINES.fresh.size===1?'':'s'}`]:[]),...(homebrewWaits()?[`pictures for ${homebrewWaits()} homebrew game${homebrewWaits()===1?'':'s'}`]:[]),...[...ARRANGE.folders.values()].filter(f=>f.dirty).map(f=>orderLabel(f.folder))];
   const picturesOnly=cabMode()&&!ARRANGE.team?.dirty&&!scOrders().length,freed=[...REMOVE.values()].reduce((t,x)=>t+x.size,0),out=REMOVE.size?`<tr class="out"><td>Remove: ${REMOVE.size} game${REMOVE.size===1?'':'s'} from the USB</td><td>frees ${esc(formatBytes(freed))}</td></tr>`:'';
-  if(!rows.length&&(moved.length||out)){$('writeSummary').innerHTML=out+(moved.length?`<tr><td>${ne&&moved.length===1?`Emulator: ${emus}`:buttonsWait()&&moved.length===1?BUTTONS.stored===buttonsWay()?BUTTONS.fresh?'Arcade buttons: a small fix':'Arcade games start fresh each time':BUTTONS.on==='kit'?'Buttons in a game: old (hold 1P for the menu)':'Buttons in a game: 1P + red for the menu':lookWaits()&&moved.length===1?`Menu look: ${esc($('lookState').textContent.split(' · ')[0])}`:`${picturesOnly||coversWait()&&moved.length===1?'Pictures':'Menu order'}: ${esc(moved.join(', '))}`}</td><td>${picturesOnly?'only pictures change':buttonsWait()&&moved.length===1?BUTTONS.stored===buttonsWay()?'only settings change':'only button settings and hints change':lookWaits()&&moved.length===1?!lookDirty()?'a small update for the cabinet, the look stays':LOOK.now&&(SOUND_KEYS.some(k=>SOUND.own[k])||!lookSame(LOOK.saved?.sound,LOOK.now.sound))?'only how the menu looks and sounds changes':'only how the menu looks changes':'only the menu lists and pictures change'}</td></tr>`:'');$('writeBtn').disabled=ARCADE.busy||SCAN.running;return}
-  if(moved.length)rows.push([lookWaits()&&moved.length===1?`Menu look: ${$('lookState').textContent.split(' · ')[0]}`:`${picturesOnly||coversWait()&&moved.length===1?'Pictures':'Menu order'}: ${moved.join(', ')}`,'']);
+  if(!rows.length&&(moved.length||out)){$('writeSummary').innerHTML=out+(moved.length?`<tr><td>${ne&&moved.length===1?`Emulator: ${emus}`:buttonsWait()&&moved.length===1?BUTTONS.stored===buttonsWay()?BUTTONS.fresh?'Arcade buttons: a small fix':'Arcade games start fresh each time':BUTTONS.on==='kit'?'Buttons in a game: old (hold 1P for the menu)':'Buttons in a game: 1P + red for the menu':lookWaits()&&moved.length===1?`Menu look: ${esc($('lookState').textContent.split(' · ')[0])}`:`${picturesOnly||(coversWait()||spinesWait())&&moved.length===1?'Pictures':'Menu order'}: ${esc(moved.join(', '))}`}</td><td>${picturesOnly?'only pictures change':buttonsWait()&&moved.length===1?BUTTONS.stored===buttonsWay()?'only settings change':'only button settings and hints change':lookWaits()&&moved.length===1?!lookDirty()?'a small update for the cabinet, the look stays':LOOK.now&&(SOUND_KEYS.some(k=>SOUND.own[k])||!lookSame(LOOK.saved?.sound,LOOK.now.sound))?'only how the menu looks and sounds changes':'only how the menu looks changes':'only the menu lists and pictures change'}</td></tr>`:'');$('writeBtn').disabled=ARCADE.busy||SCAN.running;return}
+  if(moved.length)rows.push([lookWaits()&&moved.length===1?`Menu look: ${$('lookState').textContent.split(' · ')[0]}`:`${picturesOnly||(coversWait()||spinesWait())&&moved.length===1?'Pictures':'Menu order'}: ${moved.join(', ')}`,'']);
   $('writeSummary').innerHTML=rows.length?out+rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')+`<tr class="total"><td>Total</td><td>${esc(formatBytes(total))}</td></tr><tr><td class="muted">Free on the USB</td><td>${free==null?'unknown':`${esc(formatBytes(free))} now · about ${esc(formatBytes(Math.max(0,free+freed-total-extra)))} after${total+extra>free+freed?' — <span class="bad">not enough space</span>':''}`}</td></tr>`:'<tr><td class="muted">Pick games in step 3. Games already on the USB are skipped.</td><td></td></tr>';
   $('writeBtn').disabled=!rows.length||ARCADE.busy||SCAN.running;
 }
@@ -8118,7 +8424,7 @@ const pickIds=()=>[...arcadeFiles().games.map(g=>`arcade/${g.emu}/${g.name}`),..
 function unsaved(){
   if(ARCADE.busy||document.body.dataset.writing)return true;
   const same=COPY.root===arcadeUsb();if(pickIds().some(id=>!same||!COPY.handled.has(id)))return true;
-  return REMOVE.size>0||SYSORDER.dirty||sonicWaits()||genesisChanged().size>0||arcadeEmuChanged().size>0||[...ARRANGE.custom.values()].some(c=>!c.home)||ARRANGE.controls.size>0||layoutWaits()||!!BUTTONS.choice&&buttonsWait()||lookDirty()||sideWaits()||coversWait()
+  return REMOVE.size>0||SYSORDER.dirty||sonicWaits()||genesisChanged().size>0||arcadeEmuChanged().size>0||[...ARRANGE.custom.values()].some(c=>!c.home)||ARRANGE.controls.size>0||layoutWaits()||!!BUTTONS.choice&&buttonsWait()||lookDirty()||sideWaits()&&chosenIn(SIDE.fresh)||coversWait()&&chosenIn(COVERS.fresh)||spinesWait()
     ||[ARRANGE.fav,ARRANGE.arcade,ARRANGE.team,...ARRANGE.lists.values(),...ARRANGE.folders.values()].some(m=>m?.dirty)||MENUS.gone.length>0;
 }
 // The browser asks "Leave site?" itself. "Shut down" takes this away.
@@ -8139,7 +8445,7 @@ async function writeAll(){
   if(ARCADE.busy||SCAN.running)return;
   // Pictures that are still being made: the ones that are ready go with this write.
   for(const S of [SIDE,COVERS])if(S.stop){$('writeBtn').disabled=true;S.stop.abort();while(S.busy)await new Promise(r=>setTimeout(r,50))}
-  let emus=genesisChanged(),arcEmus=arcadeEmuChanged();const emuN=(emus.size?1:0)+(arcEmus.size?1:0);syncArrange();const arcadeN=arcadeFiles().games.length,cons=chosenConsoles(),orderN=REMOVE.size+orderFoldersToWrite().length+scOrders().length+(SYSORDER.dirty?1:0)+(sonicWaits()?1:0)+listMenus().filter(l=>l.dirty).length+MENUS.gone.length+(ARRANGE.team?.dirty?1:0)+ARRANGE.custom.size+ARRANGE.controls.size+(layoutWaits()?1:0)+(buttonsWait()?1:0)+(lookWaits()?1:0)+(sideWaits()?1:0)+(coversWait()?1:0)+emuN,lookOnly=orderN>0&&orderN===(lookWaits()?1:0)+(sideWaits()?1:0)+(coversWait()?1:0);if(!arcadeN&&!cons.length&&!orderN)return;
+  let emus=genesisChanged(),arcEmus=arcadeEmuChanged();const emuN=(emus.size?1:0)+(arcEmus.size?1:0);syncArrange();const arcadeN=arcadeFiles().games.length,cons=chosenConsoles(),orderN=REMOVE.size+orderFoldersToWrite().length+scOrders().length+(SYSORDER.dirty?1:0)+(sonicWaits()?1:0)+listMenus().filter(l=>l.dirty).length+MENUS.gone.length+(ARRANGE.team?.dirty?1:0)+ARRANGE.custom.size+ARRANGE.controls.size+(layoutWaits()?1:0)+(buttonsWait()?1:0)+(lookWaits()?1:0)+(sideWaits()?1:0)+(coversWait()?1:0)+(spinesWait()?1:0)+(homebrewWaits()?1:0)+emuN,lookOnly=orderN>0&&orderN===(lookWaits()?1:0)+(sideWaits()?1:0)+(coversWait()?1:0)+(spinesWait()?1:0);if(!arcadeN&&!cons.length&&!orderN)return;
   clearCheck();$('writeResult').classList.add('hidden');$('step6').classList.remove('done');ARCADE.written=[];ARCADE.drawn=new Set();Object.assign(COPY,{done:[],failed:new Set(),menus:new Set(),pictures:new Set(),full:false});document.body.dataset.writing='1';
   const root=arcadeUsb()||await chooseArcadeUsb();if(!root){delete document.body.dataset.writing;return}
   const lock=on=>{for(const id of ['step1','step2','step3','step4','step5','shutdownBtn','driveBtn'])$(id).inert=on;$('writeBtn').disabled=on};let started=false,stopped=false;const parts=[],removable=[],kept=[];
@@ -8173,7 +8479,7 @@ async function writeAll(){
     const buttonsOnly=buttonsWait()&&orderN===1;if(buttonsWait())part(await writeButtons(root));
     if(arcadeN)part(await writeArcadePart(root));
     if(cons.length){writeProgress(0,'Console games');part(await writeConsolePart(root,cons))}
-    if(cons.some(f=>f.homebrew)){const h=await writeHomebrewArt(root,cons);if(h)parts.push(h)}
+    {const h=await writeHomebrewArt(root,cons);if(h)parts.push(h)}
     if(emus.size){writeProgress(100,'Genesis emulators');const g=await writeGenesis(root,emus);if(g.text)parts.push(g.text);problem||=g.problem;emus=new Map()}
     // The menu order last, when every game is on the USB.
     const folders=orderFoldersToWrite(true);if(folders.length)parts.push(await writeOrderPart(root,folders));
@@ -8185,7 +8491,8 @@ async function writeAll(){
     if(panelsOn()){const c=await writeConsolePanels(root);if(c.text)parts.push(c.text);problem||=c.problem}
     if(ARRANGE.controls.size){const c=await writeCustomControls(root);if(c.text)parts.push(c.text);problem||=c.problem}
     if(sideWaits()){const s=await writeSide(root);if(s.text)parts.push(s.text);problem||=s.problem}
-    if(coversWait()){const c=await writeCovers(root);if(c.text)parts.push(c.text);problem||=c.problem}
+    const covered=new Set();if(coversWait()){const c=await writeCovers(root,covered);if(c.text)parts.push(c.text);problem||=c.problem}
+    if(spinesWait()||spinesOn()){const c=await writeSpines(root,covered);if(c.text)parts.push(c.text);problem||=c.problem}
     if(COPY.pictures.size){parts.push(picturesText());problem=true}
     // Favorites and NAOMI last: they name the pictures that are there now.
     if(!cabMode()){
@@ -8224,7 +8531,7 @@ async function writeAll(){
     renderAll();delete document.body.dataset.writing;
   }
 }
-$('writeBtn').addEventListener('click',writeAll);$('sideLbBtn').addEventListener('click',lbSideAll);$('sidePicsBtn').addEventListener('click',()=>SIDE.stop?SIDE.stop.abort():makePictures());$('coversBtn').addEventListener('click',()=>COVERS.stop?COVERS.stop.abort():findCovers());
+$('writeBtn').addEventListener('click',writeAll);$('sideLbBtn').addEventListener('click',lbSideAll);$('sidePicsBtn').addEventListener('click',()=>SIDE.stop?SIDE.stop.abort():makePictures());$('coversBtn').addEventListener('click',()=>COVERS.stop?COVERS.stop.abort():findBoxes());
 $('coverGame').addEventListener('change',e=>coverGo(e.target.value.replace(/^!/,'')));
 $('coverOwnBtn').addEventListener('click',()=>{COVERS.pick=lookGames().games[LOOK.sel]||null;if(COVERS.pick)$('coverFile').click()});
 $('coverFile').addEventListener('change',e=>{const f=e.target.files?.[0];e.target.value='';if(f&&COVERS.pick)ownCover(f,COVERS.pick)});
