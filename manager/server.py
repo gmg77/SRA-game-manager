@@ -905,7 +905,7 @@ class AdbError(Exception):
 
 ADB = {"serial": "", "stick": "", "dirs": set()}
 ADB_LOCK = threading.RLock()
-ADB_LOST = "The cabinet does not answer any more. Check the cable, then click USB ADB Transfer again."
+ADB_LOST = "The cabinet does not answer any more. Check the cable, then try again."
 
 
 def adb_command():
