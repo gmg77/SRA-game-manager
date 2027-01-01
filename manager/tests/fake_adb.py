@@ -36,6 +36,11 @@ def main(args):
             with open(args[2].replace(STICK, ROOT), "r+b") as f:
                 f.truncate(3)
         return 0
+    if args[0] == "pull":
+        if not os.path.exists(args[1].replace(STICK, ROOT)):
+            return 1
+        shutil.copytree(args[1].replace(STICK, ROOT), args[2])
+        return 0
     if args[0] not in ("shell", "exec-out"):
         return 1
     log = f"{BESIDE}/log.txt"

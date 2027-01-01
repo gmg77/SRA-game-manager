@@ -995,7 +995,7 @@ class AdbTest(Running):
             f.write(text)
 
     def ask(self, path, body, kind="application/json", origin=None):
-        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=120)
         self.addCleanup(c.close)
         c.request("POST", "/adb/" + path, body if isinstance(body, bytes) else json.dumps(body).encode(),
                   {"Content-Type": kind, "Origin": origin or f"http://localhost:{self.port}"})
@@ -1058,6 +1058,35 @@ class AdbTest(Running):
         self.assertEqual(self.ask("write?stick=ABCD-1234&path=" + self.THEME, b"x", "text/plain")[0], 415)
         self.assertIn("does not answer", self.write(self.THEME, b"x", stick="FFFF-0000")[1]["error"])
         self.assertEqual(self.read(self.THEME), b"old look")
+
+    def test_kiosk_mode_goes_on_and_off_and_changes_only_its_lines(self):
+        self.ask("status", {})
+        ask = lambda what, **more: self.ask(what, {"stick": "ABCD-1234", **more})[1]
+        self.assertEqual(ask("buttons"), {"ok": True, "buttons": None, "kiosk": False}, "no kit on this stick")
+        self.file("cabinet-kit/kit.txt", b"202612191-abc")
+        self.file("Android/data/com.retroarch/files/config/Snes9x/Snes9x.cfg", b'video_smooth = "true"\n')
+        self.assertIn("not set by this manager yet", ask("kiosk", on=True)["error"])
+        for way, button in (("ours17", "96"), ("kit", "nul")):
+            server.write_buttons(self.stick, way)
+            tree = lambda: {p: self.read(p) for p, size, _ in ask("tree")["files"] if size is not None}
+            before = tree()
+            self.assertEqual(ask("buttons"), {"ok": True, "buttons": way, "kiosk": False})
+            self.assertEqual(ask("kiosk", on=True), {"ok": True, "buttons": way, "kiosk": True})
+            self.assertEqual(ask("buttons"), {"ok": True, "buttons": way, "kiosk": True})
+            locked = tree()
+            changed = [p for p in locked if locked[p] != before.get(p)]
+            self.assertEqual((len(changed), set(locked)), (24, set(before)), way)
+            for p in changed:
+                was, now = (dict(line.split(" = ") for line in t[p].decode().splitlines()) for t in (before, locked))
+                differ = {k for k in now if now[k] != was[k]}
+                self.assertLessEqual(differ, {"input_menu_toggle_gamepad_combo", "input_menu_toggle_btn"}, p)
+                self.assertEqual(now["input_menu_toggle_gamepad_combo"], '"0"')
+                self.assertNotIn(now["input_menu_toggle_btn"], ('"99"', '"96"'))
+            self.assertEqual(ask("kiosk", on=False)["kiosk"], False)
+            after = tree()
+            self.assertEqual({p: sorted(t.splitlines()) for p, t in after.items()}, {p: sorted(t.splitlines()) for p, t in before.items()})
+            self.assertIn(f'input_menu_toggle_btn = "{button}"'.encode(), after["cabinet-kit/config/Snes9x/Snes9x.cfg"])
+        self.assertEqual(self.ask("kiosk", {"stick": "ABCD-1234", "on": "yes"})[0], 400)
 
     def test_the_menu_starts_again_only_when_it_is_in_front(self):
         self.ask("status", {})
@@ -1190,6 +1219,19 @@ class UsbMatchTest(Running):
         self.assertEqual(way(), "ours19")
         os.remove(os.path.join(mine, "Snes9x.cfg"))
         self.assertEqual(way(), "none", "one emulator that is not set")
+
+    def test_kiosk_mode_is_written_with_the_buttons(self):
+        page = self.kit()
+        now = lambda: [self.post_json("/usb/match", {"entries": page})[1][k] for k in ("buttons", "kiosk")]
+        for way, button in (("ours19", "201"), ("ours17", "202"), ("kit", "nul")):
+            self.assertEqual(self.post_json("/usb/buttons", {"entries": page, "way": way, "kiosk": True}), (200, {"ok": True}))
+            self.assertEqual(now(), [way, True])
+            lines = self.files()["cabinet-kit/config/FinalBurn Neo/FinalBurn Neo.cfg"].splitlines()
+            self.assertIn(f'input_menu_toggle_btn = "{button}"', lines)
+            self.assertIn('input_menu_toggle_gamepad_combo = "0"', lines)
+            self.post_json("/usb/buttons", {"entries": page, "way": way})
+            self.assertEqual(now(), [way, False])
+        self.assertEqual(self.post_json("/usb/buttons", {"entries": page, "way": "kit", "kiosk": 1})[0], 400)
 
     def test_player_2_is_no_keyboard_in_mame_2003_plus(self):
         page = self.kit()

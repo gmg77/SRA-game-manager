@@ -1,6 +1,6 @@
 // SonicRetroARCH menu look: written by the game manager (step 4, Menu look). Change it there: this file is replaced each time.
 // look: {}
-// version: 24
+// version: 28
 // The menu file that was here before is kept beside this one as theme-before-look.txt.
 import QtQuick 2.12
 import QtMultimedia 5.9
@@ -44,6 +44,8 @@ FocusScope {
     property bool attractMoves: false
     property bool recents: false
     property bool starring: false
+    // For kids: the orange button and the settings menu do nothing. The games that are in Favorites stay there.
+    property bool kiosk: false
     // Game stats below the side panel: which ones, "plays" and "time". statsFrom: another word here starts them again at zero.
     property var gameStats: []
     property string statsFrom: ""
@@ -668,7 +670,7 @@ FocusScope {
             event.accepted = true;
             return;
         }
-        if (settings && startDown && blueDown && !away && !cardShown && (event.key === Qt.Key_8 || event.key === Qt.Key_5)) {
+        if (settings && !kiosk && startDown && blueDown && !away && !cardShown && (event.key === Qt.Key_8 || event.key === Qt.Key_5)) {
             openSettings();
             event.accepted = true;
             return;
@@ -684,7 +686,7 @@ FocusScope {
         if (api.keys.isAccept(event)) {
             if (!event.isAutoRepeat)
                 play();
-        } else if (starring && game && (api.keys.isCancel(event) || api.keys.isDetails(event) || api.keys.isFilters(event))) {
+        } else if (starring && !kiosk && game && (api.keys.isCancel(event) || api.keys.isDetails(event) || api.keys.isFilters(event))) {
             // The orange button is cancel; the others did nothing before.
             if (!event.isAutoRepeat) {
                 sound(soundBack);
@@ -3569,7 +3571,7 @@ FocusScope {
                 model: [["red", ""], ["", "PLAY"], ["", ""], ["blue", ""], ["white", "1P"], ["", "CHANGE SYSTEM"], ["", ""], ["orange", ""], ["", "STAR"]]
                 Item {
                     property bool round: modelData[0] !== ""
-                    visible: index < 6 || root.starring && !!root.game
+                    visible: index < 6 || root.starring && !root.kiosk && !!root.game
                     width: round ? 50 * root.u : words.implicitWidth + 10 * root.u
                     height: 50 * root.u
                     Canvas {
@@ -3849,6 +3851,29 @@ FocusScope {
 
                 // The card of a game without a cover: its logo, or else its title, below a strip with the system's name.
                 Component {
+                    id: goldStar
+                    Canvas {
+                        width: 66
+                        height: 66
+                        antialiasing: true
+                        onPaint: {
+                            var c = getContext("2d");
+                            c.reset();
+                            c.beginPath();
+                            for (var i = 0; i < 10; i++) {
+                                var far = i % 2 ? 13.9 : 29.7;
+                                c.lineTo(33 + far * Math.sin(i * Math.PI / 5), 33 - far * Math.cos(i * Math.PI / 5));
+                            }
+                            c.closePath();
+                            c.lineWidth = 6.6;
+                            c.strokeStyle = "#000000";
+                            c.stroke();
+                            c.fillStyle = "#ffcf33";
+                            c.fill();
+                        }
+                    }
+                }
+                Component {
                     id: logoCard
                     // A Loader gives its item its own size, so the card of 480 by 640 is inside of that one.
                     Item {
@@ -4002,6 +4027,18 @@ FocusScope {
                                                 }
                                                 Loader { property var game: spot.game; width: parent.width; height: parent.height; active: spot.bare; sourceComponent: logoCard }
                                                 Rectangle { anchors.fill: parent; visible: index === 1 && spot.k < 1 && spot.d === 0; antialiasing: true; color: "#000000"; opacity: 0.3 * (1 - spot.k) }
+                                                // The star of a favorite, at the bottom left of the cover and in its mirror image: on one that turns flat it goes along the edge, and it stays upright. Drawn once for each place: gold is seen on every cover.
+                                                Loader {
+                                                    property real size: 42 + 24 * spot.k
+                                                    property real edge: 8 + 6 * spot.k
+                                                    active: root.starring
+                                                    opacity: root.starred(spot.game) ? 1 : 0
+                                                    x: edge + size / 2 - width / 2
+                                                    y: spot.ch - edge - size / 2 - height / 2 + spot.turn / 90 * (spot.ch - 2 * edge - size)
+                                                    scale: size / 66
+                                                    rotation: -spot.turn
+                                                    sourceComponent: goldStar
+                                                }
                                             }
                                         }
                                         Loader {
@@ -4308,7 +4345,7 @@ FocusScope {
                             model: [["red", ""], ["", "PLAY"], ["", ""], ["blue", ""], ["white", "1P"], ["", "CHANGE SYSTEM"], ["", ""], ["orange", ""], ["", "STAR"]]
                             Item {
                                 property bool round: modelData[0] !== ""
-                                visible: index < 6 || root.starring && root.game !== null
+                                visible: index < 6 || root.starring && !root.kiosk && root.game !== null
                                 width: round ? 46 * flow.u : wording.implicitWidth + 10 * flow.u
                                 height: 46 * flow.u
                                 Canvas {

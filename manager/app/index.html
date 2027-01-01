@@ -465,6 +465,8 @@ footer details{font-size:12px}footer details details{margin:14px 0 0;padding-lef
               <section class="lk"><h3 class="order-sub">Recently played</h3><label class="check"><input id="lookRecent" type="checkbox"> Add a menu with the last 16 games</label></section>
               <section class="lk"><h3 class="order-sub">Game stats</h3><div class="lk-checks" id="lookStats"><label class="check"><input id="statPlays" type="checkbox" data-stat="plays"> Play count</label><label class="check"><input id="statTime" type="checkbox" data-stat="time"> Play time</label></div>
                 <p id="statsNote" class="muted tiny"></p><button id="statsZeroBtn" class="btn small" type="button" style="margin-top:10px">Start again at zero</button></section>
+              <section class="lk"><div class="lk-head"><h3 class="order-sub">Kiosk mode</h3><button id="kioskBtn" class="btn small" type="button" aria-pressed="false">Turn on</button></div>
+                <p class="muted tiny">For kids: the orange button does not change Favorites, the settings menu stays closed, and the RetroArch menu does not open in a game. Games start as always, and 1P + 2P for 3 seconds still leaves a game. Turn it off here again.</p><p id="kioskNote" class="muted tiny hidden"></p></section>
               <section class="lk"><h3 class="order-sub">Favorites</h3><label class="check"><input id="lookStars" type="checkbox"> Star games on the cabinet, too</label>
                 <p class="muted tiny">The orange button then puts the highlighted game in Favorites or takes it out. The cabinet remembers this itself; it does not come back to this page.</p></section>
               <section class="lk"><h3 class="order-sub">Settings menu on the cabinet</h3><label class="check"><input id="lookSettings" type="checkbox"> Open it with 2P and Player 2's blue button together, in the menu</label>
@@ -545,7 +547,7 @@ footer details{font-size:12px}footer details details{margin:14px 0 0;padding-lef
         <p id="panelsLimited" class="muted small hidden" style="margin:0">Control pictures are off: the 17-inch cabinet needs other ones. SonicEncoder or Team Encoder's Deluxe game manager can make them. Games and logos are still written.</p>
       </div>
       <button id="writeBtn" class="btn go big" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4.500 3H17l4 4v12.500A1.500 1.500 0 0 1 19.500 21h-15A1.500 1.500 0 0 1 3 19.500v-15A1.500 1.500 0 0 1 4.500 3zM7.500 3v5.500h8V3zM12.500 4.200h2v3.100h-2zM6.500 13v8h11v-8zM8.500 14.600h7v.900h-7zM8.500 16.600h7v.900h-7zM8.500 18.600h7v.900h-7z"/></svg><span id="writeWord">Write to USB</span></button>
-    <p id="cableOnly" class="muted small hidden">Over the cable, only the menu look, covers and spines are written. Games, the menu order and buttons need the stick in this computer.</p>
+    <p id="cableOnly" class="muted small hidden">Over the cable, only the menu look, covers, spines and kiosk mode are written. Games, the menu order and buttons need the stick in this computer.</p>
       <div id="writeBox" class="hidden" aria-live="polite"><div class="bar"><div id="writeBar"></div></div><div id="writeStatus" class="muted small"></div></div>
       <div id="writeResult" class="result hidden" role="status"><h3 id="writeTitle"></h3><div id="writeText"></div><div id="writeKept" class="kept hidden"></div><ul id="writeRemovable" class="hidden"></ul></div>
     </div>
@@ -1495,18 +1497,25 @@ async function hasOurPanel(root){
 // ("ours19", "ours17", "kit", "none"), null: this cannot be done here (no kit 1.3, or the server does not find the stick). choice: the user's own
 // answer for this stick. fresh: arcade games do not load the state of the last exit, as Galaga cannot be started after that. hints: the ones on the pictures of the stick ("ours4"; "ours3": without the coin on a free button; "ours2": the coin in a line at the bottom; "ours": without the coin; else the kit's). failed: the settings could not be written. keys: player 2's
 // buttons are no coins in MAME 2003-Plus, and arcade games do not go to their test menu by themselves.
-const BUTTONS={on:'ours',stored:null,choice:null,hints:'kit',failed:false,fresh:true,keys:true},BUTTON_HINTS_PATH=['SonicRetroARCH-manager','button-hints.txt'];
+const BUTTONS={on:'ours',stored:null,choice:null,hints:'kit',failed:false,fresh:true,keys:true,lock:null},BUTTON_HINTS_PATH=['SonicRetroARCH-manager','button-hints.txt'];
 const ourButtons=()=>!cabMode()&&BUTTONS.stored!==null&&(BUTTONS.failed?/^ours/.test(BUTTONS.stored):BUTTONS.on==='ours');
 const buttonsWay=()=>BUTTONS.on==='kit'?'kit':`ours${LAYOUT.on}`;
-const buttonsWait=()=>!!arcadeUsb()&&!cabMode()&&BUTTONS.stored!==null&&(BUTTONS.stored!==buttonsWay()||!BUTTONS.fresh||!BUTTONS.keys);
+// Kiosk mode: a part of the look, and for RetroArch's menu a button setting. BUTTONS.lock: what the stick has, null when it cannot be set there.
+const kioskOn=()=>!cabMode()&&!!LOOK.now?.more?.kiosk,lockWaits=()=>BUTTONS.lock!==null&&!!LOOK.dir&&BUTTONS.lock!==kioskOn();
+const buttonsOld=()=>BUTTONS.stored!==buttonsWay()||!BUTTONS.fresh||!BUTTONS.keys,buttonsWait=()=>!!arcadeUsb()&&!cabMode()&&BUTTONS.stored!==null&&(buttonsOld()||lockWaits());
+function showKiosk(l,m){
+  const on=!!l&&!!m.kiosk,b=$('kioskBtn');b.disabled=!l;b.textContent=on?'Turn off':'Turn on';b.setAttribute('aria-pressed',on);
+  const text=on?(arcadeUsb()&&BUTTONS.lock===null?'On. The RetroArch menu cannot be locked on this stick: that needs RetroArch kit 1.3 or newer, set up by this manager.':`On${lockWaits()||!LOOK.saved?.more?.kiosk?', once it is written to the stick':''}.`):'';$('kioskNote').textContent=text;$('kioskNote').classList.toggle('hidden',!text);
+}
 // What is new when the buttons stay as they are.
-const buttonsNews=()=>BUTTONS.fresh?'arcade buttons: a small fix':'arcade games start fresh';
+const buttonsNews=()=>!buttonsOld()?`kiosk mode ${kioskOn()?'on':'off'}`:BUTTONS.fresh?'arcade buttons: a small fix':'arcade games start fresh';
 const hintsNow=()=>ourButtons()?'ours4':'kit';
 const hintsChanged=()=>!cabMode()&&BUTTONS.hints!==hintsNow();
 // The coin is on the pictures of arcade games only: those of the consoles are the same with each of ours.
 const hintsTouch=arcade=>hintsChanged()&&(arcade||(BUTTONS.hints==='kit')!==(hintsNow()==='kit'));
 async function readButtons(root){
   const m=cabMode()?null:await matchUsb(root).catch(()=>null);BUTTONS.stored=m?.buttons??null;BUTTONS.fresh=m?.arcadeFresh!==false;BUTTONS.keys=m?.arcadeKeys!==false;BUTTONS.failed=false;
+  const c=root.cable?await cableAsk('buttons',{stick:root.stick}).catch(()=>null):m;BUTTONS.lock=c?.buttons&&(!root.cable||c.buttons!=='none')?!!c.kiosk:null;
   BUTTONS.hints=/^(ours[2-4]?)\b/.exec(await usbText(root,BUTTON_HINTS_PATH)||'')?.[1]||'kit';
   // A stick without control pictures does not say its cabinet size elsewhere.
   const size=/^ours(1[79])$/.exec(BUTTONS.stored||'')?.[1];if(size&&!LAYOUT.choice&&!LAYOUT.stored&&!LAYOUT.size){LAYOUT.on=size;showLayout()}
@@ -1518,10 +1527,11 @@ function showButtons(){
   $('buttonsNote').textContent=can?'For every emulator on this stick. The hints on the control pictures and in the menu follow it. With both, arcade games start fresh each time; console games go on where you left them.':'This can only be changed on a stick with RetroArch kit 1.3 or newer that this computer finds, so the kit\'s own buttons stay.';
 }
 for(const r of document.querySelectorAll('input[name=buttons]'))r.addEventListener('change',()=>{if(ARCADE.busy)return showButtons();BUTTONS.choice=BUTTONS.on=r.value;renderSummary();drawLook()});
+const lockText=on=>on?'Kiosk mode is on: the RetroArch menu does not open in a game.':'Kiosk mode is off: the RetroArch menu opens in a game again.';
 async function writeButtons(root){
-  const way=buttonsWay(),entries=[];for await(const [n,h] of root.entries())entries.push({name:n,size:h.kind==='file'?(await h.getFile()).size:null});
-  let out=null;try{const r=await fetch('/usb/buttons',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entries,way})});out=r.ok?await r.json():{error:`HTTP ${r.status}`}}catch(e){out={error:errorText(e)}}
-  if(out?.ok){const same=BUTTONS.stored===way,keys=BUTTONS.keys;BUTTONS.stored=way;BUTTONS.fresh=BUTTONS.keys=true;return {text:(same?'':way==='kit'?'The buttons in a game are the old ones again: hold 1P for the game menu. ':'Buttons in a game saved: 1P + red opens the game menu, 1P + 2P for 3 seconds quits. In arcade games 2P is the coin and 1P starts. ')+'Arcade games start fresh each time now.'+(keys?'':' Arcade games do not go to their test menu by themselves any more, and in MAME 2003-Plus player 2\'s buttons do not add credits.'),problem:false}}
+  const way=buttonsWay(),entries=[],lock=kioskOn(),turned=BUTTONS.lock!==lock&&(lock||BUTTONS.lock!==null),old=buttonsOld(),said=turned?lockText(lock):'';for await(const [n,h] of root.entries())entries.push({name:n,size:h.kind==='file'?(await h.getFile()).size:null});
+  let out=null;try{const r=await fetch('/usb/buttons',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entries,way,kiosk:lock})});out=r.ok?await r.json():{error:`HTTP ${r.status}`}}catch(e){out={error:errorText(e)}}
+  if(out?.ok){const same=BUTTONS.stored===way,keys=BUTTONS.keys;BUTTONS.stored=way;BUTTONS.lock=lock;BUTTONS.fresh=BUTTONS.keys=true;if(!old)return {text:said,problem:false};return {text:(said&&`${said} `)+(same?'':way==='kit'?'The buttons in a game are the old ones again: hold 1P for the game menu. ':'Buttons in a game saved: 1P + red opens the game menu, 1P + 2P for 3 seconds quits. In arcade games 2P is the coin and 1P starts. ')+'Arcade games start fresh each time now.'+(keys?'':' Arcade games do not go to their test menu by themselves any more, and in MAME 2003-Plus player 2\'s buttons do not add credits.'),problem:false}}
   BUTTONS.failed=true;return {text:`The buttons in a game could not be changed: ${out?.error||'no answer from the manager'}`,problem:true};
 }
 // The coin on a free button is a setting of each game, written by server.py. Only for games whose controls are known; with the kit's buttons it goes.
@@ -4866,7 +4876,7 @@ async function writeOrderPart(root,folders){
 // theme-before-look.txt and put back by "Put the default look back". The look itself is a line in theme.qml, so there is one thing to read.
 const LOOK_MARK='// SonicRetroARCH menu look:',LOOK_BEFORE='theme-before-look.txt',LOOK_PICTURE='sra-background.jpg',KIT_PICTURE='local_sonic_bg.png';
 // The "// version:" line of menu-look.qml. A stick with a lower one gets the new file at the next write, with the same look.
-const LOOK_VERSION=24,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
+const LOOK_VERSION=28,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
 const LOOK_SONIC=[['Sonic',{main:'#0e4aa3',high:'#ffd21f',bar:'#f5a81c',back:'kit'}],
   ['Shadow',{main:'#1d1518',high:'#ff4338',bar:'#8f1414',back:'bolts'}],
   ['Super',{main:'#6b4300',high:'#ffe45c',bar:'#c98a00',back:'burst'}],
@@ -4912,7 +4922,7 @@ const ATTRACT=[[0,'Off'],[2,'After 2 minutes'],[5,'After 5 minutes'],[10,'After 
 // Game stats below the side panel. from: written new by "Start again at zero", so that the cabinet drops what it has counted.
 const STATS=['plays','time'];
 function moreClean(m){
-  if(!m||typeof m!=='object')return null;const looks=Object.fromEntries(Object.entries(m.looks||{}).filter(([k,n])=>/^[\w.-]+$/.test(k)&&(packNamed(n)||LOOK_OWN.test(n))).sort(([a],[b])=>a<b?-1:1)),stats=STATS.filter(k=>Array.isArray(m.stats)&&m.stats.includes(k)),out={...(ATTRACT.some(([v])=>v&&v===m.attract)?{attract:m.attract,...(m.move===true?{move:true}:{})}:{}),...(m.recent===true?{recent:true}:{}),...(m.stars===true?{stars:true}:{}),...(m.settings===true?{settings:true}:{}),...(m.glow===true?{glow:true}:{}),...(stats.length?{stats,...(/^[a-z0-9]{1,12}$/.test(m.from)?{from:m.from}:{})}:{}),...(Object.keys(looks).length?{looks}:{})};
+  if(!m||typeof m!=='object')return null;const looks=Object.fromEntries(Object.entries(m.looks||{}).filter(([k,n])=>/^[\w.-]+$/.test(k)&&(packNamed(n)||LOOK_OWN.test(n))).sort(([a],[b])=>a<b?-1:1)),stats=STATS.filter(k=>Array.isArray(m.stats)&&m.stats.includes(k)),out={...(ATTRACT.some(([v])=>v&&v===m.attract)?{attract:m.attract,...(m.move===true?{move:true}:{})}:{}),...(m.recent===true?{recent:true}:{}),...(m.stars===true?{stars:true}:{}),...(m.settings===true?{settings:true}:{}),...(m.kiosk===true?{kiosk:true}:{}),...(m.glow===true?{glow:true}:{}),...(stats.length?{stats,...(/^[a-z0-9]{1,12}$/.test(m.from)?{from:m.from}:{})}:{}),...(Object.keys(looks).length?{looks}:{})};
   return Object.keys(out).length?out:null;
 }
 // The look a menu of the cabinet has: its own theme pack, or the one for all. The side panel has no room beside the kit's Sonic.
@@ -5026,7 +5036,8 @@ const GLOW_NONE=['own','kit','gems'],GLOW_LITTLE=['hexes','hill','studio','carpe
 const glowColor=(l,folder)=>bandHigh(l.band?.own?.[folder]?.color||bandKnown(folder)[1]),glowFile=c=>`sra-look-glow-${c.slice(1)}.jpg`;
 const glowFolders=(l,folders=[])=>glowOn(l)?folders.filter(f=>l.layout==='flow'||!l.more.looks?.[f]):[];
 // A short name for a look: a choice made on the cabinet counts only for the look it was made with.
-const lookStamp=l=>{let h=2166136261;for(const c of JSON.stringify(l))h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+// Kiosk mode is left out: what was chosen on the cabinet stays when it goes on or off.
+const lookStamp=l=>{let h=2166136261;for(const c of JSON.stringify({...l,more:{...l.more,kiosk:undefined}}))h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
 function settingsLines(l){
   if(!l.more?.settings)return '    property bool settings: false\n    property string lookStamp: ""\n    property var themes: []\n    property var effects: []\n    property var borders: []\n';
   const themes=settingsPacks().map(([n,p])=>{const o={...l,...p};if(p.back==='kit')delete o.side;return [n,lookRow(o,n)]});
@@ -5039,7 +5050,7 @@ function lookTheme(template,look,more){
     +`    property string lookPicture: "assets/${l.back==='kit'?KIT_PICTURE:LOOK_PICTURE}"\n    property real lookLeft: ${lookLeft(l)}\n    property bool lookPictureLeft: ${l.back==='kit'}\n    property bool lookSide: ${!!l.side}\n`+soundLines(l.sound)
     +`    property bool motion: ${l.anim?.level==='on'}\n    property bool dimOthers: ${!!l.anim?.dim}\n    property bool drift: ${l.anim?.drift!==false}\n    property string border: "${l.anim?.border||''}"\n    property bool bounce: ${l.anim?.bounce!==false}\n    property bool gemBounce: ${l.anim?.float==='gem'&&l.anim.bounce!==false}\n    property string floating: "${l.more?.settings||all.layout==='flow'?floatChosen(l):floatOf(l)}"\n    property string introVideo: "${l.intro?`assets/${LOOK_INTRO}`:''}"\n`
     +`    property int cols: ${colsOf(gridOf(l))}\n    property int perPage: ${colsOf(gridOf(l))*rowsOf(gridOf(l))}\n`+bandLines(l,more)
-    +`    property int attractAfter: ${(l.more?.attract||0)*60000}\n    property bool attractMoves: ${!!l.more?.move}\n    property bool recents: ${!!l.more?.recent}\n    property bool starring: ${!!l.more?.stars}\n    property var gameStats: (${JSON.stringify(l.more?.stats||[])})\n    property string statsFrom: "${l.more?.from||''}"\n    property var systemLooks: (${JSON.stringify(Object.fromEntries(Object.entries(l.more?.looks||{}).map(([k,n])=>[k,lookRow(lookOf(l,k),n)])))})\n    property var glowBacks: (${JSON.stringify(Object.fromEntries(glowFolders(l,more).map(f=>[f,`assets/${glowFile(glowColor(l,f))}`])))})\n`+settingsLines(l)+flowLines(all);
+    +`    property int attractAfter: ${(l.more?.attract||0)*60000}\n    property bool attractMoves: ${!!l.more?.move}\n    property bool recents: ${!!l.more?.recent}\n    property bool starring: ${!!l.more?.stars}\n    property bool kiosk: ${!!l.more?.kiosk}\n    property var gameStats: (${JSON.stringify(l.more?.stats||[])})\n    property string statsFrom: "${l.more?.from||''}"\n    property var systemLooks: (${JSON.stringify(Object.fromEntries(Object.entries(l.more?.looks||{}).map(([k,n])=>[k,lookRow(lookOf(l,k),n)])))})\n    property var glowBacks: (${JSON.stringify(Object.fromEntries(glowFolders(l,more).map(f=>[f,`assets/${glowFile(glowColor(l,f))}`])))})\n`+settingsLines(l)+flowLines(all);
   if(!t.startsWith(LOOK_MARK)||a<0||b<a||!t.includes('\n// look: {}\n')||!t.includes('    // CONTROL-CARD\n')||!t.includes('        // CONTROL-CARD-KEY\n'))throw new Error('The menu look file of this manager is damaged. Download the manager again.');
   return (t.slice(0,a)+'    // look start\n'+mine+t.slice(b)).replace('\n// look: {}\n',()=>`\n// look: ${JSON.stringify(all)}\n`)
     .replace('        // CONTROL-CARD-KEY\n',()=>`${THEME_KEY_LINE}\n`).replace('    // CONTROL-CARD\n',()=>`${THEME_BLOCK.join('\n')}\n`);
@@ -6129,7 +6140,7 @@ async function drawLook(){
   });
   if(l.more?.stars)page.forEach((g,i)=>{
     if(!FAVS.list.includes(`${g.home}/${g.item.key}`))return;x=(i===LOOK.sel?frame:tiles).getContext('2d');const r=17*k3*u,cx=left+(i%n+1)*cw-16*u-r,cy=gy+Math.floor(i/n)*ch+16*u+r;
-    x.beginPath();for(let k=0;k<10;k++){const far=k%2?r*.42:r*.9;x.lineTo(cx+far*Math.sin(k*Math.PI/5),cy-far*Math.cos(k*Math.PI/5))}x.closePath();x.lineWidth=r*.2;x.strokeStyle='#000';x.stroke();x.fillStyle=l.high;x.fill();
+    drawStar(x,cx,cy,r,l.high);
   });
   x=rest.getContext('2d');
   if(l.side){
@@ -6154,7 +6165,7 @@ async function drawLook(){
   text(count,W-45*u,ty,26*u,'#fff',{align:'right',line:true});const cwid=x.measureText(count).width;if(page.length)text(page[LOOK.sel].item.title,left+9*u,ty,30*u,l.high,{max:wide-cwid-40*u,line:true});
   x.fillStyle=l.bar;x.fillRect(0,H-bar,W,bar);x.fillStyle=l.high;x.fillRect(0,H-bar,W,5*u);
   const star=page[LOOK.sel]&&FAVS.list.includes(`${page[LOOK.sel].home}/${page[LOOK.sel].item.key}`);
-  const bi=lookInk(l.bar),by=H-bar/2-14*u,parts=[['red',''],['','PLAY'],['',''],['blue',''],['white','1P'],['','CHANGE SYSTEM'],...(l.more?.stars&&page[LOOK.sel]?[['',''],['orange',''],['',star?'REMOVE FROM FAVORITES':'ADD TO FAVORITES']]:[])];x.font=`700 ${24*u}px ${sans}`;
+  const bi=lookInk(l.bar),by=H-bar/2-14*u,parts=[['red',''],['','PLAY'],['',''],['blue',''],['white','1P'],['','CHANGE SYSTEM'],...(l.more?.stars&&!l.more.kiosk&&page[LOOK.sel]?[['',''],['orange',''],['',star?'REMOVE FROM FAVORITES':'ADD TO FAVORITES']]:[])];x.font=`700 ${24*u}px ${sans}`;
   const ws=parts.map(([c,t])=>c?50*u:x.measureText(t).width+10*u);let bx=(W-ws.reduce((a,b)=>a+b,0)-12*u*(parts.length-1))/2;
   parts.forEach(([col,t],i)=>{if(col)arcadeButton(x,bx,by-25*u,50*u,col);if(t)text(t,bx+ws[i]/2,by,(col?17:24)*u,col?'#111':bi,{align:'center'});bx+=ws[i]+12*u});
   text(`IN A GAME: ${ourButtons()?'HOLD 1P + 2P TO EXIT':'HOLD 1P FOR THE MENU'}`,W/2,H-bar/2+30*u,17*u,bi,{align:'center'});
@@ -6255,6 +6266,13 @@ function flowBack(x,V,s,t){
   x.fillStyle=sky;x.fillRect(0,0,V,562);if(s.picture){const k=Math.max(V/1280,756/1024);x.drawImage(s.picture,(V-1280*k)/2,(756-1024*k)/2,1280*k,1024*k);x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,0,V,562);x.globalAlpha=.72}
   x.fillStyle=floor;x.fillRect(0,562,V,470);x.globalAlpha=1;s.lights.forEach((k,i)=>{x.globalAlpha=i?.6+.3*Math.sin(t*.7+2):.8+.2*Math.sin(t*.9);x.drawImage(k,(V-1800)/2+(i?-240:240)*Math.sin(t*(i?.16:.21)+i),-20)});x.globalAlpha=1;
 }
+const drawStar=(x,cx,cy,r,color)=>{x.beginPath();for(let k=0;k<10;k++){const far=k%2?r*.42:r*.9;x.lineTo(cx+far*Math.sin(k*Math.PI/5),cy-far*Math.cos(k*Math.PI/5))}x.closePath();x.lineWidth=r*.2;x.strokeStyle='#000';x.stroke();x.fillStyle=color;x.fill()};
+// The star of a favorite, at the bottom left of its cover, where few titles are. On a lying one that turns flat it goes along the edge, and it stays upright.
+function flowStar(x,q){
+  const r=21+12*q.k,edge=8+6*q.k+r;x.save();
+  if(q.box){const p=edge,f=1/(1+p*Math.sin(q.a)/FLOW_FAR);x.translate(q.near+p*Math.cos(q.a)*f,(q.bh/2-edge)*f);x.scale(Math.cos(q.a)*f,f)}else{x.translate(edge-q.w/2,q.h/2-edge+q.turn/90*(q.h-2*edge));x.rotate(-q.turn*Math.PI/180)}
+  if(!q.box||q.a<1.56)drawStar(x,0,0,r,'#ffcf33');x.restore();
+}
 function paintFlow(t=0){
   const s=FLOW.scene,c=$('lookCanvas'),x=c.getContext('2d');if(!s)return;const {n,H,u}=s,V=s.W/u,at=FLOW.at,near=Math.round(at),row=[];
   const text=(v,px,py,size,color,{align='left',max=Infinity,weight=700}={})=>{x.font=`${weight} ${size}px Roboto, Arial, sans-serif`;x.textAlign=align;x.textBaseline='middle';if(x.measureText(v).width>max){while(v&&x.measureText(`${v}…`).width>max)v=v.slice(0,-1);v+='…'}x.fillStyle=color;x.fillText(v,px,py)};
@@ -6264,9 +6282,10 @@ function paintFlow(t=0){
   for(let j=0,px=0;j<row.length;j++){const q=row[j],p=row[j-1];if(p)px+=p.room/2+q.room/2+flowGap(p.k,q.k);q.x=px}
   const a=row.find(q=>q.i===Math.floor(at)),b=row.find(q=>q.i===Math.ceil(at))||a,mid=a?a.x+(b.x-a.x)*(at-Math.floor(at)):0;FLOW.spots=[];row.sort((p,q)=>p.k-q.k);for(const q of row){q.x+=V/2-mid;q.low=580+74*q.k}
   for(const q of row)if(q.a)q.box=flowBox(q);
-  for(const q of row){if(q.x+q.room/2<-10||q.x-q.room/2>V+10)continue;x.save();x.globalAlpha=.36;x.translate(q.x,q.low+3+q.tall/2);x.scale(1,-1);if(q.box)x.drawImage(q.box,-q.room/2,-q.tall/2);else{x.rotate(q.turn*Math.PI/180);x.drawImage(q.card,-q.w/2,-q.h/2,q.w,q.h)}x.restore()}
+  for(const q of row){if(q.x+q.room/2<-10||q.x-q.room/2>V+10)continue;x.save();x.globalAlpha=.36;x.translate(q.x,q.low+3+q.tall/2);x.scale(1,-1);if(q.box)x.drawImage(q.box,-q.room/2,-q.tall/2);else{x.rotate(q.turn*Math.PI/180);x.drawImage(q.card,-q.w/2,-q.h/2,q.w,q.h)}if(s.stars.has(flowIn(q.i,n)))flowStar(x,q);x.restore()}
   for(const q of row){
     const px=-q.w/2,py=-q.h/2;x.save();x.translate(q.x,q.low-q.tall/2);if(q.box)x.drawImage(q.box,-q.room/2,-q.tall/2);else{x.rotate(q.turn*Math.PI/180);x.drawImage(q.card,px,py,q.w,q.h)}FLOW.spots.unshift({i:q.i,x:(q.x-q.room/2)*u,y:(q.low-q.tall)*u,w:q.room*u,h:q.tall*u});if(q.k<1&&!q.box){x.fillStyle=`rgba(0,0,0,${.3*(1-q.k)})`;x.beginPath();x.roundRect(px,py,q.w,q.h,9);x.fill()}
+    if(s.stars.has(flowIn(q.i,n)))flowStar(x,q);
     const g=(t%5)/1.1;if(t&&q.k>.98&&g<1){x.save();x.beginPath();if(q.box){const far=q.tall/2/(1+q.bw*Math.sin(q.a)/FLOW_FAR);x.moveTo(q.near,-q.tall/2);x.lineTo(q.room/2,-far);x.lineTo(q.room/2,far);x.lineTo(q.near,q.tall/2)}else x.roundRect(px,py,q.w,q.h,9);x.clip();const gx=px-160+g*(q.w+320),shine=x.createLinearGradient(gx-50,0,gx+50,30);shine.addColorStop(0,'rgba(255,255,255,0)');shine.addColorStop(.5,'rgba(255,255,255,.3)');shine.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=shine;x.fillRect(px,py,q.w,q.h);x.restore()}x.restore();
   }
   // The game stats, with example numbers: a quiet line above the game in the middle, gone while the row moves.
@@ -6281,7 +6300,7 @@ function paintFlow(t=0){
   if(g){text(g.item.title,48,803,48,'#fff',{max:V-330});text(`${s.sel+1} of ${s.show.total}`,V-48,803,30,'#fff',{align:'right'});text([s.info?.about,s.info?.facts].filter(Boolean).join('  ·  '),48,851,25,bandHigh(s.line),{max:V-96});
     x.font='400 24px Roboto, Arial, sans-serif';const lines=[''];for(const w of (s.info?.text||'').split(/\s+/)){const v=`${lines.at(-1)} ${w}`.trim();if(x.measureText(v).width<=V-130)lines[lines.length-1]=v;else lines.push(w)}lines.slice(0,2).forEach((v,i)=>text(i&&lines.length>2?`${v} …`:v,48,888+i*30,24,'#d5d9e4',{weight:400}))}
   else text('NO GAMES HERE YET',V/2,850,40,'#fff',{align:'center'});
-  x.fillStyle=s.bar;x.fillRect(0,952,V,72);const ink=lookInk(s.bar),star=g&&FAVS.list.includes(`${g.home}/${g.item.key}`),parts=[['red',''],['','PLAY'],['',''],['blue',''],['white','1P'],['','CHANGE SYSTEM'],...(LOOK.now?.more?.stars&&g?[['',''],['orange',''],['',star?'REMOVE FROM FAVORITES':'ADD TO FAVORITES']]:[])];
+  x.fillStyle=s.bar;x.fillRect(0,952,V,72);const ink=lookInk(s.bar),star=g&&FAVS.list.includes(`${g.home}/${g.item.key}`),parts=[['red',''],['','PLAY'],['',''],['blue',''],['white','1P'],['','CHANGE SYSTEM'],...(LOOK.now?.more?.stars&&!LOOK.now.more.kiosk&&g?[['',''],['orange',''],['',star?'REMOVE FROM FAVORITES':'ADD TO FAVORITES']]:[])];
   x.font='700 24px Roboto, Arial, sans-serif';const ws=parts.map(([k,v])=>k?46:x.measureText(v).width+10);let bx=(V-ws.reduce((p,q)=>p+q,0)-12*(parts.length-1))/2;parts.forEach(([k,v],i)=>{if(k)arcadeButton(x,bx,965,46,k);if(v)text(v,bx+ws[i]/2,988,k?16:24,k?'#111':ink==='#ffffff'?ink:'#22252c',{align:'center'});bx+=ws[i]+12});
   x.setTransform(1,0,0,1,0,0);
 }
@@ -6294,7 +6313,7 @@ async function drawFlow(){
   if(key!==FLOW.key||flowIn(FLOW.to,n||1)!==LOOK.sel){FLOW.key=key;FLOW.at=FLOW.to=LOOK.sel;FLOW.speed=0}if(stillLook.matches){FLOW.at=FLOW.to;FLOW.speed=0}
   const want=new Set();if(n)for(const m of [Math.round(FLOW.at),FLOW.to])for(let i=m-flowHalf();i<=m+flowHalf();i++)if(flowRound(n)||i>=0&&i<n)want.add(flowIn(i,n));
   const top=await flowTop(l,folder,show.name),boxes=flowSides()!=='covers',spines=new Map();const [cards,info]=await Promise.all([Promise.all([...want].map(async i=>{const card=await flowCover(games[i]).catch(()=>null)||flowCard(games[i],await lookLogo(games[i]).catch(()=>null),top.row.name,color);if(boxes)spines.set(i,await flowSpine(games[i],card,top.row.name,color).catch(()=>null));return [i,card]})),n?lookSide(games[LOOK.sel],null).catch(()=>null):null]);if(seq!==LOOK.seq||!flowOn())return;
-  const c=$('lookCanvas'),W=1280,H=LOOK.shape==='5:4'?1024:960,old=FLOW.scene;c.width=W;c.height=H;FLOW.scene={W,H,u:H/1024,n,show,top,near:[bandSystems().length>2?bandNear(-1):null,bandNear(1)].map(q=>q&&{...q,name:top.names.get(q.folder)||q.name.toUpperCase()}),base,light,line:light,bar:l?.bar||'#eceef2',picture:flowPicture(l,folder),info,sel:LOOK.sel,game:games[LOOK.sel],cards:new Map(cards),spines:boxes?spines:null,sky:SKIES[l?.flow?.fx]?l.flow.fx:'',float:SKIES[l?.flow?.fx]?'':l?.flow?.fx||'',tone:!!l?.flow?.tone,clear:flowCanvas(1,1),ids:new Set([...want].map(i=>`${games[i].home}/${games[i].item.key}`)),lights:old?.light===light?old.lights:flowLights(light)};
+  const c=$('lookCanvas'),W=1280,H=LOOK.shape==='5:4'?1024:960,old=FLOW.scene;c.width=W;c.height=H;FLOW.scene={W,H,u:H/1024,n,show,top,near:[bandSystems().length>2?bandNear(-1):null,bandNear(1)].map(q=>q&&{...q,name:top.names.get(q.folder)||q.name.toUpperCase()}),base,light,line:light,bar:l?.bar||'#eceef2',picture:flowPicture(l,folder),info,sel:LOOK.sel,game:games[LOOK.sel],cards:new Map(cards),spines:boxes?spines:null,stars:new Set(l?.more?.stars?[...want].filter(i=>FAVS.list.includes(`${games[i].home}/${games[i].item.key}`)):[]),sky:SKIES[l?.flow?.fx]?l.flow.fx:'',float:SKIES[l?.flow?.fx]?'':l?.flow?.fx||'',tone:!!l?.flow?.tone,clear:flowCanvas(1,1),ids:new Set([...want].map(i=>`${games[i].home}/${games[i].item.key}`)),lights:old?.light===light?old.lights:flowLights(light)};
   showOwnCover();paintFlow(flowTime());const x=c.getContext('2d');drawLookCard(x,W,H);
   if(LOOK.demo){const back=flowCanvas(W,H),b=back.getContext('2d');b.scale(H/1024,H/1024);flowBack(b,W*1024/H,FLOW.scene,0);await drawDemo(x,W,H,H/1024,{main:base,high:bandHigh(light)},back,show);if(seq!==LOOK.seq)return}
   c.dataset.card=LOOK.card?'1':'';c.dataset.demo=LOOK.demo?'1':'';c.dataset.first='';c.dataset.band='';c.dataset.drawn=seq;if(!FLOW.frame){FLOW.last=0;FLOW.frame=requestAnimationFrame(moveFlow)}
@@ -8142,7 +8161,7 @@ function setSystemLook(folder,name){const looks={...moreNow().looks};if(name)loo
 const systemLookOptions=folder=>{const now=moreNow().looks?.[folder]||'',mine=LOOK_OWN.test(now);return `<option value="">Same as the rest</option><option value="${mine?now:'own'}"${mine?' selected':' hidden'}>My own picture</option>${LOOK_PACKS.map(([n,p])=>`<option value="${esc(n)}"${now===n?' selected':''}${p.back==='kit'&&!LOOK.kit?' disabled':''}>${esc(n)}</option>`).join('')}`};
 function showMore(){
   const l=LOOK.now,m=moreNow(),systems=lookSystems(),own=systems.filter(x=>m.looks?.[x.folder]),mine=m.looks?.[lookFolder()];
-  $('lookAttract').value=String(m.attract||0);$('lookAttractMove').checked=!!m.move;$('lookAttractMove').disabled=!l||!m.attract;$('attractNote').textContent=`Shows your games one by one when nobody plays.${!m.move||flowOn()?'':!l||!floatOf(l)?' No background animation is on: choose an effect above.':' The animation keeps the cabinet busy the whole time.'}`;$('lookRecent').checked=!!m.recent;$('lookStars').checked=!!m.stars;$('lookSettings').checked=!!m.settings;showStats(l,m);for(const id of ['lookAttract','lookRecent','lookStars','lookSettings'])$(id).disabled=!l;$('attractBtn').disabled=!l||!m.attract;for(const p of $('lookBox').querySelectorAll('.look-first'))p.classList.toggle('hidden',!!l);
+  $('lookAttract').value=String(m.attract||0);$('lookAttractMove').checked=!!m.move;$('lookAttractMove').disabled=!l||!m.attract;$('attractNote').textContent=`Shows your games one by one when nobody plays.${!m.move||flowOn()?'':!l||!floatOf(l)?' No background animation is on: choose an effect above.':' The animation keeps the cabinet busy the whole time.'}`;$('lookRecent').checked=!!m.recent;$('lookStars').checked=!!m.stars;$('lookSettings').checked=!!m.settings;showKiosk(l,m);showStats(l,m);for(const id of ['lookAttract','lookRecent'])$(id).disabled=!l;for(const id of ['lookStars','lookSettings'])$(id).disabled=!l||!!m.kiosk;$('attractBtn').disabled=!l||!m.attract;for(const p of $('lookBox').querySelectorAll('.look-first'))p.classList.toggle('hidden',!!l);
   $('looksClearBtn').classList.toggle('hidden',!l||!own.length);$('lookOwnNote').classList.toggle('hidden',!mine);$('lookOwnNote').textContent=mine?`This menu has its own look: ${LOOK_OWN.test(mine)?'your own picture':mine}. Change it under Systems.`:'';
 }
 function showStats(l,m){
@@ -8154,6 +8173,7 @@ function showStats(l,m){
 $('lookStats').addEventListener('change',e=>{const k=e.target.dataset.stat,was=moreNow().stats||[],stats=e.target.checked?[...was,k]:was.filter(x=>x!==k);if(!was.length&&stats.length&&!flowOn())LOOK.side=true;setMore({stats})});
 $('statsZeroBtn').addEventListener('click',()=>setMore({from:Date.now().toString(36)}));
 $('lookAttract').innerHTML=ATTRACT.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+$('kioskBtn').addEventListener('click',()=>{if(LOOK.now)setMore({kiosk:!LOOK.now.more?.kiosk})});
 $('lookAttract').addEventListener('change',e=>setMore({attract:+e.target.value}));$('lookAttractMove').addEventListener('change',e=>setMore({move:e.target.checked}));$('lookRecent').addEventListener('change',e=>setMore({recent:e.target.checked}));$('lookStars').addEventListener('change',e=>setMore({stars:e.target.checked}));$('lookSettings').addEventListener('change',e=>setMore({settings:e.target.checked}));
 // The band with the systems along the top: made in step 5, Systems. pics: pictures of the user's that are not on the stick yet, by their name; fonts the same. kind: what the next chosen file is for, the logo or the icon.
 const BAND={kind:'logo',open:'',shut:'',pics:new Map(),fonts:new Map(),faces:new Map(),images:new Map(),next:0,step:0,born:-1e9,key:'',folder:''};
@@ -8430,7 +8450,7 @@ function renderSummary(){
   for(const [k,l] of TABS.slice(1)){const mine=cons.filter(f=>CONSOLE_SYS[f.sys].tab===k);if(!mine.length)continue;const size=mine.reduce((t,f)=>t+f.size,0),onlineN=mine.filter(f=>f.online).length;total+=size;rows.push([`${l}: ${mine.length} game${mine.length===1?'':'s'}${onlineN?` (${onlineN} online)`:''}`,formatBytes(size)])}
   const free=USBINFO.free,nl=ARRANGE.custom.size,np=ARRANGE.controls.size,ng=genesisChanged().size,na=arcadeEmuChanged().size,ne=ng+na,emus=[ng&&`${ng} Genesis game${ng===1?'':'s'}`,na&&`${na} arcade game${na===1?'':'s'}`].filter(Boolean).join(' and '),moved=[...(SYSORDER.dirty?['the systems']:[]),...(sonicWaits()?[SYSORDER.hide?'Sonic Arcade hidden':'Sonic Arcade shown again']:[]),...(ne?[`the emulator of ${emus}`]:[]),...(nl?[`${nl} logo${nl===1?'':'s'}`]:[]),...(np?[`${np} control picture${np===1?'':'s'}`]:[]),...(layoutWaits()?[`${LAYOUT.on}-inch button order`]:[]),...(buttonsWait()?[BUTTONS.stored===buttonsWay()?buttonsNews():BUTTONS.on==='kit'?'the old buttons in a game':'the new buttons in a game']:[]),...changedMenus(),...(ARRANGE.team?.dirty?['the games']:[]),...(lookWaits()?[lookDirty()?'the look':'the look (a small update for the cabinet)']:[]),...(sideWaits()?[`side panel info for ${SIDE.fresh.size} game${SIDE.fresh.size===1?'':'s'}`]:[]),...(coversWait()?[`${COVERS.fresh.size} cover${COVERS.fresh.size===1?'':'s'}`]:[]),...(spinesWait()?[`${SPINES.fresh.size} spine${SPINES.fresh.size===1?'':'s'}`]:[]),...(homebrewWaits()?[`pictures for ${homebrewWaits()} homebrew game${homebrewWaits()===1?'':'s'}`]:[]),...[...ARRANGE.folders.values()].filter(f=>f.dirty).map(f=>orderLabel(f.folder))];
   const picturesOnly=cabMode()&&!ARRANGE.team?.dirty&&!scOrders().length,freed=[...REMOVE.values()].reduce((t,x)=>t+x.size,0),out=REMOVE.size?`<tr class="out"><td>Remove: ${REMOVE.size} game${REMOVE.size===1?'':'s'} from the USB</td><td>frees ${esc(formatBytes(freed))}</td></tr>`:'';
-  if(!rows.length&&(moved.length||out)){$('writeSummary').innerHTML=out+(moved.length?`<tr><td>${ne&&moved.length===1?`Emulator: ${emus}`:buttonsWait()&&moved.length===1?BUTTONS.stored===buttonsWay()?BUTTONS.fresh?'Arcade buttons: a small fix':'Arcade games start fresh each time':BUTTONS.on==='kit'?'Buttons in a game: old (hold 1P for the menu)':'Buttons in a game: 1P + red for the menu':lookWaits()&&moved.length===1?`Menu look: ${esc($('lookState').textContent.split(' · ')[0])}`:`${picturesOnly||(coversWait()||spinesWait())&&moved.length===1?'Pictures':'Menu order'}: ${esc(moved.join(', '))}`}</td><td>${picturesOnly?'only pictures change':buttonsWait()&&moved.length===1?BUTTONS.stored===buttonsWay()?'only settings change':'only button settings and hints change':lookWaits()&&moved.length===1?!lookDirty()?'a small update for the cabinet, the look stays':LOOK.now&&(SOUND_KEYS.some(k=>SOUND.own[k])||!lookSame(LOOK.saved?.sound,LOOK.now.sound))?'only how the menu looks and sounds changes':'only how the menu looks changes':'only the menu lists and pictures change'}</td></tr>`:'');$('writeBtn').disabled=ARCADE.busy||SCAN.running;showCable();return}
+  if(!rows.length&&(moved.length||out)){$('writeSummary').innerHTML=out+(moved.length?`<tr><td>${ne&&moved.length===1?`Emulator: ${emus}`:buttonsWait()&&moved.length===1?!buttonsOld()?`Kiosk mode: ${kioskOn()?'on':'off'}`:BUTTONS.stored===buttonsWay()?BUTTONS.fresh?'Arcade buttons: a small fix':'Arcade games start fresh each time':BUTTONS.on==='kit'?'Buttons in a game: old (hold 1P for the menu)':'Buttons in a game: 1P + red for the menu':lookWaits()&&moved.length===1?`Menu look: ${esc($('lookState').textContent.split(' · ')[0])}`:`${picturesOnly||(coversWait()||spinesWait())&&moved.length===1?'Pictures':'Menu order'}: ${esc(moved.join(', '))}`}</td><td>${picturesOnly?'only pictures change':buttonsWait()&&moved.length===1?BUTTONS.stored===buttonsWay()?'only settings change':'only button settings and hints change':lookWaits()&&moved.length===1?!lookDirty()?'a small update for the cabinet, the look stays':LOOK.now&&(SOUND_KEYS.some(k=>SOUND.own[k])||!lookSame(LOOK.saved?.sound,LOOK.now.sound))?'only how the menu looks and sounds changes':'only how the menu looks changes':'only the menu lists and pictures change'}</td></tr>`:'');$('writeBtn').disabled=ARCADE.busy||SCAN.running;showCable();return}
   if(moved.length)rows.push([lookWaits()&&moved.length===1?`Menu look: ${$('lookState').textContent.split(' · ')[0]}`:`${picturesOnly||(coversWait()||spinesWait())&&moved.length===1?'Pictures':'Menu order'}: ${moved.join(', ')}`,'']);
   $('writeSummary').innerHTML=rows.length?out+rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')+`<tr class="total"><td>Total</td><td>${esc(formatBytes(total))}</td></tr><tr><td class="muted">Free on the USB</td><td>${free==null?'unknown':`${esc(formatBytes(free))} now · about ${esc(formatBytes(Math.max(0,free+freed-total-extra)))} after${total+extra>free+freed?' — <span class="bad">not enough space</span>':''}`}</td></tr>`:'<tr><td class="muted">Pick games in step 3. Games already on the USB are skipped.</td><td></td></tr>';
   $('writeBtn').disabled=!rows.length||ARCADE.busy||SCAN.running;showCable();
@@ -8617,7 +8637,7 @@ async function spinesMissing(root){
   for(const st of ARRANGE.folders.values())if(THUMB_REPOS[st.folder]||FOLDER_LABEL[st.folder])for(const item of st.items.values())if(await usbHas(root,['ROMs',st.folder,item.file])&&!await mediaFind(root,st.folder,basename(item.file),'boxSpine'))return true;
   return false;
 }
-const cableWaits=()=>lookWaits()||sideWaits()||coversWait()||spinesWait();
+const cableWaits=()=>lockWaits()||lookWaits()||sideWaits()||coversWait()||spinesWait();
 const CABLE_SAYS={none:'adb was not found on this computer.',nodevice:'No cabinet found. Connect it to this computer with a USB cable.',unauthorized:'The cabinet has not allowed this computer yet.',offline:'The cabinet does not answer. Unplug the cable and plug it in again.',nostick:'Something answers, but it has no stick with the Pegasus menu in it.',ready:'Cabinet found.'};
 function showCable(){
   const on=!!arcadeUsb()?.cable;$('writeWord').textContent=on?'Write to cabinet':'Write to USB';$('cableOnly').classList.toggle('hidden',!on);if(on){$('writeBtn').disabled=!cableWaits()||ARCADE.busy||SCAN.running;}for(const id of ['checkBtn','backupBtn','restoreSavesBtn'])$(id).disabled=on;
@@ -8650,6 +8670,7 @@ async function writeCable(){
     if(COPY.pictures.size){parts.push(picturesText());problem=true}
     // The user's own menus name the pictures that are there, as they are on the stick: what was changed in step 4 waits.
     if(pictures)for(const m of [FAVS,...MENUS.list])if(m.at&&m.saved.length)part(await writeFavorites(root,m.saved,m.key,m));
+    if(lockWaits()){writeProgress(90,'Kiosk mode');const on=kioskOn();try{BUTTONS.lock=(await cableAsk('kiosk',{stick:root.stick,on})).kiosk;parts.push(lockText(on))}catch(e){parts.push(`The RetroArch menu could not be ${on?'locked':'unlocked'}: ${errorText(e)}`);problem=true}}
     if(lookWaits())part(await writeLook(root));
     await writeKnown(root).catch(e=>console.warn('Players and ratings',e));
     writeProgress(100,'Starting the menu again');const again=(await cableAsk('restart',{stick:root.stick})).restarted;

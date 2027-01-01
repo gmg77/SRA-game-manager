@@ -176,16 +176,16 @@ class Handler(SimpleHTTPRequestHandler):
             data = self.read_json()
             if data is None:
                 return
-            entries, way = data.get("entries"), data.get("way")
+            entries, way, kiosk = data.get("entries"), data.get("way"), data.get("kiosk", False)
             if not isinstance(entries, list) or len(entries) > 2000 or not all(isinstance(e, dict) for e in entries) \
-                    or way not in ("ours19", "ours17", "kit"):
+                    or way not in ("ours19", "ours17", "kit") or not isinstance(kiosk, bool):
                 return self.send_error(400)
             # The same search as /usb/match: only a stick that looks exactly like the page's, and only one with kit 1.3 or newer.
             found = match_usb(entries)
             if not found or found["buttons"] is None:
                 return self.send_json({"ok": False, "error": "This stick could not be found again. Choose it once more in step 1."})
             try:
-                write_buttons(found["root"], way)
+                write_buttons(found["root"], way, kiosk)
             except OSError as e:
                 return self.send_json({"ok": False, "error": str(e.strerror or e)})
             return self.send_json({"ok": True})
@@ -286,11 +286,16 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             if what == "status":
                 return self.send_json({"ok": True, **adb_status()})
-            if what not in ("tree", "read", "remove", "restart") or not isinstance(stick, str) \
+            if what not in ("tree", "read", "remove", "restart", "buttons", "kiosk") or not isinstance(stick, str) \
                     or what in ("read", "remove") and not adb_path(path):
                 return self.send_error(400)
             if what == "tree":
                 return self.send_json({"ok": True, "files": adb_tree(stick)})
+            if what in ("buttons", "kiosk"):
+                if what == "kiosk" and not isinstance(data.get("on"), bool):
+                    return self.send_error(400)
+                way, kiosk = adb_kiosk(stick, data["on"] if what == "kiosk" else None)
+                return self.send_json({"ok": True, "buttons": way, "kiosk": kiosk})
             if what == "restart":
                 return self.send_json({"ok": True, "restarted": adb_restart(stick)})
             if what == "remove":
@@ -895,7 +900,8 @@ def match_usb(entries):
     if len(found) != 1:
         return None
     f = found[0]
-    return {"root": f["root"], "free": f["free"], "total": f["total"], "fs": volume_fs(f["root"]), "kitCfg": kit_cfg_size(f["root"]), "buttons": buttons_on(f["root"]),
+    way, kiosk = buttons_and_kiosk(f["root"])
+    return {"root": f["root"], "free": f["free"], "total": f["total"], "fs": volume_fs(f["root"]), "kitCfg": kit_cfg_size(f["root"]), "buttons": way, "kiosk": kiosk,
             "arcadeFresh": arcade_fresh(f["root"]), "arcadeKeys": arcade_keys(f["root"])}
 
 
@@ -1059,6 +1065,42 @@ def adb_remove(stick, path):
         ADB["dirs"].clear()
 
 
+def adb_kiosk(stick, on=None):
+    """The buttons' way and whether kiosk mode is on. on: switches it, in RetroArch's settings of every emulator. Only its own lines change, in a copy here
+    that is checked first."""
+    with ADB_LOCK, tempfile.TemporaryDirectory(prefix="sra-adb-") as here:
+        root = adb_root(stick)
+        os.makedirs(os.path.join(here, "cabinet-kit"))
+        try:
+            kit = adb_read(stick, "cabinet-kit/kit.txt")
+        except AdbError:
+            return None, False
+        with open(os.path.join(here, "cabinet-kit", "kit.txt"), "wb") as f:
+            f.write(kit)
+        for parts in BUTTON_DIRS:
+            up = "/".join(parts[:-1])
+            if "yes" in adb_shell(f"[ -d {root}/{up} ] && echo yes")[1]:
+                os.makedirs(os.path.join(here, *parts[:-1]), exist_ok=True)
+                adb_run("pull", f"{root}/{up}/{parts[-1]}", os.path.join(here, *parts), serial=ADB["serial"], timeout=60)
+        way, kiosk = buttons_and_kiosk(here)
+        if on is None or way is None or kiosk == on:
+            return way, kiosk
+        if way == "none":
+            raise AdbError("The buttons in a game are not set by this manager yet. Write to the stick once in this computer, then it works over the cable too.")
+        changed = []
+        for path in button_files(here):
+            before = read_cfg(path)
+            set_lines(path, {k: v for k, v in button_lines(way, on).items() if k in ("input_menu_toggle_gamepad_combo", "input_menu_toggle_btn")})
+            if read_cfg(path) != before:
+                changed.append(path)
+        if buttons_and_kiosk(here) != (way, on):
+            raise AdbError("The settings of RetroArch on the stick are not as expected, so nothing was changed in them.")
+        for path in changed:
+            with open(path, "rb") as f:
+                adb_write(stick, os.path.relpath(path, here).replace(os.sep, "/"), f.read())
+        return way, on
+
+
 def adb_restart(stick):
     """Starts the menu again so that it shows what was written. Not while something else, such as a game, is in front: then False."""
     with ADB_LOCK:
@@ -1107,7 +1149,11 @@ NO_SNAPSHOT_GAMES = {"fbneo": {"mushisam", "mushisama", "mushisamb"}}
 BUTTON_DIRS = (("cabinet-kit", "config"), ("Android", "data", "com.retroarch", "files", "config"))
 
 
-def button_lines(way):
+# Kiosk mode, for kids: nothing opens RetroArch's menu in a game. 201 and 202 are no buttons of the cabinet, and still tell which size it is.
+KIOSK_BUTTON = {"ours19": "201", "ours17": "202", "kit": "nul"}
+
+
+def button_lines(way, kiosk=False):
     """The settings of one way: "kit" (hold 1P for the menu), or "ours19" / "ours17" (1P + red for the menu, no second press to quit).
     1P is button 108. Red is 99 on the 19-inch cabinet and 96 on the 17-inch one. 1P is also the coin and start button: RetroArch turns those off
     while it is held for the menu, and the kit's 5 frames are too short for a coin. After 30 frames a tap still counts (tested with Galaga)."""
@@ -1115,13 +1161,16 @@ def button_lines(way):
         values = ("7", "nul", "nul", "true")
     else:
         values = ("0", "108", {"ours19": "99", "ours17": "96"}[way], "false")
+    if kiosk:
+        # The button that is held for it stays as it is: leaving a game works as before.
+        values = ("0", values[1], KIOSK_BUTTON[way], values[3])
     keys = ("input_menu_toggle_gamepad_combo", "input_enable_hotkey_btn", "input_menu_toggle_btn", "quit_press_twice")
     return {**dict(zip(keys, values)), "notification_show_config_override_load": "false", **({} if way == "kit" else {BUTTON_DELAY: "30"})}
 
 
-def file_lines(path, way):
+def file_lines(path, way, kiosk=False):
     """The settings of one way for one emulator's file."""
-    lines = button_lines(way)
+    lines = button_lines(way, kiosk)
     if os.path.basename(path)[:-4] in ARCADE_CORES:
         lines.update([ARCADE_FRESH])
         if way != "kit":
@@ -1197,18 +1246,24 @@ def cfg_key(line):
 
 def buttons_on(root):
     """The way every emulator on this stick is set to, "none" when they are not set (all the same), or None: no kit 1.3 or newer here."""
+    return buttons_and_kiosk(root)[0]
+
+
+def buttons_and_kiosk(root):
+    """The same, and whether kiosk mode is on."""
     try:
         with open(os.path.join(root, "cabinet-kit", "kit.txt"), encoding="utf-8", errors="replace") as f:
             version = re.match(r"\d+", f.read(64).strip())
         if not version or int(version[0]) < KIT_13:
-            return None
+            return None, False
         files = [(p, {cfg_key(x): x.split("=", 1)[1].strip().strip('"') for x in read_cfg(p) if cfg_key(x)}) for p in button_files(root)]
     except OSError:
-        return None
-    for way in ("ours19", "ours17", "kit"):
-        if all(have.get(k) == v for p, have in files for k, v in file_lines(p, way).items() if k != ARCADE_FRESH[0]):
-            return way
-    return "none"
+        return None, False
+    for kiosk in (False, True):
+        for way in ("ours19", "ours17", "kit"):
+            if all(have.get(k) == v for p, have in files for k, v in file_lines(p, way, kiosk).items() if k != ARCADE_FRESH[0]):
+                return way, kiosk
+    return "none", False
 
 
 def arcade_fresh(root):
@@ -1244,13 +1299,13 @@ def set_lines(path, want, drop=()):
     write_whole(path, text.encode("utf-8", "surrogateescape"))
 
 
-def write_buttons(root, way):
+def write_buttons(root, way, kiosk=False):
     """Set every emulator to this way. Other lines in a file stay. Each file is complete or not changed."""
     for path in button_files(root):
-        set_lines(path, file_lines(path, way), (BUTTON_DELAY, *ARCADE_COIN))
+        set_lines(path, file_lines(path, way, kiosk), (BUTTON_DELAY, *ARCADE_COIN))
     for path, want in option_files(root):
         set_lines(path, want)
-    if buttons_on(root) != way or not arcade_fresh(root) or not arcade_keys(root):
+    if buttons_and_kiosk(root) != (way, kiosk) or not arcade_fresh(root) or not arcade_keys(root):
         raise OSError("the settings read back differently")
 
 

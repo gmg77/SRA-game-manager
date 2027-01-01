@@ -227,6 +227,21 @@ class MenuLookTest(unittest.TestCase):
         away = self.menu[self.menu.index("onAwayChanged: {"):]
         self.assertIn("startDown = false;\n            blueDown = false;\n            closeSettings();", away[:400])
 
+    def test_a_favorite_has_a_star_on_its_cover_in_the_cover_flow(self):
+        flow = self.menu[self.menu.index("id: flowRow"):]
+        star = flow[flow.index("// The star of a favorite, at the bottom left"):flow.index("sourceComponent: goldStar")]
+        # On the cover and on its mirror image, and made once for each place: while the row moves it is only shown or hidden.
+        self.assertIn("active: root.starring\n", star)
+        self.assertIn("opacity: root.starred(spot.game) ? 1 : 0\n", star)
+        self.assertEqual(flow.count("id: goldStar"), 1)
+
+    def test_kiosk_mode_locks_the_settings_menu_and_the_stars(self):
+        keys = self.menu[self.menu.index("Keys.onPressed: {"):]
+        self.assertRegex(keys, r"if \(settings && !kiosk && [^{]*\{\s+openSettings\(\);")
+        self.assertRegex(keys, r"else if \(starring && !kiosk && [^{]*\{[^}]*toggleStar\(\);")
+        # No other place opens the one or changes the other.
+        self.assertEqual((self.menu.count(" openSettings();"), self.menu.count(" toggleStar();")), (1, 1))
+
 
 if __name__ == "__main__":
     unittest.main()
