@@ -1,7 +1,7 @@
-"""Makes manager/data/launchbox.json.xz, the ready-made list of game info and logos: python tools/make_launchbox.py [Metadata.zip]
+"""Makes manager/data/launchbox.json.xz, the ready-made list of game info, logos and covers: python tools/make_launchbox.py [Metadata.zip]
 
 The LaunchBox Games Database cannot be asked for one game: it is one file of about 112 MB with everything in it. Only the person who makes a
-release needs that file, for this script. The list of about 5 MB comes with the manager. Without a file name the script downloads the newest
+release needs that file, for this script. The list of about 6 MB comes with the manager. Without a file name the script downloads the newest
 one to a temporary folder and deletes it afterwards. Run it before a release and commit the list.
 """
 import json
@@ -22,6 +22,9 @@ SYSTEMS = {"arcade": "Arcade", "megadrive": "Sega Genesis", "sega32x": "Sega 32X
            "gamegear": "Sega Game Gear", "snes": "Super Nintendo Entertainment System", "gba": "Nintendo Game Boy Advance",
            "nes": "Nintendo Entertainment System", "gb": "Nintendo Game Boy", "gbc": "Nintendo Game Boy Color",
            "atari2600": "Atari 2600", "pce": "NEC TurboGrafx-16", "psx": "Sony Playstation", "dreamcast": "Sega Dreamcast"}
+# Pictures that can be a game's cover, for the systems that can have one in the cover flow. An arcade game's flyers go first, a box elsewhere.
+COVERS = {"Box - Front": "b", "Box - Front - Reconstructed": "r", "Fanart - Box - Front": "f", "Advertisement Flyer - Front": "a"}
+NO_COVERS = {"pce", "psx", "dreamcast"}
 
 
 def short_text(text, limit=600):
@@ -59,9 +62,10 @@ def zip_records(z, name):
 
 def make_index(z):
     """What this manager uses of LaunchBox's file, by system: names (title_key -> number of the game), games, and for arcade the
-    set names. A game is {n name, y year, d developer, g genres, p players, o description, r rating 0-5, v votes, l logos [region, file]}."""
+    set names. A game is {n name, y year, d developer, g genres, p players, o description, r rating 0-5, v votes, l logos [region, file],
+    c covers [kind, region, file], kind as in COVERS}."""
     wanted = {v: k for k, v in SYSTEMS.items()}
-    games, logos, main, other = {}, {}, {}, {}
+    games, logos, covers, main, other = {}, {}, {}, {}, {}
     for tag, el in zip_records(z, "Metadata.xml"):
         def text(key):
             return (el.findtext(key) or "").strip()
@@ -77,11 +81,15 @@ def make_index(z):
             other.setdefault((games[i][0], title_key(text("AlternateName"))), []).append(i)
         elif tag == "GameImage" and i in games and text("Type") == "Clear Logo":
             logos.setdefault(i, []).append([text("Region"), text("FileName")])
+        elif tag == "GameImage" and i in games and text("Type") in COVERS and games[i][0] not in NO_COVERS:
+            covers.setdefault(i, []).append([COVERS[text("Type")], text("Region"), text("FileName")])
     systems = {k: {"names": {}, "games": []} for k in SYSTEMS}
     place = {}
     for i, (system, game) in games.items():
         if i in logos:
             game["l"] = logos[i][:12]
+        if i in covers:
+            game["c"] = sorted(covers[i], key=lambda c: ("abrf" if system == "arcade" else "brfa").index(c[0]))[:12]
         place[i] = len(systems[system]["games"])
         systems[system]["games"].append(game)
     # Some games are listed twice: the one most people rated is used. A game's own name goes before another game's second name.
@@ -90,9 +98,10 @@ def make_index(z):
             if key and key not in systems[system]["names"]:
                 best = max(ids, key=lambda i: (games[i][1].get("v", 0), "l" in games[i][1], "o" in games[i][1]))
                 systems[system]["names"][key] = place[best]
-                twin = next((games[i][1]["l"] for i in ids if "l" in games[i][1]), None)
-                if found is main and twin and "l" not in games[best][1]:
-                    games[best][1]["l"] = twin
+                for pictures in "lc":
+                    twin = next((games[i][1][pictures] for i in ids if pictures in games[i][1]), None)
+                    if found is main and twin and pictures not in games[best][1]:
+                        games[best][1][pictures] = twin
     arcade, sets = systems["arcade"], {}
     for file, name_key in (("Files.xml", "GameName"), ("Mame.xml", "Name")):
         if file not in z.namelist():

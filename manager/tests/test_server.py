@@ -592,7 +592,13 @@ def launchbox_zip(games=None):
         record("GameAlternateName", AlternateName="Good Game", DatabaseID=1),
         record("GameImage", DatabaseID=1, FileName="aaaaaaaa-usa.png", Type="Clear Logo", Region="North America"),
         record("GameImage", DatabaseID=1, FileName="bbbbbbbb-eur.png", Type="Clear Logo", Region="Europe"),
-        record("GameImage", DatabaseID=1, FileName="cccccccc-box.jpg", Type="Box - Front"),
+        record("GameImage", DatabaseID=1, FileName="ffffffff-fan.jpg", Type="Fanart - Box - Front", Region="Europe"),
+        record("GameImage", DatabaseID=1, FileName="cccccccc-box.jpg", Type="Box - Front", Region="North America"),
+        record("GameImage", DatabaseID=1, FileName="eeeeeeee-box.jpeg", Type="Box - Front", Region="Europe"),
+        record("GameImage", DatabaseID=1, FileName="../evil-box.jpg", Type="Box - Front", Region="Europe"),
+        record("GameImage", DatabaseID=1, FileName="99999999-back.jpg", Type="Box - Back", Region="Europe"),
+        record("GameImage", DatabaseID=2, FileName="77777777-box.jpg", Type="Box - Front"),
+        record("GameImage", DatabaseID=2, FileName="88888888-fly.jpg", Type="Advertisement Flyer - Front", Region="Japan"),
         record("GameImage", DatabaseID=1, FileName="../../evil.png", Type="Clear Logo", Region="Europe"),
         record("GameImage", DatabaseID=2, FileName="dddddddd-arc.png", Type="Clear Logo")]
     out = io.BytesIO()
@@ -663,6 +669,21 @@ class LaunchBoxTest(Running):
         self.assertEqual((games["2"]["v"], games["2"]["l"], games["2"]["o"]), (50, ["dddddddd-arc.png"], "The one people rated."))
         self.assertEqual(games["3"], games["2"])
         self.assertEqual(games["6"], games["2"])
+
+    def test_covers_come_only_when_asked_for(self):
+        self.make()
+        ask = [{"id": "a", "system": "megadrive", "titles": ["Good Game, The - Second Try (Europe)"]}, {"id": "b", "system": "arcade", "titles": ["ggame"]},
+               {"id": "c", "system": "gb", "titles": ["Pocket and Color"]}]
+        plain = json.loads(self.post("/launchbox/find", {"games": ask})[1])["games"]
+        self.assertFalse(any("c" in g for g in plain.values()))
+        # Twice: the list in memory stays whole.
+        for _ in range(2):
+            games = json.loads(self.post("/launchbox/find", {"games": [{**g, "covers": True} for g in ask]})[1])["games"]
+            self.assertEqual(games["a"]["c"], [["b", "Europe", "eeeeeeee-box.jpeg"], ["b", "North America", "cccccccc-box.jpg"], ["f", "Europe", "ffffffff-fan.jpg"]])
+            # Of the twin that fewer people rated; the flyer goes before the box.
+            self.assertEqual(games["b"]["c"], [["a", "Japan", "88888888-fly.jpg"], ["b", "", "77777777-box.jpg"]])
+            self.assertEqual(games["c"]["c"], [])
+        self.assertEqual({k: {**g, "c": 0} for k, g in games.items()}, {k: {**g, "c": 0} for k, g in plain.items()})
 
     def test_a_date_in_a_title_is_no_list_of_names(self):
         self.make()

@@ -65,10 +65,10 @@ PICTURE_REPOS = THUMBS_REPOS | {"FBNeo_-_Arcade_Games"}
 PICTURES_PATH = re.compile(r"/pictures/(snaps|boxes)/([\w-]+)/([\w%.!~*'()-]{1,600}\.png)")
 PICTURES_NAMES = re.compile(r"/picture-names/(snaps|boxes)/([\w-]+)")
 THUMBS_NAMES_AGE = 30 * 24 * 3600
-# Third logo source, and game info: a list made from the LaunchBox Games Database by tools/make_launchbox.py. It comes with the manager;
-# only the logos themselves are fetched, one at a time.
+# Third logo source, second source of covers, and game info: a list made from the LaunchBox Games Database by tools/make_launchbox.py. It comes with the manager;
+# only the pictures themselves are fetched, one at a time.
 LAUNCHBOX_IMAGES = "https://images.launchbox-app.com"
-LAUNCHBOX_LOGO = re.compile(r"/launchbox/logo/([\w-]{8,100}\.(?:png|jpg))")
+LAUNCHBOX_LOGO = re.compile(r"/launchbox/logo/([\w-]{8,100}\.(?:png|jpe?g))")
 LAUNCHBOX_FILE = os.path.join(DATA, "launchbox.json.xz")
 LAUNCHBOX_VERSION = 2
 # Ratings by fewer people do not count (LB_VOTES in the page).
@@ -665,7 +665,8 @@ REGIONS = {"usa": ("North America", "United States"), "world": ("World", ""), "e
 
 
 def launchbox_find(games):
-    """Info for the page's games: {id, system, titles}. Titles are tried in order; for arcade a title can be a set name."""
+    """Info for the page's games: {id, system, titles, covers}. Titles are tried in order; for arcade a title can be a set name. With covers
+    the answer has c: [kind, region, file] for each picture that can be the game's cover, its own region first within a kind."""
     index = launchbox_list()
     if not index:
         return {"ready": False, "games": {}}
@@ -679,6 +680,11 @@ def launchbox_find(games):
             game = dict(data["games"][at])
             regions = [r for t in g["titles"] for r in REGIONS if re.search(rf"\([^)]*\b{r}\b", t, re.I)] + ["usa", "world", "europe"]
             wanted = [name for r in regions for name in REGIONS[r]]
+            covers = game.pop("c", [])
+            if g.get("covers"):
+                kinds = list(dict.fromkeys(c[0] for c in covers))
+                covers = sorted(covers, key=lambda c: (kinds.index(c[0]), wanted.index(c[1]) if c[1] in wanted else len(wanted)))
+                game["c"] = [c for c in covers if LAUNCHBOX_LOGO.fullmatch(f"/launchbox/logo/{c[2]}")]
             logos = sorted(game.pop("l", []), key=lambda x: wanted.index(x[0]) if x[0] in wanted else len(wanted))
             files = [f for _, f in logos if LAUNCHBOX_LOGO.fullmatch(f"/launchbox/logo/{f}")]
             if files:
