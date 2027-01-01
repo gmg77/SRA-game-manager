@@ -431,11 +431,11 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
             <div class="look-panel" data-part="look" data-flow-only hidden><section class="lk"><h3 class="order-sub">Games at the sides</h3>
               <div id="flowSides" class="row-line" role="group" aria-label="Games at the sides"><button class="btn small" type="button" data-sides="covers">Covers</button><button class="btn small" type="button" data-sides="turned">Turned</button><button class="btn small" type="button" data-sides="spines">Spines</button></div>
               <p id="flowSidesNote" class="muted small" style="margin:10px 0 0"></p>
-              <div id="spineTools" style="margin-top:12px"><div class="row-line"><button id="spinesBtn" class="btn small" type="button" title="From the LaunchBox Games Database. Games that have a real spine keep it.">Find real spines</button><button id="spinesClearBtn" class="btn small ghost hidden" type="button">Don't add them</button></div>
-              <p id="spinesStatus" class="muted small" role="status"></p></div></section>
+              <div id="spineTools" style="margin-top:12px"><button id="spineArtBtn" class="btn small" type="button"></button>
+              <p id="spineArtNote" class="muted small" style="margin:10px 0 0"></p></div></section>
               <section class="lk"><h3 class="order-sub">Covers</h3>
-              <div class="row-line"><button id="coversBtn" class="btn small" type="button" title="From libretro-thumbnails. Games that have a cover keep it.">Find covers</button><button id="coversClearBtn" class="btn small ghost hidden" type="button">Don't add them</button></div>
-              <p id="coversStatus" class="muted small" role="status"></p></section>
+              <div class="row-line"><button id="coversBtn" class="btn small" type="button" title="Covers from libretro-thumbnails and LaunchBox, spines from LaunchBox. Games that have one keep it.">Find covers</button><button id="coversClearBtn" class="btn small ghost hidden" type="button">Don't add them</button></div>
+              <p id="coversStatus" class="muted small" role="status"></p><p id="spinesStatus" class="muted small" role="status"></p></section>
               <section class="lk"><h3 class="order-sub">Cover of one game</h3>
               <select id="coverGame" class="sel" aria-label="Game" style="width:100%"></select>
               <div class="row-line" style="margin-top:10px"><button id="coverMoreBtn" class="btn small" type="button" aria-pressed="false" title="From libretro-thumbnails and LaunchBox">Other covers</button><button id="coverOwnBtn" class="btn small" type="button">My own picture…</button><button id="coverUndoBtn" class="btn small ghost hidden" type="button">Undo</button></div><input id="coverFile" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" aria-label="Cover picture">
@@ -458,7 +458,7 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
                 <p id="motionStill" class="muted tiny hidden">The preview stands still because animations are turned off in Windows.</p></section>
               <section class="lk"><div class="lk-head"><h3 class="order-sub">Intro video</h3><button id="introBtn" class="btn small" type="button">Choose video…</button></div><label class="check"><input id="lookIntro" type="checkbox"> Play at start</label></section>
               <section class="lk"><div class="lk-head"><h3 class="order-sub">Attract mode</h3><div class="row-line"><select id="lookAttract" class="sel" aria-label="Attract mode"></select><button id="attractBtn" class="btn small" type="button" aria-pressed="false">Preview</button></div></div>
-                <label class="check" data-grid-only><input id="lookAttractMove" type="checkbox"> Keep the background animation playing</label><p id="attractNote" class="muted tiny"></p></section>
+                <label class="check" data-grid-only="gone"><input id="lookAttractMove" type="checkbox"> Keep the background animation playing</label><p id="attractNote" class="muted tiny"></p></section>
             </div>
             <div class="look-panel hidden" data-part="extras">
               <p class="look-first muted small hidden" style="margin:0">The default look has no extras. Click a theme pack under Theme first.</p>
@@ -873,8 +873,9 @@ for(const r of document.querySelectorAll('input[name=setup]'))r.addEventListener
   if(ARCADE.busy)return setKind();STICK.path=r.value;setKind();
   if(arcadeUsb())await usbChanged();else{await refreshArcadeEmus();renderAll()}
 });
-const mediaFile=kind=>`${kind}.${['poster','boxSpine'].includes(kind)?'jpg':'png'}`;
-// Where a game's picture goes. kind: 'logo', 'panel' (the control picture), 'boxFront' (the side panel's) 'poster' (the cover, a JPEG) or 'boxSpine' (the box's spine, a JPEG).
+const mediaFile=kind=>`${kind}.${['poster','boxSpine','spineArt'].includes(kind)?'jpg':'png'}`;
+// Where a game's picture goes. kind: 'logo', 'panel' (the control picture), 'boxFront' (the side panel's) 'poster' (the cover, a JPEG) 'boxSpine' (the box's spine, a JPEG) or 'spineArt'
+// (the real spine while the spines are text).
 // Null when the folder is not there (create: it is made).
 async function mediaAt(root,folder,name,kind,create=false){
   const sc=cabMode()?scFolders()[folder]:null;if(cabMode()&&!sc)return null;
@@ -4819,7 +4820,7 @@ async function writeOrderPart(root,folders){
 // theme-before-look.txt and put back by "Put the default look back". The look itself is a line in theme.qml, so there is one thing to read.
 const LOOK_MARK='// SonicRetroARCH menu look:',LOOK_BEFORE='theme-before-look.txt',LOOK_PICTURE='sra-background.jpg',KIT_PICTURE='local_sonic_bg.png';
 // The "// version:" line of menu-look.qml. A stick with a lower one gets the new file at the next write, with the same look.
-const LOOK_VERSION=21,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
+const LOOK_VERSION=22,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
 const LOOK_SONIC=[['Sonic',{main:'#0e4aa3',high:'#ffd21f',bar:'#f5a81c',back:'kit'}],
   ['Shadow',{main:'#1d1518',high:'#ff4338',bar:'#8f1414',back:'bolts'}],
   ['Super',{main:'#6b4300',high:'#ffe45c',bar:'#c98a00',back:'burst'}],
@@ -4903,9 +4904,9 @@ const glowsIn=text=>{try{return JSON.parse(/^ {4}property var glowBacks: \((\{.*
 const lookWaits=()=>lookDirty()||LOOK.old&&!!LOOK.dir||glowWaits();
 function lookClean(l){const c=x=>/^#[0-9a-f]{6}$/i.test(x);return l&&c(l.main)&&c(l.high)&&c(l.bar)&&LOOK_BACKS.some(([k])=>k===l.back)?{main:l.main.toLowerCase(),high:l.high.toLowerCase(),bar:l.bar.toLowerCase(),back:l.back,...(l.side===true&&l.back!=='kit'?{side:true}:{}),...(soundClean(l.sound)?{sound:soundClean(l.sound)}:{}),...(motionClean(l.anim)?{anim:motionClean(l.anim)}:{}),...(typeof l.intro==='boolean'?{intro:l.intro}:{}),...(moreClean(l.more)?{more:moreClean(l.more)}:{}),...(l.grid!==3&&LOOK_GRIDS.includes(l.grid)?{grid:l.grid}:{}),...(bandClean(l.band)?{band:bandClean(l.band)}:{}),...(l.layout==='flow'?{layout:'flow',...(l.lights===true?{lights:true}:{}),...(flowClean(l.flow)?{flow:flowClean(l.flow)}:{})}:{})}:null}
 // The cover flow's own choices, left out while they are the first one. sides: how the games beside the chosen one stand ("turned"). fx: what moves
-// behind them ("none": the soft lights). tone: a sky takes the color of the system. still: nothing moves by itself.
+// behind them ("none": the soft lights). text: no real spines, all show text. tone: a sky takes the color of the system. still: nothing moves by itself.
 const FLOW_SIDES=['turned','covers','spines'],FLOW_FX=[['none','Soft lights'],['aurora','Aurora'],['north','Northern lights'],['smoke','Smoke'],...FLOATS.filter(([k])=>k!=='none')];
-function flowClean(f){if(!f||typeof f!=='object')return null;const out={...(FLOW_SIDES.indexOf(f.sides)>0?{sides:f.sides}:{}),...(f.fx!=='none'&&FLOW_FX.some(([k])=>k===f.fx)?{fx:f.fx}:{}),...(f.tone===true?{tone:true}:{}),...(f.still===true?{still:true}:{})};return Object.keys(out).length?out:null}
+function flowClean(f){if(!f||typeof f!=='object')return null;const out={...(FLOW_SIDES.indexOf(f.sides)>0?{sides:f.sides}:{}),...(f.fx!=='none'&&FLOW_FX.some(([k])=>k===f.fx)?{fx:f.fx}:{}),...(f.tone===true?{tone:true}:{}),...(f.still===true?{still:true}:{}),...(f.text===true?{text:true}:{})};return Object.keys(out).length?out:null}
 // A look from before "No music" was the default says nothing about its music, but plays the default song: it keeps it.
 function parseLook(text){if(!text.includes(LOOK_MARK))return null;let l=null;try{const was=JSON.parse(/^\/\/ look: (\{.*\})\r?$/m.exec(text)?.[1]||'null');if(was&&!was.sound&&!/property string musicMode: "off"/.test(text))was.sound={...SOUND_KIT,mode:'once'};l=lookClean(was)}catch{}return l||{...LOOK_PACKS[0][1]}}
 const lookRgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
@@ -4990,7 +4991,7 @@ function lookTheme(template,look,more){
   const all=lookClean(look),l=flowLook(all),t=template.replace(/\r\n/g,'\n'),a=t.indexOf('    // look start\n'),b=t.indexOf('    // look end\n');
   const mine=['main','mainInk','high','bar','barInk'].map(k=>[`look${k[0].toUpperCase()}${k.slice(1)}`,{mainInk:lookInk(l.main),barInk:lookInk(l.bar)}[k]||l[k]]).map(([n,v])=>`    property color ${n}: "${v}"\n`).join('')
     +`    property string lookPicture: "assets/${l.back==='kit'?KIT_PICTURE:LOOK_PICTURE}"\n    property real lookLeft: ${lookLeft(l)}\n    property bool lookPictureLeft: ${l.back==='kit'}\n    property bool lookSide: ${!!l.side}\n`+soundLines(l.sound)
-    +`    property bool motion: ${l.anim?.level==='on'}\n    property bool dimOthers: ${!!l.anim?.dim}\n    property bool drift: ${l.anim?.drift!==false}\n    property string border: "${l.anim?.border||''}"\n    property bool bounce: ${l.anim?.bounce!==false}\n    property string floating: "${l.more?.settings||all.layout==='flow'?floatChosen(l):floatOf(l)}"\n    property string introVideo: "${l.intro?`assets/${LOOK_INTRO}`:''}"\n`
+    +`    property bool motion: ${l.anim?.level==='on'}\n    property bool dimOthers: ${!!l.anim?.dim}\n    property bool drift: ${l.anim?.drift!==false}\n    property string border: "${l.anim?.border||''}"\n    property bool bounce: ${l.anim?.bounce!==false}\n    property bool gemBounce: ${l.anim?.float==='gem'&&l.anim.bounce!==false}\n    property string floating: "${l.more?.settings||all.layout==='flow'?floatChosen(l):floatOf(l)}"\n    property string introVideo: "${l.intro?`assets/${LOOK_INTRO}`:''}"\n`
     +`    property int cols: ${colsOf(gridOf(l))}\n    property int perPage: ${colsOf(gridOf(l))*rowsOf(gridOf(l))}\n`+bandLines(l,more)
     +`    property int attractAfter: ${(l.more?.attract||0)*60000}\n    property bool attractMoves: ${!!l.more?.move}\n    property bool recents: ${!!l.more?.recent}\n    property bool starring: ${!!l.more?.stars}\n    property var gameStats: (${JSON.stringify(l.more?.stats||[])})\n    property string statsFrom: "${l.more?.from||''}"\n    property var systemLooks: (${JSON.stringify(Object.fromEntries(Object.entries(l.more?.looks||{}).map(([k,n])=>[k,lookRow(lookOf(l,k),n)])))})\n    property var glowBacks: (${JSON.stringify(Object.fromEntries(glowFolders(l,more).map(f=>[f,`assets/${glowFile(glowColor(l,f))}`])))})\n`+settingsLines(l)+flowLines(all);
   if(!t.startsWith(LOOK_MARK)||a<0||b<a||!t.includes('\n// look: {}\n')||!t.includes('    // CONTROL-CARD\n')||!t.includes('        // CONTROL-CARD-KEY\n'))throw new Error('The menu look file of this manager is damaged. Download the manager again.');
@@ -5711,7 +5712,8 @@ const makePictures=()=>findPictures(SIDE,{kind:'boxFront',kinds:['snaps','boxes'
 // fresh: id -> {folder, file, pic}, not written yet; own: the user's picture, was: the entry it took the place of. none: id -> title of the
 // games the search found nothing for. A game without a cover shows a card with its logo.
 // open: the other covers are shown; tiles: id -> what was found for that game, see findTiles.
-const findBoxes=async()=>{await findCovers();if(flowSides()!=='covers'&&!/^Stopped/.test(COVERS.message))await findSpines()};
+// Find covers: the covers, then the spines.
+const findBoxes=async()=>{SPINES.message='';await findCovers();if(!/^Stopped/.test(COVERS.message))await findSpines()};
 const COVERS={open:false,tiles:new Map(),next:0,fresh:new Map(),none:new Map(),pick:null,note:'',seq:0,busy:false,stop:null,message:''},coversWait=()=>!!LOOK.dir&&COVERS.fresh.size>0;
 const findCovers=()=>findPictures(COVERS,{kind:'poster',kinds:['boxes'],one:'cover',many:'covers',did:'Found',doing:'Looking for covers',show:showCovers,nothing:none=>`${none.length.toLocaleString('en-US')} game${none.length===1?' has no cover online and shows its':'s have no cover online and show their'} logo: ${shortList(none)}.`,
   make:async(folder,item,[box],id,from)=>{const pic=await markJpeg(await coverPicture(box)),now=COVERS.fresh.get(id);return now?.own?now:{folder,file:item.file,pic,from}},without:(id,item)=>COVERS.none.set(id,item.title),added:id=>{if(flowOn()&&!LOOK.card&&!LOOK.demo&&FLOW.scene?.ids.has(id))drawLook()}});
@@ -5790,9 +5792,9 @@ async function ownCover(file,g){
   renderArrange();renderSummary();
 }
 function showCovers(){
-  $('coversBtn').textContent=COVERS.stop?'Stop':'Find covers';$('coversBtn').disabled=COVERS.busy&&!COVERS.stop;$('coversClearBtn').classList.toggle('hidden',!chosenIn(COVERS.fresh)||COVERS.busy);
+  const busy=COVERS.busy||SPINES.busy;$('coversBtn').textContent=COVERS.stop||SPINES.stop?'Stop':'Find covers';$('coversBtn').disabled=busy&&!COVERS.stop&&!SPINES.stop;$('coversClearBtn').classList.toggle('hidden',busy||!chosenIn(COVERS.fresh)&&!SPINES.fresh.size);
   if(flowOn())showOwnCover();
-  $('coversStatus').textContent=COVERS.message||'Finds the front of the box of each game online, or the flyer of an arcade game. Games without one show a card with their logo. Covers that are on the stick already stay.';
+  $('coversStatus').textContent=COVERS.message||'Finds the box of each game online, its front and its spine, or the flyer of an arcade game. Games without one show a card with their logo. What is on the stick already stays.';
 }
 async function writeCovers(root,wrote=new Set()){
   const roms=await tryDir(root,'ROMs'),total=COVERS.fresh.size,refused=[],games=n=>`${n} game${n===1?'':'s'}`;let n=0,kept=0,gone=0,done=0;if(!roms)return {text:'',problem:false};
@@ -5821,12 +5823,12 @@ async function spinePicture(b){
 const spineBlob=c=>new Promise((ok,no)=>c.toBlob(v=>v?ok(v):no(new Error('The spine could not be made.')),'image/jpeg',.9));
 async function findSpines(){
   if(SPINES.busy||!ARRANGE.root)return;SPINES.busy=true;SPINES.stop=new AbortController();const seq=++SPINES.seq,root=ARRANGE.root,signal=SPINES.stop.signal,games=n=>`${n.toLocaleString('en-US')} game${n===1?'':'s'}`;let made=0,row=0,missed=0,none=0,at=0;
-  const say=t=>{SPINES.message=t;showSpines()},over=()=>signal.aborted||seq!==SPINES.seq||row>=PICS_TIRED;say('Looking for games without a real spine…');
+  const say=t=>{SPINES.message=t;showSpines();showCovers()},over=()=>signal.aborted||seq!==SPINES.seq||row>=PICS_TIRED;say('Looking for games without a real spine…');
   try{
     await lbDone();syncArrange();const todo=[];
     for(const st of ARRANGE.folders.values())for(const item of [...st.items.values()]){
       if(over())break;const id=`${st.folder}/${item.key}`,system=lbSys(st.folder,item.file);if(!system||SPINES.fresh.has(id)||REMOVE.has(id))continue;
-      const there=item.onUsb?await mediaFind(root,st.folder,basename(item.file),'boxSpine'):null;if(there&&!await spineDrawn(there))continue;
+      const there=item.onUsb?await mediaFind(root,st.folder,basename(item.file),'boxSpine'):null;if(there&&!await spineDrawn(there)||item.onUsb&&await mediaFind(root,st.folder,basename(item.file),'spineArt'))continue;
       todo.push({folder:st.folder,item,id,system,titles:[...new Set([...lbTitles(st.folder,item),basename(item.file)].filter(Boolean).map(t=>String(t).slice(0,250)))].slice(0,12)});
     }
     for(let i=0;i<todo.length&&!over();i+=400){
@@ -5846,15 +5848,16 @@ async function findSpines(){
       }
     }));
     if(seq!==SPINES.seq)return;
-    SPINES.message=!todo.length&&!signal.aborted?'Every game in your menus has a real spine already.':[signal.aborted?'Stopped.':row>=PICS_TIRED?'The site with the spines could not be reached. Check the internet connection and try again.':missed&&`${games(missed)} could not be looked up. Click again to try once more.`,made?`Found ${made.toLocaleString('en-US')} real spine${made===1?'':'s'}. Saved when you write to the USB.`:signal.aborted&&'No spines were found.',!signal.aborted&&none&&`${games(none)} ${none===1?'gets':'get'} a drawn one.`].filter(Boolean).join(' ');
+    SPINES.message=!todo.length&&!signal.aborted?'Every game has a real spine already.':[signal.aborted?'Stopped.':row>=PICS_TIRED?'The site with the spines could not be reached. Check the internet connection and try again.':missed&&`${games(missed)} could not be looked up. Click again to try once more.`,made?`Found ${made.toLocaleString('en-US')} real spine${made===1?'':'s'}. Saved when you write to the USB.`:signal.aborted&&'No spines were found.',!signal.aborted&&none&&`${games(none)} ${none===1?'has':'have'} no spine online and ${none===1?'shows':'show'} text.`].filter(Boolean).join(' ');
   }catch(e){if(seq===SPINES.seq)SPINES.message=signal.aborted?'Stopped. No spines were found.':`The spines could not be found: ${errorText(e)}`}
   finally{if(seq===SPINES.seq){SPINES.busy=false;SPINES.stop=null}renderArrange();renderSummary()}
 }
 function showSpines(){
   for(const b of $('flowSides').children)b.setAttribute('aria-pressed',String(b.dataset.sides===flowSides()));const on=flowSides()!=='covers';
   $('flowSidesNote').textContent={covers:'The games beside the chosen one show their covers.',turned:'Every box is turned a little, so you see its spine and its cover.',spines:'The games stand on a shelf with their spines out. A box turns around as it comes to the middle.'}[flowSides()];
-  $('spineTools').classList.toggle('hidden',!on);$('spinesBtn').textContent=SPINES.stop?'Stop':'Find real spines';$('spinesBtn').disabled=SPINES.busy&&!SPINES.stop;$('spinesClearBtn').classList.toggle('hidden',!SPINES.fresh.size||SPINES.busy);
-  $('spinesStatus').textContent=SPINES.message||'Finds scans of the real box spines online. A game without one gets a drawn spine, with the colors of its cover and system.';
+  const text=!!LOOK.flow?.text;$('spineTools').classList.toggle('hidden',!on);$('spineArtBtn').textContent=text?'Enable spine art':'Disable spine art';$('spineArtBtn').disabled=!LOOK.now;
+  $('spineArtNote').textContent=text?'Every spine shows its system and title as text. The real ones are kept for when you enable them again.':'Games show the real spine of their box. A game without one shows its system and title as text.';
+  $('spinesStatus').textContent=SPINES.message;$('spinesStatus').classList.toggle('hidden',!SPINES.message);
 }
 // The strip of a system at the top of a drawn spine: x, its width, its height. down: its name, read from the top.
 const SPINE_FONT='Roboto, Arial, sans-serif',spineBox=(x,c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
@@ -5899,32 +5902,38 @@ function drawSpine(title,pic,folder,name,color){
 }
 // A game's spine for the preview: the real one that was found, the one on the stick, or a drawn one. card: its cover.
 async function flowSpine({item,home},card,name,color){
-  const id=`${home}/${item.key}`,mine=SPINES.fresh.get(id)?.pic,there=!mine&&item.onUsb&&ARRANGE.root?await mediaFind(ARRANGE.root,home,basename(item.file),'boxSpine'):null,old=there&&!await spineDrawn(there)?await there.getFile():null,from=mine||old;
-  const was=SPINES.pics.get(id);if(was&&was.from===(mine||(old?`${old.size}|${old.lastModified}`:card)))return was.pic;
-  const b=from?await createImageBitmap(from).catch(()=>null):null;let pic;if(b){pic=flowCanvas(b.width,b.height);pic.getContext('2d').drawImage(b,0,0);b.close()}else pic=drawSpine(item.title,card,home,name,color);
-  if(SPINES.pics.size>300)SPINES.pics.clear();SPINES.pics.set(id,{from:mine||(old?`${old.size}|${old.lastModified}`:card),pic});return pic;
+  const id=`${home}/${item.key}`,text=!!LOOK.flow?.text,mine=text?null:SPINES.fresh.get(id)?.pic,find=kind=>mediaFind(ARRANGE.root,home,basename(item.file),kind);let old=null;
+  if(!text&&!mine&&item.onUsb&&ARRANGE.root){const there=await find('boxSpine'),real=there&&!await spineDrawn(there)?there:await find('spineArt');old=real?await real.getFile():null}
+  const from=mine||(old?`${old.size}|${old.lastModified}`:card),was=SPINES.pics.get(id);if(was&&was.from===from)return was.pic;
+  const b=mine||old?await createImageBitmap(mine||old).catch(()=>null):null;let pic;if(b){pic=flowCanvas(b.width,b.height);pic.getContext('2d').drawImage(b,0,0);b.close()}else pic=drawSpine(item.title,card,home,name,color);
+  if(SPINES.pics.size>300)SPINES.pics.clear();SPINES.pics.set(id,{from,pic});return pic;
 }
 // Every game of the menus that is on the stick gets a spine: a real one that was found, else a drawn one where there is none. A drawn one is made
 // again when the game's cover was written just now. The user's own pictures stay.
 async function writeSpines(root,covers=new Set()){
-  const roms=await tryDir(root,'ROMs'),games=n=>`${n.toLocaleString('en-US')} game${n===1?'':'s'}`,refused=[];if(!roms)return {text:'',problem:false};let real=0,drawn=0,done=0;
+  const roms=await tryDir(root,'ROMs'),games=n=>`${n.toLocaleString('en-US')} game${n===1?'':'s'}`,refused=[],text=spinesOn()&&!!LOOK.flow?.text;if(!roms)return {text:'',problem:false};let real=0,drawn=0,done=0;
   const list=[...ARRANGE.folders.values()].flatMap(st=>THUMB_REPOS[st.folder]||FOLDER_LABEL[st.folder]?[...st.items.values()].map(item=>[st.folder,item]):[]),names=LOOK.now?await bandShown({...LOOK.now,layout:'flow'}).then(b=>new Map(b.rows.map(r=>[r.folder,r])),()=>new Map()):new Map();
   for(const [folder,item] of list){
     const id=`${folder}/${item.key}`,name=basename(item.file),mine=SPINES.fresh.get(id);if(!(done++%10))writeProgress(done/list.length*100,`Spines: ${done.toLocaleString('en-US')} of ${list.length.toLocaleString('en-US')}`);
     const home=REMOVE.has(id)?null:await tryDir(roms,folder);if(!home||!await tryFile(home,item.file))continue;
-    const old=await mediaFind(root,folder,name,'boxSpine'),ours=old&&await ourPng(old);if(!mine&&!spinesOn()||old&&!mine&&!(covers.has(id)&&await spineDrawn(old)))continue;
-    if(old&&!ours){SPINES.fresh.delete(id);continue}
+    if(!mine&&!spinesOn())continue;
+    const old=await mediaFind(root,folder,name,'boxSpine'),plain=!!old&&await spineDrawn(old),kept=!old||plain?await mediaFind(root,folder,name,'spineArt'):null,have=old&&!plain||kept;if(have)SPINES.fresh.delete(id);
     try{
-      let pic=mine?.pic;if(!pic){
+      // Text: the real one waits under another name. Art: it comes back.
+      if(text){if(old&&!plain)await putMedia(root,folder,name,'spineArt',await old.getFile());else if(mine&&!have){await putMedia(root,folder,name,'spineArt',mine.pic);real++}}
+      else if(old&&!plain)continue;
+      else if(kept){await putMedia(root,folder,name,'boxSpine',await kept.getFile());const at=await mediaAt(root,folder,name,'spineArt');await removeIfExists(at.dir,at.file);real++;continue}
+      if(plain&&!covers.has(id)&&(text||!mine)){SPINES.fresh.delete(id);continue}
+      let pic=text?null:mine?.pic;const art=!!pic;if(!pic){
         const row=names.get(folder)||{name:orderLabel(folder),color:bandKnown(folder)[1]},cover=await mediaFind(root,folder,name,'poster'),b=cover?await createImageBitmap(await cover.getFile()).catch(()=>null):null;
         pic=await markJpeg(await spineBlob(drawSpine(item.title,b||flowCard({item,home:folder},null,row.name,row.color),folder,row.name,row.color)),SPINE_DRAWN);b?.close();
       }
-      await putMedia(root,folder,name,'boxSpine',pic);if(mine)real++;else drawn++;
+      await putMedia(root,folder,name,'boxSpine',pic);if(art)real++;else drawn++;
     }catch(e){if(!nameRefused(e)){await pictureFailed(root,name,e);continue}refused.push(item.file)}
     SPINES.fresh.delete(id);
   }
   for(const [id] of SPINES.fresh)if(!list.some(([f,i])=>`${f}/${i.key}`===id))SPINES.fresh.delete(id);
-  SPINES.message='';SPINES.pics.clear();return {problem:!!refused.length,text:[real&&`Real spines for ${games(real)} saved.`,drawn&&`Drawn spines for ${games(drawn)} saved.`,refused.length&&`Chrome would not write the spine for: ${shortList(refused)}.`].filter(Boolean).join(' ')};
+  SPINES.message='';SPINES.pics.clear();return {problem:!!refused.length,text:[real&&`Real spines for ${games(real)} saved.`,drawn&&`Text spines for ${games(drawn)} saved.`,refused.length&&`Chrome would not write the spine for: ${shortList(refused)}.`].filter(Boolean).join(' ')};
 }
 // At most 480 x 400: the panel is no larger, and thousands of pictures have to fit the stick.
 async function sidePicture(blob){
@@ -6203,7 +6212,7 @@ function flowBack(x,V,s,t){
 function paintFlow(t=0){
   const s=FLOW.scene,c=$('lookCanvas'),x=c.getContext('2d');if(!s)return;const {n,H,u}=s,V=s.W/u,at=FLOW.at,near=Math.round(at),row=[];
   const text=(v,px,py,size,color,{align='left',max=Infinity,weight=700}={})=>{x.font=`${weight} ${size}px Roboto, Arial, sans-serif`;x.textAlign=align;x.textBaseline='middle';if(x.measureText(v).width>max){while(v&&x.measureText(`${v}…`).width>max)v=v.slice(0,-1);v+='…'}x.fillStyle=color;x.fillText(v,px,py)};
-  x.setTransform(u,0,0,u,0,0);flowBack(x,V,s,t);if(s.float&&t&&!s.sky)paintLook(x,{W:V,H:1024,u:1,bar:268,tile:null,band:null,show:true,motion:{level:'on',float:s.float,drift:false},l:{high:s.light,main:s.base,bar:s.bar,anim:{level:'on',float:s.float}},back:s.clear,rest:s.clear,tiles:s.clear,frame:s.clear,logo:s.clear},performance.now());x.globalAlpha=1;
+  x.setTransform(u,0,0,u,0,0);flowBack(x,V,s,t);if(s.float&&t&&!s.sky){x.save();x.beginPath();x.rect(0,0,V,562);x.clip();paintLook(x,{W:V,H:1024,u:1,bar:268,tile:null,band:null,show:true,motion:{level:'on',float:s.float,drift:false},l:{high:s.light,main:s.base,bar:s.bar,anim:{level:'on',float:s.float}},back:s.clear,rest:s.clear,tiles:s.clear,frame:s.clear,logo:s.clear},performance.now());x.restore()}x.globalAlpha=1;
   const half=flowHalf();for(let i=near-half;i<=near+half;i++){if(!n||!flowRound(n)&&(i<0||i>=n))continue;const card=s.cards.get(flowIn(i,n));if(!card)continue;const k=1-Math.min(1,Math.abs(i-at));const spine=s.spines?.get(flowIn(i,n))||null;row.push({i,card,spine,k,...flowShape(card,k,spine)})}
   // One beside the other, each as wide as it is just now; the place the row is at stands in the middle.
   for(let j=0,px=0;j<row.length;j++){const q=row[j],p=row[j-1];if(p)px+=p.room/2+q.room/2+flowGap(p.k,q.k);q.x=px}
@@ -7984,7 +7993,7 @@ function paintBorder(x,list,left,top,u,seen){
 }
 // k: the layers drawLook made. t: milliseconds, or null for a picture that stands still.
 function paintLook(x,k,t=null){
-  const {W,H,u,l,bar,tile}=k,on=t!==null&&(k.motion||motionNow()).level==='on',turn=Math.PI*2,bob=on&&floatOf(l)!=='gem'?Math.sin(t/2600*turn):0,come=on?1-(1-Math.min(1,Math.max(0,t-LOOK.born)/260))**3:1;
+  const {W,H,u,l,bar,tile}=k,on=t!==null&&(k.motion||motionNow()).level==='on',turn=Math.PI*2,bob=on&&(floatOf(l)!=='gem'||(k.motion||motionNow()).bounce!==false)?Math.sin(t/2600*turn):0,come=on?1-(1-Math.min(1,Math.max(0,t-LOOK.born)/260))**3:1;
   const drift=on&&(k.motion||motionNow()).drift&&!k.show,wide=drift?1.07:1,shift=drift?Math.sin(t/28000*turn)*W*.03:0;x.globalAlpha=1;x.drawImage(k.back,W*(1-wide)/2+shift,H*(1-wide)/2,W*wide,H*wide);
   const float=on?floatOf(l):'',room=H-bar,some=n=>{const v=Math.sin(n*127.1+11.7)*43758.5453;return v-Math.floor(v)};
   if(float&&!['blossom','fireworks','lightning','speed','gem','d12','toaster','escher','matrix','origami','invaders','lament'].includes(float))for(let i=0;i<14;i++){
@@ -8057,7 +8066,7 @@ function setMotion(change){if(!LOOK.now)return;if(LOOK.card)hideLookCard();LOOK.
 // The intro video. LOOK.video: a new one, not written yet. LOOK.film: the stick has one.
 const introHave=()=>!!LOOK.video||LOOK.film&&LOOK.now?.intro!=null;
 function showMotion(){
-  const l=LOOK.now,a=motionNow(),have=!!l&&introHave();$('lookMotion').value=a.level;$('lookMotion').disabled=$('lookIntro').disabled=$('introBtn').disabled=!l;$('motionFloat').value=a.float;$('motionDim').disabled=!l;$('motionFloat').disabled=$('motionDrift').disabled=$('motionBorder').disabled=!l||a.level==='off';$('motionBorder').value=a.border||'none';$('motionBounce').disabled=!l||a.level==='off'||a.float==='gem';$('motionBounce').checked=a.bounce!==false;$('motionDim').checked=a.dim;$('motionDrift').checked=a.drift;$('motionNote').textContent=a.float!=='gem'?'Animations may affect menu performance. Gem is the lightest one.':a.drift||a.border?`Gem is light only without the ${[a.drift&&'moving background',a.border&&'border effect'].filter(Boolean).join(' and the ')}.`:'Gem is the lightest animation: only the sparkles move.';
+  const l=LOOK.now,a=motionNow(),have=!!l&&introHave();$('lookMotion').value=a.level;$('lookMotion').disabled=$('lookIntro').disabled=$('introBtn').disabled=!l;$('motionFloat').value=a.float;$('motionDim').disabled=!l;$('motionFloat').disabled=$('motionDrift').disabled=$('motionBorder').disabled=!l||a.level==='off';$('motionBorder').value=a.border||'none';$('motionBounce').disabled=!l||a.level==='off';$('motionBounce').checked=a.bounce!==false;$('motionDim').checked=a.dim;$('motionDrift').checked=a.drift;$('motionNote').textContent=a.float!=='gem'?'Animations may affect menu performance. Gem is the lightest one.':a.drift||a.border||a.bounce!==false?`Gem is light only without the ${[a.drift&&'moving background',a.bounce!==false&&'bouncing logo',a.border&&'border effect'].filter(Boolean).join(' and the ')}.`:'Gem is the lightest animation: only the sparkles move.';
   $('motionStill').classList.toggle('hidden',!stillLook.matches);$('lookIntro').checked=l?.intro===true;$('introBtn').textContent=have?'Video…':'Choose video…';$('introRemoveBtn').classList.toggle('hidden',!have);$('introPickBtn').textContent=have?'Choose another video…':'Choose a video…';
   $('introFilm').classList.toggle('hidden',!have);$('introNone').classList.toggle('hidden',have);
 }
@@ -8087,13 +8096,13 @@ async function takeFilm(f){
 }
 function setIntro(on){LOOK.intro=on;setLook({...LOOK.now})}
 $('lookMotion').innerHTML=MOTION.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('');$('motionFloat').innerHTML=FLOATS.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('');
-$('lookMotion').addEventListener('change',e=>setMotion({level:e.target.value}));// Gem is light only while nothing else moves: it turns the moving background off, and another choice turns it on again.
-$('motionFloat').addEventListener('change',e=>{const v=e.target.value,was=motionNow(),off=v==='gem'&&was.drift,back=was.float==='gem'&&v!=='gem'&&LOOK.stilled;LOOK.stilled=off;setMotion({float:v,...(off?{drift:false}:back?{drift:true}:{})})});$('motionDim').addEventListener('change',e=>setMotion({dim:e.target.checked}));$('motionDrift').addEventListener('change',e=>{LOOK.stilled=false;setMotion({drift:e.target.checked})});
-$('motionBorder').innerHTML=BORDERS.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('');$('motionBorder').addEventListener('change',e=>setMotion({border:e.target.value}));$('motionBounce').addEventListener('change',e=>setMotion({bounce:e.target.checked}));
+$('lookMotion').addEventListener('change',e=>setMotion({level:e.target.value}));// Gem is light only while nothing else moves: it turns the moving background and the bouncing logo off, and another choice turns them on again. Both can be ticked with Gem.
+$('motionFloat').addEventListener('change',e=>{const v=e.target.value,was=motionNow(),to=v==='gem',from=was.float==='gem',old=LOOK.stilled||{};if(to&&!from){LOOK.stilled={drift:was.drift,bounce:was.bounce!==false};setMotion({float:v,drift:false,bounce:false})}else{if(!to)LOOK.stilled=null;setMotion({float:v,...(from&&!to?{...(old.drift?{drift:true}:{}),...(old.bounce?{bounce:true}:{})}:{})})}});$('motionDim').addEventListener('change',e=>setMotion({dim:e.target.checked}));$('motionDrift').addEventListener('change',e=>{if(LOOK.stilled)LOOK.stilled.drift=false;setMotion({drift:e.target.checked})});
+$('motionBorder').innerHTML=BORDERS.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('');$('motionBorder').addEventListener('change',e=>setMotion({border:e.target.value}));$('motionBounce').addEventListener('change',e=>{if(LOOK.stilled)LOOK.stilled.bounce=false;setMotion({bounce:e.target.checked})});
 stillLook.addEventListener('change',()=>{showMotion();drawLook()});
 $('flowFx').innerHTML=FLOW_FX.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('');$('flowFx').addEventListener('change',e=>setFlow({fx:e.target.value,still:false}));$('flowMotion').addEventListener('change',e=>setFlow({still:e.target.value==='off'}));$('flowTone').addEventListener('change',e=>setFlow({tone:e.target.value==='1'}));
 for(const b of $('flowSides').children)b.addEventListener('click',()=>{hideLookCard();setFlow({sides:b.dataset.sides})});
-$('spinesBtn').addEventListener('click',()=>{if(SPINES.stop)SPINES.stop.abort();else findSpines()});$('spinesClearBtn').addEventListener('click',()=>{SPINES.seq++;SPINES.fresh.clear();SPINES.message='';renderArrange();renderSummary()});
+$('spineArtBtn').addEventListener('click',()=>{hideLookCard();setFlow({text:!LOOK.flow?.text})});
 $('lookIntro').addEventListener('change',e=>{if(e.target.checked&&!introHave()){e.target.checked=false;openIntro();return}setIntro(e.target.checked)});
 $('introBtn').addEventListener('click',openIntro);$('introPickBtn').addEventListener('click',()=>$('introFile').click());
 $('introFile').addEventListener('change',e=>{const f=e.target.files?.[0];e.target.value='';if(f&&LOOK.now)takeFilm(f)});
@@ -8109,7 +8118,7 @@ function setSystemLook(folder,name){const looks={...moreNow().looks};if(name)loo
 const systemLookOptions=folder=>{const now=moreNow().looks?.[folder]||'',mine=LOOK_OWN.test(now);return `<option value="">Same as the rest</option><option value="${mine?now:'own'}"${mine?' selected':' hidden'}>My own picture</option>${LOOK_PACKS.map(([n,p])=>`<option value="${esc(n)}"${now===n?' selected':''}${p.back==='kit'&&!LOOK.kit?' disabled':''}>${esc(n)}</option>`).join('')}`};
 function showMore(){
   const l=LOOK.now,m=moreNow(),systems=lookSystems(),own=systems.filter(x=>m.looks?.[x.folder]),mine=m.looks?.[lookFolder()];
-  $('lookAttract').value=String(m.attract||0);$('lookAttractMove').checked=!!m.move;$('lookAttractMove').disabled=!l||!m.attract;$('attractNote').textContent=`Shows your games one by one when nobody plays.${!m.move?'':!l||!floatOf(l)?' No background animation is on: choose an effect above.':' The animation keeps the cabinet busy the whole time.'}`;$('lookRecent').checked=!!m.recent;$('lookStars').checked=!!m.stars;$('lookSettings').checked=!!m.settings;showStats(l,m);for(const id of ['lookAttract','lookRecent','lookStars','lookSettings'])$(id).disabled=!l;$('attractBtn').disabled=!l||!m.attract;for(const p of $('lookBox').querySelectorAll('.look-first'))p.classList.toggle('hidden',!!l);
+  $('lookAttract').value=String(m.attract||0);$('lookAttractMove').checked=!!m.move;$('lookAttractMove').disabled=!l||!m.attract;$('attractNote').textContent=`Shows your games one by one when nobody plays.${!m.move||flowOn()?'':!l||!floatOf(l)?' No background animation is on: choose an effect above.':' The animation keeps the cabinet busy the whole time.'}`;$('lookRecent').checked=!!m.recent;$('lookStars').checked=!!m.stars;$('lookSettings').checked=!!m.settings;showStats(l,m);for(const id of ['lookAttract','lookRecent','lookStars','lookSettings'])$(id).disabled=!l;$('attractBtn').disabled=!l||!m.attract;for(const p of $('lookBox').querySelectorAll('.look-first'))p.classList.toggle('hidden',!!l);
   $('looksClearBtn').classList.toggle('hidden',!l||!own.length);$('lookOwnNote').classList.toggle('hidden',!mine);$('lookOwnNote').textContent=mine?`This menu has its own look: ${LOOK_OWN.test(mine)?'your own picture':mine}. Change it under Systems.`:'';
 }
 function showStats(l,m){
@@ -8531,14 +8540,14 @@ async function writeAll(){
     renderAll();delete document.body.dataset.writing;
   }
 }
-$('writeBtn').addEventListener('click',writeAll);$('sideLbBtn').addEventListener('click',lbSideAll);$('sidePicsBtn').addEventListener('click',()=>SIDE.stop?SIDE.stop.abort():makePictures());$('coversBtn').addEventListener('click',()=>COVERS.stop?COVERS.stop.abort():findBoxes());
+$('writeBtn').addEventListener('click',writeAll);$('sideLbBtn').addEventListener('click',lbSideAll);$('sidePicsBtn').addEventListener('click',()=>SIDE.stop?SIDE.stop.abort():makePictures());$('coversBtn').addEventListener('click',()=>{const on=COVERS.stop||SPINES.stop;if(on)on.abort();else findBoxes()});
 $('coverGame').addEventListener('change',e=>coverGo(e.target.value.replace(/^!/,'')));
 $('coverOwnBtn').addEventListener('click',()=>{COVERS.pick=lookGames().games[LOOK.sel]||null;if(COVERS.pick)$('coverFile').click()});
 $('coverFile').addEventListener('change',e=>{const f=e.target.files?.[0];e.target.value='';if(f&&COVERS.pick)ownCover(f,COVERS.pick)});
 $('coverUndoBtn').addEventListener('click',undoCover);
 $('coverMoreBtn').addEventListener('click',()=>{COVERS.open=!COVERS.open;if(!COVERS.open)for(const [id,s] of COVERS.tiles)if(s.missed)COVERS.tiles.delete(id);showOwnCover()});
 $('coverTiles').addEventListener('click',e=>{const b=e.target.closest('.cover-tile');if(b&&!b.disabled)takeTile(b.dataset.key)});
-$('coversClearBtn').addEventListener('click',()=>{COVERS.seq++;COVERS.fresh.clear();COVERS.message=COVERS.note='';renderArrange();renderSummary()});
+$('coversClearBtn').addEventListener('click',()=>{COVERS.seq++;COVERS.fresh.clear();COVERS.message=COVERS.note='';SPINES.seq++;SPINES.fresh.clear();SPINES.message='';renderArrange();renderSummary()});
 // The out-of-date notice opens the steps that say how to update.
 $('usbFacts').addEventListener('click',e=>{if(!e.target.closest('.old-kit'))return;const g=$('setupGuide');g.classList.remove('hidden');g.open=true;g.scrollIntoView?.({block:'nearest'})});
 

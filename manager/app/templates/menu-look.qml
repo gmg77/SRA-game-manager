@@ -1,6 +1,6 @@
 // SonicRetroARCH menu look: written by the game manager (step 4, Menu look). Change it there: this file is replaced each time.
 // look: {}
-// version: 21
+// version: 22
 // The menu file that was here before is kept beside this one as theme-before-look.txt.
 import QtQuick 2.12
 import QtMultimedia 5.9
@@ -33,6 +33,8 @@ FocusScope {
     // "glitter", "laser", "fire", "rainbow", "pulse", "electric", "neon", "ice", "bulbs" or none.
     property string border: ""
     property bool bounce: true
+    // Gem keeps the logo still, unless the manager's look has both.
+    property bool gemBounce: false
     property string floating: ""
     property string introVideo: ""
     // The games across, and on a page. Step 4 of the manager reads these two lines to show the same pages.
@@ -626,7 +628,7 @@ FocusScope {
 
     SequentialAnimation {
         // Gem keeps the rest of the menu still, see there.
-        running: root.motion && !root.away && root.floating !== "gem" && !root.covers
+        running: root.motion && !root.away && (root.floating !== "gem" || root.gemBounce) && !root.covers
         paused: running && root.still
         loops: Animation.Infinite
         NumberAnimation { target: root; property: "bob"; to: 1; duration: 1300; easing.type: Easing.InOutSine }
@@ -878,6 +880,9 @@ FocusScope {
         }
     }
 
+    // In the cover flow the effects end where the floor begins: nothing flies below the games.
+    Item { id: shelf; visible: root.covers; width: root.width; height: 562 * root.u; clip: true }
+
     // Speed: bundles of three parallel streaks rush from right to left, seven behind the games and three fainter ones in front of them.
     Component {
         id: streak
@@ -925,13 +930,15 @@ FocusScope {
         }
     }
     Repeater {
+        parent: root.covers ? shelf : root
         model: root.motion && root.floating === "speed" ? [false, false, false, false, false, false, false] : []
         delegate: streak
     }
 
     // Rings and embers go up, snowflakes come down, stars twinkle where they are.
     Repeater {
-        model: root.motion && root.floating !== "" && root.floating !== "blossom" && root.floating !== "fireworks" && root.floating !== "lightning" && root.floating !== "speed" && root.floating !== "gem" && root.floating !== "d12" && root.floating !== "toaster" && root.floating !== "escher" && root.floating !== "matrix" && root.floating !== "origami" && root.floating !== "invaders" && root.floating !== "lament" ? 14 : 0
+        parent: root.covers ? shelf : root
+        model: root.motion && ["rings", "embers", "stars", "snow"].indexOf(root.floating) >= 0 ? 14 : 0
         Rectangle {
             id: bit
             property bool ring: root.floating === "rings"
@@ -980,6 +987,7 @@ FocusScope {
     // Cherry blossoms come down slowly behind the games: pink and white, small ones far away and large ones near.
     // Each is drawn once, then only moved and turned.
     Repeater {
+        parent: root.covers ? shelf : root
         model: root.motion && root.floating === "blossom" ? 14 : 0
         Canvas {
             id: flower
@@ -1070,6 +1078,7 @@ FocusScope {
         }
     }
     Repeater {
+        parent: root.covers ? shelf : root
         model: root.motion && (root.floating === "toaster" || root.floating === "origami") ? [false, false, false, false, false, false, false, false, false, false] : []
         delegate: flyer
     }
@@ -1104,6 +1113,7 @@ FocusScope {
         }
     }
     Repeater {
+        parent: root.covers ? shelf : root
         model: root.motion && root.floating === "escher" ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : []
         delegate: polyhedron
     }
@@ -1119,6 +1129,7 @@ FocusScope {
         onTriggered: root.matrixTime += 0.04
     }
     Repeater {
+        parent: root.covers ? shelf : root
         model: root.signs ? root.matrixStreams() : []
         Canvas {
             property var one: modelData
@@ -1152,6 +1163,7 @@ FocusScope {
         onTriggered: root.invaderTick += 1
     }
     Repeater {
+        parent: root.covers ? shelf : root
         model: root.motion && root.floating === "invaders" ? 28 : 0
         Item {
             id: alien
@@ -1242,6 +1254,7 @@ FocusScope {
         }
     }
     Repeater {
+        parent: root.covers ? shelf : root
         model: root.motion && root.floating === "lament" ? [0, 1, 2] : []
         delegate: puzzle
     }
@@ -3114,6 +3127,7 @@ FocusScope {
 
     // Fireworks: a spark goes up, then sixteen streaks fly apart, fall a little and fade. In front of the games.
     Repeater {
+        parent: root.covers ? shelf : root
         model: root.motion && root.floating === "fireworks" ? 4 : 0
         Item {
             id: rocket
@@ -3167,22 +3181,26 @@ FocusScope {
 
     // ESCHER: the small solids in front of the games.
     Repeater {
+        parent: root.covers ? shelf : root
         model: root.motion && root.floating === "escher" ? [12, 13, 14] : []
         delegate: polyhedron
     }
     Repeater {
+        parent: root.covers ? shelf : root
         model: root.motion && root.floating === "lament" ? [3] : []
         delegate: puzzle
     }
 
     // Flying toasters: the small ones in front of the games.
     Repeater {
+        parent: root.covers ? shelf : root
         model: root.motion && (root.floating === "toaster" || root.floating === "origami") ? [true, true, true] : []
         delegate: flyer
     }
 
     // Speed: the streaks in front of the games.
     Repeater {
+        parent: root.covers ? shelf : root
         model: root.motion && root.floating === "speed" ? [true, true, true] : []
         delegate: streak
     }
@@ -3192,6 +3210,7 @@ FocusScope {
     // so the screen is drawn at each step only, not 60 times a second, and not at all while no star is lit.
     Repeater {
         id: gems
+        parent: root.covers ? shelf : root
         model: root.motion && root.floating === "gem" ? 3 : 0
         Item {
             id: gem
@@ -3251,6 +3270,7 @@ FocusScope {
 
     // Two D12 wander over the menu in front of the games, which can be seen through them. They are drawn 25 times a second, to cost less.
     Repeater {
+        parent: root.covers ? shelf : root
         model: root.motion && root.floating === "d12" ? 1 : 0
         Item {
             id: dice12
@@ -3284,6 +3304,7 @@ FocusScope {
 
     // Lightning: now and then a bolt strikes from above, flickers once and fades, with a soft light from the top.
     Repeater {
+        parent: root.covers ? shelf : root
         model: root.motion && root.floating === "lightning" ? 1 : 0
         Item {
             id: storm

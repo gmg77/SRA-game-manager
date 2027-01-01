@@ -171,6 +171,16 @@ class MenuLookTest(unittest.TestCase):
         self.assertIn("SKIES={aurora:1,north:2,smoke:3}", self.page)
         self.assertIn('["", "aurora", "north", "smoke"]', part)
 
+    def test_every_effect_ends_at_the_shelf_in_the_cover_flow(self):
+        # Nothing of the older effects flies over the floor below the games, and the skies bring none of them along.
+        parts = re.findall(r"\n    Repeater \{\n(?:        id: \w+\n)?(?:        parent: (.*)\n)?        model: (.*(?:root\.floating|root\.signs).*)\n", self.menu)
+        self.assertEqual(len(parts), 16)
+        for parent, model in parts:
+            self.assertEqual(parent, "root.covers ? shelf : root", model)
+            self.assertNotIn("floating !==", model)
+        self.assertIn("Item { id: shelf; visible: root.covers; width: root.width; height: 562 * root.u; clip: true }", self.menu)
+        self.assertIn("x.rect(0,0,V,562);x.clip();paintLook(", self.page)
+
     def test_a_game_that_does_not_start_leaves_the_menu_as_it_was(self):
         # Pegasus only shows a message then. The menu waited for a game to end: no music, no animations, no settings, and one play too many (2026-12-31).
         part = self.menu[self.menu.index("function notStarted()"):self.menu.index("// Game stats. Pegasus stops")]
