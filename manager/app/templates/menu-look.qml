@@ -1,6 +1,6 @@
 // SonicRetroARCH menu look: written by the game manager (step 4, Menu look). Change it there: this file is replaced each time.
 // look: {}
-// version: 22
+// version: 23
 // The menu file that was here before is kept beside this one as theme-before-look.txt.
 import QtQuick 2.12
 import QtMultimedia 5.9
@@ -673,6 +673,13 @@ FocusScope {
             event.accepted = true;
             return;
         }
+        // A game is starting: what is pressed now is not for the menu, or it would show another game than the one that comes.
+        if (away) {
+            event.accepted = true;
+            return;
+        }
+        if (covers && flowRow.item && !event.isAutoRepeat && api.keys.isAccept(event))
+            flowRow.item.settle();
         // CONTROL-CARD-KEY
         if (api.keys.isAccept(event)) {
             if (!event.isAutoRepeat)
@@ -3620,6 +3627,7 @@ FocusScope {
     // Cover flow: the other layout. The covers stand in one row on a glossy floor, the chosen one larger in the middle. It is only loaded when the
     // look asks for it, so the grid has nothing of it, and the grid's parts are not there while it shows. The manager's preview has the same numbers.
     Loader {
+        id: flowRow
         anchors.fill: parent
         active: root.covers
         sourceComponent: Component {
@@ -3648,6 +3656,9 @@ FocusScope {
                 property string shownMenu: ""
                 property int fresh: 0
                 property real stand: 1
+                // How far from the middle the row is filled. A shelf of spines takes too long for one picture, so it begins with nine games.
+                property int reach: 99
+                Timer { interval: 16; repeat: true; running: flow.reach < 17; onTriggered: { flow.reach++; flow.put(); } }
                 property Item middle: null
                 property bool lively: root.motion && !root.away && !root.still
                 property color tone: root.bandRow(menu)[1]
@@ -3682,6 +3693,7 @@ FocusScope {
                     speed = 0;
                     moving = false;
                     fresh++;
+                    reach = sides === "spines" ? 4 : 99;
                     told = root.game;
                     put();
                     if (name !== shownMenu)
@@ -3691,7 +3703,7 @@ FocusScope {
                 // To the chosen game, the short way.
                 function follow() {
                     if (!root.begun || count < 1 || menu === null || menu.shortName !== shownMenu) {
-                        snap();
+                        Qt.callLater(flow.snap);
                         return;
                     }
                     var way = pick - mod(goal, count);
@@ -3710,9 +3722,19 @@ FocusScope {
                         moving = true;
                     }
                 }
-                onMenuChanged: snap()
-                onCountChanged: snap()
+                // Once for all that changes with it: a row of spines takes the cabinet a while.
+                onMenuChanged: Qt.callLater(flow.snap)
+                onCountChanged: Qt.callLater(flow.snap)
                 onPickChanged: follow()
+                // The red button while the row still moves: it is for the cover that stands in the middle, not for one on its way there.
+                function settle() {
+                    var number = Math.round(at);
+                    if (!moving || number === goal || count < 1 || !around && (number < 0 || number >= count))
+                        return;
+                    goal = number;
+                    root.gameIndex = mod(number, count);
+                    root.remember();
+                }
                 onWideChanged: put()
                 Component.onCompleted: snap()
                 // The text below is set once the joystick rests.
@@ -3758,8 +3780,8 @@ FocusScope {
                         s = spots.itemAt(i);
                         if (!s)
                             continue;
-                        var number = first + mod(i - first, slots), there = count > 0 && (around || number >= 0 && number < count);
-                        if (s.number !== number || s.fresh !== fresh) {
+                        var number = first + mod(i - first, slots), there = count > 0 && (around || number >= 0 && number < count) && Math.abs(number - at) <= reach;
+                        if (there ? s.number !== number || s.fresh !== fresh : reach > 16 && s.game !== null) {
                             s.number = number;
                             s.fresh = fresh;
                             s.game = there ? menu.games.get(mod(number, count)) : null;

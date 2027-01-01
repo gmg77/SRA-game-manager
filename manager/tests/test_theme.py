@@ -171,6 +171,17 @@ class MenuLookTest(unittest.TestCase):
         self.assertIn("SKIES={aurora:1,north:2,smoke:3}", self.page)
         self.assertIn('["", "aurora", "north", "smoke"]', part)
 
+    def test_the_game_that_starts_is_the_one_on_the_screen(self):
+        # After the red button no other button moves the menu, and in a moving row red is for the cover in the middle. Both before the control picture.
+        keys = self.menu[self.menu.index("    Keys.onPressed: {"):self.menu.index("        // CONTROL-CARD-KEY")]
+        self.assertIn("        if (away) {\n            event.accepted = true;\n            return;\n        }\n", keys)
+        self.assertIn("api.keys.isAccept(event))\n            flowRow.item.settle();", keys)
+        self.assertIn("var number = Math.round(at);", self.menu)
+
+    def test_a_change_of_system_fills_the_row_once_and_a_shelf_bit_by_bit(self):
+        self.assertIn("onMenuChanged: Qt.callLater(flow.snap)\n                onCountChanged: Qt.callLater(flow.snap)", self.menu)
+        self.assertIn('reach = sides === "spines" ? 4 : 99;', self.menu)
+
     def test_every_effect_ends_at_the_shelf_in_the_cover_flow(self):
         # Nothing of the older effects flies over the floor below the games, and the skies bring none of them along.
         parts = re.findall(r"\n    Repeater \{\n(?:        id: \w+\n)?(?:        parent: (.*)\n)?        model: (.*(?:root\.floating|root\.signs).*)\n", self.menu)
