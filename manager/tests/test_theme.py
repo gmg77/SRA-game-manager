@@ -129,6 +129,27 @@ class MenuLookTest(unittest.TestCase):
                 plain = "\n".join(re.sub(r'//.*|"[^"]*"', "", line) for line in code(self.menu, start, end))
                 self.assertEqual(re.findall(r"\.unshift\(|\.transform\(|\b(?:long|short|int|float|double|char|byte|final|native|goto|let|const)\b|=>|`", plain), [])
 
+    def test_the_cover_flow_is_only_loaded_when_it_is_chosen(self):
+        # The grid must stay as it is: the cover flow is one Loader, and the file as it is here shows the grid.
+        self.assertIn('property string layout: "grid"\n', self.menu)
+        self.assertEqual(self.menu.count("// Cover flow: the other layout."), 1)
+        part = self.menu.split("// Cover flow: the other layout.", 1)[1].split("\n    }\n", 1)[0]
+        self.assertIn("active: root.covers\n", part)
+        self.assertIn("model: root.covers ? 0 : root.perPage", self.menu)
+        # Another system has another color: nothing is drawn again for it (see the test above), and only put() moves the covers.
+        self.assertNotIn("requestPaint", part)
+        # Only the logo and icon of the open system wait for their picture, which is there already: those of the neighbors are read before.
+        self.assertEqual(part.count("asynchronous: true"), part.count("Image {") - 2)
+        # It shows what the manager's preview shows: sizes, the spring and the length of a list that goes round.
+        self.assertIn("FLOW_CARD=[375,500,.595,560]", self.page)
+        for word in ("Math.min(375, 500 * a)", "Math.min(560, 500 * a)", "0.595 + 0.405 * k", "169 * (goal - p) - 26 * v", "count >= 11"):
+            self.assertIn(word, part)
+        self.assertIn("169*(FLOW.to-FLOW.at)-26*FLOW.speed", self.page)
+        self.assertIn("flowRound=n=>n>=11", self.page)
+        for name in ("sra-flow-1.png", "sra-flow-2.png"):
+            self.assertIn(name, self.page)
+        self.assertIn('"assets/sra-flow-" + (index + 1) + ".png"', part)
+
     def test_a_game_that_does_not_start_leaves_the_menu_as_it_was(self):
         # Pegasus only shows a message then. The menu waited for a game to end: no music, no animations, no settings, and one play too many (2026-12-31).
         part = self.menu[self.menu.index("function notStarted()"):self.menu.index("// Game stats. Pegasus stops")]

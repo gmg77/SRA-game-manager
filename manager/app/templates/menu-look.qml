@@ -1,6 +1,6 @@
 // SonicRetroARCH menu look: written by the game manager (step 4, Menu look). Change it there: this file is replaced each time.
 // look: {}
-// version: 18
+// version: 20
 // The menu file that was here before is kept beside this one as theme-before-look.txt.
 import QtQuick 2.12
 import QtMultimedia 5.9
@@ -61,6 +61,11 @@ FocusScope {
     property var themes: []
     property var effects: []
     property var borders: []
+    // "grid" or "flow", the covers in a row. flowLights: no picture behind them, only the lights. flowGlow: it has the color of the open system.
+    // Its systems have the text, logo, icon and color of bandRows.
+    property string layout: "grid"
+    property bool flowLights: false
+    property bool flowGlow: false
     // look end
 
     // The menus: those of the stick, and after them the ones the cabinet fills itself (Recently played, Favorites).
@@ -76,6 +81,7 @@ FocusScope {
     property int page: Math.floor(gameIndex / perPage)
     property int pageCount: Math.max(1, Math.ceil(gameCount / perPage))
     property var starting: null
+    property bool covers: layout === "flow"
 
     // Sizes: made for 1280 x 1024 and scaled to the screen. The manager's preview uses the same numbers.
     property real u: Math.max(0.1, Math.min(width / 1280, height / 1024))
@@ -88,7 +94,7 @@ FocusScope {
     // The side panel's texts, in a file of their own: "folder/file" -> [maker and year, text]. Without it the menu list's own words are shown.
     property var infos: infoFile.item ? infoFile.item.games : ({})
     property var info: infos[infoKey(game)] || ["", ""]
-    property bool infoWanted: lookSide
+    property bool infoWanted: lookSide || covers
     onLookSideChanged: if (lookSide) infoWanted = true
     Loader { id: infoFile; active: root.infoWanted; source: "sra-info.qml" }
 
@@ -353,7 +359,12 @@ FocusScope {
     }
 
     // Left and right go on to the page before or after at the edge, in the same row.
+    // In the cover flow they go round the whole menu.
     function goAcross(step) {
+        if (covers) {
+            choose(gameCount > 0 ? (gameIndex + step + gameCount) % gameCount : 0);
+            return;
+        }
         var place = gameIndex - page * perPage;
         var column = place % cols;
         var next = gameIndex + step;
@@ -370,7 +381,13 @@ FocusScope {
     }
 
     // Up and down stay on the page and go round.
+    // In the cover flow they jump five games; a short menu has two ends.
     function goDown(step) {
+        if (covers) {
+            var far = gameIndex + step * 5;
+            choose(gameCount >= 11 ? (far + gameCount) % gameCount : Math.max(0, Math.min(far, gameCount - 1)));
+            return;
+        }
         var first = page * perPage;
         var column = (gameIndex - first) % cols;
         var rows = Math.ceil((Math.min(gameCount - first, perPage) - column) / cols);
@@ -596,7 +613,7 @@ FocusScope {
 
     // The page or system that opens comes in from the side it was on.
     function arrive(step) {
-        if (!motion)
+        if (!motion || covers)
             return;
         slide.x = step * 90 * u;
         slideIn.restart();
@@ -604,7 +621,7 @@ FocusScope {
 
     SequentialAnimation {
         // Gem keeps the rest of the menu still, see there.
-        running: root.motion && !root.away && root.floating !== "gem"
+        running: root.motion && !root.away && root.floating !== "gem" && !root.covers
         paused: running && root.still
         loops: Animation.Infinite
         NumberAnimation { target: root; property: "bob"; to: 1; duration: 1300; easing.type: Easing.InOutSine }
@@ -697,6 +714,9 @@ FocusScope {
 
     Item {
         id: backdrop
+        // In the cover flow the middle of the picture is behind the covers.
+        y: root.covers ? -134 * root.u : 0
+        visible: !root.covers || !root.flowLights
         width: root.width
         height: root.height
         scale: root.motion && root.drift ? 1.07 : 1
@@ -721,12 +741,12 @@ FocusScope {
         Image {
             id: pictureFront
             anchors.fill: parent
-            source: root.lookPicture
+            source: root.covers && root.flowLights ? "" : root.lookPicture
             asynchronous: root.manyLooks
             onStatusChanged: if (root.manyLooks && status !== Image.Loading) pictureIn.restart()
             fillMode: Image.PreserveAspectCrop
-            horizontalAlignment: root.lookPictureLeft ? Image.AlignLeft : Image.AlignHCenter
-            verticalAlignment: root.lookPictureLeft ? Image.AlignTop : Image.AlignVCenter
+            horizontalAlignment: root.lookPictureLeft && !root.covers ? Image.AlignLeft : Image.AlignHCenter
+            verticalAlignment: root.lookPictureLeft && !root.covers ? Image.AlignTop : Image.AlignVCenter
         }
     }
 
@@ -1109,9 +1129,9 @@ FocusScope {
     // The manager's preview draws it with the same numbers.
     property real bandShift: 0
     NumberAnimation { id: bandSlide; target: root; property: "bandShift"; to: 0; duration: 420; easing.type: Easing.InOutCubic }
-    FontLoader { id: bandLetters; source: root.band && root.bandFont.indexOf("/") > 0 ? root.bandFont : "" }
+    FontLoader { id: bandLetters; source: (root.band || root.covers) && root.bandFont.indexOf("/") > 0 ? root.bandFont : "" }
     property bool bandOwnFont: bandLetters.status === FontLoader.Ready
-    property string bandFamily: bandOwnFont ? bandLetters.name : bandFont === "narrow" && typeof globalFonts !== "undefined" ? globalFonts.condensed : Qt.application.font.family
+    property string bandFamily: bandOwnFont ? bandLetters.name : covers && bandFont === "plain" ? "Roboto" : bandFont === "narrow" && typeof globalFonts !== "undefined" ? globalFonts.condensed : Qt.application.font.family
     Item {
         id: bandBox
         visible: root.band && !root.showing
@@ -1253,7 +1273,7 @@ FocusScope {
     // The systems: the open one in the middle, its neighbors beside it.
     Item {
         id: top
-        visible: !root.band && !root.showing
+        visible: !root.band && !root.showing && !root.covers
         x: root.leftEdge
         y: 18 * root.u
         width: root.areaWidth
@@ -2876,7 +2896,7 @@ FocusScope {
         transform: Translate { id: slide }
 
         Repeater {
-            model: root.perPage
+            model: root.covers ? 0 : root.perPage
             Item {
                 id: place
                 property int number: root.page * root.perPage + index
@@ -3381,7 +3401,7 @@ FocusScope {
 
     Text {
         id: title
-        visible: !root.showing
+        visible: !root.showing && !root.covers
         onTextChanged: if (root.motion) titleFade.restart()
         anchors { left: tiles.left; leftMargin: 9 * root.u; right: counter.left; rightMargin: 20 * root.u; verticalCenter: counter.verticalCenter }
         text: root.game ? root.game.title : ""
@@ -3394,7 +3414,7 @@ FocusScope {
     }
     Text {
         id: counter
-        visible: !root.showing
+        visible: !root.showing && !root.covers
         anchors { right: parent.right; rightMargin: 45 * root.u; verticalCenter: bar.top; verticalCenterOffset: -38 * root.u }
         text: root.gameCount > 0 ? "GAME " + (root.gameIndex + 1) + " / " + root.gameCount + (root.pageCount > 1 ? "   PAGE " + (root.page + 1) + " / " + root.pageCount : "") : "NO GAMES HERE YET"
         color: "#ffffff"
@@ -3406,6 +3426,7 @@ FocusScope {
 
     Rectangle {
         id: bar
+        visible: !root.covers
         opacity: root.showing ? 0 : 1
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         height: root.barHeight
@@ -3450,6 +3471,677 @@ FocusScope {
             color: root.lookBarInk
             font.pixelSize: 17 * root.u
             font.bold: true
+        }
+    }
+
+    // Cover flow: the other layout. The covers stand in one row on a glossy floor, the chosen one larger in the middle. It is only loaded when the
+    // look asks for it, so the grid has nothing of it, and the grid's parts are not there while it shows. The manager's preview has the same numbers.
+    Loader {
+        anchors.fill: parent
+        active: root.covers
+        sourceComponent: Component {
+            Item {
+                id: flow
+                property real u: root.u
+                property real wide: root.width / u
+                property var menu: root.collection
+                property int count: root.gameCount
+                property int pick: root.gameIndex
+                // With few games the row has two ends: the same cover would be there twice.
+                property bool around: count >= 11
+                property int slots: 9
+                // Where the row is, where it goes, and how fast. Beyond the last game it counts on.
+                property real at: 0
+                property int goal: 0
+                property real speed: 0
+                property bool moving: false
+                property real tick: 0
+                property real lastTick: 0
+                property string shownMenu: ""
+                property int fresh: 0
+                property real stand: 1
+                property Item middle: null
+                property bool lively: root.motion && !root.away && !root.still
+                property color tone: root.bandRow(menu)[1]
+                property color base: root.flowGlow && !root.chosen.theme ? tone : root.lookMain
+                property color line: root.flowGlow && !root.chosen.theme ? tone : root.lookHigh
+                property color light: line
+                property bool pictured: root.lookPicture !== "" && !root.flowLights
+                property var told: null
+                Behavior on base { ColorAnimation { duration: 300 } }
+                Behavior on light { ColorAnimation { duration: 300 } }
+
+                function mod(a, n) {
+                    return ((a % n) + n) % n;
+                }
+                function mix(a, b, k, clear) {
+                    return Qt.rgba(a.r + (b - a.r) * k, a.g + (b - a.g) * k, a.b + (b - a.b) * k, clear);
+                }
+                // The color, lighter until it can be read on dark.
+                function bright(c) {
+                    function part(v) {
+                        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+                    }
+                    for (var k = 0; k < 1; k += 0.06) {
+                        var m = mix(c, 1, k, 1);
+                        if (0.2126 * part(m.r) + 0.7152 * part(m.g) + 0.0722 * part(m.b) > 0.3)
+                            return m;
+                    }
+                    return "#ffffff";
+                }
+
+                // Another menu: its covers are there at once, and come up together.
+                function snap() {
+                    var name = menu ? menu.shortName : "";
+                    at = goal = pick;
+                    speed = 0;
+                    moving = false;
+                    fresh++;
+                    told = root.game;
+                    put();
+                    if (name !== shownMenu)
+                        rise.restart();
+                    shownMenu = name;
+                }
+                // To the chosen game, the short way.
+                function follow() {
+                    if (!root.begun || count < 1 || menu === null || menu.shortName !== shownMenu) {
+                        snap();
+                        return;
+                    }
+                    var way = pick - mod(goal, count);
+                    if (!around)
+                        way = pick - goal;
+                    else if (way > count / 2)
+                        way -= count;
+                    else if (way < -count / 2)
+                        way += count;
+                    goal += way;
+                    if (Math.abs(goal - at) > 12)
+                        at = goal - (goal > at ? 12 : -12);
+                    tellRest.restart();
+                    if (!moving) {
+                        lastTick = tick;
+                        moving = true;
+                    }
+                }
+                onMenuChanged: snap()
+                onCountChanged: snap()
+                onPickChanged: follow()
+                onWideChanged: put()
+                Component.onCompleted: snap()
+                // The text below is set once the joystick rests.
+                Timer { id: tellRest; interval: 120; onTriggered: flow.told = root.game }
+
+                // A spring without overshoot: quick to start, soft to stop.
+                NumberAnimation { target: flow; property: "tick"; from: 0; to: 1; duration: 1000; loops: Animation.Infinite; running: flow.moving }
+                onTickChanged: {
+                    if (!moving)
+                        return;
+                    var step = Math.min(0.05, mod(tick - lastTick, 1)) / 5, v = speed, p = at;
+                    lastTick = tick;
+                    for (var i = 0; i < 5; i++) {
+                        v += (169 * (goal - p) - 26 * v) * step;
+                        p += v * step;
+                    }
+                    if (Math.abs(goal - p) < 0.0005 && Math.abs(v) < 0.005) {
+                        p = goal;
+                        v = 0;
+                        moving = false;
+                    }
+                    speed = v;
+                    at = p;
+                    put();
+                }
+
+                // Puts every cover in its place, one beside the other, each as wide as it is just now. A lying cover stands on its end at the sides, as on a
+                // shelf, and turns flat on its way to the middle. A place that leaves at one end comes back at the other, so each step reads one cover.
+                function put() {
+                    var first = Math.round(at) - 4, row = [], i, s;
+                    for (i = 0; i < slots; i++) {
+                        s = spots.itemAt(i);
+                        if (!s)
+                            continue;
+                        var number = first + mod(i - first, slots), there = count > 0 && (around || number >= 0 && number < count);
+                        if (s.number !== number || s.fresh !== fresh) {
+                            s.number = number;
+                            s.fresh = fresh;
+                            s.game = there ? menu.games.get(mod(number, count)) : null;
+                        }
+                        s.visible = there;
+                        if (there)
+                            row[number - first] = s;
+                    }
+                    var x = 0, before = null, mid = 0, low = Math.floor(at), best = null;
+                    for (i = 0; i < slots; i++) {
+                        s = row[i];
+                        if (!s)
+                            continue;
+                        var k = 1 - Math.min(1, Math.abs(first + i - at)), a = s.ratio, w, h, turn = 0, room, tall;
+                        if (a <= 1) {
+                            var z = 0.595 + 0.405 * k;
+                            w = Math.min(375, 500 * a) * z;
+                            h = w / a;
+                            room = w;
+                            tall = h;
+                        } else {
+                            var big = Math.min(560, 500 * a), end = 297.5;
+                            w = end + (big - end) * k;
+                            h = w / a;
+                            turn = -90 * (1 - k * k * (3 - 2 * k));
+                            var t = -turn * Math.PI / 180;
+                            room = end / a + (big - end / a) * k;
+                            tall = w * Math.sin(t) + h * Math.cos(t);
+                        }
+                        if (before)
+                            x += before.room / 2 + room / 2 + 12 + 8 * (before.k + k);
+                        s.k = k;
+                        s.w = w * u;
+                        s.h = h * u;
+                        s.turn = turn;
+                        s.tall = tall * u;
+                        s.room = room;
+                        s.place = x;
+                        if (first + i === low)
+                            mid = x;
+                        else if (first + i === low + 1 && before)
+                            mid += (x - before.place) * (at - low);
+                        if (!best || k > best.k)
+                            best = s;
+                        before = s;
+                    }
+                    for (i = 0; i < slots; i++) {
+                        s = row[i];
+                        if (s) {
+                            s.x = (wide / 2 + s.place - mid) * u;
+                            s.y = (580 + 74 * s.k) * u;
+                        }
+                    }
+                    middle = best;
+                }
+
+                // The background: the color, the picture of the look below it (see backdrop), and two layers of light that move from side to side.
+                Rectangle {
+                    width: parent.width
+                    height: 562 * flow.u
+                    color: "#38000000"
+                    visible: flow.pictured
+                }
+                Rectangle {
+                    width: parent.width
+                    height: 562 * flow.u
+                    visible: !flow.pictured
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: flow.mix(flow.base, 0, 0.88, 1) }
+                        GradientStop { position: 0.72; color: flow.mix(flow.base, 0, 0.45, 1) }
+                        GradientStop { position: 1; color: flow.mix(flow.base, 1, 0.4, 1) }
+                    }
+                }
+                Rectangle {
+                    y: 562 * flow.u
+                    width: parent.width
+                    height: 298 * flow.u
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: flow.mix(flow.base, 1, 0.62, flow.pictured ? 0.72 : 1) }
+                        GradientStop { position: 1; color: flow.mix(flow.base, 0, 0.5, flow.pictured ? 0.72 : 1) }
+                    }
+                }
+                // The lights are pictures from the manager, in black and white: black takes the color, so a change of system draws nothing again.
+                Repeater {
+                    model: 2
+                    Item {
+                        id: glow
+                        property real way: index ? 1 : -1
+                        width: 1800 * flow.u
+                        height: 600 * flow.u
+                        x: (flow.wide - 1800) / 2 * flow.u + way * 240 * flow.u
+                        y: -20 * flow.u
+                        opacity: index ? 0.6 : 0.8
+                        Image { id: glowPicture; visible: false; asynchronous: true; source: "assets/sra-flow-" + (index + 1) + ".png" }
+                        ShaderEffect {
+                            anchors.fill: parent
+                            visible: glowPicture.status === Image.Ready
+                            property variant source: glowPicture
+                            property color tone: flow.light
+                            fragmentShader: "varying highp vec2 qt_TexCoord0; uniform sampler2D source; uniform lowp vec4 tone; uniform lowp float qt_Opacity; void main() { lowp vec4 t = texture2D(source, qt_TexCoord0); gl_FragColor = vec4(tone.rgb * (t.a - t.r) + vec3(t.r), t.a) * qt_Opacity; }"
+                        }
+                        SequentialAnimation {
+                            running: root.motion && !root.away
+                            paused: running && !flow.lively
+                            loops: Animation.Infinite
+                            NumberAnimation { target: glow; property: "way"; to: glow.way > 0 ? -1 : 1; duration: index ? 19600 : 15000; easing.type: Easing.InOutSine }
+                            NumberAnimation { target: glow; property: "way"; to: index ? 1 : -1; duration: index ? 19600 : 15000; easing.type: Easing.InOutSine }
+                        }
+                        SequentialAnimation {
+                            running: root.motion && !root.away
+                            paused: running && !flow.lively
+                            loops: Animation.Infinite
+                            NumberAnimation { target: glow; property: "opacity"; to: index ? 0.9 : 1; duration: index ? 4500 : 3500; easing.type: Easing.InOutSine }
+                            NumberAnimation { target: glow; property: "opacity"; to: index ? 0.3 : 0.6; duration: index ? 4500 : 3500; easing.type: Easing.InOutSine }
+                        }
+                    }
+                }
+
+                SequentialAnimation {
+                    id: rise
+                    PropertyAction { target: flow; property: "stand"; value: 0 }
+                    PauseAnimation { duration: 90 }
+                    NumberAnimation { target: flow; property: "stand"; to: 1; duration: 260; easing.type: Easing.OutCubic }
+                }
+
+                // The card of a game without a cover: its logo, or else its title, below a strip with the system's name.
+                Component {
+                    id: logoCard
+                    // A Loader gives its item its own size, so the card of 480 by 640 is inside of that one.
+                    Item {
+                        id: card
+                        property var game: parent ? parent.game : null
+                        Item {
+                            width: 480
+                            height: 640
+                            transformOrigin: Item.TopLeft
+                            scale: card.width / 480
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: 12
+                                gradient: Gradient {
+                                    GradientStop { position: 0; color: Qt.rgba(flow.tone.r * 0.45 + 0.022, flow.tone.g * 0.45 + 0.026, flow.tone.b * 0.45 + 0.052, 1) }
+                                    GradientStop { position: 1; color: "#07080f" }
+                                }
+                            }
+                            Rectangle { width: 480; height: 40; radius: 12; color: flow.tone }
+                            Rectangle { y: 14; width: 480; height: 50; color: flow.tone }
+                            Rectangle { y: 64; width: 480; height: 3; color: "#d9ffffff" }
+                            Repeater { model: 3; Rectangle { x: 408 + index * 24; y: 7; width: 13; height: 50; rotation: 17; antialiasing: true; color: "#d9ffffff" } }
+                            Text {
+                                x: 20
+                                y: 10
+                                width: 360
+                                height: 50
+                                text: root.bandRow(flow.menu)[0]
+                                color: "#ffffff"
+                                font { family: "Roboto"; pixelSize: 31; weight: Font.Black }
+                                fontSizeMode: Text.HorizontalFit
+                                minimumPixelSize: 14
+                                elide: Text.ElideRight
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                            Image {
+                                id: cardLogo
+                                x: 30
+                                y: 150
+                                width: 420
+                                height: 400
+                                source: card.game ? card.game.assets.logo || "" : ""
+                                sourceSize.width: 512
+                                fillMode: Image.PreserveAspectFit
+                                asynchronous: true
+                            }
+                            Text {
+                                x: 35
+                                y: 120
+                                width: 410
+                                height: 460
+                                visible: cardLogo.source == "" || cardLogo.status === Image.Error
+                                text: card.game ? card.game.title : ""
+                                color: "#ffffff"
+                                font { family: "Roboto"; pixelSize: 62; weight: Font.Black }
+                                wrapMode: Text.WordWrap
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                fontSizeMode: Text.Fit
+                                minimumPixelSize: 20
+                            }
+                            Rectangle { anchors.fill: parent; radius: 12; color: "transparent"; border { width: 5; color: "#8cffffff" } }
+                        }
+                    }
+                }
+
+                Item {
+                    y: 60 * (1 - flow.stand) * flow.u
+                    width: parent.width
+                    height: parent.height
+                    opacity: flow.stand
+                    Repeater {
+                        id: spots
+                        model: flow.slots
+                        onItemAdded: flow.put()
+                        // A place in the row: the point on the floor below the middle of its cover. Everything here is set by put().
+                        Item {
+                            id: spot
+                            property int number: -1000
+                            property int fresh: -1
+                            property var game: null
+                            property string poster: game ? game.assets.poster || "" : ""
+                            property real k: 0
+                            property real w: 0
+                            property real h: 0
+                            property real turn: 0
+                            property real tall: 0
+                            property real room: 0
+                            property real place: 0
+                            property Item front: null
+                            property bool ready: poster !== "" && front !== null && front.status === Image.Ready
+                            property bool bare: game !== null && (poster === "" || front !== null && front.status === Image.Error)
+                            property real ratio: ready && front.implicitHeight > 0 ? front.implicitWidth / front.implicitHeight : 0.75
+                            onRatioChanged: flow.put()
+                            z: k
+                            scale: 1 + 0.7 * root.zoom * k
+                            // First its mirror image on the floor, then the cover itself. Both use the same picture.
+                            Repeater {
+                                model: 2
+                                Item {
+                                    property bool up: index === 1
+                                    y: up ? -spot.tall / 2 : spot.tall / 2 + 3 * flow.u
+                                    opacity: up ? 1 : 0.36
+                                    transform: Scale { yScale: index === 1 ? 1 : -1 }
+                                    Item {
+                                        property var game: spot.game
+                                        x: -width / 2
+                                        y: -height / 2
+                                        width: spot.w
+                                        height: spot.h
+                                        rotation: spot.turn
+                                        Rectangle { anchors.fill: parent; visible: !spot.ready && !spot.bare; color: "#141824"; border { width: 2; color: "#40ffffff" } }
+                                        Image {
+                                            id: picture
+                                            anchors.fill: parent
+                                            source: spot.poster
+                                            sourceSize.height: 500
+                                            asynchronous: true
+                                            antialiasing: true
+                                            Component.onCompleted: if (index === 1) spot.front = picture
+                                        }
+                                        Loader { property var game: spot.game; width: parent.width; height: parent.height; active: spot.bare; sourceComponent: logoCard }
+                                        Rectangle { anchors.fill: parent; visible: index === 1 && spot.k < 1; antialiasing: true; color: "#000000"; opacity: 0.3 * (1 - spot.k) }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    // Now and then a gleam runs over the chosen cover.
+                    Item {
+                        id: gleam
+                        property real run: 1
+                        visible: run < 1 && !flow.moving && flow.middle !== null && root.zoom === 0
+                        x: flow.middle ? flow.middle.x - width / 2 : 0
+                        y: flow.middle ? flow.middle.y - height : 0
+                        z: 2
+                        width: flow.middle ? flow.middle.w : 0
+                        height: flow.middle ? flow.middle.tall : 0
+                        clip: true
+                        Rectangle {
+                            width: 90 * flow.u
+                            height: parent.height * 1.6
+                            y: -parent.height * 0.3
+                            x: -160 * flow.u + gleam.run * (parent.width + 230 * flow.u)
+                            rotation: 16
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0; color: "#00ffffff" }
+                                GradientStop { position: 0.5; color: "#4cffffff" }
+                                GradientStop { position: 1; color: "#00ffffff" }
+                            }
+                        }
+                        SequentialAnimation {
+                            running: root.motion && !root.away
+                            paused: running && !flow.lively
+                            loops: Animation.Infinite
+                            PauseAnimation { duration: 3900 }
+                            NumberAnimation { target: gleam; property: "run"; from: 0; to: 1; duration: 1100 }
+                        }
+                    }
+                    // Game stats: a quiet line above the chosen cover, gone while the row moves.
+                    Row {
+                        id: flowStats
+                        property real clear: flow.middle ? Math.max(0, flow.middle.k - 0.85) / 0.15 : 0
+                        visible: root.gameStats.length > 0 && root.game !== null && clear > 0
+                        opacity: 0.82 * clear * (1 - root.zoom)
+                        z: 2
+                        x: flow.middle ? flow.middle.x - width / 2 : 0
+                        y: flow.middle ? flow.middle.y - flow.middle.tall - 32 * flow.u : 0
+                        height: 24 * flow.u
+                        spacing: 26 * flow.u
+                        Text {
+                            visible: root.statsOf === null
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "not played yet"
+                            color: "#ffffff"
+                            style: Text.Outline
+                            styleColor: "#60000000"
+                            font { family: "Roboto"; pixelSize: 20 * flow.u; weight: Font.Medium }
+                        }
+                        Repeater {
+                            model: root.gameStats
+                            Row {
+                                visible: root.statsOf !== null
+                                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                                spacing: 7 * flow.u
+                                Canvas {
+                                    width: 19 * flow.u
+                                    height: width
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    onPaint: {
+                                        var c = getContext("2d");
+                                        c.clearRect(0, 0, width, height);
+                                        root.statSign(c, width, modelData, "#ffffff");
+                                    }
+                                }
+                                Text {
+                                    text: root.statsOf ? root.statText(modelData, root.statsOf, root.stats.visit) + (modelData !== "plays" ? "" : root.statsOf[0] === 1 ? " play" : " plays") : ""
+                                    color: "#ffffff"
+                                    style: Text.Outline
+                                    styleColor: "#60000000"
+                                    font { family: "Roboto"; pixelSize: 20 * flow.u; weight: Font.Medium }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // The systems: the open one in the middle, its neighbors beside it with an arrow.
+                Rectangle {
+                    width: parent.width
+                    height: 112 * flow.u
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: "#b2000000" }
+                        GradientStop { position: 1; color: "#00000000" }
+                    }
+                }
+                // As in the band: the logo, or its sign with the name beside it, or the name alone; then the icon.
+                Item {
+                    id: heading
+                    property var row: root.bandRow(flow.menu)
+                    property bool pictured: row[3] !== ""
+                    property real room: flow.width * 0.48
+                    property real gap: row[6] ? 0 : 20 * flow.u
+                    property real iconWide: headIcon.status === Image.Ready ? headIcon.paintedWidth + gap : 0
+                    property real signWide: pictured && headLogo.status !== Image.Error ? headLogo.paintedWidth : 0
+                    property real nameFrom: signWide > 0 ? signWide + 18 * flow.u : 0
+                    property real nameWide: headName.visible ? nameFrom - signWide + headName.contentWidth : 0
+                    x: (flow.width - signWide - nameWide - iconWide) / 2
+                    y: 17 * flow.u
+                    width: room
+                    height: 66 * flow.u
+                    opacity: 1 - root.zoom
+                    Image {
+                        id: headLogo
+                        width: heading.row[4] ? 66 * flow.u : heading.room - heading.iconWide
+                        height: 66 * flow.u
+                        source: heading.row[3]
+                        horizontalAlignment: Image.AlignLeft
+                        fillMode: Image.PreserveAspectFit
+                        mipmap: true
+                    }
+                    Image {
+                        id: headIcon
+                        x: heading.signWide + heading.nameWide + heading.gap
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 84 * flow.u
+                        height: 62 * flow.u
+                        source: heading.row[5]
+                        horizontalAlignment: Image.AlignLeft
+                        fillMode: Image.PreserveAspectFit
+                        mipmap: true
+                    }
+                    Text {
+                        id: headName
+                        x: heading.nameFrom
+                        width: heading.room - heading.iconWide - x
+                        height: parent.height
+                        visible: !heading.row[6] && (!heading.pictured || heading.row[4] || headLogo.status === Image.Error)
+                        text: heading.row[0]
+                        textFormat: Text.PlainText
+                        color: root.bandInk
+                        font { family: root.bandFamily; pixelSize: 52 * flow.u; weight: root.bandOwnFont ? Font.Normal : root.bandFont === "plain" ? Font.Black : Font.Bold }
+                        verticalAlignment: Text.AlignVCenter
+                        fontSizeMode: Text.HorizontalFit
+                        minimumPixelSize: 20 * flow.u
+                        elide: Text.ElideRight
+                    }
+                }
+                // The logos and icons of the two neighbors are read before they are needed.
+                Repeater {
+                    model: root.systemCount > 1 ? 4 : 0
+                    Image { visible: false; asynchronous: true; mipmap: true; source: root.bandRow(root.systems[(root.systemIndex + (index < 2 ? 1 : -1) + root.systemCount) % root.systemCount])[index % 2 ? 5 : 3] }
+                }
+                Repeater {
+                    model: 2
+                    Item {
+                        property int way: index ? 1 : -1
+                        visible: root.systemCount > (index ? 1 : 2)
+                        opacity: 1 - root.zoom
+                        x: flow.width / 2 + way * flow.width * 0.33
+                        y: 50 * flow.u
+                        Text {
+                            id: beside
+                            x: -width / 2
+                            y: -height / 2
+                            width: Math.min(implicitWidth, flow.width * 0.17)
+                            elide: Text.ElideRight
+                            opacity: 0.7
+                            text: root.systemCount > 0 ? root.bandRow(root.systems[(root.systemIndex + parent.way + root.systemCount) % root.systemCount])[0] : ""
+                            textFormat: Text.PlainText
+                            color: root.bandInk
+                            font { family: root.bandFamily; pixelSize: 27 * flow.u; weight: root.bandOwnFont ? Font.Normal : root.bandFont === "plain" ? Font.Black : Font.Bold }
+                        }
+                        Repeater {
+                            model: 2
+                            Rectangle {
+                                width: 17 * flow.u
+                                height: 5 * flow.u
+                                radius: height / 2
+                                antialiasing: true
+                                color: root.bandInk
+                                x: beside.parent.way * (beside.width / 2 + 26 * flow.u) - width / 2
+                                y: (index ? 4.4 : -6.4) * flow.u - height / 2
+                                rotation: (index ? -45 : 45) * beside.parent.way
+                            }
+                        }
+                    }
+                }
+
+                // The game: its name, where it stands in the list, and what is known about it.
+                Rectangle {
+                    y: 756 * flow.u
+                    width: parent.width
+                    height: 196 * flow.u
+                    color: "#101218"
+                    Rectangle { width: parent.width; height: 4 * flow.u; color: flow.light }
+                    Text {
+                        anchors.centerIn: parent
+                        visible: root.game === null
+                        text: "NO GAMES HERE YET"
+                        color: "#ffffff"
+                        font { family: "Roboto"; pixelSize: 40 * flow.u; bold: true }
+                    }
+                    Text {
+                        x: 48 * flow.u
+                        y: 47 * flow.u - height / 2
+                        width: parent.width - 330 * flow.u
+                        elide: Text.ElideRight
+                        text: root.game ? root.game.title : ""
+                        color: "#ffffff"
+                        font { family: "Roboto"; pixelSize: 48 * flow.u; bold: true }
+                    }
+                    Text {
+                        anchors { right: parent.right; rightMargin: 48 * flow.u }
+                        y: 47 * flow.u - height / 2
+                        text: root.game ? (root.gameIndex + 1) + " of " + root.gameCount : ""
+                        color: "#ffffff"
+                        font { family: "Roboto"; pixelSize: 30 * flow.u; bold: true }
+                    }
+                    Text {
+                        property var info: root.infos[root.infoKey(flow.told)] || ["", ""]
+                        x: 48 * flow.u
+                        y: 95 * flow.u - height / 2
+                        width: parent.width - 96 * flow.u
+                        elide: Text.ElideRight
+                        visible: root.game !== null
+                        opacity: flow.told === root.game ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 90 } }
+                        text: [info[0] || root.about(flow.told), root.facts(flow.told)].filter(function (t) { return t !== ""; }).join("  \u00b7  ")
+                        color: flow.bright(flow.line)
+                        font { family: "Roboto"; pixelSize: 25 * flow.u; bold: true }
+                    }
+                    Text {
+                        property var info: root.infos[root.infoKey(flow.told)] || ["", ""]
+                        x: 48 * flow.u
+                        y: 117 * flow.u
+                        width: parent.width - 130 * flow.u
+                        visible: root.game !== null
+                        opacity: flow.told === root.game ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 90 } }
+                        text: info[1] || (flow.told ? ("" + (flow.told.description || "")).replace(/\s+/g, " ") : "")
+                        color: "#d5d9e4"
+                        font { family: "Roboto"; pixelSize: 24 * flow.u }
+                        lineHeightMode: Text.FixedHeight
+                        lineHeight: 30 * flow.u
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                        textFormat: Text.PlainText
+                    }
+                }
+
+                Rectangle {
+                    y: 952 * flow.u
+                    width: parent.width
+                    height: 72 * flow.u
+                    color: root.lookBar
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: 12 * flow.u
+                        Repeater {
+                            // As in the grid: the list stays the same, so that the buttons are drawn once.
+                            model: [["red", ""], ["", "PLAY"], ["", ""], ["blue", ""], ["white", "1P"], ["", "CHANGE SYSTEM"], ["", ""], ["orange", ""], ["", "STAR"]]
+                            Item {
+                                property bool round: modelData[0] !== ""
+                                visible: index < 6 || root.starring && root.game !== null
+                                width: round ? 46 * flow.u : wording.implicitWidth + 10 * flow.u
+                                height: 46 * flow.u
+                                Canvas {
+                                    anchors.fill: parent
+                                    visible: parent.round
+                                    onPaint: {
+                                        var c = getContext("2d");
+                                        c.clearRect(0, 0, width, height);
+                                        if (parent.round)
+                                            root.arcadeButton(c, 0, 0, width, modelData[0]);
+                                    }
+                                }
+                                Text {
+                                    id: wording
+                                    anchors.centerIn: parent
+                                    text: modelData[1] !== "STAR" ? modelData[1] : root.game && root.starred(root.game) ? "REMOVE FROM FAVORITES" : "ADD TO FAVORITES"
+                                    color: parent.round ? "#111111" : root.lookBarInk
+                                    font { family: "Roboto"; pixelSize: (parent.round ? 16 : 24) * flow.u; bold: true }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -3511,7 +4203,7 @@ FocusScope {
 
                 Image {
                     anchors.fill: parent
-                    source: root.lookPicture
+                    source: root.covers && root.flowLights ? "" : root.lookPicture
                     asynchronous: root.manyLooks
                     visible: !root.showing
                     opacity: 0.45
@@ -3847,6 +4539,10 @@ FocusScope {
             keepSettings();
     }
 
+    // The cover flow has no effects and borders, so it leaves these two lines out.
+    function settingsHidden(row) {
+        return covers && (row === 1 || row === 2);
+    }
     property var settingsRows: ["ANIMATIONS", "EFFECT", "BORDER", "MUSIC", "THEME", "BACK TO THE MANAGER'S LOOK", "CLOSE"]
     function settingsValue(row) {
         if (row === 0)
@@ -3894,7 +4590,9 @@ FocusScope {
     function settingsKey(event) {
         var up = event.key === Qt.Key_Up || event.key === Qt.Key_1, down = event.key === Qt.Key_Down || event.key === Qt.Key_2;
         if (up || down) {
-            settingsRow = (settingsRow + (down ? 1 : settingsRows.length - 1)) % settingsRows.length;
+            do
+                settingsRow = (settingsRow + (down ? 1 : settingsRows.length - 1)) % settingsRows.length;
+            while (settingsHidden(settingsRow));
             sound(soundMove);
         } else if (event.key === Qt.Key_Left || event.key === Qt.Key_3) {
             changeSetting(-1);
@@ -3945,6 +4643,7 @@ FocusScope {
                             model: root.settingsRows
                             Rectangle {
                                 property bool on: root.settingsRow === index
+                                visible: !root.settingsHidden(index)
                                 width: list.width
                                 height: 58 * root.u
                                 radius: 10 * root.u
