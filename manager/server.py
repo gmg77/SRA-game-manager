@@ -8,16 +8,19 @@ import http.client
 import json
 import os
 import re
+import shlex
 import signal
 import shutil
 import socket
 import ssl
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import unicodedata
 import urllib.error
+import urllib.parse
 import urllib.request
 import webbrowser
 import xml.etree.ElementTree as ET
@@ -102,6 +105,18 @@ PICTURES = ((b"\x89PNG\r\n\x1a\n", "image/png"), (b"\xff\xd8\xff", "image/jpeg")
 BODY_LIMIT = 1 << 20
 # Tests only: a list of folders (os.pathsep between them) searched instead of the computer's drives.
 TEST_ROOTS_ENV = "SONICRETROARCH_TEST_DRIVE_ROOTS"
+# Tests only: the command that stands in for adb, as a JSON list.
+TEST_ADB_ENV = "SONICRETROARCH_TEST_ADB"
+# The stick in the cabinet, over a USB cable with adb ("USB ADB Transfer"). Reading: any file of a stick that has the Pegasus menu.
+# Writing: only what the menu look, covers and spines are made of, and the lists of the user's own menus, which name those pictures.
+ADB_STICK = re.compile(r"/storage/[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}")
+ADB_WRITES = re.compile(r"pegasus-frontend/themes/oneup/(?:assets/)?[^/]+"
+                        r"|ROMs/[^/]+/media/[^/]+/(?:poster\.jpg|boxSpine\.jpg|spineArt\.jpg|boxFront\.png)"
+                        r"|ROMs/[^/]+/sra-[^/]+\.metadata\.pegasus\.txt|ROMs/[^/]+/(?:[^/]+/)?sra-favorites/[^/]+\.fav")
+ADB_READ_LIMIT = 64 << 20
+ADB_WRITE_LIMIT = 64 << 20
+ADB_PART = ".sra-part"
+PEGASUS = "org.pegasus_frontend.android"
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -206,6 +221,10 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json({"ok": True, "written": write_naomi(found["root"])})
             except OSError as e:
                 return self.send_json({"ok": False, "error": str(e.strerror or e)})
+        if self.path.partition("?")[0] == "/adb/write":
+            return self.adb_write()
+        if self.path.startswith("/adb/"):
+            return self.adb_post(self.path[5:])
         if self.path == "/launchbox/find":
             data = self.read_json()
             if data is None:
@@ -257,6 +276,61 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_error(400)
             return None
         return data
+
+    def adb_post(self, what):
+        """Everything over the cable but writing a file. Only the status looks for a cabinet; the rest name the stick it found."""
+        data = self.read_json()
+        if data is None:
+            return
+        stick, path = data.get("stick"), data.get("path")
+        try:
+            if what == "status":
+                return self.send_json({"ok": True, **adb_status()})
+            if what not in ("tree", "read", "remove", "restart") or not isinstance(stick, str) \
+                    or what in ("read", "remove") and not adb_path(path):
+                return self.send_error(400)
+            if what == "tree":
+                return self.send_json({"ok": True, "files": adb_tree(stick)})
+            if what == "restart":
+                return self.send_json({"ok": True, "restarted": adb_restart(stick)})
+            if what == "remove":
+                if not ADB_WRITES.fullmatch(path) and not re.fullmatch(r"ROMs/[^/]+/(?:[^/]+/)?sra-favorites", path):
+                    return self.send_error(403)
+                adb_remove(stick, path)
+                return self.send_json({"ok": True})
+            body = adb_read(stick, path)
+        except AdbError as e:
+            return self.send_json({"ok": False, "error": str(e)})
+        self.send_response(200)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def adb_write(self):
+        """One file for the stick in the cabinet: the body is the file, ?stick= and ?path= say where."""
+        query = urllib.parse.parse_qs(self.path.partition("?")[2])
+        stick, path = query.get("stick", [""])[0], query.get("path", [""])[0]
+        try:
+            length = int(self.headers.get("Content-Length") or -1)
+        except ValueError:
+            length = -1
+        # Checked before the body is read. The type cannot be sent by a form of another site.
+        bad = 413 if length < 0 or length > ADB_WRITE_LIMIT or self.headers.get("Transfer-Encoding") else 403 if not self.own_page() \
+            else 415 if self.headers.get("Content-Type") != "application/octet-stream" else 400 if not adb_path(path) \
+            else 403 if not ADB_WRITES.fullmatch(path) else 0
+        if bad:
+            self.drain_body()
+            self.close_connection = True
+            return self.send_error(bad)
+        body = self.rfile.read(length)
+        if len(body) != length:
+            self.close_connection = True
+            return
+        try:
+            return self.send_json({"ok": True, **adb_write(stick, path, body)})
+        except AdbError as e:
+            return self.send_json({"ok": False, "error": str(e)})
 
     def route(self, static):
         path = self.path.partition("?")[0]
@@ -823,6 +897,177 @@ def match_usb(entries):
     f = found[0]
     return {"root": f["root"], "free": f["free"], "total": f["total"], "fs": volume_fs(f["root"]), "kitCfg": kit_cfg_size(f["root"]), "buttons": buttons_on(f["root"]),
             "arcadeFresh": arcade_fresh(f["root"]), "arcadeKeys": arcade_keys(f["root"])}
+
+
+class AdbError(Exception):
+    """What went wrong with the cable, in words for the page."""
+
+
+ADB = {"serial": "", "stick": "", "dirs": set()}
+ADB_LOCK = threading.RLock()
+ADB_LOST = "The cabinet does not answer any more. Check the cable, then click USB ADB Transfer again."
+
+
+def adb_command():
+    """The adb program on this computer as a list, or None. It is not part of the manager and never downloaded."""
+    if test := os.environ.get(TEST_ADB_ENV):
+        return json.loads(test)
+    if found := shutil.which("adb"):
+        return [found]
+    places = []
+    if local := os.environ.get("LOCALAPPDATA"):
+        places += [os.path.join(local, "Android", "Sdk", "platform-tools", "adb.exe"), os.path.join(local, "Microsoft", "WinGet", "Links", "adb.exe")]
+        packages = os.path.join(local, "Microsoft", "WinGet", "Packages")
+        if os.path.isdir(packages):
+            places += [os.path.join(packages, n, "platform-tools", "adb.exe") for n in os.listdir(packages) if n.startswith("Google.PlatformTools")]
+    home = os.path.expanduser("~")
+    places += [os.path.join(home, "Library", "Android", "sdk", "platform-tools", "adb"), os.path.join(home, "Android", "Sdk", "platform-tools", "adb")]
+    return next(([p] for p in places if os.path.isfile(p)), None)
+
+
+def adb_run(*args, timeout=30, serial=None):
+    """Runs adb and gives what it printed, as bytes."""
+    command = adb_command()
+    if not command:
+        raise AdbError("adb was not found on this computer.")
+    try:
+        done = subprocess.run([*command, *(["-s", serial] if serial else []), *args], stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except subprocess.TimeoutExpired:
+        raise AdbError(ADB_LOST) from None
+    except OSError as e:
+        raise AdbError(f"adb could not be started: {e.strerror or e}") from None
+    return done.returncode, done.stdout
+
+
+def adb_shell(line, **more):
+    code, out = adb_run("shell", line, serial=ADB["serial"], **more)
+    return code, out.decode("utf-8", "replace").replace("\r\n", "\n")
+
+
+def adb_path(path):
+    """True for a path inside the stick: no way out of it, and nothing a file name on a FAT stick cannot have."""
+    return isinstance(path, str) and 0 < len(path) <= 400 and not re.search(r'[\x00-\x1f\\:*?"<>|]', path) \
+        and all(p and p.strip(". ") for p in path.split("/"))
+
+
+def adb_status():
+    """Looks for a cabinet. state: none (no adb), nodevice, unauthorized, offline, nostick, or ready with the stick's id and its space."""
+    with ADB_LOCK:
+        ADB.update(serial="", stick="", dirs=set())
+        command = adb_command()
+        if not command:
+            return {"state": "none"}
+        try:
+            # On its own: the helper that adb starts stays, and would keep this program's output open.
+            subprocess.run([*command, "start-server"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except (OSError, subprocess.SubprocessError):
+            return {"state": "none"}
+        devices = [line.split("\t") for line in adb_run("devices")[1].decode("utf-8", "replace").splitlines() if "\t" in line]
+        state = "nodevice"
+        for serial, how in devices:
+            if how.strip() != "device":
+                state = "unauthorized" if "unauthorized" in how else "offline" if state == "nodevice" else state
+                continue
+            ADB["serial"] = serial
+            # A phone has no stick with a Pegasus menu, so it is never taken for the cabinet.
+            found = [d for d in adb_shell('for d in /storage/*-*; do [ -f "$d/pegasus-frontend/themes/oneup/theme.qml" ] && echo "$d"; done')[1].split("\n") if ADB_STICK.fullmatch(d)]
+            if len(found) == 1:
+                ADB["stick"] = found[0]
+                space = re.findall(r"\d+", adb_shell(f"stat -f -c '%S %b %a' {found[0]}")[1])
+                size, total, free = map(int, space) if len(space) == 3 else (0, 0, 0)
+                return {"state": "ready", "stick": found[0].rpartition("/")[2], **({"free": size * free, "total": size * total} if total else {})}
+            state, ADB["serial"] = "nostick", ""
+        return {"state": state}
+
+
+def adb_root(stick):
+    """The stick's folder on the cabinet, when it is the one the status found."""
+    if not ADB["stick"] or ADB["stick"].rpartition("/")[2] != stick:
+        raise AdbError(ADB_LOST)
+    return ADB["stick"]
+
+
+def adb_tree(stick):
+    """Every file and folder of the stick: [path, size, time], size None for a folder."""
+    with ADB_LOCK:
+        root = adb_root(stick)
+        out = adb_shell(f"cd {root} && find . -exec stat -c '%F|%s|%Y|%n' {{}} +", timeout=60)[1]
+        ADB["dirs"] = set()
+    files = []
+    for line in out.split("\n"):
+        kind, _, rest = line.partition("|")
+        size, _, rest = rest.partition("|")
+        when, _, name = rest.partition("|")
+        if size.isdigit() and name.startswith("./") and "\ufffd" not in name:
+            files.append([name[2:], None if kind == "directory" else int(size), int(when) if when.isdigit() else 0])
+    if not files:
+        raise AdbError(ADB_LOST)
+    return files
+
+
+def adb_read(stick, path):
+    with ADB_LOCK:
+        file, serial = shlex.quote(f"{adb_root(stick)}/{path}"), ADB["serial"]
+    # Side by side: the page asks for several pictures at once. The size comes first, so an answer that is cut short is noticed: exec-out tells nothing.
+    out = adb_run("exec-out", f"[ -f {file} ] && stat -c %s {file} && [ $(stat -c %s {file}) -le {ADB_READ_LIMIT} ] && cat {file}", serial=serial, timeout=60)[1]
+    size, _, body = out.partition(b"\n")
+    if not size.strip().isdigit():
+        raise AdbError(f"{path} could not be read from the cabinet.")
+    if int(size) > ADB_READ_LIMIT:
+        raise AdbError(f"{path} is too large to read over the cable.")
+    if len(body) != int(size):
+        raise AdbError(ADB_LOST)
+    return body
+
+
+def adb_write(stick, path, body):
+    """Writes one file: beside its place under another name first, compared there, and only then in its place."""
+    with ADB_LOCK:
+        root = adb_root(stick)
+        folder = f"{root}/{path.rpartition('/')[0]}"
+        part, file = shlex.quote(f"{folder}/{ADB_PART}"), shlex.quote(f"{root}/{path}")
+        if folder not in ADB["dirs"]:
+            # The menu file must still be there: else the stick was changed or taken out, and the folders would be made somewhere else.
+            if "made" not in adb_shell(f"[ -f {root}/pegasus-frontend/themes/oneup/theme.qml ] && mkdir -p {shlex.quote(folder)} && echo made")[1]:
+                raise AdbError(ADB_LOST)
+            ADB["dirs"].add(folder)
+        fd, local = tempfile.mkstemp(prefix="sra-adb-")
+        try:
+            with os.fdopen(fd, "wb") as f:
+                f.write(body)
+            pushed = adb_run("push", local, f"{folder}/{ADB_PART}", serial=ADB["serial"], timeout=120)[0] == 0
+        finally:
+            os.unlink(local)
+        want = hashlib.sha256(body).hexdigest()
+        out = adb_shell(f'[ "$(sha256sum < {part} | cut -c1-64)" = {want} ] && mv -f {part} {file} && stat -c "saved %s %Y" {file} || {{ rm -f {part}; echo bad; }}')[1] if pushed else ""
+        m = re.search(r"saved (\d+) (\d+)", out)
+        if not m or int(m[1]) != len(body):
+            if not pushed:
+                adb_shell(f"rm -f {part}")
+            raise AdbError(f"{path} did not arrive whole, so the old file stays." if out else ADB_LOST)
+        return {"size": int(m[1]), "time": int(m[2])}
+
+
+def adb_remove(stick, path):
+    """Removes one file, or a folder when it is empty."""
+    with ADB_LOCK:
+        file = shlex.quote(f"{adb_root(stick)}/{path}")
+        if "gone" not in adb_shell(f"if [ -d {file} ]; then rmdir {file}; else rm -f {file}; fi; [ -e {file} ] || echo gone")[1]:
+            raise AdbError(f"{path} could not be removed.")
+        ADB["dirs"].clear()
+
+
+def adb_restart(stick):
+    """Starts the menu again so that it shows what was written. Not while something else, such as a game, is in front: then False."""
+    with ADB_LOCK:
+        adb_root(stick)
+        adb_shell("sync", timeout=60)
+        if PEGASUS not in adb_shell("dumpsys window | grep mCurrentFocus")[1]:
+            return False
+        adb_shell(f"am force-stop {PEGASUS}; sleep 1; am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n {PEGASUS}/.MainActivity")
+        return True
 
 
 def kit_cfg_size(root):

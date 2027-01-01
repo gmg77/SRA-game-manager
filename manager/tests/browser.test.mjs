@@ -19,12 +19,14 @@ const base=process.env.SONICRETROARCH_TEST_TMP||tmpdir();mkdirSync(base,{recursi
 const work=mkdtempSync(join(base,'arcade-test-')),profile=join(work,'profile'),downloads=join(work,'downloads');mkdirSync(downloads);
 // The only "drive" the test server searches for a USB (/usb/match): a temporary folder. Real drives are never searched in tests.
 const STICK=join(work,'stick');mkdirSync(STICK);
+// The only "cabinet" the test server's cable reaches: a folder, through fake_adb.py. A real adb is never started in tests.
+const CABINET=join(work,'cabinet'),CABLE=join(CABINET,'stick'),PYTHON=process.platform==='win32'?'python':'python3';mkdirSync(CABLE,{recursive:true});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // The lists are never downloaded: urlopen fails, as if offline, and the page gets its lists from the test.
 const server=spawn(process.platform==='win32'?'python':'python3',['-B','-c',`import server,urllib.request
 def offline(*a,**k): raise OSError('offline in tests')
 urllib.request.urlopen=offline
-server.PORT=${PORT};server.DOWNLOADS=${JSON.stringify(downloads)};server.Server(("127.0.0.1",${PORT}),server.Handler).serve_forever()`],{cwd:ROOT,stdio:'ignore',env:{...process.env,SONICRETROARCH_TEST_DRIVE_ROOTS:STICK}});
+server.PORT=${PORT};server.DOWNLOADS=${JSON.stringify(downloads)};server.Server(("127.0.0.1",${PORT}),server.Handler).serve_forever()`],{cwd:ROOT,stdio:'ignore',env:{...process.env,SONICRETROARCH_TEST_DRIVE_ROOTS:STICK,FAKE_ADB_ROOT:CABLE,SONICRETROARCH_TEST_ADB:JSON.stringify([PYTHON,'-B',join(ROOT,'tests','fake_adb.py')])}});
 const browser=spawn(chrome,['--headless=new',`--remote-debugging-port=${DEBUG}`,`--user-data-dir=${profile}`,'--no-first-run','about:blank'],{stdio:'ignore'});
 
 let target;for(let i=0;i<160&&!target;i++){await wait(250);try{target=(await (await fetch(`http://127.0.0.1:${DEBUG}/json`)).json()).find(t=>t.type==='page')}catch{}}
@@ -2575,27 +2577,29 @@ test('layout: steps 3 to 6 are one line until they can be used, and the arcade l
 });
 test('menu look: game stats are chosen one by one, turn the side panel on, show in the preview, and start again at zero',async()=>{
   const page=readFileSync('app/index.html','utf8').replace(/\r\n/g,'\n'),{statText}=new Function(page.slice(page.indexOf('// Game stats: from here'),page.indexOf('// End of the game stats.'))+'return {statText}')();
-  assert.deepEqual([0,59,60,3599,3600,12000,359999,360000].map(s=>statText('time',[1,s,1],1)),['< 1 m','< 1 m','1 m','59 m','1 h 0 m','3 h 20 m','99 h 59 m','100 h']);
-  assert.deepEqual([5,4,3,0].map(v=>statText('last',[1,0,v],5)),['Today','Last visit','2 visits ago','5 visits ago']);assert.equal(statText('last',[1,0,1],500),'Long ago');assert.equal(statText('plays',[12,0,1],1),'12');
+  assert.deepEqual([0,59,60,3599,3600,12000,359999,360000].map(s=>statText('time',[1,s,1])),['< 1 m','< 1 m','1 m','59 m','1 h 0 m','3 h 20 m','99 h 59 m','100 h']);
+  assert.equal(statText('plays',[12,0,1]),'12');
   await usb();const r=await run(`$('arcadePanels').checked=false;${mkfiles}${ARRANGE_HELPERS}${LOOK_HELPERS}const out={},c=$('lookCanvas');for(let i=1;i<=3;i++)await mk(drive,'ROMs/nes/Game '+i+'.nes','rom '+i);
     await theme(${JSON.stringify(PATCHED_THEME)});await mk(drive,at+'assets/local_sonic_bg.png',await pic(1280,960,'#123456'));await reread();$('lookBox').open=true;$('order-nes').click();
-    const boxes=['statPlays','statTime','statLast'],on=()=>boxes.map(id=>$(id).checked),drawn=async f=>{const was=c.dataset.drawn;f();await until(()=>c.dataset.drawn!==was)},lines=async()=>(await snapshot())[at+'theme.qml'].split('\\n').filter(l=>/property (var gameStats|string statsFrom|bool lookSide):/.test(l)).map(l=>l.trim());
+    const boxes=['statPlays','statTime'],on=()=>boxes.map(id=>$(id).checked),drawn=async f=>{const was=c.dataset.drawn;f();await until(()=>c.dataset.drawn!==was)},lines=async()=>(await snapshot())[at+'theme.qml'].split('\\n').filter(l=>/property (var gameStats|string statsFrom|bool lookSide):/.test(l)).map(l=>l.trim());
     // How much of the free place below the side panel differs from the picture without stats.
     const place=()=>c.getContext('2d').getImageData(36,822,384,62).data,differs=(a,b)=>{let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>30)n++;return n/(a.length/4)};
     out.off=[boxes.every(id=>$(id).disabled),$('statsZeroBtn').disabled];await drawn(()=>pack('Midnight'));await shown();out.start=[on(),$('lookSide').checked,$('statsZeroBtn').disabled];
-    await drawn(()=>$('lookSide').click());const plain=place();await drawn(()=>$('lookSide').click());await drawn(()=>$('statTime').click());out.one=[on(),$('lookSide').checked,$('statsNote').textContent];const one=place();await drawn(()=>{$('statLast').click();$('statPlays').click()});const all=place();out.seen=[differs(plain,one),differs(one,all)];
-    await write();out.saved=await lines();await reread();out.reread=on();await drawn(()=>pack('Shadow'));out.pack=on();
+    await drawn(()=>$('lookSide').click());const plain=place();await drawn(()=>$('lookSide').click());await drawn(()=>$('statTime').click());out.one=[on(),$('lookSide').checked,$('statsNote').textContent];const one=place();await drawn(()=>$('statPlays').click());const all=place();out.seen=[differs(plain,one),differs(one,all)];
+    await write();out.saved=await lines();await reread();out.reread=on();
+    // A look from before still has "last played": it goes.
+    const was=(await snapshot())[at+'theme.qml'];await mk(drive,at+'theme.qml',was.replaceAll('"plays","time"]','"plays","time","last"]'));await reread();out.reread.push(...on());await drawn(()=>pack('Shadow'));out.pack=on();
     $('statsZeroBtn').click();out.zero=[$('statsZeroBtn').disabled,$('statsZeroBtn').textContent];await write();out.fresh=await lines();await reread();out.again=[$('statsZeroBtn').disabled,$('statsZeroBtn').textContent];
     await drawn(()=>$('lookSide').click());out.noSide=$('statsNote').textContent;for(const id of boxes)$(id).click();await write();out.gone=[await lines(),/"stats"|"from"/.test((await snapshot())[at+'theme.qml'])];return out`);
-  assert.deepEqual(r.off,[true,true]);assert.deepEqual(r.start,[[false,false,false],false,true]);assert.deepEqual(r.one.slice(0,2),[[false,true,false],true],'the side panel does not come with the stats');assert.match(r.one[2],/example numbers/);
-  assert.ok(r.seen[0]>.3&&r.seen[1]>.03,`the preview does not show them: ${r.seen}`);assert.deepEqual(r.saved,['property bool lookSide: true','property var gameStats: (["plays","time","last"])','property string statsFrom: ""']);assert.deepEqual([r.reread,r.pack],[[true,true,true],[true,true,true]]);
+  assert.deepEqual(r.off,[true,true]);assert.deepEqual(r.start,[[false,false],false,true]);assert.deepEqual(r.one.slice(0,2),[[false,true],true],'the side panel does not come with the stats');assert.match(r.one[2],/example numbers/);
+  assert.ok(r.seen[0]>.3&&r.seen[1]>.03,`the preview does not show them: ${r.seen}`);assert.deepEqual(r.saved,['property bool lookSide: true','property var gameStats: (["plays","time"])','property string statsFrom: ""']);assert.deepEqual([r.reread,r.fresh[1],r.pack],[[true,true,true,true],'property var gameStats: (["plays","time"])',[true,true]]);
   assert.deepEqual(r.zero,[true,'Starts at zero after Write to USB']);assert.match(r.fresh[2],/^property string statsFrom: "[a-z0-9]{6,12}"$/);assert.deepEqual(r.again,[false,'Start again at zero']);assert.match(r.noSide,/which is off/);assert.deepEqual(r.gone,[['property bool lookSide: false','property var gameStats: ([])','property string statsFrom: ""'],false]);
 });
 test('look: every choice is on one of the five tabs, and the arrow keys go from tab to tab',async()=>{
   const TABS={look:['spineArtBtn','coversBtn','coversClearBtn','coverGame','coverMoreBtn','coverOwnBtn','coverUndoBtn','coverFile','lookPacks','lookSonic','look-main','look-high','look-bar','lookBack','lookFile','lookOwnBtn','lookGlow','lookRandom','lookTiles','lookSide','sidePicsBtn','sideFolderBtn','sideUsbBtn','sideLbBtn','sideClearBtn'],
     band:['bandBtn','bandList','bandIcons','bandNext','bandFont','bandFontBtn','bandInk','bandTint','bandClear','bandPopColor','bandPopLogo','bandPopText','bandPopIcon','bandPopBack','bandPopReset','looksClearBtn','backFile','bandFile','bandFontFile'],
     motion:['lookMotion','motionFloat','motionBorder','motionDrift','motionBounce','motionDim','flowMotion','flowFx','flowTone','lookIntro','introBtn','lookAttract','attractBtn','lookAttractMove'],
-    sound:['soundVol','soundMode','soundTune','soundList','soundFile','soundSystems','soundFx','soundEffects','soundOwn'],extras:['lookRecent','statPlays','statTime','statLast','statsZeroBtn','lookStars','lookSettings']};
+    sound:['soundVol','soundMode','soundTune','soundList','soundFile','soundSystems','soundFx','soundEffects','soundOwn'],extras:['lookRecent','statPlays','statTime','statsZeroBtn','lookStars','lookSettings']};
   await usb();const r=await run(`${mkfiles}${ARRANGE_HELPERS}${LOOK_HELPERS}await theme(${JSON.stringify(KIT_THEME)});await reread();$('lookBox').open=true;const T=${JSON.stringify(TABS)},out={},tabs=[...$('lookTabs').children],panel=()=>[...new Set([...document.querySelectorAll('.look-panel')].filter(p=>p.checkVisibility()).map(p=>p.dataset.part))],known=new Set(Object.values(T).flat());
     out.names=tabs.map(b=>b.textContent);out.wrong=Object.entries(T).flatMap(([k,ids])=>ids.filter(id=>$(id)?.closest('.look-panel')?.dataset.part!==k));out.loose=[...document.querySelectorAll('.look-panel :is(input,select,button)[id]')].map(x=>x.id).filter(id=>!known.has(id)&&id!=='bandPopDone');
     $('lookKit').click();tabs[2].click();out.kit=[...document.querySelectorAll('.look-first')].map(p=>p.checkVisibility());pack('Midnight');await shown2();out.pack=[...document.querySelectorAll('.look-first')].map(p=>p.checkVisibility());
@@ -2650,6 +2654,32 @@ test('cover flow: Find covers gets box fronts and flyers, a lying box turns flat
   assert.match(r.result,/Covers for 4 games saved\./);assert.deepEqual(r.lying[0],[560,400]);assert.ok(r.lying[1][1]>200&&r.lying[2][2]>200,'the file was turned');assert.deepEqual(r.lying[3],[255,216,true]);assert.deepEqual(r.alpha,[350,500]);assert.deepEqual(r.flyer,[350,500]);assert.deepEqual(r.mine.slice(0,2),[300,400],'the user\'s own cover was changed');assert.deepEqual([r.third,r.boxFront],[0,0]);
   assert.deepEqual(r.reread,['green','blue']);assert.match(r.again,/^2 games have no cover online/);assert.equal(r.askedAgain,1,'only the one that the list has, but not the site');assert.match(r.down,/^1 game could not be looked up\./);assert.match(r.last,/^Found 1 cover\. /);assert.match(r.waits,/1 cover/);assert.deepEqual(r.cleared,[false,false]);assert.equal(r.running,'Stop');assert.match(r.stopped,/^Stopped\. No covers were found\./);
 });
+test('USB ADB Transfer: only with a cabinet on the cable; it reads the stick there and writes the look, covers and spines, nothing else',async()=>{
+  const on=(p,b)=>{const f=join(CABLE,...p.split('/'));mkdirSync(dirname(f),{recursive:true});writeFileSync(f,b)},get=p=>readFileSync(join(CABLE,...p.split('/'))),tree=()=>Object.fromEntries(readdirSync(CABLE,{recursive:true,withFileTypes:true}).filter(e=>e.isFile()).map(e=>{const f=join(e.parentPath??e.path,e.name);return [f.slice(CABLE.length+1).replaceAll('\\','/'),readFileSync(f).toString('base64')]}));
+  rmSync(CABLE,{recursive:true,force:true});mkdirSync(CABLE,{recursive:true});on(THEME_AT+'theme.qml',PATCHED_THEME);on(THEME_AT+'theme.qml.original','ORIGINAL');on('ROMs/nes/metadata.pegasus.txt',NES_HEAD);for(const n of ['Alpha','Bravo'])on(`ROMs/nes/${n}.nes`,'rom '+n);on('SonicUpdate.state','1');
+  writeFileSync(join(CABINET,'state.txt'),'none');await usb();
+  const no=await run(`const out={};out.fold=[$('techBox').open,$('techBox').querySelector('summary').textContent,$('creditsBox').nextElementSibling===$('techBox'),$('cableBtn').checkVisibility()];$('techBox').querySelector('summary').click();await until(()=>/No cabinet/.test($('cableNote').textContent));out.off=$('cableBtn').disabled;return out`);
+  assert.deepEqual(no.fold,[false,'Technical Details',true,false]);assert.equal(no.off,true,'on without a cabinet');
+  writeFileSync(join(CABINET,'state.txt'),'device');const before=tree();
+  const r=await run(`${MK}${LOOK_HELPERS.replace(/await mk\(drive.*?\n/,'\n')}const out={};$('cableLookBtn').click();await until(()=>!$('cableBtn').disabled);out.found=$('cableNote').textContent;$('cableBtn').click();await until(()=>/^Connected/.test($('cableNote').textContent));await wait(200);
+    out.only=$('cableOnly').checkVisibility();out.read=[$('cableBtn').disabled,$('usbCounts').textContent,$('writeWord').textContent,$('writeBtn').disabled,$('usbFree').textContent];
+    $('lookBox').open=true;$('order-nes').click();await wait(200);document.querySelector('#lookLayouts [data-layout=flow]').click();await until(()=>!$('cableBtn').disabled);out.ready=$('cableNote').textContent;
+    $('cableBtn').click();await until(()=>!$('writeResult').classList.contains('hidden')&&!document.body.dataset.writing);out.result=[$('writeTitle').textContent,$('writeText').textContent];await until(()=>!/Looking/.test($('cableNote').textContent));out.after=[$('cableBtn').disabled,$('writeBtn').disabled,$('cableNote').textContent];return out`);
+  const after=tree(),changed=Object.keys(after).filter(k=>after[k]!==before[k]),gone=Object.keys(before).filter(k=>!(k in after));
+  assert.equal(r.found,'Cabinet found.');assert.equal(r.read[0],true);assert.match(r.read[1],/2/);assert.equal(r.read[2],'Write to cabinet');assert.equal(r.read[3],true);assert.match(r.read[4],/ of /);assert.match(r.ready,/Click to write/);assert.equal(r.only,true);
+  assert.equal(r.result[0],'Written to the cabinet',r.result[1]);assert.match(r.result[1],/menu starts again/);assert.doesNotMatch(r.result[1],/Eject/);assert.deepEqual(r.after,[true,true,'Written.']);
+  assert.match(get(THEME_AT+'theme.qml').toString(),/flow/);assert.ok(changed.includes(THEME_AT+'theme.qml'));assert.ok(changed.some(k=>k.endsWith('/boxSpine.jpg')),'no spines: '+changed);assert.deepEqual(gone,[]);
+  assert.deepEqual(changed.filter(k=>!k.startsWith(THEME_AT)&&!/^ROMs\/nes\/media\/[^/]+\/boxSpine\.jpg$/.test(k)),[],'something else was written');assert.deepEqual(Object.keys(after).filter(k=>k.includes('.sra-part')),[]);
+  assert.match(readFileSync(join(CABINET,'log.txt'),'utf8'),/force-stop/);
+  // A second write with nothing new for the spines leaves them alone and does not read them.
+  const again=await run(`const reads=[],f=window.fetch;window.fetch=(u,o)=>{if(u==='/adb/read')reads.push(JSON.parse(o.body).path);return f(u,o)};const go=async c=>{document.querySelector('.look-pack[data-pack="'+c+'"]').click();await until(()=>!$('writeBtn').disabled);$('writeBtn').click();await until(()=>document.body.dataset.writing);await until(()=>!document.body.dataset.writing);return $('writeTitle').textContent};
+    const out={};out.first=await go('Sunset');out.reads=reads.filter(p=>/boxSpine/.test(p));return out`);
+  assert.deepEqual(again,{first:'Written to the cabinet',reads:[]});const two=tree();assert.deepEqual(Object.keys(two).filter(k=>/boxSpine/.test(k)&&two[k]!==after[k]),[]);for(const k in after)delete after[k];Object.assign(after,two);
+  // The cable comes out before the next write: nothing is written, and the change stays on the page.
+  writeFileSync(join(CABINET,'state.txt'),'none');
+  const lost=await run(`document.querySelector('#lookLayouts [data-layout=grid]').click();await until(()=>!$('writeBtn').disabled);$('writeBtn').click();await until(()=>/could not/.test($('writeTitle').textContent)&&!document.body.dataset.writing);return [$('writeText').textContent,$('writeBtn').disabled]`);
+  assert.match(lost[0],/Nothing was written/);assert.equal(lost[1],false);assert.deepEqual(tree(),after);
+});
 test('cover flow: games stand with their spines; real ones are found online, the rest get a drawn one when it is written, own ones stay',async()=>{
   await usb();const r=await run(`${MK}${ARRANGE_HELPERS}${LOOK_HELPERS}${PICS}const out={},c=$('lookCanvas');${PIC_START}await mk(drive,'ROMs/snes/metadata.pegasus.txt','collection: snes\\nextensions: sfc\\n');await mk(drive,'ROMs/snes/Lying.sfc','rom');
     await mk(drive,'ROMs/nes/media/Bravo/boxSpine.jpg',await pic(50,300,'#ff00ff'));await mk(drive,'ROMs/nes/media/Alpha/poster.jpg',await pic(375,500,'#00ff00'));await mk(drive,'ROMs/snes/media/Lying/poster.jpg',await pic(560,400,'#ffff00'));
@@ -2696,9 +2726,9 @@ test('cover flow: the game stats are a quiet line above the game in the middle, 
     await drawn(()=>pack('Midnight'));await drawn(()=>document.querySelector('#lookLayouts [data-layout=flow]').click());
     // Bright points just above the card in the middle, which starts at 154, and in the place below the names of the systems at the sides.
     const bright=(x,y,w,h)=>{const d=c.getContext('2d').getImageData(x,y,w,h).data;let n=0;for(let i=0;i<d.length;i+=4)if(Math.min(d[i],d[i+1],d[i+2])>190)n++;return n},there=()=>bright(450,122,380,26);out.without=there();
-    for(const id of ['statPlays','statTime','statLast'])await drawn(()=>$(id).click());out.with=there();out.edge=[bright(300,122,120,26),bright(860,122,120,26)];out.note=$('statsNote').textContent;out.side=$('lookSide').checked;await write();out.file=(await snapshot())[at+'theme.qml'].split('\\n').filter(l=>/property (var gameStats|bool lookSide):/.test(l)).map(l=>l.trim());
+    for(const id of ['statPlays','statTime'])await drawn(()=>$(id).click());out.with=there();out.edge=[bright(300,122,120,26),bright(860,122,120,26)];out.note=$('statsNote').textContent;out.side=$('lookSide').checked;await write();out.file=(await snapshot())[at+'theme.qml'].split('\\n').filter(l=>/property (var gameStats|bool lookSide):/.test(l)).map(l=>l.trim());
     document.querySelector('#lookLayouts [data-layout=grid]').click();out.grid=$('statsNote').textContent;return out`);
-  assert.ok(r.with>r.without+250,`no stats to see: ${r.without} ${r.with}`);assert.ok(Math.max(...r.edge)<60,`wider than the card: ${r.edge}`);assert.match(r.note,/^A small line above the game in the middle\. The preview shows example numbers\./);assert.equal(r.side,false);assert.deepEqual(r.file,['property bool lookSide: false','property var gameStats: (["plays","time","last"])']);assert.match(r.grid,/below the side panel, which is off/);
+  assert.ok(r.with>r.without+250,`no stats to see: ${r.without} ${r.with}`);assert.ok(Math.max(...r.edge)<60,`wider than the card: ${r.edge}`);assert.match(r.note,/^A small line above the game in the middle\. The preview shows example numbers\./);assert.equal(r.side,false);assert.deepEqual(r.file,['property bool lookSide: false','property var gameStats: (["plays","time"])']);assert.match(r.grid,/below the side panel, which is off/);
 });
 test('cover flow: Main, Highlight, Bottom bar and Background color it, or the system does; the choice without a picture is only for it',async()=>{
   await usb();const r=await run(`$('arcadePanels').checked=false;${mkfiles}${ARRANGE_HELPERS}${LOOK_HELPERS}const out={},c=$('lookCanvas'),drawn=async f=>{const was=c.dataset.drawn;await f();await until(()=>c.dataset.drawn!==was);await wait(60)},set=(id,v)=>drawn(()=>{$(id).value=v;$(id).dispatchEvent(new Event('input',{bubbles:true}));$(id).dispatchEvent(new Event('change',{bubbles:true}))});

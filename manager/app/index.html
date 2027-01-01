@@ -246,7 +246,7 @@ footer{max-width:980px;margin:0 auto;padding:0 20px 40px;font-size:12px;color:va
 footer a{color:var(--info)}footer dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0}footer dt{color:var(--muted)}footer dd{margin:0}
 @media(max-width:600px){footer dl{grid-template-columns:1fr;gap:2px}footer dd{margin-bottom:8px}}
 /* The credits fold out. A picture beside them: templates/credits.png, shown only when the file is there. */
-footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}footer details[open]>summary{margin-bottom:8px}
+footer details{font-size:12px}footer details+details{margin-top:10px}#techBox dl{grid-template-columns:110px 1fr}@media(max-width:600px){#techBox dl{grid-template-columns:1fr}}footer h4{margin:16px 0 6px;font-size:12px;color:var(--muted)}footer summary{font-size:13px;font-weight:700}footer details[open]>summary{margin-bottom:8px}
 .credits-in{display:flex;gap:28px;align-items:center}.credits-in>div{flex:1;min-width:0}#creditsPic{flex:none;max-width:280px;max-height:230px;border-radius:10px}@media(max-width:700px){.credits-in{flex-direction:column;align-items:flex-start}}
 /* dialogs */
 .overlay{position:fixed;inset:0;background:rgba(9,6,3,.82);backdrop-filter:blur(6px);z-index:100;display:grid;place-items:center;padding:22px}
@@ -463,7 +463,7 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
             <div class="look-panel hidden" data-part="extras">
               <p class="look-first muted small hidden" style="margin:0">The default look has no extras. Click a theme pack under Theme first.</p>
               <section class="lk"><h3 class="order-sub">Recently played</h3><label class="check"><input id="lookRecent" type="checkbox"> Add a menu with the last 16 games</label></section>
-              <section class="lk"><h3 class="order-sub">Game stats</h3><div class="lk-checks" id="lookStats"><label class="check"><input id="statPlays" type="checkbox" data-stat="plays"> Play count</label><label class="check"><input id="statTime" type="checkbox" data-stat="time"> Play time</label><label class="check"><input id="statLast" type="checkbox" data-stat="last"> Last played</label></div>
+              <section class="lk"><h3 class="order-sub">Game stats</h3><div class="lk-checks" id="lookStats"><label class="check"><input id="statPlays" type="checkbox" data-stat="plays"> Play count</label><label class="check"><input id="statTime" type="checkbox" data-stat="time"> Play time</label></div>
                 <p id="statsNote" class="muted tiny"></p><button id="statsZeroBtn" class="btn small" type="button" style="margin-top:10px">Start again at zero</button></section>
               <section class="lk"><h3 class="order-sub">Favorites</h3><label class="check"><input id="lookStars" type="checkbox"> Star games on the cabinet, too</label>
                 <p class="muted tiny">The orange button then puts the highlighted game in Favorites or takes it out. The cabinet remembers this itself; it does not come back to this page.</p></section>
@@ -544,7 +544,8 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
           <p id="buttonsNote" class="muted small"></p></div>
         <p id="panelsLimited" class="muted small hidden" style="margin:0">Control pictures are off: the 17-inch cabinet needs other ones. SonicEncoder or Team Encoder's Deluxe game manager can make them. Games and logos are still written.</p>
       </div>
-      <button id="writeBtn" class="btn go big" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4.500 3H17l4 4v12.500A1.500 1.500 0 0 1 19.500 21h-15A1.500 1.500 0 0 1 3 19.500v-15A1.500 1.500 0 0 1 4.500 3zM7.500 3v5.500h8V3zM12.500 4.200h2v3.100h-2zM6.500 13v8h11v-8zM8.500 14.600h7v.900h-7zM8.500 16.600h7v.900h-7zM8.500 18.600h7v.900h-7z"/></svg>Write to USB</button>
+      <button id="writeBtn" class="btn go big" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4.500 3H17l4 4v12.500A1.500 1.500 0 0 1 19.500 21h-15A1.500 1.500 0 0 1 3 19.500v-15A1.500 1.500 0 0 1 4.500 3zM7.500 3v5.500h8V3zM12.500 4.200h2v3.100h-2zM6.500 13v8h11v-8zM8.500 14.600h7v.900h-7zM8.500 16.600h7v.900h-7zM8.500 18.600h7v.900h-7z"/></svg><span id="writeWord">Write to USB</span></button>
+    <p id="cableOnly" class="muted small hidden">Over the cable, only the menu look, covers and spines are written. Games, the menu order and buttons need the stick in this computer.</p>
       <div id="writeBox" class="hidden" aria-live="polite"><div class="bar"><div id="writeBar"></div></div><div id="writeStatus" class="muted small"></div></div>
       <div id="writeResult" class="result hidden" role="status"><h3 id="writeTitle"></h3><div id="writeText"></div><div id="writeKept" class="kept hidden"></div><ul id="writeRemovable" class="hidden"></ul></div>
     </div>
@@ -566,6 +567,50 @@ footer details{font-size:12px}footer summary{font-size:13px;font-weight:700}foot
     <dt>Unpacking</dt><dd>zip.js (BSD-3-Clause) and libarchive.js (MIT)</dd>
   </dl>
   </div><img id="creditsPic" class="hidden" alt=""></div>
+  </details>
+  <details id="techBox"><summary>Technical Details</summary>
+  <p>Read from a 19-inch Arcade1Up Sonic cabinet, and from the board inside it. Other cabinets may differ.</p>
+  <h4>Cabinet hardware</h4>
+  <dl>
+    <dt>Board</dt><dd>BA08-DDR3-MB-V1.0, model P71 (tb8168p1_bsp)</dd>
+    <dt>Processor</dt><dd>MediaTek MT8168, which names itself MT8175B: 4 ARM Cortex-A53 cores at 2.0 GHz. Apps are 32-bit only (armeabi-v7a)</dd>
+    <dt>Graphics</dt><dd>ARM Mali-G52 MC2, OpenGL ES 3.2</dd>
+    <dt>Memory</dt><dd>1 GB DDR3L, of which Android has 934 MB, and 514 MB of swap</dd>
+    <dt>Storage</dt><dd>About 4 GB eMMC, 1.6 GB of it for apps and their data</dd>
+    <dt>Screen</dt><dd>1280 × 1024 (5:4), about 63 pictures a second</dd>
+    <dt>Connections</dt><dd>One USB port for the stick, and a micro-USB port for a computer. The chip knows Wi-Fi, but no antenna was connected</dd>
+    <dt>Clock</dt><dd>It does not keep the time. Each time the power comes on it starts at May 7, 2026, 17:00 China time, the day its system was built</dd>
+    <dt>Player 1</dt><dd>A game pad for Android: blue 96, orange 97, red 99, 1P 108</dd>
+    <dt>Player 2</dt><dd>With the kit, a keyboard: joystick 1 2 3 4, blue 5, orange 6, red 7, 2P 8</dd>
+  </dl>
+  <h4>Factory software</h4>
+  <dl>
+    <dt>System</dt><dd>Android 10 (API 29), firmware GT68_V1.0.2 of May 7, 2026, security patch of September 5, 2020, Linux 4.14.141. No root</dd>
+    <dt>Menu</dt><dd>com.arcade V1.1.8 (202605072)</dd>
+    <dt>Emulator</dt><dd>com.umido.oneupsonicmd17 (2026050702), for the Sega games that come with it</dd>
+    <dt>Where</dt><dd>Both are in the part of the storage that updates do not change, so they are still there below a newer version</dd>
+  </dl>
+  <h4>Updates</h4>
+  <dl>
+    <dt>How</dt><dd>The menu looks for <code>SonicUpdate.state</code> at the top of the stick and asks before it installs it. Some mods for the 17-inch cabinet use <code>SonicUpdate17.state</code></dd>
+    <dt>Kit 1.3</dt><dd>Installs menu V1.2.5-mod21-kit (202612191), emulator 2026050721, RetroArch, Pegasus and the helper for player 2</dd>
+    <dt>Back to factory</dt><dd>With the stick out, uninstalling those five apps and restarting brought the factory menu back on our cabinet. With the stick in, Android can delete the saves on it</dd>
+  </dl>
+  <h4>RetroArch</h4>
+  <dl>
+    <dt>Version</dt><dd>1.22.2, 32-bit. A game opens in 0.4 to 0.6 seconds</dd>
+    <dt>Emulators</dt><dd>FinalBurn Neo, MAME 2003-Plus, MAME 2010, Flycast, Genesis Plus GX, PicoDrive, Snes9x, mGBA, FCEUmm, Gambatte, Stella 2014 and PCSX ReARMed</dd>
+    <dt>On the stick</dt><dd>Emulators and settings in <code>cabinet-kit</code>, games in <code>ROMs</code>, BIOS files in <code>bios</code>, saves in <code>Android/data/com.retroarch/files</code></dd>
+  </dl>
+  <h4>Pegasus</h4>
+  <dl>
+    <dt>Version</dt><dd>alpha16-82-gc3462e68, with Qt 5.15.10. It starts in 6 to 9 seconds</dd>
+    <dt>On the stick</dt><dd>Menu look in <code>pegasus-frontend/themes/oneup</code>, game lists in <code>ROMs/&lt;system&gt;/metadata.pegasus.txt</code>, pictures in <code>ROMs/&lt;system&gt;/media/&lt;game&gt;</code></dd>
+    <dt>Cover flow</dt><dd>62 to 63 pictures a second with spines and a moving sky. A change of system takes about 0.1 seconds</dd>
+  </dl>
+  <h4>Over a cable</h4>
+  <p>Writes the menu look, covers and spines to the stick while it stays in the cabinet. Needs adb on this computer, and a USB cable to the cabinet with USB debugging on.</p>
+  <p><button id="cableBtn" class="btn small" type="button" disabled>USB ADB Transfer</button> <button id="cableLookBtn" class="btn small ghost" type="button">Look again</button> <span id="cableNote" role="status"></span></p>
   </details>
 </footer>
 
@@ -667,7 +712,7 @@ function nameRefused(e){return e?.name==='TypeError'}
 // A file whose name Chrome refuses can still be seen in its folder's list, so it is looked up there.
 async function listedFile(dir,name){const low=name.toLowerCase();try{for await(const [n,h] of dir.entries())if(h.kind==='file'&&n.toLowerCase()===low)return h}catch{}return null}
 async function tryFile(parent,name,create=false){try{return await parent.getFileHandle(name,{create})}catch(e){return !create&&nameRefused(e)?listedFile(parent,name):null}}
-async function fileSize(h){try{return (await h.getFile()).size}catch{return -1}}
+async function fileSize(h){if(h.cable)return h.size();try{return (await h.getFile()).size}catch{return -1}}
 // An empty file is what an interrupted copy leaves behind (Chrome makes the file first and fills it at the end), so it counts as not there.
 async function filledFile(parent,name){const h=await tryFile(parent,name);return h&&await fileSize(h)!==0?h:null}
 async function removeIfExists(dir,name,opts={}){try{await dir.removeEntry(name,opts)}catch(e){if(e?.name!=='NotFoundError')throw e}}
@@ -1714,7 +1759,7 @@ async function copyZip(dir,name,file,onBytes,replace=false){
 // pictures: the games a picture could not be saved for.
 const COPY={done:[],failed:new Set(),menus:new Set(),pictures:new Set(),replace:new Set(),full:false,handled:new Set(),root:null};
 const STICK_GONE='The USB stick cannot be read any more. Plug it in again, then press "Write to USB" again.';
-async function stickThere(root){try{for await(const _ of root.keys())break;return true}catch{return false}}
+async function stickThere(root){if(root.cable)return cableThere(root);try{for await(const _ of root.keys())break;return true}catch{return false}}
 // After a file that could not be copied: without the stick everything stops, a full stick takes no more games, anything else is about this file only.
 async function copyFailed(root,e){
   if(e?.name==='QuotaExceededError'){COPY.full=true;return 'the stick is full'}
@@ -2631,6 +2676,7 @@ async function readUsb(){
 }
 // The drive whose top folder has the same names and file sizes as this one, from server.py (read only), or null.
 async function matchUsb(root){
+  if(root.cable)return null;
   const entries=[];for await(const [n,h] of root.entries())entries.push({name:n,size:h.kind==='file'?(await h.getFile()).size:null});
   const r=await fetch('/usb/match',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entries})}),m=r.ok?await r.json():null;return m?.ok?m:null;
 }
@@ -2655,7 +2701,7 @@ async function refreshUsbStatus(){
   }
   $('usbCounts').innerHTML=chips.join('')||'<span class="muted small">none yet</span>';
   USBINFO.free=null;USBINFO.fs='';$('usbFree').textContent='unknown';
-  try{
+  if(root.cable){if(root.total){USBINFO.free=root.free;$('usbFree').textContent=`${formatBytes(root.free)} of ${formatBytes(root.total)}`}}else try{
     const list=await (await fetch('/drives',{cache:'no-store'})).json(),name=String(root.name||'').replace(/[\\/]+$/,'').toLowerCase();
     let hit=null;
     if(name){const hits=list.filter(d=>String(d.label||'').toLowerCase()===name||String(d.root||'').replace(/[\\/]+$/,'').toLowerCase()===name);if(hits.length===1)hit=hits[0]}
@@ -4820,7 +4866,7 @@ async function writeOrderPart(root,folders){
 // theme-before-look.txt and put back by "Put the default look back". The look itself is a line in theme.qml, so there is one thing to read.
 const LOOK_MARK='// SonicRetroARCH menu look:',LOOK_BEFORE='theme-before-look.txt',LOOK_PICTURE='sra-background.jpg',KIT_PICTURE='local_sonic_bg.png';
 // The "// version:" line of menu-look.qml. A stick with a lower one gets the new file at the next write, with the same look.
-const LOOK_VERSION=23,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
+const LOOK_VERSION=24,lookVersion=text=>+(/^\/\/ version: (\d+)\r?$/m.exec(text)?.[1]||1);
 const LOOK_SONIC=[['Sonic',{main:'#0e4aa3',high:'#ffd21f',bar:'#f5a81c',back:'kit'}],
   ['Shadow',{main:'#1d1518',high:'#ff4338',bar:'#8f1414',back:'bolts'}],
   ['Super',{main:'#6b4300',high:'#ffe45c',bar:'#c98a00',back:'burst'}],
@@ -4864,7 +4910,7 @@ function motionClean(a){if(!a||typeof a!=='object')return null;const out={level:
 const LOOK_OWN=/^own-[0-9a-f]{8}$/;
 const ATTRACT=[[0,'Off'],[2,'After 2 minutes'],[5,'After 5 minutes'],[10,'After 10 minutes']],LOOK_PACK_FILE=/^sra-look-[a-z0-9-]+\.jpg$/,packFile=name=>`sra-look-${name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.jpg`,packNamed=name=>LOOK_PACKS.find(([n])=>n===name)?.[1];
 // Game stats below the side panel. from: written new by "Start again at zero", so that the cabinet drops what it has counted.
-const STATS=['plays','time','last'];
+const STATS=['plays','time'];
 function moreClean(m){
   if(!m||typeof m!=='object')return null;const looks=Object.fromEntries(Object.entries(m.looks||{}).filter(([k,n])=>/^[\w.-]+$/.test(k)&&(packNamed(n)||LOOK_OWN.test(n))).sort(([a],[b])=>a<b?-1:1)),stats=STATS.filter(k=>Array.isArray(m.stats)&&m.stats.includes(k)),out={...(ATTRACT.some(([v])=>v&&v===m.attract)?{attract:m.attract,...(m.move===true?{move:true}:{})}:{}),...(m.recent===true?{recent:true}:{}),...(m.stars===true?{stars:true}:{}),...(m.settings===true?{settings:true}:{}),...(m.glow===true?{glow:true}:{}),...(stats.length?{stats,...(/^[a-z0-9]{1,12}$/.test(m.from)?{from:m.from}:{})}:{}),...(Object.keys(looks).length?{looks}:{})};
   return Object.keys(out).length?out:null;
@@ -6101,7 +6147,7 @@ async function drawLook(){
   }
   // The game stats, with example numbers.
   if(l.side&&l.more?.stats&&page.length){
-    const px=W*.028,w=W*.335-px-9*u,h=62*u,py=H-bar-7*u-h,wide=(t,size)=>{x.font=`700 ${size}px ${sans}`;return x.measureText(t).width},cells=l.more.stats.map(k=>{const t=statText(k,[12,12000,4],5),low=statName(k),a=28*u+wide(t,21*u);return {k,t,low,a,w:Math.max(a,wide(low,13*u)+low.length*.6*u)}}),gap=(w-cells.reduce((n,c)=>n+c.w,0))/cells.length;round(px,py,w,h,14*u,l.main,l.high,2*u,.86);let cx=px;
+    const px=W*.028,w=W*.335-px-9*u,h=62*u,py=H-bar-7*u-h,wide=(t,size)=>{x.font=`700 ${size}px ${sans}`;return x.measureText(t).width},cells=l.more.stats.map(k=>{const t=statText(k,[12,12000]),low=statName(k),a=28*u+wide(t,21*u);return {k,t,low,a,w:Math.max(a,wide(low,13*u)+low.length*.6*u)}}),gap=(w-cells.reduce((n,c)=>n+c.w,0))/cells.length;round(px,py,w,h,14*u,l.main,l.high,2*u,.86);let cx=px;
     for(const [i,c] of cells.entries()){const mid=cx+(c.w+gap)/2;if(i){x.globalAlpha=.45;x.fillStyle=l.high;x.fillRect(cx,py+h*.22,1.5*u,h*.56);x.globalAlpha=1}x.save();x.translate(mid-c.a/2,py+9*u);statSign(x,22*u,c.k,l.high);x.restore();text(c.t,mid-c.a/2+28*u,py+20*u,21*u,ink);x.letterSpacing=`${.6*u}px`;text(c.low,mid,py+h-15*u,13*u,l.high,{align:'center'});x.letterSpacing='0px';cx+=c.w+gap}
   }
   const ty=H-bar-38*u,pages=Math.ceil(show.total/per),count=show.total?`GAME ${LOOK.sel+1} / ${show.total}${pages>1?`   PAGE 1 / ${pages}`:''}`:'NO GAMES HERE YET';
@@ -6225,7 +6271,7 @@ function paintFlow(t=0){
   }
   // The game stats, with example numbers: a quiet line above the game in the middle, gone while the row moves.
   const top=row.at(-1),stats=LOOK.now?.more?.stats||[];if(top&&stats.length&&top.k>.85){
-    x.font='500 20px Roboto, Arial, sans-serif';const cells=stats.map(k=>{const v=`${statText(k,[12,12000,4],5)}${k==='plays'?' plays':''}`;return {k,v,w:26+x.measureText(v).width}}),py=top.low-top.tall-20;let px=top.x-(cells.reduce((n,q)=>n+q.w,0)+26*(cells.length-1))/2;
+    x.font='500 20px Roboto, Arial, sans-serif';const cells=stats.map(k=>{const v=`${statText(k,[12,12000])}${k==='plays'?' plays':''}`;return {k,v,w:26+x.measureText(v).width}}),py=top.low-top.tall-20;let px=top.x-(cells.reduce((n,q)=>n+q.w,0)+26*(cells.length-1))/2;
     x.save();x.globalAlpha=.82*(top.k-.85)/.15;x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=6;for(const q of cells){x.save();x.translate(px,py-10);statSign(x,19,q.k,'#fff');x.restore();text(q.v,px+26,py,20,'#fff',{weight:500});px+=q.w+26}x.restore();
   }
   const shade=x.createLinearGradient(0,0,0,112);shade.addColorStop(0,'rgba(0,0,0,.7)');shade.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=shade;x.fillRect(0,0,V,112);
@@ -6481,7 +6527,7 @@ function speedLines(x,l,t,W,room,u,some,from,to,front){
   x.globalAlpha=1;
 }
 // Game stats: from here to the line "End of the game stats" the page and the cabinet's menu have the same code; a test compares them.
-// The signs: "plays" is a joystick, "time" a clock and "last" a calendar with a tick. s: how wide.
+// The signs: "plays" is a joystick and "time" a clock. s: how wide.
 function statSign(c, s, kind, color) {
     c.save();
     c.scale(s / 24, s / 24);
@@ -6504,46 +6550,24 @@ function statSign(c, s, kind, color) {
         c.quadraticCurveTo(20, 15.8, 20, 18.4);
         c.lineTo(20, 20.6);
         c.closePath();
-    } else if (kind === "time") {
+    } else {
         c.arc(12, 12, 9, 0, 2 * Math.PI);
         c.moveTo(12, 6.8);
         c.lineTo(12, 12);
         c.lineTo(15.6, 14.2);
-    } else {
-        c.moveTo(6, 5);
-        c.lineTo(18, 5);
-        c.quadraticCurveTo(20.5, 5, 20.5, 7.5);
-        c.lineTo(20.5, 18);
-        c.quadraticCurveTo(20.5, 20.5, 18, 20.5);
-        c.lineTo(6, 20.5);
-        c.quadraticCurveTo(3.5, 20.5, 3.5, 18);
-        c.lineTo(3.5, 7.5);
-        c.quadraticCurveTo(3.5, 5, 6, 5);
-        c.moveTo(8, 2.8);
-        c.lineTo(8, 6.6);
-        c.moveTo(16, 2.8);
-        c.lineTo(16, 6.6);
-        c.moveTo(8.2, 13.2);
-        c.lineTo(11, 16);
-        c.lineTo(16, 10.6);
     }
     c.stroke();
     c.restore();
 }
-// What stands beside a sign. one: [plays, seconds, visit]. A visit is one time the cabinet was switched on: its clock starts at the same day each
-// time, so there are no dates.
-function statText(kind, one, visit) {
+// What stands beside a sign. one: [plays, seconds, visit].
+function statText(kind, one) {
     if (kind === "plays")
         return "" + one[0];
-    if (kind === "time") {
-        var minutes = Math.floor(one[1] / 60), hours = Math.floor(minutes / 60);
-        return minutes < 1 ? "< 1 m" : hours < 1 ? minutes + " m" : hours > 99 ? hours + " h" : hours + " h " + (minutes % 60) + " m";
-    }
-    var ago = visit - one[2];
-    return ago < 1 ? "Today" : ago < 2 ? "Last visit" : ago > 99 ? "Long ago" : ago + " visits ago";
+    var minutes = Math.floor(one[1] / 60), hours = Math.floor(minutes / 60);
+    return minutes < 1 ? "< 1 m" : hours < 1 ? minutes + " m" : hours > 99 ? hours + " h" : hours + " h " + (minutes % 60) + " m";
 }
 function statName(kind) {
-    return kind === "plays" ? "PLAYS" : kind === "time" ? "PLAY TIME" : "LAST PLAYED";
+    return kind === "plays" ? "PLAYS" : "PLAY TIME";
 }
 // End of the game stats.
 
@@ -8123,7 +8147,7 @@ function showMore(){
 }
 function showStats(l,m){
   const on=m.stats||[];for(const b of $('lookStats').querySelectorAll('input')){b.checked=on.includes(b.dataset.stat);b.disabled=!l||l.back==='kit'&&!flowOn()}
-  const tell=`${on.length?' The preview shows example numbers.':''} The cabinet counts from now on. It has no calendar, so "last played" says how many visits ago; a visit is one time you switched it on.`;
+  const tell=`${on.length?' The preview shows example numbers.':''} The cabinet counts from now on.`;
   $('statsNote').textContent=flowOn()?`A small line above the game in the middle.${tell}`:l?.back==='kit'?'They stand below the side panel, and the Sonic pack has none. Choose another theme pack.':on.length&&!l?.side?'They stand below the side panel, which is off. Turn it on under Theme.':`A small panel below the side panel.${tell}`;
   const zero=m.from&&m.from!==LOOK.saved?.more?.from&&LOOK.saved?.more?.stats;$('statsZeroBtn').disabled=!l||!on.length||!!zero;$('statsZeroBtn').textContent=zero?'Starts at zero after Write to USB':'Start again at zero';
 }
@@ -8406,10 +8430,10 @@ function renderSummary(){
   for(const [k,l] of TABS.slice(1)){const mine=cons.filter(f=>CONSOLE_SYS[f.sys].tab===k);if(!mine.length)continue;const size=mine.reduce((t,f)=>t+f.size,0),onlineN=mine.filter(f=>f.online).length;total+=size;rows.push([`${l}: ${mine.length} game${mine.length===1?'':'s'}${onlineN?` (${onlineN} online)`:''}`,formatBytes(size)])}
   const free=USBINFO.free,nl=ARRANGE.custom.size,np=ARRANGE.controls.size,ng=genesisChanged().size,na=arcadeEmuChanged().size,ne=ng+na,emus=[ng&&`${ng} Genesis game${ng===1?'':'s'}`,na&&`${na} arcade game${na===1?'':'s'}`].filter(Boolean).join(' and '),moved=[...(SYSORDER.dirty?['the systems']:[]),...(sonicWaits()?[SYSORDER.hide?'Sonic Arcade hidden':'Sonic Arcade shown again']:[]),...(ne?[`the emulator of ${emus}`]:[]),...(nl?[`${nl} logo${nl===1?'':'s'}`]:[]),...(np?[`${np} control picture${np===1?'':'s'}`]:[]),...(layoutWaits()?[`${LAYOUT.on}-inch button order`]:[]),...(buttonsWait()?[BUTTONS.stored===buttonsWay()?buttonsNews():BUTTONS.on==='kit'?'the old buttons in a game':'the new buttons in a game']:[]),...changedMenus(),...(ARRANGE.team?.dirty?['the games']:[]),...(lookWaits()?[lookDirty()?'the look':'the look (a small update for the cabinet)']:[]),...(sideWaits()?[`side panel info for ${SIDE.fresh.size} game${SIDE.fresh.size===1?'':'s'}`]:[]),...(coversWait()?[`${COVERS.fresh.size} cover${COVERS.fresh.size===1?'':'s'}`]:[]),...(spinesWait()?[`${SPINES.fresh.size} spine${SPINES.fresh.size===1?'':'s'}`]:[]),...(homebrewWaits()?[`pictures for ${homebrewWaits()} homebrew game${homebrewWaits()===1?'':'s'}`]:[]),...[...ARRANGE.folders.values()].filter(f=>f.dirty).map(f=>orderLabel(f.folder))];
   const picturesOnly=cabMode()&&!ARRANGE.team?.dirty&&!scOrders().length,freed=[...REMOVE.values()].reduce((t,x)=>t+x.size,0),out=REMOVE.size?`<tr class="out"><td>Remove: ${REMOVE.size} game${REMOVE.size===1?'':'s'} from the USB</td><td>frees ${esc(formatBytes(freed))}</td></tr>`:'';
-  if(!rows.length&&(moved.length||out)){$('writeSummary').innerHTML=out+(moved.length?`<tr><td>${ne&&moved.length===1?`Emulator: ${emus}`:buttonsWait()&&moved.length===1?BUTTONS.stored===buttonsWay()?BUTTONS.fresh?'Arcade buttons: a small fix':'Arcade games start fresh each time':BUTTONS.on==='kit'?'Buttons in a game: old (hold 1P for the menu)':'Buttons in a game: 1P + red for the menu':lookWaits()&&moved.length===1?`Menu look: ${esc($('lookState').textContent.split(' · ')[0])}`:`${picturesOnly||(coversWait()||spinesWait())&&moved.length===1?'Pictures':'Menu order'}: ${esc(moved.join(', '))}`}</td><td>${picturesOnly?'only pictures change':buttonsWait()&&moved.length===1?BUTTONS.stored===buttonsWay()?'only settings change':'only button settings and hints change':lookWaits()&&moved.length===1?!lookDirty()?'a small update for the cabinet, the look stays':LOOK.now&&(SOUND_KEYS.some(k=>SOUND.own[k])||!lookSame(LOOK.saved?.sound,LOOK.now.sound))?'only how the menu looks and sounds changes':'only how the menu looks changes':'only the menu lists and pictures change'}</td></tr>`:'');$('writeBtn').disabled=ARCADE.busy||SCAN.running;return}
+  if(!rows.length&&(moved.length||out)){$('writeSummary').innerHTML=out+(moved.length?`<tr><td>${ne&&moved.length===1?`Emulator: ${emus}`:buttonsWait()&&moved.length===1?BUTTONS.stored===buttonsWay()?BUTTONS.fresh?'Arcade buttons: a small fix':'Arcade games start fresh each time':BUTTONS.on==='kit'?'Buttons in a game: old (hold 1P for the menu)':'Buttons in a game: 1P + red for the menu':lookWaits()&&moved.length===1?`Menu look: ${esc($('lookState').textContent.split(' · ')[0])}`:`${picturesOnly||(coversWait()||spinesWait())&&moved.length===1?'Pictures':'Menu order'}: ${esc(moved.join(', '))}`}</td><td>${picturesOnly?'only pictures change':buttonsWait()&&moved.length===1?BUTTONS.stored===buttonsWay()?'only settings change':'only button settings and hints change':lookWaits()&&moved.length===1?!lookDirty()?'a small update for the cabinet, the look stays':LOOK.now&&(SOUND_KEYS.some(k=>SOUND.own[k])||!lookSame(LOOK.saved?.sound,LOOK.now.sound))?'only how the menu looks and sounds changes':'only how the menu looks changes':'only the menu lists and pictures change'}</td></tr>`:'');$('writeBtn').disabled=ARCADE.busy||SCAN.running;showCable();return}
   if(moved.length)rows.push([lookWaits()&&moved.length===1?`Menu look: ${$('lookState').textContent.split(' · ')[0]}`:`${picturesOnly||(coversWait()||spinesWait())&&moved.length===1?'Pictures':'Menu order'}: ${moved.join(', ')}`,'']);
   $('writeSummary').innerHTML=rows.length?out+rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')+`<tr class="total"><td>Total</td><td>${esc(formatBytes(total))}</td></tr><tr><td class="muted">Free on the USB</td><td>${free==null?'unknown':`${esc(formatBytes(free))} now · about ${esc(formatBytes(Math.max(0,free+freed-total-extra)))} after${total+extra>free+freed?' — <span class="bad">not enough space</span>':''}`}</td></tr>`:'<tr><td class="muted">Pick games in step 3. Games already on the USB are skipped.</td><td></td></tr>';
-  $('writeBtn').disabled=!rows.length||ARCADE.busy||SCAN.running;
+  $('writeBtn').disabled=!rows.length||ARCADE.busy||SCAN.running;showCable();
 }
 function writeProgress(pct,status){$('writeBox').classList.remove('hidden');$('writeBar').style.width=`${Math.max(0,Math.min(100,pct))}%`;$('writeStatus').textContent=status||''}
 // A write that went well: its result is on the page. Steps 4 to 6 are green then, until the next write starts.
@@ -8417,7 +8441,7 @@ function wrote(){return $('writeResult').className==='result'}
 function showResult(title,parts,removable,kind='',kept=[]){
   const r=$('writeResult');r.className=`result${kind?` ${kind}`:''}`;$('writeTitle').textContent=title;
   $('step6').classList.toggle('done',!kind);if(!kind){$('step4').classList.add('done');if(LOOK.dir)$('step5').classList.add('done')}
-  $('writeText').innerHTML=parts.filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')+(kind!=='error'?'<p class="muted">Eject the USB with your computer\'s Eject / Safely Remove command before you unplug it.</p>':'');
+  $('writeText').innerHTML=parts.filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')+(kind!=='error'&&!arcadeUsb()?.cable?'<p class="muted">Eject the USB with your computer\'s Eject / Safely Remove command before you unplug it.</p>':'');
   $('writeRemovable').classList.toggle('hidden',!removable.length);$('writeRemovable').innerHTML=removable.length?`<li><b>Can be removed by hand:</b></li>${removable.map(p=>`<li class="mono">${esc(p)}</li>`).join('')}`:'';
   const box=$('writeKept');box.classList.toggle('hidden',!kept.length);box.innerHTML='';
   if(kept.length){
@@ -8451,6 +8475,7 @@ async function consolesNeedKit(root,games){
   return false;
 }
 async function writeAll(){
+  if(arcadeUsb()?.cable)return writeCable();
   if(ARCADE.busy||SCAN.running)return;
   // Pictures that are still being made: the ones that are ready go with this write.
   for(const S of [SIDE,COVERS])if(S.stop){$('writeBtn').disabled=true;S.stop.abort();while(S.busy)await new Promise(r=>setTimeout(r,50))}
@@ -8548,6 +8573,97 @@ $('coverUndoBtn').addEventListener('click',undoCover);
 $('coverMoreBtn').addEventListener('click',()=>{COVERS.open=!COVERS.open;if(!COVERS.open)for(const [id,s] of COVERS.tiles)if(s.missed)COVERS.tiles.delete(id);showOwnCover()});
 $('coverTiles').addEventListener('click',e=>{const b=e.target.closest('.cover-tile');if(b&&!b.disabled)takeTile(b.dataset.key)});
 $('coversClearBtn').addEventListener('click',()=>{COVERS.seq++;COVERS.fresh.clear();COVERS.message=COVERS.note='';SPINES.seq++;SPINES.fresh.clear();SPINES.message='';renderArrange();renderSummary()});
+// USB ADB Transfer: the stick in the cabinet, over a cable. The server runs adb (see /adb/ there); here it looks like a folder chosen in Chrome, so
+// the code that reads a stick and writes the look, covers and spines is the same. The list of files is read once, and kept up to date here.
+const CABLE={state:'',busy:false,message:''},CABLE_WHOLE=/\.(png|jpe?g|gif|webp|txt|json|qml|js|cfg|opt|lpl|original|fav|wav|ogg|mp3|mp4|version)$/i,CABLE_BIG=8<<20;
+async function cableAsk(what,body={},raw=false){
+  let r;try{r=await fetch(`/adb/${what}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch{throw new Error('The manager does not answer. Start it again.')}
+  if(!r.ok)throw new Error(r.status===404?'This manager is an older copy that is still running. Shut it down and start it again.':`The cabinet could not be asked (${r.status}).`);
+  if(raw&&r.headers.get('Content-Type')==='application/octet-stream')return r.blob();
+  const m=await r.json();if(!m.ok)throw new Error(m.error);return m;
+}
+function cableRoot(found,files){
+  const root={cable:true,stick:found.stick,free:found.free,total:found.total,kind:'directory',name:'Cabinet'},lost=()=>new DOMException('A requested file or directory could not be found.','NotFoundError');
+  const top={kids:new Map()},find=(node,name)=>{if(node.kids.has(name))return name;const low=name.toLowerCase();for(const n of node.kids.keys())if(n.toLowerCase()===low)return n;return null};
+  for(const [path,size,time] of files){const parts=path.split('/');let d=top;for(const p of parts.slice(0,-1)){if(!d.kids.has(p))d.kids.set(p,{kids:new Map()});d=d.kids.get(p)}const n=parts.at(-1);if(size==null){if(!d.kids.has(n))d.kids.set(n,{kids:new Map()})}else d.kids.set(n,{size,time})}
+  const read=async(path,node,name)=>node.blob||=new File([await cableAsk('read',{stick:root.stick,path},true)],name,{lastModified:node.time*1000});
+  const file=(path,name,parent)=>({cable:true,kind:'file',name,isSameEntry:async h=>h?.cable&&h.path===path,path,
+    size:()=>parent.kids.get(name)?.size??-1,
+    async getFile(){
+      const node=parent.kids.get(name);if(!node)throw lost();
+      if(!node.size)return new File([],name,{lastModified:node.time*1000});
+      if(node.size<=CABLE_BIG&&CABLE_WHOLE.test(name))return read(path,node,name);
+      // Games, saves and the kit's apps: mostly only the size and date are asked, so they are not read before their bytes are. An app is read once.
+      const all=()=>{if(node.whole)return node.whole;const p=cableAsk('read',{stick:root.stick,path},true);if(path.startsWith('cabinet-kit/')){node.whole=p;p.catch(()=>{node.whole=null})}return p};
+      return {name,size:node.size,type:'',lastModified:node.time*1000,arrayBuffer:async()=>(await all()).arrayBuffer(),text:async()=>(await all()).text(),slice:(...a)=>({arrayBuffer:async()=>(await all()).slice(...a).arrayBuffer(),text:async()=>(await all()).slice(...a).text()})};
+    },
+    async createWritable(){const bits=[];return {write:async b=>{bits.push(b)},abort:async()=>{},close:async()=>{
+      const body=new Blob(bits);let r;try{r=await fetch(`/adb/write?${new URLSearchParams({stick:root.stick,path})}`,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:await body.arrayBuffer()})}catch{throw new Error('The manager does not answer. Start it again.')}
+      if(!r.ok)throw new Error(r.status===403?`${path} is not part of the menu look, covers or spines, so it is not written over the cable.`:`${path} could not be written (${r.status}).`);
+      const m=await r.json();if(!m.ok)throw new Error(m.error);parent.kids.set(name,{size:m.size,time:m.time,blob:new File([body],name,{lastModified:m.time*1000})});
+    }}}});
+  const dir=(path,name,node,o={})=>Object.assign(o,{cable:true,kind:'directory',name,path,isSameEntry:async h=>!!h?.cable&&h.path===path,queryPermission:async()=>'granted',requestPermission:async()=>'granted',resolve:async()=>null,
+    async getDirectoryHandle(n,{create=false}={}){let k=find(node,n);if(k===null){if(!create)throw lost();node.kids.set(k=n,{kids:new Map()})}const d=node.kids.get(k);if(!d.kids)throw new DOMException('It is a file.','TypeMismatchError');return dir(path?`${path}/${k}`:k,k,d)},
+    async getFileHandle(n,{create=false}={}){const k=find(node,n);if(k===null&&!create)throw lost();if(k!==null&&node.kids.get(k).kids)throw new DOMException('It is a folder.','TypeMismatchError');return file(`${path?`${path}/`:''}${k??n}`,k??n,node)},
+    async removeEntry(n){const k=find(node,n);if(k===null)throw lost();await cableAsk('remove',{stick:root.stick,path:`${path?`${path}/`:''}${k}`});node.kids.delete(k)},
+    async *entries(){for(const [n,k] of [...node.kids])yield [n,k.kids?dir(path?`${path}/${n}`:n,n,k):file(`${path?`${path}/`:''}${n}`,n,node)]},
+    async *keys(){for(const n of [...node.kids.keys()])yield n},async *values(){for await(const [,h] of this.entries())yield h},[Symbol.asyncIterator](){return this.entries()}});
+  return dir('',root.name,top,root);
+}
+async function cableThere(root){try{const m=await cableAsk('status');return m.state==='ready'&&m.stick===root.stick}catch{return false}}
+// Reading every spine takes long over the cable: only when the way they are shown changes, or a game has none yet.
+async function spinesMissing(root){
+  const was=LOOK.saved?.flow,now=LOOK.now?.flow;if(LOOK.saved?.layout!=='flow'||was?.sides!==now?.sides||!!was?.text!==!!now?.text)return true;
+  for(const st of ARRANGE.folders.values())if(THUMB_REPOS[st.folder]||FOLDER_LABEL[st.folder])for(const item of st.items.values())if(await usbHas(root,['ROMs',st.folder,item.file])&&!await mediaFind(root,st.folder,basename(item.file),'boxSpine'))return true;
+  return false;
+}
+const cableWaits=()=>lookWaits()||sideWaits()||coversWait()||spinesWait();
+const CABLE_SAYS={none:'adb was not found on this computer.',nodevice:'No cabinet found. Connect it to this computer with a USB cable.',unauthorized:'The cabinet has not allowed this computer yet.',offline:'The cabinet does not answer. Unplug the cable and plug it in again.',nostick:'Something answers, but it has no stick with the Pegasus menu in it.',ready:'Cabinet found.'};
+function showCable(){
+  const on=!!arcadeUsb()?.cable;$('writeWord').textContent=on?'Write to cabinet':'Write to USB';$('cableOnly').classList.toggle('hidden',!on);if(on){$('writeBtn').disabled=!cableWaits()||ARCADE.busy||SCAN.running;}for(const id of ['checkBtn','backupBtn','restoreSavesBtn'])$(id).disabled=on;
+  $('cableBtn').disabled=CABLE.busy||ARCADE.busy||CABLE.state!=='ready'||on&&!cableWaits();$('cableLookBtn').disabled=CABLE.busy||ARCADE.busy;
+  $('cableNote').textContent=CABLE.busy?'Looking…':CABLE.message||(CABLE.state==='ready'&&on?cableWaits()?'Connected. Click to write the new look, covers and spines.':'Connected. Change the look, covers or spines in step 5, then click again. Games still go with the stick in this computer.':CABLE_SAYS[CABLE.state]||'');
+}
+async function lookForCable(){
+  if(CABLE.busy||ARCADE.busy)return;CABLE.busy=true;CABLE.message='';showCable();
+  try{const m=await cableAsk('status');CABLE.state=m.state;CABLE.found=m}catch(e){CABLE.state='';CABLE.message=errorText(e)}
+  CABLE.busy=false;showCable();
+}
+// The first click reads the cabinet's stick, as if it was chosen in step 1. The next one writes.
+async function useCable(){
+  if(ARCADE.busy||CABLE.busy||document.body.dataset.writing)return;
+  if(arcadeUsb()?.cable)return writeCable();
+  CABLE.busy=true;CABLE.message='';showCable();
+  try{const m=await cableAsk('status');CABLE.state=m.state;if(m.state==='ready'){ARCADE.usb=cableRoot(m,(await cableAsk('tree',{stick:m.stick})).files);showArcadeUsb();await usbChanged()}}catch(e){CABLE.message=errorText(e)}
+  CABLE.busy=false;showCable();
+}
+async function writeCable(){
+  if(ARCADE.busy||SCAN.running||!cableWaits())return;
+  for(const S of [SIDE,COVERS,SPINES])if(S.stop){$('writeBtn').disabled=true;S.stop.abort();while(S.busy)await new Promise(r=>setTimeout(r,50))}
+  const root=arcadeUsb(),parts=[],lock=on=>{for(const id of ['step1','step2','step3','step4','step5','shutdownBtn','driveBtn'])$(id).inert=on;$('writeBtn').disabled=on};let problem=false;const part=x=>{if(x.text)parts.push(x.text);problem||=x.problem};
+  clearCheck();$('writeResult').classList.add('hidden');ARCADE.written=[];ARCADE.drawn=new Set();Object.assign(COPY,{done:[],failed:new Set(),menus:new Set(),pictures:new Set(),full:false});document.body.dataset.writing='1';ARCADE.busy=true;lock(true);writeProgress(0,'Starting');showCable();
+  try{
+    if(!await cableThere(root))throw new Error('The cabinet does not answer, or another stick is in it. Nothing was written.');
+    if(sideWaits())part(await writeSide(root));
+    const covered=new Set(),pictures=coversWait()||spinesWait()||spinesOn();if(coversWait())part(await writeCovers(root,covered));
+    if(spinesWait()||spinesOn()&&(covered.size||await spinesMissing(root)))part(await writeSpines(root,covered));
+    if(COPY.pictures.size){parts.push(picturesText());problem=true}
+    // The user's own menus name the pictures that are there, as they are on the stick: what was changed in step 4 waits.
+    if(pictures)for(const m of [FAVS,...MENUS.list])if(m.at&&m.saved.length)part(await writeFavorites(root,m.saved,m.key,m));
+    if(lookWaits())part(await writeLook(root));
+    await writeKnown(root).catch(e=>console.warn('Players and ratings',e));
+    writeProgress(100,'Starting the menu again');const again=(await cableAsk('restart',{stick:root.stick})).restarted;
+    parts.push(again?'The cabinet\'s menu starts again and shows it.':'A game is in front on the cabinet, so the menu was not started again. Turn the cabinet off and on later to see it.');
+    showResult(problem?'Written to the cabinet, with problems':'Written to the cabinet',parts,[],problem?'problem':'');CABLE.message=problem?'Written, with problems. See step 6.':'Written.';
+  }catch(e){showResult('The cabinet could not be written',[errorText(e),...(parts.length?['This was finished:',...parts]:[])],[],'error');CABLE.message='Not written. See step 6.'}
+  finally{
+    ARCADE.busy=false;lock(false);$('writeBox').classList.add('hidden');delete document.body.dataset.writing;
+    await readLook(root).catch(e=>console.warn('Menu look',e));renderAll();showCable();
+  }
+}
+$('techBox').addEventListener('toggle',()=>{if($('techBox').open&&CABLE.state!=='ready')lookForCable()});
+$('cableLookBtn').addEventListener('click',lookForCable);$('cableBtn').addEventListener('click',useCable);
+for(const id of ['step4','step5'])$(id).addEventListener('input',()=>{if(CABLE.message&&!CABLE.busy){CABLE.message='';showCable()}});
 // The out-of-date notice opens the steps that say how to update.
 $('usbFacts').addEventListener('click',e=>{if(!e.target.closest('.old-kit'))return;const g=$('setupGuide');g.classList.remove('hidden');g.open=true;g.scrollIntoView?.({block:'nearest'})});
 

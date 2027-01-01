@@ -1,6 +1,6 @@
 // SonicRetroARCH menu look: written by the game manager (step 4, Menu look). Change it there: this file is replaced each time.
 // look: {}
-// version: 23
+// version: 24
 // The menu file that was here before is kept beside this one as theme-before-look.txt.
 import QtQuick 2.12
 import QtMultimedia 5.9
@@ -44,7 +44,7 @@ FocusScope {
     property bool attractMoves: false
     property bool recents: false
     property bool starring: false
-    // Game stats below the side panel: which ones, of "plays", "time" and "last". statsFrom: another word here starts them again at zero.
+    // Game stats below the side panel: which ones, "plays" and "time". statsFrom: another word here starts them again at zero.
     property var gameStats: []
     property string statsFrom: ""
     property var systemLooks: ({})
@@ -1473,7 +1473,7 @@ FocusScope {
     }
 
     // Game stats: from here to the line "End of the game stats" the page and the cabinet's menu have the same code; a test compares them.
-    // The signs: "plays" is a joystick, "time" a clock and "last" a calendar with a tick. s: how wide.
+    // The signs: "plays" is a joystick and "time" a clock. s: how wide.
     function statSign(c, s, kind, color) {
         c.save();
         c.scale(s / 24, s / 24);
@@ -1496,46 +1496,24 @@ FocusScope {
             c.quadraticCurveTo(20, 15.8, 20, 18.4);
             c.lineTo(20, 20.6);
             c.closePath();
-        } else if (kind === "time") {
+        } else {
             c.arc(12, 12, 9, 0, 2 * Math.PI);
             c.moveTo(12, 6.8);
             c.lineTo(12, 12);
             c.lineTo(15.6, 14.2);
-        } else {
-            c.moveTo(6, 5);
-            c.lineTo(18, 5);
-            c.quadraticCurveTo(20.5, 5, 20.5, 7.5);
-            c.lineTo(20.5, 18);
-            c.quadraticCurveTo(20.5, 20.5, 18, 20.5);
-            c.lineTo(6, 20.5);
-            c.quadraticCurveTo(3.5, 20.5, 3.5, 18);
-            c.lineTo(3.5, 7.5);
-            c.quadraticCurveTo(3.5, 5, 6, 5);
-            c.moveTo(8, 2.8);
-            c.lineTo(8, 6.6);
-            c.moveTo(16, 2.8);
-            c.lineTo(16, 6.6);
-            c.moveTo(8.2, 13.2);
-            c.lineTo(11, 16);
-            c.lineTo(16, 10.6);
         }
         c.stroke();
         c.restore();
     }
-    // What stands beside a sign. one: [plays, seconds, visit]. A visit is one time the cabinet was switched on: its clock starts at the same day each
-    // time, so there are no dates.
-    function statText(kind, one, visit) {
+    // What stands beside a sign. one: [plays, seconds, visit].
+    function statText(kind, one) {
         if (kind === "plays")
             return "" + one[0];
-        if (kind === "time") {
-            var minutes = Math.floor(one[1] / 60), hours = Math.floor(minutes / 60);
-            return minutes < 1 ? "< 1 m" : hours < 1 ? minutes + " m" : hours > 99 ? hours + " h" : hours + " h " + (minutes % 60) + " m";
-        }
-        var ago = visit - one[2];
-        return ago < 1 ? "Today" : ago < 2 ? "Last visit" : ago > 99 ? "Long ago" : ago + " visits ago";
+        var minutes = Math.floor(one[1] / 60), hours = Math.floor(minutes / 60);
+        return minutes < 1 ? "< 1 m" : hours < 1 ? minutes + " m" : hours > 99 ? hours + " h" : hours + " h " + (minutes % 60) + " m";
     }
     function statName(kind) {
-        return kind === "plays" ? "PLAYS" : kind === "time" ? "PLAY TIME" : "LAST PLAYED";
+        return kind === "plays" ? "PLAYS" : "PLAY TIME";
     }
     // End of the game stats.
 
@@ -3541,7 +3519,7 @@ FocusScope {
                                 root.statSign(c, width, modelData, tone);
                             }
                         }
-                        Text { text: root.statsOf ? root.statText(modelData, root.statsOf, root.stats.visit) : ""; color: root.lookMainInk; font.pixelSize: 21 * root.u; font.bold: true }
+                        Text { text: root.statsOf ? root.statText(modelData, root.statsOf) : ""; color: root.lookMainInk; font.pixelSize: 21 * root.u; font.bold: true }
                     }
                     Text { id: statLow; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 8 * root.u } text: root.statName(modelData); color: root.lookHigh; font.pixelSize: 13 * root.u; font.bold: true; font.letterSpacing: 0.6 * root.u }
                 }
@@ -4141,7 +4119,7 @@ FocusScope {
                                     }
                                 }
                                 Text {
-                                    text: root.statsOf ? root.statText(modelData, root.statsOf, root.stats.visit) + (modelData !== "plays" ? "" : root.statsOf[0] === 1 ? " play" : " plays") : ""
+                                    text: root.statsOf ? root.statText(modelData, root.statsOf) + (modelData !== "plays" ? "" : root.statsOf[0] === 1 ? " play" : " plays") : ""
                                     color: "#ffffff"
                                     style: Text.Outline
                                     styleColor: "#60000000"

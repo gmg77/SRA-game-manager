@@ -12,6 +12,7 @@ import threading
 import time
 import unittest
 import urllib.error
+import urllib.parse
 import zipfile
 from unittest import mock
 
@@ -962,6 +963,111 @@ class FindPortTest(unittest.TestCase):
             self.serve(p, self.program())
         self.assertEqual(self.found()[:2], (False, None))
         self.assertTrue(self.found()[2])
+
+
+class AdbTest(Running):
+    """The stick in the cabinet over a cable: /adb/... A folder and fake_adb.py stand in for the cabinet, never a real one."""
+    THEME = "pegasus-frontend/themes/oneup/theme.qml"
+    PICTURE = "ROMs/nes/media/Kirby's Adventure (USA) & more/poster.jpg"
+
+    def setUp(self):
+        super().setUp()
+        self.stick = os.path.join(self.folder, "cabinet", "stick")
+        self.file(self.THEME, b"old look")
+        self.file("ROMs/nes/Kirby's Adventure (USA) & more.nes", b"rom")
+        env = mock.patch.dict(os.environ, {"FAKE_ADB_ROOT": self.stick,
+                                           server.TEST_ADB_ENV: json.dumps([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "fake_adb.py")])})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def file(self, path, body):
+        path = os.path.join(self.stick, *path.split("/"))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(body)
+
+    def read(self, path):
+        with open(os.path.join(self.stick, *path.split("/")), "rb") as f:
+            return f.read()
+
+    def say(self, name, text):
+        with open(os.path.join(self.folder, "cabinet", name), "w") as f:
+            f.write(text)
+
+    def ask(self, path, body, kind="application/json", origin=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        self.addCleanup(c.close)
+        c.request("POST", "/adb/" + path, body if isinstance(body, bytes) else json.dumps(body).encode(),
+                  {"Content-Type": kind, "Origin": origin or f"http://localhost:{self.port}"})
+        r = c.getresponse()
+        body = r.read()
+        return r.status, json.loads(body) if r.status == 200 and r.headers["Content-Type"] == "application/json" else body
+
+    def write(self, path, body, stick="ABCD-1234", **more):
+        return self.ask("write?" + urllib.parse.urlencode({"stick": stick, "path": path}), body, "application/octet-stream", **more)
+
+    def test_the_status_says_what_is_missing(self):
+        found = self.ask("status", {})[1]
+        self.assertEqual((found["state"], found["stick"], found["free"] > 0), ("ready", "ABCD-1234", True))
+        for state in ("unauthorized", "offline"):
+            self.say("state.txt", state)
+            self.assertEqual(self.ask("status", {})[1]["state"], state)
+        self.say("state.txt", "none")
+        self.assertEqual(self.ask("status", {})[1]["state"], "nodevice")
+        self.say("state.txt", "device")
+        os.unlink(os.path.join(self.stick, *self.THEME.split("/")))
+        self.assertEqual(self.ask("status", {})[1]["state"], "nostick", "a phone is not a cabinet")
+        with mock.patch.object(server, "adb_command", lambda: None):
+            self.assertEqual(self.ask("status", {})[1]["state"], "none")
+
+    def test_files_are_listed_read_and_written(self):
+        self.ask("status", {})
+        files = {p: size for p, size, _ in self.ask("tree", {"stick": "ABCD-1234"})[1]["files"]}
+        self.assertEqual((files[self.THEME], files["ROMs/nes"], files["ROMs/nes/Kirby's Adventure (USA) & more.nes"]), (8, None, 3))
+        self.assertEqual(self.ask("read", {"stick": "ABCD-1234", "path": self.THEME}), (200, b"old look"))
+        self.assertIn("could not be read", self.ask("read", {"stick": "ABCD-1234", "path": "ROMs/none"})[1]["error"])
+        body = bytes(range(256)) * 50
+        for path in (self.PICTURE, self.THEME):
+            self.assertEqual(self.write(path, body)[1]["size"], len(body))
+            self.assertEqual(self.read(path), body)
+        self.assertEqual(self.ask("remove", {"stick": "ABCD-1234", "path": self.PICTURE})[1], {"ok": True})
+        self.assertEqual(os.listdir(os.path.join(self.stick, *self.PICTURE.split("/")[:-1])), [], "nothing of the copy stays")
+
+    def test_a_copy_that_is_cut_short_leaves_the_old_file(self):
+        self.ask("status", {})
+        self.say("cut.txt", "")
+        self.assertIn("the old file stays", self.write(self.THEME, b"a new look")[1]["error"])
+        self.assertEqual(self.read(self.THEME), b"old look")
+        self.assertEqual(os.listdir(os.path.join(self.stick, "pegasus-frontend", "themes", "oneup")), ["theme.qml"])
+
+    def test_only_the_look_covers_and_spines_can_be_written(self):
+        self.ask("status", {})
+        for path in ("ROMs/nes/Kirby's Adventure (USA) & more.nes", "ROMs/nes/metadata.pegasus.txt", "SonicUpdate.state", "cabinet-kit/retroarch.cfg",
+                     "ROMs/nes/media/Kirby/panel.png", "Android/data/com.retroarch/files/saves/a.srm"):
+            self.assertEqual(self.write(path, b"x")[0], 403, path)
+            self.assertEqual(self.ask("remove", {"stick": "ABCD-1234", "path": path})[0], 403, path)
+        for path in ("../out", "pegasus-frontend/themes/oneup/../../../x", "/data/x", "pegasus-frontend/themes/oneup/a\nb", ""):
+            self.assertEqual(self.write(path, b"x")[0], 400, path)
+            self.assertEqual(self.ask("read", {"stick": "ABCD-1234", "path": path})[0], 400, path)
+        self.assertEqual(self.read("ROMs/nes/Kirby's Adventure (USA) & more.nes"), b"rom")
+
+    def test_other_sites_and_other_sticks_are_refused(self):
+        self.ask("status", {})
+        self.assertEqual(self.write(self.THEME, b"x", origin="https://example.com")[0], 403)
+        self.assertEqual(self.ask("status", {}, origin="https://example.com")[0], 403)
+        self.assertEqual(self.ask("write?stick=ABCD-1234&path=" + self.THEME, b"x", "text/plain")[0], 415)
+        self.assertIn("does not answer", self.write(self.THEME, b"x", stick="FFFF-0000")[1]["error"])
+        self.assertEqual(self.read(self.THEME), b"old look")
+
+    def test_the_menu_starts_again_only_when_it_is_in_front(self):
+        self.ask("status", {})
+        self.say("front.txt", "com.retroarch")
+        self.assertEqual(self.ask("restart", {"stick": "ABCD-1234"})[1]["restarted"], False)
+        self.assertFalse(os.path.exists(os.path.join(self.folder, "cabinet", "log.txt")))
+        self.say("front.txt", "org.pegasus_frontend.android")
+        self.assertEqual(self.ask("restart", {"stick": "ABCD-1234"})[1]["restarted"], True)
+        with open(os.path.join(self.folder, "cabinet", "log.txt")) as f:
+            self.assertEqual([line.split()[1] for line in f], ["force-stop", "start"])
 
 
 class UsbMatchTest(Running):
