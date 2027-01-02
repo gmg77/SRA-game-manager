@@ -1003,8 +1003,11 @@ class AdbTest(Running):
         body = r.read()
         return r.status, json.loads(body) if r.status == 200 and r.headers["Content-Type"] == "application/json" else body
 
-    def write(self, path, body, stick="ABCD-1234", **more):
-        return self.ask("write?" + urllib.parse.urlencode({"stick": stick, "path": path}), body, "application/octet-stream", **more)
+    def write(self, *files, stick="ABCD-1234", **more):
+        """files: path, body, path, body..."""
+        pairs = list(zip(files[::2], files[1::2]))
+        body = json.dumps([[path, len(b)] for path, b in pairs]).encode() + b"\n" + b"".join(b for _, b in pairs)
+        return self.ask("write?stick=" + stick, body, "application/octet-stream", **more)
 
     def test_the_status_says_what_is_missing(self):
         found = self.ask("status", {})[1]
@@ -1026,25 +1029,52 @@ class AdbTest(Running):
         self.assertEqual((files[self.THEME], files["ROMs/nes"], files["ROMs/nes/Kirby's Adventure (USA) & more.nes"]), (8, None, 3))
         self.assertEqual(self.ask("read", {"stick": "ABCD-1234", "path": self.THEME}), (200, b"old look"))
         self.assertIn("could not be read", self.ask("read", {"stick": "ABCD-1234", "path": "ROMs/none"})[1]["error"])
+        # Many at once: their sizes, then all of them. One that is not there: none.
+        both = [self.THEME, "ROMs/nes/Kirby's Adventure (USA) & more.nes"]
+        self.assertEqual(self.ask("read", {"stick": "ABCD-1234", "paths": both}), (200, b"[8, 3]\nold lookrom"))
+        self.assertIn("could not be read", self.ask("read", {"stick": "ABCD-1234", "paths": [*both, "ROMs/none"]})[1]["error"])
+        for paths in ([], ["../out"], [1], [self.THEME] * (server.ADB_FILES + 1)):
+            self.assertEqual(self.ask("read", {"stick": "ABCD-1234", "paths": paths})[0], 400, paths)
         body = bytes(range(256)) * 50
         for path in (self.PICTURE, self.THEME):
-            self.assertEqual(self.write(path, body)[1]["size"], len(body))
+            self.assertEqual(len(self.write(path, body)[1]["times"]), 1)
             self.assertEqual(self.read(path), body)
         self.assertEqual(self.ask("remove", {"stick": "ABCD-1234", "path": self.PICTURE})[1], {"ok": True})
         self.assertEqual(os.listdir(os.path.join(self.stick, *self.PICTURE.split("/")[:-1])), [], "nothing of the copy stays")
 
-    def test_a_copy_that_is_cut_short_leaves_the_old_file(self):
+    def test_many_files_go_together(self):
         self.ask("status", {})
-        self.say("cut.txt", "")
-        self.assertIn("the old file stays", self.write(self.THEME, b"a new look")[1]["error"])
+        files = {f"ROMs/nes/media/Game's {i} $x `&/boxSpine.jpg": bytes([i, 10, 13, 26]) * i for i in range(60)}
+        sent = [x for path, body in files.items() for x in (path, body)]
+        self.assertEqual(self.write(*sent, self.THEME, b"first", self.THEME, b"second")[0], 400, "the same file twice")
+        self.assertEqual(len(self.write(*sent, self.THEME, b"new look")[1]["times"]), 61)
+        self.assertEqual({p: self.read(p) for p in files}, files)
+        self.assertEqual(self.read(self.THEME), b"new look")
+        self.assertNotIn(server.ADB_PART, os.listdir(self.stick))
+
+    def test_a_copy_that_is_cut_short_leaves_all_the_old_files(self):
+        self.ask("status", {})
+        # The second file, the sums, and the list of what to do.
+        for cut in ("1", "sums", "run"):
+            self.say("cut.txt", cut)
+            self.assertIn("did not arrive whole, so the old files stay", self.write(self.PICTURE, b"a picture", self.THEME, b"a new look")[1]["error"])
+            self.assertEqual(self.read(self.THEME), b"old look")
+            self.assertEqual(sorted(os.listdir(self.stick)), ["ROMs", "pegasus-frontend"])
+            self.assertEqual(os.listdir(os.path.join(self.stick, "ROMs", "nes")), ["Kirby's Adventure (USA) & more.nes"])
+
+    def test_a_body_that_is_not_as_it_says_is_refused(self):
+        self.ask("status", {})
+        for body in (b"", b"[]\n", b"x\n", b'{"a":1}\n', b'[["%s",5]]\nfour' % self.THEME.encode(), b'[["%s",-1]]\n' % self.THEME.encode(),
+                     b'[["%s",true]]\nx' % self.THEME.encode(), b'[["%s",1]]\nxy' % self.THEME.encode(), b"[1]\n", b"[[1,1]]\nx"):
+            self.assertEqual(self.ask("write?stick=ABCD-1234", body, "application/octet-stream")[0], 400, body)
+        self.assertEqual(self.write(*[self.THEME, b"x"] * (server.ADB_FILES + 1))[0], 400)
         self.assertEqual(self.read(self.THEME), b"old look")
-        self.assertEqual(os.listdir(os.path.join(self.stick, "pegasus-frontend", "themes", "oneup")), ["theme.qml"])
 
     def test_only_the_look_covers_and_spines_can_be_written(self):
         self.ask("status", {})
         for path in ("ROMs/nes/Kirby's Adventure (USA) & more.nes", "ROMs/nes/metadata.pegasus.txt", "SonicUpdate.state", "cabinet-kit/retroarch.cfg",
                      "ROMs/nes/media/Kirby/panel.png", "Android/data/com.retroarch/files/saves/a.srm"):
-            self.assertEqual(self.write(path, b"x")[0], 403, path)
+            self.assertEqual(self.write(self.THEME, b"x", path, b"x")[0], 403, path)
             self.assertEqual(self.ask("remove", {"stick": "ABCD-1234", "path": path})[0], 403, path)
         for path in ("../out", "pegasus-frontend/themes/oneup/../../../x", "/data/x", "pegasus-frontend/themes/oneup/a\nb", ""):
             self.assertEqual(self.write(path, b"x")[0], 400, path)
@@ -1055,7 +1085,7 @@ class AdbTest(Running):
         self.ask("status", {})
         self.assertEqual(self.write(self.THEME, b"x", origin="https://example.com")[0], 403)
         self.assertEqual(self.ask("status", {}, origin="https://example.com")[0], 403)
-        self.assertEqual(self.ask("write?stick=ABCD-1234&path=" + self.THEME, b"x", "text/plain")[0], 415)
+        self.assertEqual(self.ask("write?stick=ABCD-1234", b"x", "text/plain")[0], 415)
         self.assertIn("does not answer", self.write(self.THEME, b"x", stick="FFFF-0000")[1]["error"])
         self.assertEqual(self.read(self.THEME), b"old look")
 

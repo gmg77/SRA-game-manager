@@ -115,7 +115,9 @@ ADB_WRITES = re.compile(r"pegasus-frontend/themes/oneup/(?:assets/)?[^/]+"
                         r"|ROMs/[^/]+/sra-[^/]+\.metadata\.pegasus\.txt|ROMs/[^/]+/(?:[^/]+/)?sra-favorites/[^/]+\.fav")
 ADB_READ_LIMIT = 64 << 20
 ADB_WRITE_LIMIT = 64 << 20
+# A folder on the stick: what is sent waits in it until all of it was checked.
 ADB_PART = ".sra-part"
+ADB_FILES = 100
 PEGASUS = "org.pegasus_frontend.android"
 
 
@@ -282,12 +284,13 @@ class Handler(SimpleHTTPRequestHandler):
         data = self.read_json()
         if data is None:
             return
-        stick, path = data.get("stick"), data.get("path")
+        stick, path, paths = data.get("stick"), data.get("path"), data.get("paths")
+        many = what == "read" and isinstance(paths, list) and 0 < len(paths) <= ADB_FILES and all(map(adb_path, paths))
         try:
             if what == "status":
                 return self.send_json({"ok": True, **adb_status()})
             if what not in ("tree", "read", "remove", "restart", "buttons", "kiosk") or not isinstance(stick, str) \
-                    or what in ("read", "remove") and not adb_path(path):
+                    or what in ("read", "remove") and not many and not adb_path(path):
                 return self.send_error(400)
             if what == "tree":
                 return self.send_json({"ok": True, "files": adb_tree(stick)})
@@ -303,7 +306,7 @@ class Handler(SimpleHTTPRequestHandler):
                     return self.send_error(403)
                 adb_remove(stick, path)
                 return self.send_json({"ok": True})
-            body = adb_read(stick, path)
+            body = adb_read_many(stick, paths) if many else adb_read(stick, path)
         except AdbError as e:
             return self.send_json({"ok": False, "error": str(e)})
         self.send_response(200)
@@ -313,17 +316,15 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def adb_write(self):
-        """One file for the stick in the cabinet: the body is the file, ?stick= and ?path= say where."""
-        query = urllib.parse.parse_qs(self.path.partition("?")[2])
-        stick, path = query.get("stick", [""])[0], query.get("path", [""])[0]
+        """Files for the stick in the cabinet (?stick=). The body: one line of JSON, [[path, size], ...], then the files themselves one after the other."""
+        stick = urllib.parse.parse_qs(self.path.partition("?")[2]).get("stick", [""])[0]
         try:
             length = int(self.headers.get("Content-Length") or -1)
         except ValueError:
             length = -1
         # Checked before the body is read. The type cannot be sent by a form of another site.
-        bad = 413 if length < 0 or length > ADB_WRITE_LIMIT or self.headers.get("Transfer-Encoding") else 403 if not self.own_page() \
-            else 415 if self.headers.get("Content-Type") != "application/octet-stream" else 400 if not adb_path(path) \
-            else 403 if not ADB_WRITES.fullmatch(path) else 0
+        bad = 413 if length < 0 or length > ADB_WRITE_LIMIT + BODY_LIMIT or self.headers.get("Transfer-Encoding") else 403 if not self.own_page() \
+            else 415 if self.headers.get("Content-Type") != "application/octet-stream" else 0
         if bad:
             self.drain_body()
             self.close_connection = True
@@ -332,8 +333,23 @@ class Handler(SimpleHTTPRequestHandler):
         if len(body) != length:
             self.close_connection = True
             return
+        head, _, rest = body.partition(b"\n")
         try:
-            return self.send_json({"ok": True, **adb_write(stick, path, body)})
+            names = json.loads(head)
+            files, at = [], 0
+            for path, size in names:
+                if not adb_path(path) or type(size) is not int or size < 0:
+                    return self.send_error(400)
+                if not ADB_WRITES.fullmatch(path):
+                    return self.send_error(403)
+                files.append((path, rest[at:at + size]))
+                at += size
+        except (ValueError, TypeError, RecursionError):
+            return self.send_error(400)
+        if not 0 < len(files) <= ADB_FILES or at != len(rest) or len({path.lower() for path, _ in files}) != len(files):
+            return self.send_error(400)
+        try:
+            return self.send_json({"ok": True, "times": adb_write(stick, files)})
         except AdbError as e:
             return self.send_json({"ok": False, "error": str(e)})
 
@@ -909,7 +925,7 @@ class AdbError(Exception):
     """What went wrong with the cable, in words for the page."""
 
 
-ADB = {"serial": "", "stick": "", "dirs": set()}
+ADB = {"serial": "", "stick": ""}
 ADB_LOCK = threading.RLock()
 ADB_LOST = "The cabinet does not answer any more. Check the cable, then try again."
 
@@ -960,7 +976,7 @@ def adb_path(path):
 def adb_status():
     """Looks for a cabinet. state: none (no adb), nodevice, unauthorized, offline, nostick, or ready with the stick's id and its space."""
     with ADB_LOCK:
-        ADB.update(serial="", stick="", dirs=set())
+        ADB.update(serial="", stick="")
         command = adb_command()
         if not command:
             return {"state": "none"}
@@ -1000,7 +1016,6 @@ def adb_tree(stick):
     with ADB_LOCK:
         root = adb_root(stick)
         out = adb_shell(f"cd {root} && find . -exec stat -c '%F|%s|%Y|%n' {{}} +", timeout=60)[1]
-        ADB["dirs"] = set()
     files = []
     for line in out.split("\n"):
         kind, _, rest = line.partition("|")
@@ -1028,32 +1043,47 @@ def adb_read(stick, path):
     return body
 
 
-def adb_write(stick, path, body):
-    """Writes one file: beside its place under another name first, compared there, and only then in its place."""
+def adb_read_many(stick, paths):
+    """Many small files with one command: a line of JSON with their sizes, then the files one after the other. All of them or none."""
     with ADB_LOCK:
+        root, serial = adb_root(stick), ADB["serial"]
+    line = f"cd {root} && set -- {' '.join(shlex.quote('./' + p) for p in paths)} && stat -c %s \"$@\" && cat \"$@\""
+    *sizes, body = adb_run("exec-out", line, serial=serial, timeout=60)[1].split(b"\n", len(paths))
+    if len(sizes) != len(paths) or not all(s.strip().isdigit() for s in sizes) or sum(map(int, sizes)) != len(body):
+        raise AdbError("The files could not be read from the cabinet.")
+    return json.dumps(list(map(int, sizes))).encode() + b"\n" + body
+
+
+def adb_write(stick, files):
+    """Writes files, [(path, body), ...], and gives their times. All of them go to a folder of their own on the stick first and are compared there. Only
+    when every one is whole they go to their places, in this order. One at a time, each file would take three commands and a fifth of a second."""
+    with ADB_LOCK, tempfile.TemporaryDirectory(prefix="sra-adb-") as here:
         root = adb_root(stick)
-        folder = f"{root}/{path.rpartition('/')[0]}"
-        part, file = shlex.quote(f"{folder}/{ADB_PART}"), shlex.quote(f"{root}/{path}")
-        if folder not in ADB["dirs"]:
-            # The menu file must still be there: else the stick was changed or taken out, and the folders would be made somewhere else.
-            if "made" not in adb_shell(f"[ -f {root}/pegasus-frontend/themes/oneup/theme.qml ] && mkdir -p {shlex.quote(folder)} && echo made")[1]:
-                raise AdbError(ADB_LOST)
-            ADB["dirs"].add(folder)
-        fd, local = tempfile.mkstemp(prefix="sra-adb-")
-        try:
-            with os.fdopen(fd, "wb") as f:
+        part = f"{root}/{ADB_PART}"
+        folders = sorted({path.rpartition("/")[0] for path, _ in files})
+        ours = [shlex.quote(f"../{path}") for path, _ in files]
+        names = [str(i) for i in range(len(files))]
+        steps = [f"mkdir -p {' '.join(shlex.quote(f'../{d}') for d in folders)}", *(f"mv -f {n} {file}" for n, file in zip(names, ours)),
+                 f"stat -c 'saved %s %Y' {' '.join(ours)}"]
+        sent = {**dict(zip(names, (body for _, body in files))),
+                "sums": "".join(hashlib.sha256(body).hexdigest() + "\n" for _, body in files).encode(),
+                "run": (f'[ "$(sha256sum {" ".join(names)} | cut -c1-64)" = "$(cat sums)" ] || {{ echo bad; exit; }}\n' + " &&\n".join(steps) + "\n").encode()}
+        for name, body in sent.items():
+            with open(os.path.join(here, name), "wb") as f:
                 f.write(body)
-            pushed = adb_run("push", local, f"{folder}/{ADB_PART}", serial=ADB["serial"], timeout=120)[0] == 0
-        finally:
-            os.unlink(local)
-        want = hashlib.sha256(body).hexdigest()
-        out = adb_shell(f'[ "$(sha256sum < {part} | cut -c1-64)" = {want} ] && mv -f {part} {file} && stat -c "saved %s %Y" {file} || {{ rm -f {part}; echo bad; }}')[1] if pushed else ""
-        m = re.search(r"saved (\d+) (\d+)", out)
-        if not m or int(m[1]) != len(body):
-            if not pushed:
-                adb_shell(f"rm -f {part}")
-            raise AdbError(f"{path} did not arrive whole, so the old file stays." if out else ADB_LOST)
-        return {"size": int(m[1]), "time": int(m[2])}
+        # The menu file must still be there: else the stick was changed or taken out, and the folders would be made somewhere else.
+        if "made" not in adb_shell(f"[ -f {root}/pegasus-frontend/themes/oneup/theme.qml ] && rm -rf {part} && mkdir {part} && echo made")[1]:
+            raise AdbError(ADB_LOST)
+        pushed = adb_run("push", *(os.path.join(here, n) for n in sent), f"{part}/", serial=ADB["serial"], timeout=300)[0] == 0
+        run = hashlib.sha256(sent["run"]).hexdigest()
+        out = adb_shell(f'cd {part} && if [ "$(sha256sum < run | cut -c1-64)" = {run} ]; then sh ./run; else echo bad; fi; cd {root} && rm -rf {part}',
+                        timeout=300)[1] if pushed else adb_shell(f"rm -rf {part}")[1]
+        saved = re.findall(r"^saved (\d+) (\d+)$", out, re.M)
+        if [int(size) for size, _ in saved] != [len(body) for _, body in files]:
+            what = files[0][0] if len(files) == 1 else f"{len(files)} files"
+            raise AdbError(f"{what} did not arrive whole, so the old {'file stays' if len(files) == 1 else 'files stay'}." if re.search("^bad$", out, re.M)
+                           else "The stick in the cabinet did not take the files. It may be full." if pushed and out.strip() else ADB_LOST)
+        return [int(when) for _, when in saved]
 
 
 def adb_remove(stick, path):
@@ -1062,7 +1092,6 @@ def adb_remove(stick, path):
         file = shlex.quote(f"{adb_root(stick)}/{path}")
         if "gone" not in adb_shell(f"if [ -d {file} ]; then rmdir {file}; else rm -f {file}; fi; [ -e {file} ] || echo gone")[1]:
             raise AdbError(f"{path} could not be removed.")
-        ADB["dirs"].clear()
 
 
 def adb_kiosk(stick, on=None):
@@ -1095,9 +1124,12 @@ def adb_kiosk(stick, on=None):
                 changed.append(path)
         if buttons_and_kiosk(here) != (way, on):
             raise AdbError("The settings of RetroArch on the stick are not as expected, so nothing was changed in them.")
+        files = []
         for path in changed:
             with open(path, "rb") as f:
-                adb_write(stick, os.path.relpath(path, here).replace(os.sep, "/"), f.read())
+                files.append((os.path.relpath(path, here).replace(os.sep, "/"), f.read()))
+        if files:
+            adb_write(stick, files)
         return way, on
 
 

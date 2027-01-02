@@ -612,6 +612,7 @@ footer details{font-size:12px}footer details details{margin:14px 0 0;padding-lef
   <h4 id="cableHead">Over a cable <span id="dragons"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#ffb020" d="m17 7 7-3-1.800 8zM20 12l8.500-2.500-2.500 9zM23 18l10-2.500-3.500 10.500zM27 25l9-1.500-3.500 8.500zM31 32l7-1.500-3 5.500z"/><path fill="#5fb878" d="M4 13.500 6.500 10l6-3.500c3-1.200 6.500-.500 8.300 2.200 1.300 2 1.500 4.300 2.700 6.800 1.500 3 4.500 5.500 6.500 9 1.600 2.800 2.300 5.800 4.300 8 2.200 2.400 5.700 2.700 11.200-.500-2.500 6-7.500 9-12.500 8.500-1.200-.100-2.200-.400-3.200-.900L30.500 44H21l1-3.200 2.800-1.600-.800-3.200c-1.500.600-3 .700-4.500.400L18.500 44H8.500l1.200-3.200 3-1.300c-.700-3.500-.500-6.500.300-9.500.600-2.300 1.200-4.300 1-6.500l-3.800 2.300-.400 2.200-1.600-1.400-2.200.500 1.300-2.200-1-1.800 2.700.300 4.300-3.900c-.200-1.500-.500-2.600-1-3.500-1.500.500-3.200.600-4.800.300L4.800 16l3.700-1.200z"/><circle cx="12.200" cy="10" r="1.100" fill="#111"/></svg>Here be dragons: this writes straight to the cabinet. Keep the cable in until it says "Written".</span></h4>
   <p>Writes the menu look, covers and spines to the stick while it stays in the cabinet. Needs adb on this computer, and a USB cable to the cabinet with USB debugging on.</p>
   <p><button id="cableBtn" class="btn small" type="button" disabled>Connect</button> <button id="cableLookBtn" class="btn small ghost" type="button">Look again</button> <span id="cableNote" role="status"></span></p>
+  <div id="cableBox" class="hidden"><div class="bar"><div id="cableBar"></div></div><div id="cableStatus" class="muted small"></div></div>
   </details>
   </details>
 </footer>
@@ -745,16 +746,16 @@ $('confirmCancel').addEventListener('click',()=>{$('confirmOverlay').classList.a
 
 async function drawLogoTrimmed(ctx,blob,box){if(!blob)return;const bm=await createImageBitmap(blob);const work=document.createElement('canvas');work.width=bm.width;work.height=bm.height;const wc=work.getContext('2d',{willReadFrequently:true});wc.drawImage(bm,0,0);let sx=0,sy=0,sw=bm.width,sh=bm.height;try{const data=wc.getImageData(0,0,bm.width,bm.height).data;let minX=bm.width,minY=bm.height,maxX=-1,maxY=-1;for(let y=0;y<bm.height;y+=1){for(let x=0;x<bm.width;x+=1){if(data[(y*bm.width+x)*4+3]>12){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}}}if(maxX>=minX){sx=minX;sy=minY;sw=maxX-minX+1;sh=maxY-minY+1}}catch{}const scale=Math.min(box.w/sw,box.h/sh);const dw=sw*scale,dh=sh*scale;ctx.drawImage(bm,sx,sy,sw,sh,box.x+(box.w-dw)/2,box.y+(box.h-dh)/2,dw,dh);bm.close?.()}
 async function normalizeLogo(blob){const c=document.createElement('canvas');c.width=400;c.height=300;const ctx=c.getContext('2d');await drawLogoTrimmed(ctx,blob,{x:20,y:18,w:360,h:264});return await canvasBlob(c)}
-// PNGs are made in a worker: while the window is in the background, Chrome puts canvas.toBlob off for about a second per picture.
+// Pictures are made in a worker: while the window is in the background, Chrome puts canvas.toBlob off for about a second per picture.
 let pngWorker=null;const pngJobs=new Map();let pngNext=0;
-async function canvasBlob(c){
+async function canvasBlob(c,type='image/png',quality){
   if(!pngWorker){
-    pngWorker=new Worker(URL.createObjectURL(new Blob([`onmessage=async({data:{id,image}})=>{try{const o=new OffscreenCanvas(image.width,image.height);o.getContext('bitmaprenderer').transferFromImageBitmap(image);postMessage({id,blob:await o.convertToBlob({type:'image/png'})})}catch(e){postMessage({id,error:String(e)})}}`],{type:'text/javascript'})));
-    pngWorker.onmessage=({data})=>{const job=pngJobs.get(data.id);pngJobs.delete(data.id);data.blob?job?.resolve(data.blob):job?.reject(new Error('Unable to create PNG.'))};
-    pngWorker.onerror=()=>{for(const job of pngJobs.values())job.reject(new Error('Unable to create PNG.'));pngJobs.clear();pngWorker=null};
+    pngWorker=new Worker(URL.createObjectURL(new Blob([`onmessage=async({data:{id,image,type,quality}})=>{try{const o=new OffscreenCanvas(image.width,image.height);o.getContext('bitmaprenderer').transferFromImageBitmap(image);postMessage({id,blob:await o.convertToBlob({type,quality})})}catch(e){postMessage({id,error:String(e)})}}`],{type:'text/javascript'})));
+    pngWorker.onmessage=({data})=>{const job=pngJobs.get(data.id);pngJobs.delete(data.id);data.blob?job?.resolve(data.blob):job?.reject(new Error('The picture could not be made.'))};
+    pngWorker.onerror=()=>{for(const job of pngJobs.values())job.reject(new Error('The picture could not be made.'));pngJobs.clear();pngWorker=null};
   }
   const image=await createImageBitmap(c),id=++pngNext;
-  return new Promise((resolve,reject)=>{pngJobs.set(id,{resolve,reject});pngWorker.postMessage({id,image},[image])});
+  return new Promise((resolve,reject)=>{pngJobs.set(id,{resolve,reject});pngWorker.postMessage({id,image,type,quality},[image])});
 }
 
 function supremeText(ctx,text,x,y,{font='Arial Black',weight=900,size=20,align='left',maxWidth=Infinity,spacing=.6}={}){
@@ -5542,12 +5543,12 @@ function backPicture(name){
 async function takeBack(folder,file){
   const url=URL.createObjectURL(file);let i;try{i=await readPicture(url)}finally{URL.revokeObjectURL(url)}
   if(!i.width||!i.height)throw new Error('empty');const c=document.createElement('canvas');c.width=1280;c.height=1024;const x=c.getContext('2d');x.fillStyle='#0c0d12';x.fillRect(0,0,1280,1024);drawOwnBack(x,1280,1024,i);
-  const blob=await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('empty')),'image/jpeg',.9)),name=`own-${shortHash(new Uint8Array(await blob.arrayBuffer()))}`;BACKS.pics.set(name,blob);BACKS.images.delete(name);setSystemLook(folder,name);
+  const blob=await canvasBlob(c,'image/jpeg',.9),name=`own-${shortHash(new Uint8Array(await blob.arrayBuffer()))}`;BACKS.pics.set(name,blob);BACKS.images.delete(name);setSystemLook(folder,name);
 }
 async function lookBackground(l){
   const c=document.createElement('canvas');c.width=1280;c.height=1024;const x=c.getContext('2d');
   if(l.back==='own')drawOwnBack(x,1280,1024,LOOK.fresh);else drawLookBack(x,1280,1024,l);
-  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('The background could not be made.')),'image/jpeg',.9));
+  return canvasBlob(c,'image/jpeg',.9);
 }
 async function themeDir(root){let d=root;for(const n of THEME_DIR)d=d&&await tryDir(d,n);return d||null}
 // What the stick has. A change the user has not written yet stays, as long as it is the same stick.
@@ -5777,7 +5778,7 @@ const findCovers=()=>findPictures(COVERS,{kind:'poster',kinds:['boxes'],one:'cov
 // No larger than the cover flow shows it: 500 high, or 560 wide for a lying box.
 async function coverPicture(b){
   const k=Math.min(1,560/b.width,500/b.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.width*k));c.height=Math.max(1,Math.round(b.height*k));const x=c.getContext('2d');x.fillStyle='#14161f';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(b,0,0,c.width,c.height);
-  return new Promise((ok,no)=>c.toBlob(v=>v?ok(v):no(new Error('The picture could not be made.')),'image/jpeg',.88));
+  return canvasBlob(c,'image/jpeg',.88);
 }
 // A cover of the user's goes on the stick without our mark, so nothing of ours takes its place later.
 const gameId=g=>`${g.home}/${g.item.key}`;
@@ -5877,7 +5878,7 @@ async function spinePicture(b){
   const flat=b.width>b.height,long=flat?b.width:b.height,thin=flat?b.height:b.width;if(long<300||thin/long<.04||thin/long>.35)return null;
   const h=Math.min(SPINE_HIGH,long),w=Math.max(1,Math.round(h*thin/long)),c=flowCanvas(w,h),x=c.getContext('2d');x.fillStyle='#14161f';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';if(flat){x.translate(w,0);x.rotate(Math.PI/2);x.drawImage(b,0,0,h,w)}else x.drawImage(b,0,0,w,h);return spineBlob(c);
 }
-const spineBlob=c=>new Promise((ok,no)=>c.toBlob(v=>v?ok(v):no(new Error('The spine could not be made.')),'image/jpeg',.9));
+const spineBlob=c=>canvasBlob(c,'image/jpeg',.9);
 async function findSpines(){
   if(SPINES.busy||!ARRANGE.root)return;SPINES.busy=true;SPINES.stop=new AbortController();const seq=++SPINES.seq,root=ARRANGE.root,signal=SPINES.stop.signal,games=n=>`${n.toLocaleString('en-US')} game${n===1?'':'s'}`;let made=0,row=0,missed=0,none=0,at=0;
   const say=t=>{SPINES.message=t;showSpines();showCovers()},over=()=>signal.aborted||seq!==SPINES.seq||row>=PICS_TIRED;say('Looking for games without a real spine…');
@@ -6426,7 +6427,7 @@ function showSound(){
 async function writeSounds(sound,put){
   let next=Math.max(0,...[...SOUND.files].map(n=>+/^sra-music-(\d+)\./.exec(n)?.[1]||0));const names=new Map(),songs=[];
   for(const [i,x] of sound.songs.entries()){
-    const blob=SOUND.songs.get(x.file);let file=x.file;writeProgress(100,`Menu music ${i+1} of ${sound.songs.length}`);
+    const blob=SOUND.songs.get(x.file);let file=x.file;writeProgress(85+10*i/sound.songs.length,`Menu music ${i+1} of ${sound.songs.length}`);
     if(blob){file=`sra-music-${++next}.${blob.type==='audio/wav'?'wav':'mp3'}`;names.set(x.file,file);await put(file,blob,'music')}else if(TUNES[tuneOf(file)]&&!SOUND.files.has(file))await put(file,await songBlob(file),'music');
     songs.push({name:x.name,file});
   }
@@ -8288,7 +8289,7 @@ async function takeBandPicture(folder,file,kind='logo'){
   const w=i.naturalWidth||512,h=i.naturalHeight||512,k=Math.min(1,1600/Math.max(w,h)),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));x.drawImage(i,0,0,c.width,c.height);
   const d=x.getImageData(0,0,c.width,c.height).data;let l=c.width,r=-1,o=c.height,u=-1;for(let y=0;y<c.height;y++)for(let q=0;q<c.width;q++)if(d[(y*c.width+q)*4+3]>8){if(q<l)l=q;if(q>r)r=q;if(y<o)o=y;if(y>u)u=y}
   if(r<0)throw new Error('empty');const cw=r-l+1,ch=u-o+1,s=Math.min(1,760/cw,128/ch),out=document.createElement('canvas'),z=out.getContext('2d');out.width=Math.max(1,Math.round(cw*s));out.height=Math.max(1,Math.round(ch*s));z.imageSmoothingQuality='high';z.drawImage(c,l,o,cw,ch,0,0,out.width,out.height);
-  const blob=await new Promise(ok=>out.toBlob(ok,'image/png')),name=`own-${shortHash(new Uint8Array(await blob.arrayBuffer()))}${cw/ch<1.5?'i':''}`;BAND.pics.set(name,blob);BAND.images.delete(name);if(LOOK.now)setBandOwn(folder,{[kind]:name});
+  const blob=await canvasBlob(out),name=`own-${shortHash(new Uint8Array(await blob.arrayBuffer()))}${cw/ch<1.5?'i':''}`;BAND.pics.set(name,blob);BAND.images.delete(name);if(LOOK.now)setBandOwn(folder,{[kind]:name});
 }
 async function takeBandFont(file){
   const bytes=new Uint8Array(await file.arrayBuffer()),head=[...bytes.subarray(0,4)].join(),kind={'0,1,0,0':'ttf','116,114,117,101':'ttf','79,84,84,79':'otf'}[head];if(!kind)return 'The cabinet needs a font as a TTF or OTF file.';if(file.size>5e6)return 'That font is larger than 5 MB. Choose a smaller one.';
@@ -8302,8 +8303,8 @@ async function writeBand(l,assets,put){
   const font=l.band?.file,lost=font&&!BAND.fonts.has(font)&&!await there(font);l=lookClean({...l,band:{...l.band,own,...(lost?{font:'slant',file:''}:{})}});LOOK.band=l.band||null;if(!l.band&&!bandUsed(l))return l;
   const files=new Map(),all=[...(bandUsed(l)?bandMenus(l,bandFolders()).flatMap(k=>[bandLogo(l,k),bandIcon(l,k)]):[]),...Object.values(l.band?.own||{}).flatMap(o=>[o.logo,o.icon]).filter(v=>BAND_PICTURE.test(v))];for(const v of all)if(v)files.set(bandFile(l,v),v);
   for(const [name,logo] of files){
-    let blob=BAND.pics.get(logo);if(!blob){if(BAND_PICTURE.test(logo))continue;const c=await bandPicture(l,logo);if(!c)throw new Error('A logo of this manager is missing. Download the manager again.');blob=await new Promise(ok=>c.toBlob(ok,'image/png'))}
-    writeProgress(100,'Logos of the systems');const old=await there(name);if(!old||!await sameBytes(await old.getFile(),blob))await put(name,blob,'logo');
+    let blob=BAND.pics.get(logo);if(!blob){if(BAND_PICTURE.test(logo))continue;const c=await bandPicture(l,logo);if(!c)throw new Error('A logo of this manager is missing. Download the manager again.');blob=await canvasBlob(c)}
+    writeProgress(15,'Logos of the systems');const old=await there(name);if(!old||!await sameBytes(await old.getFile(),blob))await put(name,blob,'logo');
   }
   if(l.band?.file&&BAND.fonts.has(l.band.file)&&!await there(l.band.file))await put(l.band.file,BAND.fonts.get(l.band.file),'font');
   BAND.keep=[...files.keys(),l.band?.file];return l;
@@ -8348,7 +8349,7 @@ async function hasOurPanels(root){
 async function dropPacks(at,keep){const old=[];for await(const n of at.keys())if(LOOK_PACK_FILE.test(n)&&!keep.includes(n))old.push(n);for(const n of old)await removeIfExists(at,n)}
 async function writeLook(root){
   const dir=await themeDir(root),h=dir&&await tryFile(dir,'theme.qml');if(!h)return {text:'The menu look was not changed: this stick has no pegasus-frontend/themes/oneup/theme.qml.',problem:true};
-  const old=await (await h.getFile()).text(),ours=old.includes(LOOK_MARK),read=async(d,n)=>{const f=await tryFile(d,n);return f?(await f.getFile()).text():null};let l=LOOK.now;writeProgress(100,'Menu look');
+  const old=await (await h.getFile()).text(),ours=old.includes(LOOK_MARK),read=async(d,n)=>{const f=await tryFile(d,n);return f?(await f.getFile()).text():null};let l=LOOK.now;writeProgress(5,'Menu look');
   const save=async text=>{let ok=false;try{await writeText(dir,'theme.qml',text);ok=await read(dir,'theme.qml')===text}catch(e){await writeText(dir,'theme.qml',old).catch(()=>{});throw e}
     if(!ok){await writeText(dir,'theme.qml',old);throw new Error('The menu look was not saved correctly, so the old one was put back. Run it again.')}ARCADE.written.push([dir,'theme.qml'])};
   try{
@@ -8369,18 +8370,18 @@ async function writeLook(root){
     BAND.keep=[];l=await writeBand(l,await tryDir(dir,'assets'),put);
     // Backgrounds of the user's for one system. One whose picture is gone gets the look of the rest again.
     const backs=[...new Set(Object.values(l.more?.looks||{}).filter(n=>LOOK_OWN.test(n)))],lost=[];
-    for(const n of backs){const at=await tryDir(dir,'assets'),there=at&&await tryFile(at,packFile(n)),b=BACKS.pics.get(n);if(b){if(!there||!await sameBytes(await there.getFile(),b)){writeProgress(100,'Backgrounds of the systems');await put(packFile(n),b,'background')}}else if(!there)lost.push(n)}
+    for(const n of backs){const at=await tryDir(dir,'assets'),there=at&&await tryFile(at,packFile(n)),b=BACKS.pics.get(n);if(b){if(!there||!await sameBytes(await there.getFile(),b)){writeProgress(20,'Backgrounds of the systems');await put(packFile(n),b,'background')}}else if(!there)lost.push(n)}
     if(lost.length){l=lookClean({...l,more:{...l.more,looks:Object.fromEntries(Object.entries(l.more.looks).filter(([,n])=>!lost.includes(n)))}});LOOK.more=l.more||null}
     // The backgrounds are the same each time, so one that is on the stick already is not written again.
     const packs=[...new Set([...Object.values(l.more?.looks||{}),...(l.more?.settings?settingsPacks().map(([n])=>n):[])])].filter(n=>!LOOK_OWN.test(n)&&packNamed(n).back!=='kit'),assets=await tryDir(dir,'assets');
-    for(const [i,n] of packs.entries()){writeProgress(100,`Theme backgrounds: ${n} (${i+1} of ${packs.length})`);const picture=await lookBackground(packNamed(n)),there=assets&&await tryFile(assets,packFile(n));if(!there||!await sameBytes(await there.getFile(),picture))await put(packFile(n),picture,'background')}
+    for(const [i,n] of packs.entries()){writeProgress(20+30*i/packs.length,`Theme backgrounds: ${n} (${i+1} of ${packs.length})`);const picture=await lookBackground(packNamed(n)),there=assets&&await tryFile(assets,packFile(n));if(!there||!await sameBytes(await there.getFile(),picture))await put(packFile(n),picture,'background')}
     const glows=[...new Set(glowFolders(l,bandFolders()).map(f=>glowColor(l,f)))];
-    for(const [i,c] of glows.entries()){writeProgress(100,`Backgrounds in the colors of the systems (${i+1} of ${glows.length})`);const picture=await lookBackground({...l,high:c}),there=assets&&await tryFile(assets,glowFile(c));if(!there||!await sameBytes(await there.getFile(),picture))await put(glowFile(c),picture,'background')}
-    if(l.intro!=null&&LOOK.video){writeProgress(100,'Intro video');await put(LOOK_INTRO,LOOK.video,'intro video')}
-    if(l.layout==='flow')for(const [name,c] of [...flowLights('#000000').map((c,i)=>[FLOW_FILES[i],c]),[FLOW_NOISE,skyNoise()]]){const picture=await new Promise(r=>c.toBlob(r)),at=await tryDir(dir,'assets'),there=at&&await tryFile(at,name);if(!there||!await sameBytes(await there.getFile(),picture))await put(name,picture,'background')}
+    for(const [i,c] of glows.entries()){writeProgress(50+30*i/glows.length,`Backgrounds in the colors of the systems (${i+1} of ${glows.length})`);const picture=await lookBackground({...l,high:c}),there=assets&&await tryFile(assets,glowFile(c));if(!there||!await sameBytes(await there.getFile(),picture))await put(glowFile(c),picture,'background')}
+    if(l.intro!=null&&LOOK.video){writeProgress(80,'Intro video');await put(LOOK_INTRO,LOOK.video,'intro video')}
+    if(l.layout==='flow')for(const [name,c] of [...flowLights('#000000').map((c,i)=>[FLOW_FILES[i],c]),[FLOW_NOISE,skyNoise()]]){const picture=await canvasBlob(c),at=await tryDir(dir,'assets'),there=at&&await tryFile(at,name);if(!there||!await sameBytes(await there.getFile(),picture))await put(name,picture,'background')}
     if(l.sound)l={...l,sound:await writeSounds(l.sound,put)};const text=lookTheme(template,l,bandFolders());
     if(!ours){await writeText(dir,LOOK_BEFORE,old);ARCADE.written.push([dir,LOOK_BEFORE]);if(await read(dir,LOOK_BEFORE)!==old)throw new Error('The copy of the old menu file was not saved correctly. The menu itself was not changed. Run it again.')}
-    if(text!==old)await save(text);LOOK.glows=glowsIn(text);LOOK.now={...l};LOOK.saved={...l};LOOK.old=false;LOOK.sound=l.sound||null;LOOK.fresh=null;LOOK.video=null;SOUND.songs.clear();SOUND.own={};
+    if(text!==old)await save(text);if(root.cable)await root.flush();LOOK.glows=glowsIn(text);LOOK.now={...l};LOOK.saved={...l};LOOK.old=false;LOOK.sound=l.sound||null;LOOK.fresh=null;LOOK.video=null;SOUND.songs.clear();SOUND.own={};
     const at=await tryDir(dir,'assets');if(at&&l.intro==null)await removeIfExists(at,LOOK_INTRO);if(at&&l.layout!=='flow')for(const n of [...FLOW_FILES,FLOW_NOISE])await removeIfExists(at,n);if(at){await dropPacks(at,[...[...packs,...backs].map(packFile),...glows.map(glowFile)]);await dropBand(at,BAND.keep)}if(at)await dropSounds(at,l.sound?[...l.sound.songs.map(x=>x.file),...SOUND_KEYS.filter(k=>!['kit','none'].includes(l.sound[k])).map(k=>`sra-sound-${k}.wav`)]:[]);
     SOUND.files=new Set();if(at)for await(const n of at.keys())SOUND.files.add(n);LOOK.film=SOUND.files.has(LOOK_INTRO);
     return {text:'Menu look saved. The old menu file is kept on the stick, and "Put the default look back" restores it.',problem:false};
@@ -8455,7 +8456,11 @@ function renderSummary(){
   $('writeSummary').innerHTML=rows.length?out+rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')+`<tr class="total"><td>Total</td><td>${esc(formatBytes(total))}</td></tr><tr><td class="muted">Free on the USB</td><td>${free==null?'unknown':`${esc(formatBytes(free))} now · about ${esc(formatBytes(Math.max(0,free+freed-total-extra)))} after${total+extra>free+freed?' — <span class="bad">not enough space</span>':''}`}</td></tr>`:'<tr><td class="muted">Pick games in step 3. Games already on the USB are skipped.</td><td></td></tr>';
   $('writeBtn').disabled=!rows.length||ARCADE.busy||SCAN.running;showCable();
 }
-function writeProgress(pct,status){$('writeBox').classList.remove('hidden');$('writeBar').style.width=`${Math.max(0,Math.min(100,pct))}%`;$('writeStatus').textContent=status||''}
+// Over the cable (CABLE.span) a part's 0 to 100 is its share of the whole write, and the same meter is below the button there.
+function writeProgress(pct,status){
+  const m=CABLE.span;pct=Math.max(0,Math.min(100,pct));status||='';if(m){pct=m.at=Math.max(m.at,m.from+(m.to-m.from)*pct/100);m.say=status;status=`${Math.floor(pct)}% · ${status}${m.files?` · ${m.files.toLocaleString('en-US')} file${m.files===1?'':'s'} sent, ${(m.bytes/1e6).toFixed(1)} MB`:''}`}
+  for(const k of m?['write','cable']:['write']){$(k+'Box').classList.remove('hidden');$(k+'Bar').style.width=`${pct}%`;$(k+'Status').textContent=status}
+}
 // A write that went well: its result is on the page. Steps 4 to 6 are green then, until the next write starts.
 function wrote(){return $('writeResult').className==='result'}
 function showResult(title,parts,removable,kind='',kept=[]){
@@ -8595,7 +8600,7 @@ $('coverTiles').addEventListener('click',e=>{const b=e.target.closest('.cover-ti
 $('coversClearBtn').addEventListener('click',()=>{COVERS.seq++;COVERS.fresh.clear();COVERS.message=COVERS.note='';SPINES.seq++;SPINES.fresh.clear();SPINES.message='';renderArrange();renderSummary()});
 // USB ADB Transfer: the stick in the cabinet, over a cable. The server runs adb (see /adb/ there); here it looks like a folder chosen in Chrome, so
 // the code that reads a stick and writes the look, covers and spines is the same. The list of files is read once, and kept up to date here.
-const CABLE={state:'',busy:false,message:''},CABLE_WHOLE=/\.(png|jpe?g|gif|webp|txt|json|qml|js|cfg|opt|lpl|original|fav|wav|ogg|mp3|mp4|version)$/i,CABLE_BIG=8<<20;
+const CABLE={state:'',busy:false,message:'',span:null},CABLE_WHOLE=/\.(png|jpe?g|gif|webp|txt|json|qml|js|cfg|opt|lpl|original|fav|wav|ogg|mp3|mp4|version)$/i,CABLE_BIG=8<<20,CABLE_GROUP=[60,8<<20];
 async function cableAsk(what,body={},raw=false){
   let r;try{r=await fetch(`/adb/${what}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch{throw new Error('The manager does not answer. Start it again.')}
   if(!r.ok)throw new Error(r.status===404?'This manager is an older copy that is still running. Shut it down and start it again.':`The cabinet could not be asked (${r.status}).`);
@@ -8606,7 +8611,31 @@ function cableRoot(found,files){
   const root={cable:true,stick:found.stick,free:found.free,total:found.total,kind:'directory',name:'Cabinet'},lost=()=>new DOMException('A requested file or directory could not be found.','NotFoundError');
   const top={kids:new Map()},find=(node,name)=>{if(node.kids.has(name))return name;const low=name.toLowerCase();for(const n of node.kids.keys())if(n.toLowerCase()===low)return n;return null};
   for(const [path,size,time] of files){const parts=path.split('/');let d=top;for(const p of parts.slice(0,-1)){if(!d.kids.has(p))d.kids.set(p,{kids:new Map()});d=d.kids.get(p)}const n=parts.at(-1);if(size==null){if(!d.kids.has(n))d.kids.set(n,{kids:new Map()})}else d.kids.set(n,{size,time})}
-  const read=async(path,node,name)=>node.blob||=new File([await cableAsk('read',{stick:root.stick,path},true)],name,{lastModified:node.time*1000});
+  // What is written waits here until it is a group: the cabinet takes many small files at once nearly as fast as one. Until then the list of files is
+  // already as it will be; a group that does not arrive puts it back, and nothing more is written.
+  let waits=new Map(),heavy=0,broken=null;
+  root.flush=async()=>{
+    if(broken)throw broken;if(!waits.size)return;const all=[...waits.values()],bytes=heavy;waits=new Map();heavy=0;
+    try{
+      let r;try{r=await fetch(`/adb/write?${new URLSearchParams({stick:root.stick})}`,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:await new Blob([JSON.stringify(all.map(w=>[w.path,w.body.size])),'\n',...all.map(w=>w.body)]).arrayBuffer()})}catch{throw new Error('The manager does not answer. Start it again.')}
+      if(!r.ok)throw new Error(r.status===404?'This manager is an older copy that is still running. Shut it down and start it again.':`The files could not be written (${r.status}).`);
+      const m=await r.json();if(!m.ok)throw new Error(m.error);all.forEach((w,i)=>{w.node.time=m.times[i];w.node.blob=new File([w.body],w.name,{lastModified:m.times[i]*1000})});
+    }catch(e){for(const w of all.reverse())if(w.was)w.parent.kids.set(w.name,w.was);else w.parent.kids.delete(w.name);throw broken=e}
+    if(CABLE.span){CABLE.span.files+=all.length;CABLE.span.bytes+=bytes;writeProgress(0,CABLE.span.say)}
+  };
+  root.again=()=>{broken=null};
+  const as=(bits,name,node)=>new File([bits],name,{lastModified:node.time*1000}),alone=async(path,node,name)=>as(await cableAsk('read',{stick:root.stick,path},true),name,node);
+  const read=async(path,node,name)=>node.blob||=await(node.load||=alone(path,node,name).catch(e=>{node.load=null;throw e}));
+  // Small files that are about to be read one after the other, such as every spine: in groups, as one at a time takes long. A group that fails is read
+  // one by one after all.
+  root.ahead=(at,name)=>{
+    const todo=[],walk=(node,path,deep)=>{for(const [n,k] of node?.kids||[])if(k.kids){if(deep<at.length&&(at[deep]==='*'||at[deep]===n))walk(k,path+n+'/',deep+1)}else if(deep===at.length&&name.test(n)&&k.size&&k.size<1<<20&&!k.blob&&!k.load&&!waits.has(path+n))todo.push([path+n,k,n])};walk(top,'',0);
+    while(todo.length){
+      const all=[];let size=0;while(todo.length&&all.length<CABLE_GROUP[0]&&size<CABLE_GROUP[1]){all.push(todo.pop());size+=all.at(-1)[1].size}
+      const got=cableAsk('read',{stick:root.stick,paths:all.map(a=>a[0])},true).then(async b=>{const head=(await b.slice(0,2000).text()).split('\n')[0],sizes=JSON.parse(head);let p=head.length+1;return sizes.map(n=>b.slice(p,p+=n))});
+      all.forEach(([path,node,n],i)=>{node.load=got.then(g=>as(g[i],n,node),()=>alone(path,node,n));node.load.catch(()=>{node.load=null})});
+    }
+  };
   const file=(path,name,parent)=>({cable:true,kind:'file',name,isSameEntry:async h=>h?.cable&&h.path===path,path,
     size:()=>parent.kids.get(name)?.size??-1,
     async getFile(){
@@ -8618,14 +8647,14 @@ function cableRoot(found,files){
       return {name,size:node.size,type:'',lastModified:node.time*1000,arrayBuffer:async()=>(await all()).arrayBuffer(),text:async()=>(await all()).text(),slice:(...a)=>({arrayBuffer:async()=>(await all()).slice(...a).arrayBuffer(),text:async()=>(await all()).slice(...a).text()})};
     },
     async createWritable(){const bits=[];return {write:async b=>{bits.push(b)},abort:async()=>{},close:async()=>{
-      const body=new Blob(bits);let r;try{r=await fetch(`/adb/write?${new URLSearchParams({stick:root.stick,path})}`,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:await body.arrayBuffer()})}catch{throw new Error('The manager does not answer. Start it again.')}
-      if(!r.ok)throw new Error(r.status===403?`${path} is not part of the menu look, covers or spines, so it is not written over the cable.`:`${path} could not be written (${r.status}).`);
-      const m=await r.json();if(!m.ok)throw new Error(m.error);parent.kids.set(name,{size:m.size,time:m.time,blob:new File([body],name,{lastModified:m.time*1000})});
+      if(broken)throw broken;if(waits.has(path)||heavy+new Blob(bits).size>CABLE_GROUP[1])await root.flush();
+      const body=new Blob(bits),now=Math.floor(Date.now()/1000),node={size:body.size,time:now,blob:new File([body],name,{lastModified:now*1000})};waits.set(path,{path,name,parent,node,body,was:parent.kids.get(name)});heavy+=body.size;parent.kids.set(name,node);
+      if(waits.size>=CABLE_GROUP[0])await root.flush();
     }}}});
   const dir=(path,name,node,o={})=>Object.assign(o,{cable:true,kind:'directory',name,path,isSameEntry:async h=>!!h?.cable&&h.path===path,queryPermission:async()=>'granted',requestPermission:async()=>'granted',resolve:async()=>null,
     async getDirectoryHandle(n,{create=false}={}){let k=find(node,n);if(k===null){if(!create)throw lost();node.kids.set(k=n,{kids:new Map()})}const d=node.kids.get(k);if(!d.kids)throw new DOMException('It is a file.','TypeMismatchError');return dir(path?`${path}/${k}`:k,k,d)},
     async getFileHandle(n,{create=false}={}){const k=find(node,n);if(k===null&&!create)throw lost();if(k!==null&&node.kids.get(k).kids)throw new DOMException('It is a folder.','TypeMismatchError');return file(`${path?`${path}/`:''}${k??n}`,k??n,node)},
-    async removeEntry(n){const k=find(node,n);if(k===null)throw lost();await cableAsk('remove',{stick:root.stick,path:`${path?`${path}/`:''}${k}`});node.kids.delete(k)},
+    async removeEntry(n){const k=find(node,n);if(k===null)throw lost();await root.flush();await cableAsk('remove',{stick:root.stick,path:`${path?`${path}/`:''}${k}`});node.kids.delete(k)},
     async *entries(){for(const [n,k] of [...node.kids])yield [n,k.kids?dir(path?`${path}/${n}`:n,n,k):file(`${path?`${path}/`:''}${n}`,n,node)]},
     async *keys(){for(const n of [...node.kids.keys()])yield n},async *values(){for await(const [,h] of this.entries())yield h},[Symbol.asyncIterator](){return this.entries()}});
   return dir('',root.name,top,root);
@@ -8642,7 +8671,7 @@ const CABLE_SAYS={none:'adb was not found on this computer.',nodevice:'No cabine
 function showCable(){
   const on=!!arcadeUsb()?.cable;$('writeWord').textContent=on?'Write to cabinet':'Write to USB';$('cableOnly').classList.toggle('hidden',!on);if(on){$('writeBtn').disabled=!cableWaits()||ARCADE.busy||SCAN.running;}for(const id of ['checkBtn','backupBtn','restoreSavesBtn'])$(id).disabled=on;
   $('cableBtn').textContent=on?'USB ADB Transfer':'Connect';$('cableBtn').disabled=CABLE.busy||ARCADE.busy||CABLE.state!=='ready'||on&&!cableWaits();$('cableLookBtn').disabled=CABLE.busy||ARCADE.busy;
-  $('cableNote').textContent=CABLE.busy?'Looking…':CABLE.message||(CABLE.state==='ready'&&on?cableWaits()?'Connected. Click to write the new look, covers and spines.':'Connected. Change the look, covers or spines in step 5, then click again. Games still go with the stick in this computer.':CABLE_SAYS[CABLE.state]||'');
+  $('cableNote').textContent=CABLE.busy?'Looking…':CABLE.span?'Writing to the cabinet. Leave the cable in.':CABLE.message||(CABLE.state==='ready'&&on?cableWaits()?'Connected. Click to write the new look, covers and spines.':'Connected. Change the look, covers or spines in step 5, then click again. Games still go with the stick in this computer.':CABLE_SAYS[CABLE.state]||'');
 }
 async function lookForCable(){
   if(CABLE.busy||ARCADE.busy)return;CABLE.busy=true;CABLE.message='';showCable();
@@ -8661,24 +8690,29 @@ async function writeCable(){
   if(ARCADE.busy||SCAN.running||!cableWaits())return;
   for(const S of [SIDE,COVERS,SPINES])if(S.stop){$('writeBtn').disabled=true;S.stop.abort();while(S.busy)await new Promise(r=>setTimeout(r,50))}
   const root=arcadeUsb(),parts=[],lock=on=>{for(const id of ['step1','step2','step3','step4','step5','shutdownBtn','driveBtn'])$(id).inert=on;$('writeBtn').disabled=on};let problem=false;const part=x=>{if(x.text)parts.push(x.text);problem||=x.problem};
-  clearCheck();$('writeResult').classList.add('hidden');ARCADE.written=[];ARCADE.drawn=new Set();Object.assign(COPY,{done:[],failed:new Set(),menus:new Set(),pictures:new Set(),full:false});document.body.dataset.writing='1';ARCADE.busy=true;lock(true);writeProgress(0,'Starting');showCable();
+  // The meter: how long each part takes, compared with the others, as far as it can be known before. What a part did counts once its last group has
+  // arrived; if that fails, its pictures wait for the next time.
+  let steps={},whole=1;
+  const step=async(k,f,pics)=>{const m=CABLE.span,was=pics&&new Map(pics);let at=0;for(const [n,w] of Object.entries(steps)){if(n===k)break;at+=w}m.from=at/whole*100;m.to=(at+steps[k])/whole*100;try{const x=await f();await root.flush();return x}catch(e){for(const [id,v] of was||[])if(!pics.has(id))pics.set(id,v);throw e}};
+  clearCheck();$('writeResult').classList.add('hidden');ARCADE.written=[];ARCADE.drawn=new Set();Object.assign(COPY,{done:[],failed:new Set(),menus:new Set(),pictures:new Set(),full:false});document.body.dataset.writing='1';ARCADE.busy=true;lock(true);root.again();CABLE.span={from:0,to:0,at:0,files:0,bytes:0,say:''};writeProgress(0,'Starting');showCable();
   try{
     if(!await cableThere(root))throw new Error('The cabinet does not answer, or another stick is in it. Nothing was written.');
-    if(sideWaits())part(await writeSide(root));
-    const covered=new Set(),pictures=coversWait()||spinesWait()||spinesOn();if(coversWait())part(await writeCovers(root,covered));
-    if(spinesWait()||spinesOn()&&(covered.size||await spinesMissing(root)))part(await writeSpines(root,covered));
+    const spines=spinesWait()||spinesOn()&&(coversWait()||await spinesMissing(root)),games=[...ARRANGE.folders.values()].reduce((n,st)=>n+st.items.size,0);
+    steps={side:sideWaits()?10+SIDE.fresh.size:0,covers:coversWait()?10+COVERS.fresh.size:0,spines:spines?10+games:0,lists:5,kiosk:lockWaits()?15:0,look:lookWaits()?60:0,menu:10};whole=Object.values(steps).reduce((a,b)=>a+b);
+    if(sideWaits())part(await step('side',()=>writeSide(root),SIDE.fresh));
+    const covered=new Set(),pictures=coversWait()||spinesWait()||spinesOn();if(coversWait())part(await step('covers',()=>writeCovers(root,covered),COVERS.fresh));
+    if(spines)part(await step('spines',()=>{root.ahead(['ROMs','*','media','*'],LOOK.saved?.layout!=='flow'||!!LOOK.saved.flow?.text!==!!LOOK.now?.flow?.text?/^(boxSpine|spineArt|poster)\.jpg$/:/^boxSpine\.jpg$/);return writeSpines(root,covered)},SPINES.fresh));
     if(COPY.pictures.size){parts.push(picturesText());problem=true}
     // The user's own menus name the pictures that are there, as they are on the stick: what was changed in step 4 waits.
-    if(pictures)for(const m of [FAVS,...MENUS.list])if(m.at&&m.saved.length)part(await writeFavorites(root,m.saved,m.key,m));
-    if(lockWaits()){writeProgress(90,'Kiosk mode');const on=kioskOn();try{BUTTONS.lock=(await cableAsk('kiosk',{stick:root.stick,on})).kiosk;parts.push(lockText(on))}catch(e){parts.push(`The RetroArch menu could not be ${on?'locked':'unlocked'}: ${errorText(e)}`);problem=true}}
-    if(lookWaits())part(await writeLook(root));
-    await writeKnown(root).catch(e=>console.warn('Players and ratings',e));
-    writeProgress(100,'Starting the menu again');const again=(await cableAsk('restart',{stick:root.stick})).restarted;
+    if(pictures)for(const m of [FAVS,...MENUS.list])if(m.at&&m.saved.length)part(await step('lists',()=>writeFavorites(root,m.saved,m.key,m)));
+    if(lockWaits()){const on=kioskOn();try{await step('kiosk',async()=>{writeProgress(0,'Kiosk mode');BUTTONS.lock=(await cableAsk('kiosk',{stick:root.stick,on})).kiosk});parts.push(lockText(on))}catch(e){parts.push(`The RetroArch menu could not be ${on?'locked':'unlocked'}: ${errorText(e)}`);problem=true}}
+    if(lookWaits())part(await step('look',()=>{root.ahead([...THEME_DIR,'assets'],/^sra-.*\.(png|jpg)$/);return writeLook(root)}));
+    const again=await step('menu',async()=>{writeProgress(0,'Starting the menu again');await writeKnown(root).catch(e=>console.warn('Players and ratings',e));await root.flush();return (await cableAsk('restart',{stick:root.stick})).restarted});writeProgress(100,'Done');
     parts.push(again?'The cabinet\'s menu starts again and shows it.':'A game is in front on the cabinet, so the menu was not started again. Turn the cabinet off and on later to see it.');
     showResult(problem?'Written to the cabinet, with problems':'Written to the cabinet',parts,[],problem?'problem':'');CABLE.message=problem?'Written, with problems. See step 6.':'Written.';
   }catch(e){showResult('The cabinet could not be written',[errorText(e),...(parts.length?['This was finished:',...parts]:[])],[],'error');CABLE.message='Not written. See step 6.'}
   finally{
-    ARCADE.busy=false;lock(false);$('writeBox').classList.add('hidden');delete document.body.dataset.writing;
+    ARCADE.busy=false;CABLE.span=null;lock(false);for(const id of ['writeBox','cableBox'])$(id).classList.add('hidden');delete document.body.dataset.writing;
     await readLook(root).catch(e=>console.warn('Menu look',e));renderAll();showCable();
   }
 }

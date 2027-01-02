@@ -30,10 +30,12 @@ def main(args):
         print("List of devices attached\n" + (f"FAKE123\t{state}\n" if state != "none" else ""))
         return 0
     if args[0] == "push":
-        shutil.copyfile(args[1], args[2].replace(STICK, ROOT))
-        # A cable that loses something: the copy must be noticed.
-        if os.path.exists(os.path.join(BESIDE, "cut.txt")):
-            with open(args[2].replace(STICK, ROOT), "r+b") as f:
+        to = args[-1].replace(STICK, ROOT)
+        for path in args[1:-1]:
+            shutil.copy(path, to)
+        # A cable that loses something: the copy must be noticed. cut.txt names the file that is cut short.
+        if name := beside("cut.txt", ""):
+            with open(os.path.join(to, name), "r+b") as f:
                 f.truncate(3)
         return 0
     if args[0] == "pull":
