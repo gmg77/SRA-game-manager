@@ -1070,16 +1070,77 @@ class AdbTest(Running):
         self.assertEqual(self.write(*[self.THEME, b"x"] * (server.ADB_FILES + 1))[0], 400)
         self.assertEqual(self.read(self.THEME), b"old look")
 
-    def test_only_the_look_covers_and_spines_can_be_written(self):
+    def test_games_can_be_written_but_not_removed_and_the_rest_stays_closed(self):
         self.ask("status", {})
-        for path in ("ROMs/nes/Kirby's Adventure (USA) & more.nes", "ROMs/nes/metadata.pegasus.txt", "SonicUpdate.state", "cabinet-kit/retroarch.cfg",
-                     "ROMs/nes/media/Kirby/panel.png", "Android/data/com.retroarch/files/saves/a.srm"):
+        game = "ROMs/nes/Kirby's Adventure (USA) & more.nes"
+        for path in ("SonicUpdate.state", "cabinet-kit/retroarch.cfg", "cabinet-kit/config/a.cfg", "Android/data/com.retroarch/files/saves/a.srm", "ROMs/a.zip",
+                     "ROMs/nes/._a.nes", "ROMs/.nes/a.nes", "ROMs/nes/media/a/._logo.png", "ROMs/a/b/c/d/e.png", "SonicRetroARCH-manager/other.txt", "bios/a.bin"):
             self.assertEqual(self.write(self.THEME, b"x", path, b"x")[0], 403, path)
+            if "._logo" not in path:
+                self.assertEqual(self.ask("remove", {"stick": "ABCD-1234", "path": path})[0], 403, path)
+        for path in (game, "ROMs/nes/metadata.pegasus.txt", "ROMs/naomi/ikaruga/gdl-0010.chd", "SonicRetroARCH-manager/controls.json"):
             self.assertEqual(self.ask("remove", {"stick": "ABCD-1234", "path": path})[0], 403, path)
-        for path in ("../out", "pegasus-frontend/themes/oneup/../../../x", "/data/x", "pegasus-frontend/themes/oneup/a\nb", ""):
+        for path in ("../out", "pegasus-frontend/themes/oneup/../../../x", "ROMs/nes/../../x", "/data/x", "pegasus-frontend/themes/oneup/a\nb", ""):
             self.assertEqual(self.write(path, b"x")[0], 400, path)
             self.assertEqual(self.ask("read", {"stick": "ABCD-1234", "path": path})[0], 400, path)
-        self.assertEqual(self.read("ROMs/nes/Kirby's Adventure (USA) & more.nes"), b"rom")
+        self.assertEqual(self.read(game), b"rom")
+        files = {"ROMs/nes/New game (USA) & it's.nes": b"new", "ROMs/naomi/ikaruga/gdl-0010.chd": b"disk", "ROMs/nes/metadata.pegasus.txt": b"list",
+                 "ROMs/nes/media/New/panel.png": b"png", "SonicRetroARCH-manager/controls.json": b"{}"}
+        out = self.write(*[x for pair in files.items() for x in pair])[1]
+        self.assertEqual((out["ok"], len(out["times"]), out["free"] > 0), (True, 5, True))
+        self.assertEqual({p: self.read(p) for p in files}, files)
+
+    def test_a_large_game_is_sent_whole_and_says_how_far_it_is(self):
+        self.ask("status", {})
+        body, seen = os.urandom(1 << 20) * 20, []
+        run = server.adb_run
+
+        def slow(*args, **more):
+            done = run(*args, **more)
+            if args[0] == "push":
+                seen.append(self.ask("progress", {"stick": "ABCD-1234"})[1]["bytes"])
+            return done
+        with mock.patch.object(server, "adb_run", slow):
+            self.assertTrue(self.write("ROMs/fbneo/big.zip", body)[1]["ok"])
+        self.assertEqual(self.read("ROMs/fbneo/big.zip"), body)
+        self.assertEqual(len(seen), 1)
+        self.assertGreaterEqual(seen[0], len(body))
+
+    def test_a_full_stick_is_told_before_anything_is_sent(self):
+        self.ask("status", {})
+        with mock.patch.object(server, "adb_free", lambda out: 1000):
+            out = self.write("ROMs/nes/New.nes", b"x" * 2000)[1]
+        self.assertEqual((out["ok"], out["full"]), (False, True))
+        self.assertFalse(os.path.exists(os.path.join(self.stick, "ROMs", "nes", "New.nes")))
+        self.assertFalse(os.path.exists(os.path.join(self.stick, server.ADB_PART)))
+
+    def test_coins_and_the_naomi_settings_keep_the_users_lines(self):
+        self.ask("status", {})
+        ask = lambda what, **more: self.ask(what, {"stick": "ABCD-1234", **more})
+        self.file("cabinet-kit/kit.txt", b"202612191-abc")
+        server.write_buttons(self.stick, "ours19")
+        mine = "cabinet-kit/config/FinalBurn Neo/"
+        self.file(mine + "galaga.cfg", b'video_smooth = "true"\n')
+        self.file(mine + "pacman.cfg", b'input_player1_select_btn = "96"\ninput_player2_select = "num5"\n')
+        self.assertEqual(ask("coins", games={"fbneo": {"galaga": True, "pacman": False, "mushisam": False}})[1], {"ok": True, "changed": 2, "smooth": 1})
+        self.assertEqual(sorted(self.read(mine + "galaga.cfg").decode().split("\n")), ["", 'input_player1_select_btn = "96"', 'input_player2_select = "num5"', 'video_smooth = "true"'])
+        self.assertFalse(os.path.exists(os.path.join(self.stick, *(mine + "pacman.cfg").split("/"))), "nothing else was in it")
+        self.assertEqual(ask("coins", games={"fbneo": {"galaga": True}})[1]["changed"], 0)
+        self.assertEqual(ask("coins", games={"fbneo": {"../x": True}})[0], 400)
+        self.assertEqual(ask("coins", games={"other": {"x": True}})[0], 400)
+        self.assertEqual(ask("naomi")[1], {"ok": True, "written": 1})
+        self.assertEqual(ask("naomi")[1], {"ok": True, "written": 0})
+        # Settings that do not come over whole are never replaced.
+        run = server.adb_run
+
+        def lossy(*args, **more):
+            done = run(*args, **more)
+            if args[0] == "pull":
+                os.unlink(os.path.join(args[2], "FinalBurn Neo", "galaga.cfg"))
+            return done
+        with mock.patch.object(server, "adb_run", lossy):
+            self.assertIn("could not be read", ask("coins", games={"fbneo": {"galaga": False}})[1]["error"])
+        self.assertIn(b"video_smooth", self.read(mine + "galaga.cfg"))
 
     def test_other_sites_and_other_sticks_are_refused(self):
         self.ask("status", {})
@@ -1092,7 +1153,7 @@ class AdbTest(Running):
     def test_kiosk_mode_goes_on_and_off_and_changes_only_its_lines(self):
         self.ask("status", {})
         ask = lambda what, **more: self.ask(what, {"stick": "ABCD-1234", **more})[1]
-        self.assertEqual(ask("buttons"), {"ok": True, "buttons": None, "kiosk": False}, "no kit on this stick")
+        self.assertEqual(ask("buttons"), {"ok": True, "buttons": None, "kiosk": False, "arcadeFresh": False, "arcadeKeys": False}, "no kit on this stick")
         self.file("cabinet-kit/kit.txt", b"202612191-abc")
         self.file("Android/data/com.retroarch/files/config/Snes9x/Snes9x.cfg", b'video_smooth = "true"\n')
         self.assertIn("not set by this manager yet", ask("kiosk", on=True)["error"])
@@ -1100,9 +1161,9 @@ class AdbTest(Running):
             server.write_buttons(self.stick, way)
             tree = lambda: {p: self.read(p) for p, size, _ in ask("tree")["files"] if size is not None}
             before = tree()
-            self.assertEqual(ask("buttons"), {"ok": True, "buttons": way, "kiosk": False})
-            self.assertEqual(ask("kiosk", on=True), {"ok": True, "buttons": way, "kiosk": True})
-            self.assertEqual(ask("buttons"), {"ok": True, "buttons": way, "kiosk": True})
+            self.assertEqual(ask("buttons"), {"ok": True, "buttons": way, "kiosk": False, "arcadeFresh": True, "arcadeKeys": True})
+            self.assertEqual(ask("kiosk", on=True), {"ok": True, "buttons": way, "kiosk": True, "arcadeFresh": True, "arcadeKeys": True})
+            self.assertEqual(ask("buttons"), {"ok": True, "buttons": way, "kiosk": True, "arcadeFresh": True, "arcadeKeys": True})
             locked = tree()
             changed = [p for p in locked if locked[p] != before.get(p)]
             self.assertEqual((len(changed), set(locked)), (24, set(before)), way)

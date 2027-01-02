@@ -3,6 +3,7 @@
 Most of this comes from SonicEncoder's server.py (github.com/gmg77/SonicEncoder): the host check, shutdown, the artwork relay,
 and the arcade list download. Team Encoder's Sega packages are not handled here.
 """
+import contextlib
 import hashlib
 import http.client
 import json
@@ -110,14 +111,23 @@ TEST_ADB_ENV = "SONICRETROARCH_TEST_ADB"
 # The stick in the cabinet, over a USB cable with adb ("USB ADB Transfer"). Reading: any file of a stick that has the Pegasus menu.
 # Writing: only what the menu look, covers and spines are made of, and the lists of the user's own menus, which name those pictures.
 ADB_STICK = re.compile(r"/storage/[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}")
-ADB_WRITES = re.compile(r"pegasus-frontend/themes/oneup/(?:assets/)?[^/]+"
-                        r"|ROMs/[^/]+/media/[^/]+/(?:poster\.jpg|boxSpine\.jpg|spineArt\.jpg|boxFront\.png)"
-                        r"|ROMs/[^/]+/sra-[^/]+\.metadata\.pegasus\.txt|ROMs/[^/]+/(?:[^/]+/)?sra-favorites/[^/]+\.fav")
+ADB_LOOKS = re.compile(r"pegasus-frontend/themes/oneup/(?:assets/)?[^/]+"
+                       r"|ROMs/[^/]+/sra-[^/]+\.metadata\.pegasus\.txt|ROMs/[^/]+/(?:[^/]+/)?sra-favorites/[^/]+\.fav")
+# Games, their pictures and menu lists, and the manager's own notes. Not the cabinet's software, and no hidden files.
+ADB_WRITES = re.compile(ADB_LOOKS.pattern + r"|ROMs/[^/.][^/]*(?:/(?!\._)[^/]+){1,3}"
+                        r"|SonicRetroARCH-manager/(?:button-order\.txt|button-hints\.txt|controls\.json|console-marks\.json)")
+# Games are never removed over the cable: only the look's own files, lists and pictures.
+ADB_REMOVES = re.compile(ADB_LOOKS.pattern + r"|ROMs/[^/]+/media/[^/]+/[^/]+\.(?:png|jpg)|ROMs/[^/]+/(?:[^/]+/)?sra-favorites")
 ADB_READ_LIMIT = 64 << 20
-ADB_WRITE_LIMIT = 64 << 20
+# The largest file a FAT stick can hold.
+ADB_WRITE_LIMIT = (4 << 30) - 1
 # A folder on the stick: what is sent waits in it until all of it was checked.
 ADB_PART = ".sra-part"
 ADB_FILES = 100
+ADB_HEAD_LIMIT = 256 << 10
+# From this size on a group waits until the stick has really saved it.
+ADB_LARGE = 8 << 20
+ADB_CLUSTER = 32 << 10
 PEGASUS = "org.pegasus_frontend.android"
 
 
@@ -197,10 +207,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return
             entries, games = data.get("entries"), data.get("games")
             if not isinstance(entries, list) or len(entries) > 2000 or not all(isinstance(e, dict) for e in entries) \
-                    or not isinstance(games, dict) or not all(
-                        emu in COIN_EMUS and isinstance(names, dict) and len(names) <= 5000
-                        and all(re.fullmatch(r"[a-z0-9_]{1,32}", n) and isinstance(on, bool) for n, on in names.items())
-                        for emu, names in games.items()):
+                    or not coin_games(games):
                 return self.send_error(400)
             found = match_usb(entries)
             if not found or found["buttons"] is None:
@@ -285,11 +292,13 @@ class Handler(SimpleHTTPRequestHandler):
         if data is None:
             return
         stick, path, paths = data.get("stick"), data.get("path"), data.get("paths")
+        if what == "coins" and not coin_games(data.get("games")):
+            return self.send_error(400)
         many = what == "read" and isinstance(paths, list) and 0 < len(paths) <= ADB_FILES and all(map(adb_path, paths))
         try:
             if what == "status":
                 return self.send_json({"ok": True, **adb_status()})
-            if what not in ("tree", "read", "remove", "restart", "buttons", "kiosk") or not isinstance(stick, str) \
+            if what not in ("tree", "read", "remove", "restart", "buttons", "kiosk", "coins", "naomi", "progress") or not isinstance(stick, str) \
                     or what in ("read", "remove") and not many and not adb_path(path):
                 return self.send_error(400)
             if what == "tree":
@@ -297,18 +306,29 @@ class Handler(SimpleHTTPRequestHandler):
             if what in ("buttons", "kiosk"):
                 if what == "kiosk" and not isinstance(data.get("on"), bool):
                     return self.send_error(400)
-                way, kiosk = adb_kiosk(stick, data["on"] if what == "kiosk" else None)
-                return self.send_json({"ok": True, "buttons": way, "kiosk": kiosk})
+                return self.send_json({"ok": True, **adb_kiosk(stick, data["on"] if what == "kiosk" else None)})
+            if what == "coins":
+                with adb_settings(stick) as here:
+                    found = {"changed": write_coins(here, data["games"]), "smooth": write_no_snapshots(here, data["games"])}
+                return self.send_json({"ok": True, **found})
+            if what == "naomi":
+                with adb_settings(stick) as here:
+                    written = write_naomi(here)
+                return self.send_json({"ok": True, "written": written})
+            if what == "progress":
+                return self.send_json({"ok": True, "bytes": adb_progress(stick)})
             if what == "restart":
                 return self.send_json({"ok": True, "restarted": adb_restart(stick)})
             if what == "remove":
-                if not ADB_WRITES.fullmatch(path) and not re.fullmatch(r"ROMs/[^/]+/(?:[^/]+/)?sra-favorites", path):
+                if not ADB_REMOVES.fullmatch(path):
                     return self.send_error(403)
                 adb_remove(stick, path)
                 return self.send_json({"ok": True})
             body = adb_read_many(stick, paths) if many else adb_read(stick, path)
         except AdbError as e:
             return self.send_json({"ok": False, "error": str(e)})
+        except OSError as e:
+            return self.send_json({"ok": False, "error": str(e.strerror or e)})
         self.send_response(200)
         self.send_header("Content-Type", "application/octet-stream")
         self.send_header("Content-Length", str(len(body)))
@@ -329,29 +349,45 @@ class Handler(SimpleHTTPRequestHandler):
             self.drain_body()
             self.close_connection = True
             return self.send_error(bad)
-        body = self.rfile.read(length)
-        if len(body) != length:
-            self.close_connection = True
-            return
-        head, _, rest = body.partition(b"\n")
+        head = self.rfile.readline(min(length, ADB_HEAD_LIMIT))
+        left, files = length - len(head), []
         try:
-            names = json.loads(head)
-            files, at = [], 0
-            for path, size in names:
-                if not adb_path(path) or type(size) is not int or size < 0:
-                    return self.send_error(400)
-                if not ADB_WRITES.fullmatch(path):
-                    return self.send_error(403)
-                files.append((path, rest[at:at + size]))
-                at += size
+            files = [(path, size) for path, size in json.loads(head)]
+            bad = 400 if not all(adb_path(path) and type(size) is int and size >= 0 for path, size in files) or not 0 < len(files) <= ADB_FILES \
+                or sum(size for _, size in files) != left or len({path.lower() for path, _ in files}) != len(files) \
+                else 0 if all(ADB_WRITES.fullmatch(path) for path, _ in files) else 403
         except (ValueError, TypeError, RecursionError):
-            return self.send_error(400)
-        if not 0 < len(files) <= ADB_FILES or at != len(rest) or len({path.lower() for path, _ in files}) != len(files):
-            return self.send_error(400)
+            bad = 400
+        if bad:
+            # What is left of a small body is read, so the page gets the answer and no broken connection.
+            self.rfile.read(min(left, BODY_LIMIT))
+            self.close_connection = True
+            return self.send_error(bad)
+        # Through files of this computer, as a game can be larger than its memory.
         try:
-            return self.send_json({"ok": True, "times": adb_write(stick, files)})
+            with tempfile.TemporaryDirectory(prefix="sra-adb-") as here:
+                sent = []
+                for n, (path, size) in enumerate(files):
+                    digest, rest = hashlib.sha256(), size
+                    with open(os.path.join(here, str(n)), "wb") as f:
+                        while rest:
+                            part = self.rfile.read(min(rest, 1 << 20))
+                            if not part:
+                                self.close_connection = True
+                                return
+                            f.write(part)
+                            digest.update(part)
+                            rest -= len(part)
+                            left -= len(part)
+                    sent.append((path, size, digest.hexdigest()))
+                return self.send_json({"ok": True, **adb_send(stick, here, sent)})
+        except AdbFull as e:
+            return self.send_json({"ok": False, "full": True, "error": str(e)})
         except AdbError as e:
             return self.send_json({"ok": False, "error": str(e)})
+        except OSError as e:
+            self.close_connection = bool(left)
+            return self.send_json({"ok": False, "error": f"This computer could not keep a copy for the cable: {e.strerror or e}"})
 
     def route(self, static):
         path = self.path.partition("?")[0]
@@ -925,6 +961,10 @@ class AdbError(Exception):
     """What went wrong with the cable, in words for the page."""
 
 
+class AdbFull(AdbError):
+    """The stick in the cabinet has no space for it."""
+
+
 ADB = {"serial": "", "stick": ""}
 ADB_LOCK = threading.RLock()
 ADB_LOST = "The cabinet does not answer any more. Check the cable, then try again."
@@ -1054,36 +1094,65 @@ def adb_read_many(stick, paths):
     return json.dumps(list(map(int, sizes))).encode() + b"\n" + body
 
 
-def adb_write(stick, files):
-    """Writes files, [(path, body), ...], and gives their times. All of them go to a folder of their own on the stick first and are compared there. Only
-    when every one is whole they go to their places, in this order. One at a time, each file would take three commands and a fifth of a second."""
-    with ADB_LOCK, tempfile.TemporaryDirectory(prefix="sra-adb-") as here:
+def adb_send(stick, here, files):
+    """Writes files, [(path, size, sha256), ...]; the files themselves are "0", "1"... in the folder here. Gives their times and the space that is left.
+    All of them go to a folder of their own on the stick first and are compared there. Only when every one is whole they go to their places, in this
+    order. One at a time, each file would take three commands and a fifth of a second."""
+    with ADB_LOCK:
         root = adb_root(stick)
-        part = f"{root}/{ADB_PART}"
-        folders = sorted({path.rpartition("/")[0] for path, _ in files})
-        ours = [shlex.quote(f"../{path}") for path, _ in files]
+        part, total = f"{root}/{ADB_PART}", sum(size for _, size, _ in files)
+        folders = sorted({path.rpartition("/")[0] for path, _, _ in files})
+        ours = [shlex.quote(f"../{path}") for path, _, _ in files]
         names = [str(i) for i in range(len(files))]
-        steps = [f"mkdir -p {' '.join(shlex.quote(f'../{d}') for d in folders)}", *(f"mv -f {n} {file}" for n, file in zip(names, ours)),
-                 f"stat -c 'saved %s %Y' {' '.join(ours)}"]
-        sent = {**dict(zip(names, (body for _, body in files))),
-                "sums": "".join(hashlib.sha256(body).hexdigest() + "\n" for _, body in files).encode(),
-                "run": (f'[ "$(sha256sum {" ".join(names)} | cut -c1-64)" = "$(cat sums)" ] || {{ echo bad; exit; }}\n' + " &&\n".join(steps) + "\n").encode()}
-        for name, body in sent.items():
+        # A large game is on the stick for good before a menu names it.
+        steps = [*(["sync"] if total > ADB_LARGE else []), f"mkdir -p {' '.join(shlex.quote(f'../{d}') for d in folders)}",
+                 *(f"mv -f {n} {file}" for n, file in zip(names, ours)), f"stat -c 'saved %s %Y' {' '.join(ours)}", "stat -f -c 'free %S %a' .."]
+        for name, text in (("sums", "".join(digest + "\n" for _, _, digest in files)),
+                           ("run", f'[ "$(sha256sum {" ".join(names)} | cut -c1-64)" = "$(cat sums)" ] || {{ echo bad; exit; }}\n' + " &&\n".join(steps) + "\n")):
             with open(os.path.join(here, name), "wb") as f:
-                f.write(body)
+                f.write(text.encode())
+        with open(os.path.join(here, "run"), "rb") as f:
+            run = hashlib.sha256(f.read()).hexdigest()
         # The menu file must still be there: else the stick was changed or taken out, and the folders would be made somewhere else.
-        if "made" not in adb_shell(f"[ -f {root}/pegasus-frontend/themes/oneup/theme.qml ] && rm -rf {part} && mkdir {part} && echo made")[1]:
+        made = adb_shell(f"[ -f {root}/pegasus-frontend/themes/oneup/theme.qml ] && rm -rf {part} && mkdir {part} && echo made && stat -f -c 'free %S %a' {root}")[1]
+        if "made" not in made:
             raise AdbError(ADB_LOST)
-        pushed = adb_run("push", *(os.path.join(here, n) for n in sent), f"{part}/", serial=ADB["serial"], timeout=300)[0] == 0
-        run = hashlib.sha256(sent["run"]).hexdigest()
+        if (free := adb_free(made)) is not None and total + len(files) * ADB_CLUSTER > free:
+            adb_shell(f"rm -rf {part}")
+            raise AdbFull("The stick in the cabinet is full.")
+        # At least a megabyte a second: a slow stick takes about six.
+        patient = 300 + (total >> 20)
+        pushed = adb_run("push", *(os.path.join(here, n) for n in [*names, "sums", "run"]), f"{part}/", serial=ADB["serial"], timeout=patient)[0] == 0
         out = adb_shell(f'cd {part} && if [ "$(sha256sum < run | cut -c1-64)" = {run} ]; then sh ./run; else echo bad; fi; cd {root} && rm -rf {part}',
-                        timeout=300)[1] if pushed else adb_shell(f"rm -rf {part}")[1]
+                        timeout=patient)[1] if pushed else adb_shell(f"rm -rf {part}")[1]
         saved = re.findall(r"^saved (\d+) (\d+)$", out, re.M)
-        if [int(size) for size, _ in saved] != [len(body) for _, body in files]:
+        if [int(size) for size, _ in saved] != [size for _, size, _ in files]:
             what = files[0][0] if len(files) == 1 else f"{len(files)} files"
             raise AdbError(f"{what} did not arrive whole, so the old {'file stays' if len(files) == 1 else 'files stay'}." if re.search("^bad$", out, re.M)
                            else "The stick in the cabinet did not take the files. It may be full." if pushed and out.strip() else ADB_LOST)
-        return [int(when) for _, when in saved]
+        free = adb_free(out)
+        return {"times": [int(when) for _, when in saved], **({} if free is None else {"free": free})}
+
+
+def adb_free(out):
+    """The free space a command told with stat -f ("free <block> <blocks>"), or None."""
+    found = re.search(r"^free (\d+) (\d+)$", out, re.M)
+    return int(found[1]) * int(found[2]) if found else None
+
+
+def adb_progress(stick):
+    """How many bytes of the group that is on its way are on the stick. Without the lock: the write holds it."""
+    sizes = adb_shell(f"cd {adb_root(stick)}/{ADB_PART} && stat -c %s *")[1].split()
+    return sum(int(n) for n in sizes if n.isdigit())
+
+
+def adb_write(stick, files):
+    """Writes files, [(path, body), ...]: see adb_send."""
+    with tempfile.TemporaryDirectory(prefix="sra-adb-") as here:
+        for n, (_, body) in enumerate(files):
+            with open(os.path.join(here, str(n)), "wb") as f:
+                f.write(body)
+        return adb_send(stick, here, [(path, len(body), hashlib.sha256(body).hexdigest()) for path, body in files])
 
 
 def adb_remove(stick, path):
@@ -1094,50 +1163,70 @@ def adb_remove(stick, path):
             raise AdbError(f"{path} could not be removed.")
 
 
-def adb_kiosk(stick, on=None):
-    """The buttons' way and whether kiosk mode is on. on: switches it, in RetroArch's settings of every emulator. Only its own lines change, in a copy here
-    that is checked first."""
+@contextlib.contextmanager
+def adb_settings(stick):
+    """A copy of RetroArch's settings on the cabinet's stick, in the same folders, for the functions that change a stick in this computer. What they
+    changed goes to the cabinet at the end; after an error nothing does."""
     with ADB_LOCK, tempfile.TemporaryDirectory(prefix="sra-adb-") as here:
         root = adb_root(stick)
         os.makedirs(os.path.join(here, "cabinet-kit"))
         try:
             kit = adb_read(stick, "cabinet-kit/kit.txt")
         except AdbError:
-            return None, False
-        with open(os.path.join(here, "cabinet-kit", "kit.txt"), "wb") as f:
-            f.write(kit)
+            kit = None
+        if kit is not None:
+            with open(os.path.join(here, "cabinet-kit", "kit.txt"), "wb") as f:
+                f.write(kit)
         for parts in BUTTON_DIRS:
             up = "/".join(parts[:-1])
             if "yes" in adb_shell(f"[ -d {root}/{up} ] && echo yes")[1]:
                 os.makedirs(os.path.join(here, *parts[:-1]), exist_ok=True)
                 adb_run("pull", f"{root}/{up}/{parts[-1]}", os.path.join(here, *parts), serial=ADB["serial"], timeout=60)
+                # A file that did not come over would look like one without the user's own lines, and be replaced.
+                there = re.findall(r"^(\d+) \./(.+)$", adb_shell(f"cd {root}/{up}/{parts[-1]} && find . -type f -exec stat -c '%s %n' {{}} +")[1], re.M)
+                if any(not os.path.isfile(p := os.path.join(here, *parts, *name.split("/"))) or os.path.getsize(p) != int(size) for size, name in there):
+                    raise AdbError("RetroArch's settings could not be read from the cabinet.")
+        before = whole_folder(here)
+        yield here
+        after = whole_folder(here)
+        files = [(path, body) for path, body in after.items() if before.get(path) != body]
+        # Together, so the emulators never differ. Only very many, such as the coins of the first time, go in several groups.
+        for n in range(0, len(files), ADB_FILES):
+            adb_write(stick, files[n:n + ADB_FILES])
+        for path in before.keys() - after.keys():
+            adb_remove(stick, path)
+
+
+def whole_folder(folder):
+    """{path with slashes: bytes} of every file in it."""
+    files = {}
+    for up, _, names in os.walk(folder):
+        for name in names:
+            with open(os.path.join(up, name), "rb") as f:
+                files[os.path.relpath(f.name, folder).replace(os.sep, "/")] = f.read()
+    return files
+
+
+def adb_kiosk(stick, on=None):
+    """How the buttons in a game are set, for the page. on: switches kiosk mode, in RetroArch's settings of every emulator. Only its own lines change."""
+    with adb_settings(stick) as here:
         way, kiosk = buttons_and_kiosk(here)
-        if on is None or way is None or kiosk == on:
-            return way, kiosk
-        if way == "none":
-            raise AdbError("The buttons in a game are not set by this manager yet. Write to the stick once in this computer, then it works over the cable too.")
-        changed = []
-        for path in button_files(here):
-            before = read_cfg(path)
-            set_lines(path, {k: v for k, v in button_lines(way, on).items() if k in ("input_menu_toggle_gamepad_combo", "input_menu_toggle_btn")})
-            if read_cfg(path) != before:
-                changed.append(path)
-        if buttons_and_kiosk(here) != (way, on):
-            raise AdbError("The settings of RetroArch on the stick are not as expected, so nothing was changed in them.")
-        files = []
-        for path in changed:
-            with open(path, "rb") as f:
-                files.append((os.path.relpath(path, here).replace(os.sep, "/"), f.read()))
-        if files:
-            adb_write(stick, files)
-        return way, on
+        if on is not None and way is not None and kiosk != on:
+            if way == "none":
+                raise AdbError("The buttons in a game are not set by this manager yet. Write to the stick once in this computer, then it works over the cable too.")
+            for path in button_files(here):
+                set_lines(path, {k: v for k, v in button_lines(way, on).items() if k in ("input_menu_toggle_gamepad_combo", "input_menu_toggle_btn")})
+            if buttons_and_kiosk(here) != (way, on):
+                raise AdbError("The settings of RetroArch on the stick are not as expected, so nothing was changed in them.")
+            kiosk = on
+        return {"buttons": way, "kiosk": kiosk, "arcadeFresh": arcade_fresh(here), "arcadeKeys": arcade_keys(here)}
 
 
 def adb_restart(stick):
     """Starts the menu again so that it shows what was written. Not while something else, such as a game, is in front: then False."""
     with ADB_LOCK:
         adb_root(stick)
-        adb_shell("sync", timeout=60)
+        adb_shell("sync", timeout=300)
         if PEGASUS not in adb_shell("dumpsys window | grep mCurrentFocus")[1]:
             return False
         adb_shell(f"am force-stop {PEGASUS}; sleep 1; am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n {PEGASUS}/.MainActivity")
@@ -1339,6 +1428,13 @@ def write_buttons(root, way, kiosk=False):
         set_lines(path, want)
     if buttons_and_kiosk(root) != (way, kiosk) or not arcade_fresh(root) or not arcade_keys(root):
         raise OSError("the settings read back differently")
+
+
+def coin_games(games):
+    """True for what write_coins takes."""
+    return isinstance(games, dict) and all(
+        emu in COIN_EMUS and isinstance(names, dict) and len(names) <= 5000
+        and all(re.fullmatch(r"[a-z0-9_]{1,32}", n) and isinstance(on, bool) for n, on in names.items()) for emu, names in games.items())
 
 
 def write_coins(root, games):
